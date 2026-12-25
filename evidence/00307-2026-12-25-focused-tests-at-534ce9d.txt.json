@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/burn-down-github-issues/lib/preflight.test.ts"
+  ],
+  "capture_commit": "534ce9d7a5779b0b2740c3c6f22d5d77f36a4181",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/admission.test.ts skills/burn-down-github-issues/loop.source.test.ts skills/burn-down-github-issues/lib/preflight.test.ts",
+  "content_hash": "sha256:d46d8f46e8b0f1726d15740616e6422ee89c32811d56092bcdcbb3c7d74862a7"
+}

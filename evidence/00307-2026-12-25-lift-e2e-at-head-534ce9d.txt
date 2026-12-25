@@ -1,0 +1,826 @@
+# The burn-down driver, unmodified, against a stand-in tracker: a dead letter lifted while a run is going
+# checkout: 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181 (head); bun 1.4.4; captured 2026-12-25T21:06:49Z
+# one run of: 00307-2026-12-25-lift-e2e.sh <checkout> <scene>, for scenes S W R P N Q L C D
+# <W> is the scene's fixture directory, <skills> the checkout's skills folder, <A> the pull request's first commit, <B> a later commit
+
+==================== scene S ====================
+scene S at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issue 7 has pull request 9 (ready, the driver's own, nobody driving it); no other issue
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft false, labels [], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+  the driver exited with status 0
+the first run's lines:
+    | Resuming 1 pull request(s) with no driver
+    | #7 (PR #9)
+    | #7 a change with a pull request (resuming PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   return PR #9 to draft for the redrive
+    |   mark #7 loop/coded-by: fixture
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   mark #7 at loop/attempts: 1
+    | #7  attempt 1 of 1 failed
+    |   comment on #7
+    |   send #7 to the work DLQ
+    |   clear loop/attempts: 1 on #7
+    |   label PR #9 loop/dlq: work
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 0, coder-revise 0; calls the stand-in did not know: 0
+
+a second run of the same driver starts; issue 8 is now Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+the second run's lines up to the point where the lane of 8 is busy:
+    | Working 1 issue(s), 1 at a time; more join as lanes settle
+    | #8
+    | #8 a new piece of work
+    |   claim #8 (working)
+    |   label #8 loop/working
+    |   mark #8 loop/coded-by: fixture
+    |   running coder on #8 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/8-coder-<n>.log)
+
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+
+(the harness lets the coder of issue 8 finish its turn)
+  the driver exited with status 0
+the second run's lines after the lane of 8 settles, to the end of the run:
+    |   #8  coder exited 1; its answer is not trusted
+    | #8  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    | #8  worker failed; leaving it untouched
+    |   mark #8 at loop/attempts: 1
+    | #8  attempt 1 of 1 failed
+    |   comment on #8
+    |   send #8 to the work DLQ
+    |   clear loop/attempts: 1 on #8
+    | #8  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    |   unclaim #8 (working)
+    |   unlabel #8 loop/working
+    | #7  resumed mid-run: its dead letter was lifted (draft PR #9)
+    | #7 a change with a pull request (redrive of PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   mark #7 loop/coded-by: fixture
+    |   running coder-revise on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-coder-revise-<n>.log)
+    |   announce #7 coded at <B>
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    | #7  verdict: fixed; the change holds on this head
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    |   merge PR #9
+    |   comment on #7
+    |   close #7
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+
+end:
+  issue 7: CLOSED, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: MERGED, draft false, labels ["loop/dlq: work"], head (branch deleted)
+  main on the remote: Merge pull request #9, 1 merge commit(s)
+  seat turns so far: prover 2, reviewer 1, coder 1, coder-revise 1; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 1; naming 'not resumed: its dead letter was lifted': 0
+  tracker reads of the open issues (one per placement) after the lift: 3
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+    0068 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+    0092 WRITE gh issue comment 7 --body <text>
+    0093 WRITE gh issue edit 7 --add-label loop/working
+    0097 WRITE gh issue edit 7 --add-label loop/coded-by:\ fixture
+    0098 TURN  coder-revise in issue-7 (a seat's turn was started and answered from a fixture)
+    0099 WRITE gh issue comment 7 --body <text>
+    0100 TURN  prover in issue-7 (a seat's turn was started and answered from a fixture)
+    0101 WRITE gh pr ready 9
+    0106 TURN  reviewer in issue-7 (a seat's turn was started and answered from a fixture)
+    0117 WRITE gh pr merge 9 --merge --match-head-commit <B>
+    0118 MERGE applied: main is now a merge of <B>
+    0126 WRITE gh issue comment 7 --body <text>
+    0127 WRITE gh issue close 7 --reason completed
+    0131 WRITE gh issue comment 7 --body <text>
+    0134 WRITE gh issue edit 7 --remove-label loop/working
+
+==================== scene W ====================
+scene W at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issue 7 has pull request 9 (ready, the driver's own, nobody driving it); issues 8 and 10 are Ready; concurrency 2
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft false, labels [], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+
+the driver's lines up to the point where the lanes of 8 and 10 are both busy:
+    | Resuming 1 pull request(s) with no driver
+    | #7 (PR #9)
+    | #7 a change with a pull request (resuming PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   return PR #9 to draft for the redrive
+    |   mark #7 loop/coded-by: fixture
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   mark #7 at loop/attempts: 1
+    | #7  attempt 1 of 1 failed
+    |   comment on #7
+    |   send #7 to the work DLQ
+    |   clear loop/attempts: 1 on #7
+    |   label PR #9 loop/dlq: work
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+    | #10, #8
+    | #10 another new piece of work
+    |   claim #10 (working)
+    |   label #10 loop/working
+    |   mark #10 loop/coded-by: fixture
+    | #8 a new piece of work
+    |   claim #8 (working)
+    |   label #8 loop/working
+    |   mark #8 loop/coded-by: fixture
+    |   running coder on #10 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/10-coder-<n>.log)
+    |   running coder on #8 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/8-coder-<n>.log)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+
+(the harness lets the coder of issue 8 finish its turn)
+the driver's lines after the lane of 8 settles (the lane of 10 is still busy):
+    |   #8  coder exited 1; its answer is not trusted
+    | #8  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    | #8  worker failed; leaving it untouched
+    |   mark #8 at loop/attempts: 1
+    | #8  attempt 1 of 1 failed
+    |   comment on #8
+    |   send #8 to the work DLQ
+    |   clear loop/attempts: 1 on #8
+    | #8  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    |   unclaim #8 (working)
+    |   unlabel #8 loop/working
+
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+
+(the harness lets the coder of issue 10 finish its turn)
+  the driver exited with status 0
+the driver's lines after the lane of 10 settles, to the end of the run:
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+    | #7  resumed mid-run: its dead letter was lifted (draft PR #9)
+    | #7 a change with a pull request (redrive of PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   mark #7 loop/coded-by: fixture
+    |   running coder-revise on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-coder-revise-<n>.log)
+    |   announce #7 coded at <B>
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    | #7  verdict: fixed; the change holds on this head
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    |   merge PR #9
+    |   comment on #7
+    |   close #7
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+
+end:
+  issue 7: CLOSED, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: MERGED, draft false, labels ["loop/dlq: work"], head (branch deleted)
+  main on the remote: Merge pull request #9, 1 merge commit(s)
+  seat turns so far: prover 2, reviewer 1, coder 2, coder-revise 1; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 1; naming 'not resumed: its dead letter was lifted': 0
+  tracker reads of the open issues (one per placement) after the lift: 3
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+    0078 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+    0101 WRITE gh issue comment 7 --body <text>
+    0102 WRITE gh issue edit 7 --add-label loop/working
+    0106 WRITE gh issue edit 7 --add-label loop/coded-by:\ fixture
+    0107 TURN  coder-revise in issue-7 (a seat's turn was started and answered from a fixture)
+    0108 WRITE gh issue comment 7 --body <text>
+    0109 TURN  prover in issue-7 (a seat's turn was started and answered from a fixture)
+    0110 WRITE gh pr ready 9
+    0115 TURN  reviewer in issue-7 (a seat's turn was started and answered from a fixture)
+    0126 WRITE gh pr merge 9 --merge --match-head-commit <B>
+    0127 MERGE applied: main is now a merge of <B>
+    0135 WRITE gh issue comment 7 --body <text>
+    0136 WRITE gh issue close 7 --reason completed
+    0140 WRITE gh issue comment 7 --body <text>
+    0143 WRITE gh issue edit 7 --remove-label loop/working
+
+==================== scene R ====================
+scene R at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issue 7 has pull request 9 (ready, the driver's own, nobody driving it); no other issue
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+  the driver exited with status 0
+the first run's lines (seat detail left out):
+    | Resuming 1 pull request(s) with no driver
+    | #7 (PR #9)
+    | #7 a change with a pull request (resuming PR #9)
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    | #7  attempt 1 of 1 failed
+    |   send #7 to the work DLQ
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+
+a second run of the same driver starts; issues 8 and 10 are Ready; concurrency 2
+(scene control: the coder's revision turn fails until the harness says otherwise)
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+the second run's lines up to the point where the lanes of 8 and 10 are both busy (seat detail left out):
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+    | #10, #8
+    | #10 another new piece of work
+    | #8 a new piece of work
+
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+
+(the harness lets the coder of issue 10 finish its turn)
+the second run's lines after the lane of 10 settles (the lane of 8 is still busy):
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+    | #7  resumed mid-run: its dead letter was lifted (draft PR #9)
+    | #7 a change with a pull request (redrive of PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   mark #7 loop/coded-by: fixture
+    |   running coder-revise on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-coder-revise-<n>.log)
+    |   #7  coder-revise exited 1; its answer is not trusted
+    | #7  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder-revise: <W>/answers/verdict.coder-revise.json -> loop-code.json | stderr: fixture coder-revise: this turn fails | stderr: | exit code: 1
+    |   mark #7 at loop/attempts: 1
+    | #7  attempt 1 of 1 failed
+    |   comment on #7
+    |   send #7 to the work DLQ
+    |   clear loop/attempts: 1 on #7
+    |   label PR #9 loop/dlq: work
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a redrive: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder-revise: <W>/answers/verdict.coder-revise.json -> loop-code.json | stderr: fixture coder-revise: this turn fails | stderr: | exit code: 1
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 1; calls the stand-in did not know: 0
+
+(scene control: the coder's revision turn now succeeds)
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+
+(the harness lets the coder of issue 8 finish its turn)
+  the driver exited with status 0
+the second run's lines after the lane of 8 settles, to the end of the run:
+    |   #8  coder exited 1; its answer is not trusted
+    | #8  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    | #8  worker failed; leaving it untouched
+    |   mark #8 at loop/attempts: 1
+    | #8  attempt 1 of 1 failed
+    |   comment on #8
+    |   send #8 to the work DLQ
+    |   clear loop/attempts: 1 on #8
+    | #8  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    |   unclaim #8 (working)
+    |   unlabel #8 loop/working
+    | #7  resumed mid-run: its dead letter was lifted (draft PR #9)
+    | #7 a change with a pull request (redrive of PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   mark #7 loop/coded-by: fixture
+    |   running coder-revise on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-coder-revise-<n>.log)
+    |   announce #7 coded at <B>
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    | #7  verdict: fixed; the change holds on this head
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    |   merge PR #9
+    |   comment on #7
+    |   close #7
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+
+end:
+  issue 7: CLOSED, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: MERGED, draft false, labels ["loop/dlq: work"], head (branch deleted)
+  main on the remote: Merge pull request #9, 1 merge commit(s)
+  seat turns so far: prover 2, reviewer 1, coder 2, coder-revise 2; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 2; naming 'not resumed: its dead letter was lifted': 0
+  tracker reads of the open issues (one per placement) after the lift: 5
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+    0080 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+    0104 WRITE gh issue comment 7 --body <text>
+    0105 WRITE gh issue edit 7 --add-label loop/working
+    0109 WRITE gh issue edit 7 --add-label loop/coded-by:\ fixture
+    0110 TURN  coder-revise in issue-7 (a seat's turn was started and answered from a fixture)
+    0111 WRITE gh issue edit 7 --add-label loop/attempts:\ 1
+    0112 WRITE gh issue comment 7 --body <text>
+    0113 WRITE gh issue edit 7 --add-label loop/dlq:\ work
+    0115 WRITE gh issue edit 7 --remove-label loop/attempts:\ 1
+    0116 WRITE gh pr edit 9 --add-label loop/dlq:\ work
+    0117 WRITE gh issue comment 7 --body <text>
+    0120 WRITE gh issue edit 7 --remove-label loop/working
+    0123 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+    0146 WRITE gh issue comment 7 --body <text>
+    0147 WRITE gh issue edit 7 --add-label loop/working
+    0151 WRITE gh issue edit 7 --add-label loop/coded-by:\ fixture
+    0152 TURN  coder-revise in issue-7 (a seat's turn was started and answered from a fixture)
+    0153 WRITE gh issue comment 7 --body <text>
+    0154 TURN  prover in issue-7 (a seat's turn was started and answered from a fixture)
+    0155 WRITE gh pr ready 9
+    0160 TURN  reviewer in issue-7 (a seat's turn was started and answered from a fixture)
+    0171 WRITE gh pr merge 9 --merge --match-head-commit <B>
+    0172 MERGE applied: main is now a merge of <B>
+    0180 WRITE gh issue comment 7 --body <text>
+    0181 WRITE gh issue close 7 --reason completed
+    0185 WRITE gh issue comment 7 --body <text>
+    0188 WRITE gh issue edit 7 --remove-label loop/working
+
+==================== scene P ====================
+scene P at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issues 7 and 11 each have a pull request (9 and 13: ready, the driver's own, nobody driving them); issues 8 and 10 are Ready; concurrency 2; --limit 5
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  issue 11: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 5 --silent   # started in the fixture repository
+
+the driver's lines up to the point where the lanes of 8 and 10 are both busy (seat detail left out):
+    | Resuming 2 pull request(s) with no driver
+    | #11 (PR #13), #7 (PR #9)
+    | #11 another change with a pull request (resuming PR #13)
+    | #7 a change with a pull request (resuming PR #9)
+    |   #11  prover exited 1; its answer is not trusted
+    | #11  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    | #11  attempt 1 of 1 failed
+    |   send #11 to the work DLQ
+    | #11  to the work DLQ: The worker or its confirmer failed on pull request #13 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    | #7  attempt 1 of 1 failed
+    |   send #7 to the work DLQ
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+    | #10, #8
+    | #10 another new piece of work
+    | #8 a new piece of work
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  issue 11: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+
+(the harness lets the coder of issue 8 finish its turn)
+the driver's lines after the lane of 8 settles:
+    |   #8  coder exited 1; its answer is not trusted
+    | #8  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    | #8  worker failed; leaving it untouched
+    | #8  attempt 1 of 1 failed
+    |   send #8 to the work DLQ
+    | #8  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+$ gh issue edit 11 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  issue 11: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+
+(the harness lets the coder of issue 10 finish its turn)
+  the driver exited with status 0
+the driver's lines after the lane of 10 settles, to the end of the run:
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+    | #7  not resumed: its dead letter was lifted, but this run's limit of 5 is spent (--limit raises it)
+    | #11  resumed mid-run: its dead letter was lifted (draft PR #13)
+    | #11 another change with a pull request (redrive of PR #13)
+    |   claim #11 (working)
+    |   label #11 loop/working
+    |   mark #11 loop/coded-by: fixture
+    |   running coder-revise on #11 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/11-coder-revise-<n>.log)
+    |   announce #11 coded at <B>
+    |   running prover on #11 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/11-prover-<n>.log)
+    | #11  verdict: fixed; the change holds on this head
+    |   running reviewer on #11 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/11-reviewer-<n>.log)
+    | #11  review: merge; the fixture reviewer accepts this head
+    |   merge PR #13
+    |   comment on #11
+    |   close #11
+    |   unclaim #11 (working)
+    |   unlabel #11 loop/working
+
+end:
+  issue 11: CLOSED, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 13: MERGED, draft false, labels ["loop/dlq: work"]
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: Merge pull request #13, 1 merge commit(s)
+  seat turns so far: prover 3, reviewer 1, coder 2, coder-revise 1; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 1; naming 'not resumed: its dead letter was lifted': 1
+  tracker reads of the open issues (one per placement) after the lift: 1
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+    0106 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+    0138 TURN  coder-revise in issue-11 (a seat's turn was started and answered from a fixture)
+    0140 TURN  prover in issue-11 (a seat's turn was started and answered from a fixture)
+    0146 TURN  reviewer in issue-11 (a seat's turn was started and answered from a fixture)
+    0158 MERGE applied: main is now a merge of <B>
+
+==================== scene N ====================
+scene N at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issue 7 has pull request 9 (ready, the driver's own, nobody driving it); issues 8 and 10 are Ready; concurrency 2
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft false, labels [], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+
+the driver's lines up to the point where the lanes of 8 and 10 are both busy:
+    | Resuming 1 pull request(s) with no driver
+    | #7 (PR #9)
+    | #7 a change with a pull request (resuming PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   return PR #9 to draft for the redrive
+    |   mark #7 loop/coded-by: fixture
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   mark #7 at loop/attempts: 1
+    | #7  attempt 1 of 1 failed
+    |   comment on #7
+    |   send #7 to the work DLQ
+    |   clear loop/attempts: 1 on #7
+    |   label PR #9 loop/dlq: work
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+    | #10, #8
+    | #10 another new piece of work
+    |   claim #10 (working)
+    |   label #10 loop/working
+    |   mark #10 loop/coded-by: fixture
+    | #8 a new piece of work
+    |   claim #8 (working)
+    |   label #8 loop/working
+    |   mark #8 loop/coded-by: fixture
+    |   running coder on #10 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/10-coder-<n>.log)
+    |   running coder on #8 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/8-coder-<n>.log)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+
+(the harness lets the coder of issue 8 finish its turn)
+the driver's lines after the lane of 8 settles (the lane of 10 is still busy):
+    |   #8  coder exited 1; its answer is not trusted
+    | #8  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    | #8  worker failed; leaving it untouched
+    |   mark #8 at loop/attempts: 1
+    | #8  attempt 1 of 1 failed
+    |   comment on #8
+    |   send #8 to the work DLQ
+    |   clear loop/attempts: 1 on #8
+    | #8  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    |   unclaim #8 (working)
+    |   unlabel #8 loop/working
+
+(the harness lets the coder of issue 10 finish its turn)
+  the driver exited with status 0
+the driver's lines after the lane of 10 settles, to the end of the run:
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 0; naming 'not resumed: its dead letter was lifted': 0
+  tracker reads of the open issues (one per placement) after the lift: 0
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+
+==================== scene Q ====================
+scene Q at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issue 7 has pull request 9 (ready, the driver's own, nobody driving it); issues 8 and 10 are Ready; concurrency 2
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft false, labels [], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+
+the driver's lines up to the point where the lanes of 8 and 10 are both busy:
+    | Resuming 1 pull request(s) with no driver
+    | #7 (PR #9)
+    | #7 a change with a pull request (resuming PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   return PR #9 to draft for the redrive
+    |   mark #7 loop/coded-by: fixture
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   mark #7 at loop/attempts: 1
+    | #7  attempt 1 of 1 failed
+    |   comment on #7
+    |   send #7 to the work DLQ
+    |   clear loop/attempts: 1 on #7
+    |   label PR #9 loop/dlq: work
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+    | #10, #8
+    | #10 another new piece of work
+    |   claim #10 (working)
+    |   label #10 loop/working
+    |   mark #10 loop/coded-by: fixture
+    | #8 a new piece of work
+    |   claim #8 (working)
+    |   label #8 loop/working
+    |   mark #8 loop/coded-by: fixture
+    |   running coder on #10 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/10-coder-<n>.log)
+    |   running coder on #8 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/8-coder-<n>.log)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+
+(the harness lets the coder of issue 8 finish its turn)
+the driver's lines after the lane of 8 settles (the lane of 10 is still busy):
+    |   #8  coder exited 1; its answer is not trusted
+    | #8  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    | #8  worker failed; leaving it untouched
+    |   mark #8 at loop/attempts: 1
+    | #8  attempt 1 of 1 failed
+    |   comment on #8
+    |   send #8 to the work DLQ
+    |   clear loop/attempts: 1 on #8
+    | #8  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    |   unclaim #8 (working)
+    |   unlabel #8 loop/working
+
+(the harness lets the coder of issue 10 finish its turn)
+  the driver exited with status 0
+the driver's lines after the lane of 10 settles, to the end of the run:
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 0; naming 'not resumed: its dead letter was lifted': 0
+  tracker reads of the open issues (one per placement) after the lift: 3
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+    0066 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+
+==================== scene L ====================
+scene L at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issue 7 has pull request 9 (ready, the driver's own, nobody driving it); issues 8 and 10 are Ready; concurrency 2
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft false, labels [], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 3 --silent   # started in the fixture repository
+
+the driver's lines up to the point where the lanes of 8 and 10 are both busy:
+    | Resuming 1 pull request(s) with no driver
+    | #7 (PR #9)
+    | #7 a change with a pull request (resuming PR #9)
+    |   claim #7 (working)
+    |   label #7 loop/working
+    |   return PR #9 to draft for the redrive
+    |   mark #7 loop/coded-by: fixture
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   mark #7 at loop/attempts: 1
+    | #7  attempt 1 of 1 failed
+    |   comment on #7
+    |   send #7 to the work DLQ
+    |   clear loop/attempts: 1 on #7
+    |   label PR #9 loop/dlq: work
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    |   unclaim #7 (working)
+    |   unlabel #7 loop/working
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+    | #10, #8
+    | #10 another new piece of work
+    |   claim #10 (working)
+    |   label #10 loop/working
+    |   mark #10 loop/coded-by: fixture
+    | #8 a new piece of work
+    |   claim #8 (working)
+    |   label #8 loop/working
+    |   mark #8 loop/coded-by: fixture
+    |   running coder on #10 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/10-coder-<n>.log)
+    |   running coder on #8 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/8-coder-<n>.log)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+
+(the harness lets the coder of issue 8 finish its turn)
+the driver's lines after the lane of 8 settles (the lane of 10 is still busy):
+    |   #8  coder exited 1; its answer is not trusted
+    | #8  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    | #8  worker failed; leaving it untouched
+    |   mark #8 at loop/attempts: 1
+    | #8  attempt 1 of 1 failed
+    |   comment on #8
+    |   send #8 to the work DLQ
+    |   clear loop/attempts: 1 on #8
+    | #8  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | exit code: 1
+    |   unclaim #8 (working)
+    |   unlabel #8 loop/working
+
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+
+(the harness lets the coder of issue 10 finish its turn)
+  the driver exited with status 0
+the driver's lines after the lane of 10 settles, to the end of the run:
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 0; naming 'not resumed: its dead letter was lifted': 0
+  tracker reads of the open issues (one per placement) after the lift: 0
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+    0076 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+
+==================== scene C ====================
+scene C at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issue 7 has pull request 9 (ready, the driver's own, nobody driving it); issues 8 and 10 are Ready; concurrency 2
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+
+the driver's lines up to the point where the lanes of 8 and 10 are both busy (seat detail left out):
+    | Resuming 1 pull request(s) with no driver
+    | #7 (PR #9)
+    | #7 a change with a pull request (resuming PR #9)
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    | #7  attempt 1 of 1 failed
+    |   send #7 to the work DLQ
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+    | #10, #8
+    | #10 another new piece of work
+    | #8 a new piece of work
+
+(the harness lets the coder of issue 8 finish its turn)
+
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+$ gh issue comment 7 --body '<!-- carve-claim kind=working run=otherhost-4242-<ms> ... expires=<one hour from now> ... -->'   # another run, on another host, takes the issue
+$ gh issue edit 7 --add-label loop/working   # and labels it, as a run does after its claim
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/working"]
+
+(the harness lets the coder of issue 10 finish its turn)
+  the driver exited with status 0
+the driver's lines after the lane of 10 settles, to the end of the run:
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/working"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 0; naming 'not resumed: its dead letter was lifted': 0
+  tracker reads of the open issues (one per placement) after the lift: 2
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+    0078 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+    0079 WRITE gh issue comment 7 --body <text>
+    0080 WRITE gh issue edit 7 --add-label loop/working
+
+==================== scene D ====================
+scene D at 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+
+start: issue 7 has pull request 9 (ready, the driver's own, nobody driving it); issues 8 and 10 are Ready; concurrency 2
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 6 --silent   # started in the fixture repository
+
+the driver's lines up to the point where the lanes of 8 and 10 are both busy (seat detail left out):
+    | Resuming 1 pull request(s) with no driver
+    | #7 (PR #9)
+    | #7 a change with a pull request (resuming PR #9)
+    |   #7  prover exited 1; its answer is not trusted
+    | #7  verdict: failed; prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    | #7  attempt 1 of 1 failed
+    |   send #7 to the work DLQ
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 1, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: fixture prover: <W>/answers/verdict.prover.json -> loop-proof.json | stderr: fixture prover: this turn fails | stderr: | exit code: 1
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+    | #10, #8
+    | #10 another new piece of work
+    | #8 a new piece of work
+
+(the harness lets the coder of issue 8 finish its turn)
+
+$ gh issue edit 7 --remove-label 'loop/dlq: work'   # a person lifts the letter (through the same stand-in tracker)
+$ gh issue comment 7 --body '<!-- carve-claim kind=working run=otherhost-4242-<ms> ... expires=<one hour from now> ... -->'   # another run, on another host, takes the issue
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+
+(the harness lets the coder of issue 10 finish its turn)
+  the driver exited with status 0
+the driver's lines after the lane of 10 settles, to the end of the run:
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: | exit code: 1
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+    | #7  resumed mid-run: its dead letter was lifted (draft PR #9)
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns so far: prover 1, reviewer 0, coder 2, coder-revise 0; calls the stand-in did not know: 0
+  driver lines naming 'resumed mid-run': 1; naming 'not resumed: its dead letter was lifted': 0
+  tracker reads of the open issues (one per placement) after the lift: 3
+  tracker writes for issue 7 and pull request 9 after the lift, in order:
+    0078 WRITE gh issue edit 7 --remove-label loop/dlq:\ work
+    0079 WRITE gh issue comment 7 --body <text>

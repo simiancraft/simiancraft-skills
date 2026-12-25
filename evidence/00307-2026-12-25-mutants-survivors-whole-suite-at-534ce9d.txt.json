@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "534ce9d7a5779b0b2740c3c6f22d5d77f36a4181",
+  "capture_method": "the three edits the focused files let through, each followed by bun test over the whole suite",
+  "content_hash": "sha256:b7c917540ee0393982c84b91eb42a2021e577fa15fa156d1abce3427cb353b24"
+}

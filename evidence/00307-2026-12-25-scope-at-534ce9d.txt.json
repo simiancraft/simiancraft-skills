@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "scope"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/burn-down-github-issues/lib/preflight.test.ts",
+    "skills/burn-down-github-issues/references/architecture.md",
+    "skills/burn-down-github-issues/references/operating.md",
+    "skills/burn-down-github-issues/references/state-machine.md"
+  ],
+  "capture_commit": "534ce9d7a5779b0b2740c3c6f22d5d77f36a4181",
+  "capture_method": "git diff --numstat 9b2dd0a 534ce9d, the same by name outside skills/burn-down-github-issues/, and a count of em dashes on added lines",
+  "content_hash": "sha256:ca3caa870ca2e4881a02a5b7238591dc029f09222cd7b00ff372d7145a0a1edd"
+}

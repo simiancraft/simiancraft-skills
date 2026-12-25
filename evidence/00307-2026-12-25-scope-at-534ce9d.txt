@@ -1,0 +1,22 @@
+# Scope of the change, 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 to 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+# commit checked out: 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+# bun 1.4.4; captured 2026-12-25T20:52:16Z
+# the checkout's absolute path is printed as <checkout>
+
+$ git diff --numstat 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+249	20	skills/burn-down-github-issues/lib/admission.test.ts
+79	14	skills/burn-down-github-issues/lib/admission.ts
+1	1	skills/burn-down-github-issues/lib/preflight.test.ts
+15	1	skills/burn-down-github-issues/loop.source.test.ts
+18	7	skills/burn-down-github-issues/loop.ts
+14	0	skills/burn-down-github-issues/references/architecture.md
+10	1	skills/burn-down-github-issues/references/operating.md
+2	0	skills/burn-down-github-issues/references/state-machine.md
+[exit 0]
+
+$ git diff --name-only 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181 | grep -v '^skills/burn-down-github-issues/'
+[exit 1] (1 means no path outside the folder)
+
+$ git diff 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181 | grep '^+' | grep -c '—'
+0
+[exit 1] (the count printed above is the number of added lines holding an em dash)

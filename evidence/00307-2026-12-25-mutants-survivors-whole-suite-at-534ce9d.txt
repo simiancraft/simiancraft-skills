@@ -1,0 +1,18 @@
+# Mutation pass, whole suite, for the edits: k, s, t
+# commit checked out: 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+# bun 1.4.4; captured 2026-12-25T20:54:07Z
+# the checkout's absolute path is printed as <checkout>
+# each edit: one find-and-replace, then `bun test` (time limit 400 s), then the file restored
+
+k   lib/admission.ts: a resumed issue is not added to `dispatched`
+    passed: 1424 pass, 0 fail
+
+s   lib/admission.ts: a refill with the limit exactly spent still reads the tracker (`room <= 0` to `room < 0`)
+    passed: 1424 pass, 0 fail
+
+t   lib/admission.ts: the over-limit line is logged for a new issue too, not only for a resume
+    passed: 1424 pass, 0 fail
+
+tally: 0 caught, 3 passed, 0 never ended, 0 not applied; not caught: k, s, t
+$ git status --porcelain
+[empty: every file is restored]
