@@ -171,15 +171,21 @@ describe('an agent killed at the cap', () => {
       // agent exits only once it has: a child still in the agent's process group at the exit is
       // stopped with the group, and then nothing holds the output.
       const leavesAChild =
-        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 2' & " +
+        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 7' & " +
         'while [ ! -s child.pid ]; do sleep 0.02; done; exit 0';
       const engines = (await import('./engines.ts')).ENGINES as Record<
         string,
         { command: (cwd: string, prompt: string, model?: string) => string[] }
       >;
       const original = engines.fixture.command;
+      const before = agentTimeout.ms;
       engines.fixture.command = () => ['sh', '-c', leavesAChild];
       agentScope.use = false;
+      // A cap of this case's own, not the file's 400 ms: the agent has to start a session, run ps,
+      // and see the pid file before it exits, which took 644 to 720 ms on one processor shared with
+      // eight busy shells. The child's sleep starts after the cap's clock does and runs two seconds
+      // longer, so it still holds the output when the cap fires.
+      agentTimeout.ms = 5000;
       try {
         const cwd = join(scratch, 'wt', 'issue-8');
         mkdirSync(cwd, { recursive: true });
@@ -202,6 +208,7 @@ describe('an agent killed at the cap', () => {
       } finally {
         engines.fixture.command = original;
         agentScope.use = true;
+        agentTimeout.ms = before;
       }
     },
     20_000,
