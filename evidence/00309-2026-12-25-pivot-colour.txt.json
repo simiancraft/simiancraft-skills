@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "media",
+    "read-back",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/",
+    "skills/playwright-gif-capture/references/gif-optimization.md"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "00309-2026-12-25-pivot-colour.py (Pillow) over the scratch directory of the stored smoke run and the output directory of the stored reference-claims run",
+  "content_hash": "sha256:e8d09bfabe4803226129cd92ee1ac5326c6c6f829c9682d6aa882c17c3441e4c"
+}

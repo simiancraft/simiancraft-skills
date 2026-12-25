@@ -1,0 +1,26 @@
+captured at ea1bd0627ead44939c470202744fb2d3780254da
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+paths: <install> is a directory where `npm i playwright@1.66.1 ffmpeg-static gifsicle gifski` was run; scratch paths are printed relative to the temporary directory
+
+$ python3 -I 00309-2026-12-25-pivot-colour.py <scratch>/playwright-gif-capture/smoke/optimization <scratch>/playwright-gif-capture/smoke/optimization/baseline/frames baseline/baseline.gif gifsicle/o3-lossy80.gif gifski.gif magick.gif magick-optimized.gif magick-fuzz5.gif budget/final.gif budget/deep-fried.gif
+source frames (32), pixel (480, 270) of 960x540: [(240, 240, 240)]
+baseline/baseline.gif: 720x405, 32 frames, pixel (360, 202): [(240, 240, 240)]
+gifsicle/o3-lossy80.gif: 720x405, 32 frames, pixel (360, 202): [(240, 240, 240)]
+gifski.gif: 720x405, 32 frames, pixel (360, 202): [(240, 240, 240), (240, 241, 241)]
+magick.gif: 960x540, 32 frames, pixel (480, 270): [(240, 240, 240)]
+magick-optimized.gif: 960x540, 32 frames, pixel (480, 270): [(211, 205, 217)]
+magick-fuzz5.gif: 960x540, 32 frames, pixel (480, 270): [(236, 236, 237)]
+budget/final.gif: 480x270, 24 frames, pixel (240, 135): [(240, 240, 240)]
+budget/deep-fried.gif: 480x270, 24 frames, pixel (240, 135): [(255, 204, 38)]
+
+$ python3 -I 00309-2026-12-25-pivot-colour.py <out> <scratch>/playwright-gif-capture/smoke/optimization/baseline/frames magick-fuzz-none.gif magick-fuzz-1.gif magick-fuzz-2.gif magick-fuzz-5.gif ladder-128.gif ladder-64.gif ladder-32.gif ladder-16.gif ladder-8.gif   (<out> is the output directory of 00309-2026-12-25-reference-claims.mjs)
+source frames (32), pixel (480, 270) of 960x540: [(240, 240, 240)]
+magick-fuzz-none.gif: 960x540, 32 frames, pixel (480, 270): [(211, 205, 217)]
+magick-fuzz-1.gif: 960x540, 32 frames, pixel (480, 270): [(219, 214, 223)]
+magick-fuzz-2.gif: 960x540, 32 frames, pixel (480, 270): [(236, 236, 237)]
+magick-fuzz-5.gif: 960x540, 32 frames, pixel (480, 270): [(236, 236, 237)]
+ladder-128.gif: 480x270, 24 frames, pixel (240, 135): [(240, 240, 240)]
+ladder-64.gif: 480x270, 24 frames, pixel (240, 135): [(240, 240, 240)]
+ladder-32.gif: 480x270, 24 frames, pixel (240, 135): [(255, 204, 38)]
+ladder-16.gif: 480x270, 24 frames, pixel (240, 135): [(255, 204, 38)]
+ladder-8.gif: 480x270, 24 frames, pixel (240, 135): [(255, 204, 38)]
