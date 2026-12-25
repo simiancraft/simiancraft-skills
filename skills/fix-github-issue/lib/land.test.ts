@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { boundaryWaived, landBlocker } from './land.ts';
+import { approvedComment, boundaryWaived, landBlocker, standingApproval } from './land.ts';
+import { codedComment, latestStep, unprovedComment } from './work-markers.ts';
 
 const BOUNDARY = 'autoMerge is code-only and the change touches code, stored-string';
 const at = (minute: number) => `2026-10-28T20:${String(minute).padStart(2, '0')}:00Z`;
@@ -128,5 +129,79 @@ describe('boundaryWaived: the waiver is narrow', () => {
     expect(boundaryWaived(12, 12, null)).toBe(false);
     expect(boundaryWaived(12, 12, undefined)).toBe(false);
     expect(boundaryWaived(12, 12, [])).toBe(false);
+  });
+});
+
+describe('standingApproval: the approval --land may land on without proving or reviewing again', () => {
+  const BOT = 'loop-bot';
+  const SHA = 'a'.repeat(40);
+  const APPROVAL = { pr: 9, sha: SHA, touches: ['code', 'ci'] as const };
+  const said = (body: string, author = BOT) => ({ author, body });
+  const approved = approvedComment({ ...APPROVAL, touches: [...APPROVAL.touches] });
+  const coded = (sha: string) =>
+    codedComment('run-1', { branch: 'fix/x-12', sha, gated: sha, touches: ['code'] }, 'hand-off');
+
+  it("reads back the record the merge boundary wrote, past the park note and a person's word", () => {
+    expect(
+      standingApproval(
+        [
+          said(coded(SHA)),
+          said(approved),
+          said(`<!-- loop-note -->\n${BOUNDARY}`),
+          said('land it', 'a-person'),
+        ],
+        BOT,
+        9,
+      ),
+    ).toEqual({ pr: 9, sha: SHA, touches: ['code', 'ci'] });
+  });
+  it('does not stand once a commit was coded, or a proof refused, after it', () => {
+    expect(standingApproval([said(approved), said(coded('b'.repeat(40)))], BOT, 9)).toBeNull();
+    expect(
+      standingApproval(
+        [said(approved), said(unprovedComment('run-2', 'fix/x-12', SHA, 'why'))],
+        BOT,
+        9,
+      ),
+    ).toBeNull();
+  });
+  it('is the newest approval, not an older one a later review replaced', () => {
+    const later = approvedComment({ pr: 9, sha: 'c'.repeat(40), touches: ['code'] });
+    expect(standingApproval([said(approved), said(later)], BOT, 9)?.sha).toBe('c'.repeat(40));
+  });
+  it("takes no record but the bot's own", () => {
+    expect(standingApproval([said(approved, 'a-person')], BOT, 9)).toBeNull();
+  });
+  it('refuses a record for another pull request, a short commit, or a kind nobody defined', () => {
+    expect(standingApproval([said(approved)], BOT, 10)).toBeNull();
+    const record = (fields: string) => said(`<!-- loop-step approved ${fields} -->\n**Approved**`);
+    expect(
+      standingApproval([record(`pr=9 sha=${SHA.slice(0, 12)} touches=code`)], BOT, 9),
+    ).toBeNull();
+    expect(standingApproval([record(`pr=9 sha=${SHA} touches=code,secrets`)], BOT, 9)).toBeNull();
+    expect(standingApproval([record(`pr=9 sha=${SHA}`)], BOT, 9)).toBeNull();
+  });
+  it('finds none on a thread the boundary never recorded one on', () => {
+    expect(
+      standingApproval([said(coded(SHA)), said(`<!-- loop-note -->\n${BOUNDARY}`)], BOT, 9),
+    ).toBeNull();
+  });
+  it('leaves the standing Work fact alone: placement still reads the coded commit beneath it', () => {
+    expect(latestStep([said(coded(SHA)), said(approved)], BOT)).toMatchObject({
+      kind: 'coded',
+      sha: SHA,
+    });
+  });
+  it('leaves the park readable: the boundary note after it is still the reason, and its words are no objection', () => {
+    expect(
+      landBlocker(
+        ['loop/parked'],
+        [comment(approved, 4), comment(`<!-- loop-note -->\n${BOUNDARY}`, 5)],
+        at(5),
+        CEILING,
+      ),
+    ).toBeNull();
+    // `fix.ts` takes the newest comment matching these words as a redrive's objection.
+    expect(approved).not.toMatch(/dead-letter queue|parked|Parked/);
   });
 });

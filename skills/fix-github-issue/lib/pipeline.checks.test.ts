@@ -410,6 +410,135 @@ describe('the build gate', () => {
     expect(w.waited()).toBe(0);
   });
 
+  describe("under a person's --land, where a check stands on its best completed run", () => {
+    const BEST = { ...EXPECT, bestRun: true };
+
+    it('lands on a check an earlier run passed, though a newer run of it on the same head failed', async () => {
+      // The live case: the second run on an unchanged head lost its runner.
+      const w = world('required', () => [node('build', 'SUCCESS'), node('build', 'FAILURE')]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBe(0);
+    });
+
+    it('does not wait on a newer run still going under a name a run already passed', async () => {
+      const w = world('required', () => [node('build', 'SUCCESS'), node('build', '')]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBe(0);
+    });
+
+    it('still refuses at once on a check no run passed', async () => {
+      const w = world('required', () => [
+        GREEN,
+        node('lint', 'FAILURE'),
+        node('lint', 'CANCELLED'),
+      ]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toContain(
+        'checks failed: lint (FAILURE)',
+      );
+      expect(w.waited()).toBe(0);
+    });
+
+    it('still waits on a check whose only run is unfinished', async () => {
+      const w = world('required', (clock) => [node('build', clock < 60_000 ? '' : 'SUCCESS')]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBeGreaterThanOrEqual(60_000);
+    });
+
+    it('still waits on a suite GitHub has open on the head, whatever its checks already passed', async () => {
+      const w = world('required', () => [node('build', 'SUCCESS'), node('build', '')], {
+        openSuites: (clock) => (clock < 60_000 ? [suite('github-actions', 1)] : []),
+      });
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBeGreaterThanOrEqual(60_000);
+    });
+
+    it('waits that suite out, then lands on the earlier pass when the newer run ends in failure', async () => {
+      const w = world(
+        'required',
+        (clock) => [node('build', 'SUCCESS'), node('build', clock < 60_000 ? '' : 'FAILURE')],
+        { openSuites: (clock) => (clock < 60_000 ? [suite('github-actions', 1)] : []) },
+      );
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBeGreaterThanOrEqual(60_000);
+    });
+
+    it('refuses on a check that first registers in that suite and fails, with no run of it passed', async () => {
+      const w = world(
+        'required',
+        (clock) => [
+          node('build', 'SUCCESS'),
+          node('build', ''),
+          ...(clock < 60_000 ? [] : [node('lint', 'FAILURE')]),
+        ],
+        { openSuites: () => [suite('github-actions', 2)] },
+      );
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toContain(
+        'checks failed: lint (FAILURE)',
+      );
+    });
+
+    it('does not call a rerun stuck that sits queued under a name a run already passed', async () => {
+      // The suite stays open past the stuck threshold, so the wait outlasts it either way.
+      const rerunQueued = () =>
+        world('required', () => [node('build', 'SUCCESS'), run('build', 'QUEUED', 2)], {
+          timeoutMinutes: 120,
+          stuckMinutes: 5,
+          openSuites: (clock) => (clock < 10 * 60_000 ? [suite('github-actions', 1)] : []),
+        });
+      const w = rerunQueued();
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBeGreaterThanOrEqual(10 * 60_000);
+      // Any other landing judges every run: the same rerun is stuck at the threshold.
+      const other = rerunQueued();
+      expect(await awaitGreenChecks(other.ctx, 1, () => {}, EXPECT, other.io)).toStartWith(
+        'check(s) stuck in queued, never started while this landing watched: build (5 minutes); ',
+      );
+      expect(other.waited()).toBe(5 * 60_000);
+    });
+  });
+
+  describe('the first look of a standing approval, which has no time to wait and reads no suite', () => {
+    const FIRST = { ...EXPECT, bestRun: true, skipSuites: true };
+    /** The world with a zero checks timeout, counting the reads of the head's check suites. */
+    const look = (checks: Check[], open: Suite[] = [suite('github-actions', 1)]) => {
+      const w = world('required', () => checks, { timeoutMinutes: 0, openSuites: () => open });
+      const read = w.io.read;
+      let suiteReads = 0;
+      w.io.read = (argv) => {
+        if (argv[1] === 'api') suiteReads += 1;
+        return read(argv);
+      };
+      return { ...w, suiteReads: () => suiteReads };
+    };
+
+    it('answers green on a check a run passed while a newer run of it is in a suite still open', async () => {
+      const w = look([node('build', 'SUCCESS'), node('build', '')]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, FIRST, w.io)).toBeNull();
+      expect(w.waited()).toBe(0);
+      expect(w.suiteReads()).toBe(0);
+    });
+
+    it('is what makes the difference: the same look that reads the suites refuses on the open one', async () => {
+      const w = look([node('build', 'SUCCESS'), node('build', '')]);
+      expect(
+        await awaitGreenChecks(w.ctx, 1, () => {}, { ...FIRST, skipSuites: false }, w.io),
+      ).toContain('check suite(s) on the landing head have not finished: github-actions');
+    });
+
+    it('still refuses at once on a check no run passed, failed or unfinished, and on an expected check not there', async () => {
+      for (const [checks, why] of [
+        [[GREEN, node('lint', 'FAILURE')], 'checks failed: lint (FAILURE)'],
+        [[GREEN, node('lint', '')], 'checks still unfinished: lint, after 0 minutes'],
+        [[node('build', 'SKIPPED')], 'no check has reached a verdict under: build'],
+        [[node('lint', 'SUCCESS')], 'expected check(s) have not registered on the landing head'],
+      ] satisfies Array<[Check[], string]>) {
+        const w = look(checks);
+        expect(await awaitGreenChecks(w.ctx, 1, () => {}, FIRST, w.io)).toContain(why);
+        expect(w.waited()).toBe(0);
+      }
+    });
+  });
+
   it('names a check that stays queued, with how long, instead of waiting out the checks timeout', async () => {
     const w = world('required', () => [GREEN, run('deploy-preview', 'QUEUED')], {
       timeoutMinutes: 120,
