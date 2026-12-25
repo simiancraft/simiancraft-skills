@@ -1,0 +1,41 @@
+The RESULT lines of probe-detached.ts at main (d9b6ce56e850eb0e095c30da37aa9305b7615c8f) against the head (7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9), line by line, from
+00283-2026-12-25-probe-detached-before-at-d9b6ce5.txt and 00283-2026-12-25-probe-detached-after-at-7cb7f4e.txt.
+
+56 RESULT lines at each commit; 18 differ:
+
+  at main: RESULT cap-daemon agent's cgroup: <the service the probe ran in>
+  at head: RESULT cap-daemon agent's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT cap-daemon child's cgroup: <the service the probe ran in>
+  at head: RESULT cap-daemon child's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT cap-daemon child still running after runAgent returned: true
+  at head: RESULT cap-daemon child still running after runAgent returned: false
+  at main: RESULT exit-daemon agent's cgroup: <the service the probe ran in>
+  at head: RESULT exit-daemon agent's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT exit-daemon child's cgroup: <the service the probe ran in>
+  at head: RESULT exit-daemon child's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT exit-daemon child still running after runAgent returned: true
+  at head: RESULT exit-daemon child still running after runAgent returned: false
+  at main: RESULT exit-same-group agent's cgroup: <the service the probe ran in>
+  at head: RESULT exit-same-group agent's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT exit-same-group child's cgroup: <the service the probe ran in>
+  at head: RESULT exit-same-group child's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT exit-same-group child still running after runAgent returned: true
+  at head: RESULT exit-same-group child still running after runAgent returned: false
+  at main: RESULT cap-job-group agent's cgroup: <the service the probe ran in>
+  at head: RESULT cap-job-group agent's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT cap-job-group child's cgroup: <the service the probe ran in>
+  at head: RESULT cap-job-group child's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT cap-job-group child still running after runAgent returned: true
+  at head: RESULT cap-job-group child still running after runAgent returned: false
+  at main: RESULT exit-daemon-ignores-term agent's cgroup: <the service the probe ran in>
+  at head: RESULT exit-daemon-ignores-term agent's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT exit-daemon-ignores-term child's cgroup: <the service the probe ran in>
+  at head: RESULT exit-daemon-ignores-term child's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT exit-daemon-ignores-term child still running after runAgent returned: true
+  at head: RESULT exit-daemon-ignores-term child still running after runAgent returned: false
+  at main: RESULT exit-daemon-holds-output agent's cgroup: <the service the probe ran in>
+  at head: RESULT exit-daemon-holds-output agent's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT exit-daemon-holds-output child's cgroup: <the service the probe ran in>
+  at head: RESULT exit-daemon-holds-output child's cgroup: loop-9279-worker-<8 hex>.scope
+  at main: RESULT overhead units named loop-9279-* left loaded: 0
+  at head: RESULT overhead units named loop-9279-* left loaded: 1

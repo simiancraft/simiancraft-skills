@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "determinism",
+    "timing"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "bash command-exit-time.sh <checkout> 40 [one-processor]; bash test-on-one-processor.sh <checkout> <spinning shells> <runs> [name]",
+  "content_hash": "sha256:5c92969fd0d61d5894b1202e15acbdcac7a6a73fe3a2da781d615e32b198ed43"
+}

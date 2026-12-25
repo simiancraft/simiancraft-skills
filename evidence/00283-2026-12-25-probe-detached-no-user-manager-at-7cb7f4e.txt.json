@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process",
+    "fallback"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "XDG_RUNTIME_DIR=/nonexistent DBUS_SESSION_BUS_ADDRESS= bun probe-detached.ts at the head",
+  "content_hash": "sha256:5e978de3d5ebcbe7c8a6d9596b24d58c2c5dc605bfe79ece93a2d09501876212"
+}

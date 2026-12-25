@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "control"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "git diff in a checkout at the head after the one-line change that keeps scopeState from reading the cgroup",
+  "content_hash": "sha256:1c38b71a9ecfc7171755959e0ce43e87d9527ab9a9f3efd2cdc286fbfc8d5497"
+}

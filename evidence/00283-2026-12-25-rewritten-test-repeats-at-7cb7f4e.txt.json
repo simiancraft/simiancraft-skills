@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "determinism"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "bash probe-racy-test.sh <checkout> <runs> at both commits; the test by name with and without the patch",
+  "content_hash": "sha256:090e99200078b86abecfbc556ddd2e797cc6e725a7f67bbeb6a923c40bd512e9"
+}

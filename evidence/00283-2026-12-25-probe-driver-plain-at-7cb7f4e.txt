@@ -1,0 +1,28 @@
+A driver that is not the main process of a service of its own, killed with SIGKILL: at main (d9b6ce56e850eb0e095c30da37aa9305b7615c8f) and then at the head (7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probes: 00283-2026-12-20-probe-driver-plain.sh with 00283-2026-12-20-probe-stop.ts, unchanged.
+
+$ bash probe-driver-plain.sh <checkout> <probes>
+probe-driver-plain at d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+RESULT before: agent shares the driver's cgroup: true
+RESULT before: detached child shares the driver's cgroup: true
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: true
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+detail the probe killed process group 2910298 itself
+detail the probe killed process group 2910300 itself
+exit code: 0
+
+$ bash probe-driver-plain.sh <checkout> <probes>
+probe-driver-plain at 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9
+RESULT before: agent shares the driver's cgroup: false
+RESULT before: detached child shares the driver's cgroup: false
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: true
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+detail the probe killed process group 2911392 itself
+detail the probe killed process group 2911400 itself
+exit code: 0
+

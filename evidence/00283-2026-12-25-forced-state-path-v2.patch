@@ -1,0 +1,13 @@
+diff --git a/skills/fix-github-issue/lib/agent.ts b/skills/fix-github-issue/lib/agent.ts
+index 57507d6..1ed7005 100644
+--- a/skills/fix-github-issue/lib/agent.ts
++++ b/skills/fix-github-issue/lib/agent.ts
+@@ -341,7 +341,7 @@ function scopeState(unit: string): ScopeState {
+   if (state !== '') {
+     const cgroup = property('ControlGroup');
+     // Unreadable here means the cgroup went between the two reads, or this hierarchy keeps no count.
+-    const counted = cgroup ? cgroupState(cgroup) : 'unknown';
++    const counted: ScopeState = cgroup ? 'unknown' : 'unknown';
+     if (counted !== 'unknown') return counted;
+     return state === 'inactive' || state === 'failed' ? 'empty' : 'populated';
+   }

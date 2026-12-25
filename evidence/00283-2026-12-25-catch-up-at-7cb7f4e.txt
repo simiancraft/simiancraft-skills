@@ -1,0 +1,127 @@
+What the merge of main into the branch brought to the head (7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9), read from the commits with git alone.
+Script: 00283-2026-12-20-catch-up-check.ts, unchanged.
+$ bun catch-up-check.ts 1cd44d1072bdc54e145ec3aabacfc3edcd55574e 5b38022eceb19b8a7db830b63f7140689e051000 d9b6ce56e850eb0e095c30da37aa9305b7615c8f 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9
+
+old base 1cd44d1072bdc54e145ec3aabacfc3edcd55574e
+old head 5b38022eceb19b8a7db830b63f7140689e051000
+new base d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+new head 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9
+new head's parents: 5b38022eceb19b8a7db830b63f7140689e051000 d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+old head is an ancestor of new head: yes
+new base is an ancestor of new head: yes
+
+$ git diff --numstat <old head> <new head>   (what the merge brought to the head)
+1	17	skills/appraise-github-issues/prompts/appraise.md
+13	1	skills/burn-down-github-issues/lib/machine.ts
+437	0	skills/burn-down-github-issues/lib/pressure.test.ts
+9	0	skills/burn-down-github-issues/lib/world-sweep.test.ts
+1	1	skills/burn-down-github-issues/references/state-machine.md
+3	0	skills/carve-github-issue/lib/carve.ts
+45	1	skills/carve-github-issue/lib/knife.test.ts
+2	0	skills/carve-github-issue/lib/knife.ts
+7	0	skills/carve-github-issue/lib/validate.test.ts
+9	0	skills/carve-github-issue/prompts/carve.md
+9	2	skills/carve-github-issue/prompts/confirm-carve.md
+9	0	skills/carve-github-issue/prompts/revisit.md
+4	3	skills/fix-github-issue/SKILL.md
+5	3	skills/fix-github-issue/fix.ts
+56	0	skills/fix-github-issue/lib/agent.sizing.test.ts
+8	1	skills/fix-github-issue/lib/agent.ts
+76	1	skills/fix-github-issue/lib/land.test.ts
+53	1	skills/fix-github-issue/lib/land.ts
+129	0	skills/fix-github-issue/lib/pipeline.checks.test.ts
+166	10	skills/fix-github-issue/lib/pipeline.ts
+26	3	skills/fix-github-issue/references/pipeline.md
+17	0	skills/fix-github-issue/references/sizing.md
+
+$ git diff --numstat <old base> <new base>   (how the base moved)
+1	17	skills/appraise-github-issues/prompts/appraise.md
+13	1	skills/burn-down-github-issues/lib/machine.ts
+437	0	skills/burn-down-github-issues/lib/pressure.test.ts
+9	0	skills/burn-down-github-issues/lib/world-sweep.test.ts
+1	1	skills/burn-down-github-issues/references/state-machine.md
+3	0	skills/carve-github-issue/lib/carve.ts
+45	1	skills/carve-github-issue/lib/knife.test.ts
+2	0	skills/carve-github-issue/lib/knife.ts
+7	0	skills/carve-github-issue/lib/validate.test.ts
+9	0	skills/carve-github-issue/prompts/carve.md
+9	2	skills/carve-github-issue/prompts/confirm-carve.md
+9	0	skills/carve-github-issue/prompts/revisit.md
+4	3	skills/fix-github-issue/SKILL.md
+5	3	skills/fix-github-issue/fix.ts
+56	0	skills/fix-github-issue/lib/agent.sizing.test.ts
+8	1	skills/fix-github-issue/lib/agent.ts
+76	1	skills/fix-github-issue/lib/land.test.ts
+53	1	skills/fix-github-issue/lib/land.ts
+129	0	skills/fix-github-issue/lib/pipeline.checks.test.ts
+166	10	skills/fix-github-issue/lib/pipeline.ts
+26	3	skills/fix-github-issue/references/pipeline.md
+17	0	skills/fix-github-issue/references/sizing.md
+
+incoming paths among lockfile, manifest, lint, type, test, and workflow configuration: 0
+
+$ the change: git diff --numstat <base> <head>, old pair then new pair
+472	17	skills/fix-github-issue/lib/agent.timeout.test.ts
+295	31	skills/fix-github-issue/lib/agent.ts
+35	0	skills/fix-github-issue/lib/failing-systemctl.fixture.ts
+3	1	skills/fix-github-issue/lib/stop.ts
+232	2	skills/fix-github-issue/lib/stopping.test.ts
+33	0	skills/fix-github-issue/references/pipeline.md
+--
+472	17	skills/fix-github-issue/lib/agent.timeout.test.ts
+295	31	skills/fix-github-issue/lib/agent.ts
+35	0	skills/fix-github-issue/lib/failing-systemctl.fixture.ts
+3	1	skills/fix-github-issue/lib/stop.ts
+232	2	skills/fix-github-issue/lib/stopping.test.ts
+33	0	skills/fix-github-issue/references/pipeline.md
+
+$ git diff <base> <head> | git patch-id --stable, old pair then new pair
+f8c160ce31ffdacfc4c939461818ad6561b9104e
+f8c160ce31ffdacfc4c939461818ad6561b9104e
+equal: yes
+
+$ the same, one file of the change at a time
+yes same patch  skills/fix-github-issue/lib/agent.timeout.test.ts
+yes same patch  skills/fix-github-issue/lib/agent.ts
+yes same patch  skills/fix-github-issue/lib/failing-systemctl.fixture.ts
+yes same patch  skills/fix-github-issue/lib/stop.ts
+yes same patch  skills/fix-github-issue/lib/stopping.test.ts
+yes same patch  skills/fix-github-issue/references/pipeline.md
+
+$ import closure at the new head, from each starting point, against the incoming files
+the two test files of the change: 32 files; incoming files among them: 3 (skills/fix-github-issue/lib/agent.ts, skills/fix-github-issue/lib/land.ts, skills/fix-github-issue/lib/pipeline.ts)
+agent.ts alone: 27 files; incoming files among them: 3 (skills/fix-github-issue/lib/agent.ts, skills/fix-github-issue/lib/land.ts, skills/fix-github-issue/lib/pipeline.ts)
+what the probes import (agent.ts, engines.ts, context.ts, and the fake tracker): 28 files; incoming files among them: 3 (skills/fix-github-issue/lib/agent.ts, skills/fix-github-issue/lib/land.ts, skills/fix-github-issue/lib/pipeline.ts)
+
+$ the shortest chain of imports from each starting file to each incoming file it reaches
+fix-github-issue/lib/agent.timeout.test.ts -> fix-github-issue/lib/agent.ts
+fix-github-issue/lib/agent.timeout.test.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+fix-github-issue/lib/agent.timeout.test.ts -> fix-github-issue/lib/pipeline.ts
+fix-github-issue/lib/stopping.test.ts -> fix-github-issue/lib/agent.ts
+fix-github-issue/lib/stopping.test.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+fix-github-issue/lib/stopping.test.ts -> fix-github-issue/lib/pipeline.ts
+fix-github-issue/lib/agent.ts
+fix-github-issue/lib/agent.ts -> carve-github-issue/lib/claims.ts -> carve-github-issue/lib/tree.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+fix-github-issue/lib/agent.ts -> carve-github-issue/lib/claims.ts -> carve-github-issue/lib/tree.ts -> fix-github-issue/lib/pipeline.ts
+fix-github-issue/lib/context.ts -> fix-github-issue/lib/panel.ts -> fix-github-issue/lib/agent.ts
+fix-github-issue/lib/context.ts -> fix-github-issue/lib/panel.ts -> carve-github-issue/lib/claims.ts -> carve-github-issue/lib/tree.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+fix-github-issue/lib/context.ts -> fix-github-issue/lib/panel.ts -> carve-github-issue/lib/claims.ts -> carve-github-issue/lib/tree.ts -> fix-github-issue/lib/pipeline.ts
+carve-github-issue/lib/fake-tracker.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/agent.ts
+carve-github-issue/lib/fake-tracker.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+carve-github-issue/lib/fake-tracker.ts -> fix-github-issue/lib/pipeline.ts
+starting files with no chain to any incoming file: fix-github-issue/lib/engines.ts
+
+$ same blob at the old head and the new head? (every file in the closures above, and the configuration)
+same: 35; different: 3
+DIFFERENT  skills/fix-github-issue/lib/agent.ts
+DIFFERENT  skills/fix-github-issue/lib/land.ts
+DIFFERENT  skills/fix-github-issue/lib/pipeline.ts
+
+$ the change's own files: blob at the old head, blob at the new head
+same       skills/fix-github-issue/lib/agent.timeout.test.ts
+DIFFERENT  skills/fix-github-issue/lib/agent.ts
+same       skills/fix-github-issue/lib/failing-systemctl.fixture.ts
+same       skills/fix-github-issue/lib/stop.ts
+same       skills/fix-github-issue/lib/stopping.test.ts
+DIFFERENT  skills/fix-github-issue/references/pipeline.md
+exit code: 0

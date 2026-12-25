@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "merge"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "bun catch-up-check.ts <old base> <old head> <new base> <new head>",
+  "content_hash": "sha256:558cb0f43b76fc451031832793bf67dc828996745f35fc787d00b9cb470b433c"
+}

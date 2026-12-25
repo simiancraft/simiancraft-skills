@@ -1,0 +1,90 @@
+A stop of the driver's service while the command has a detached child that ignores SIGTERM, with the run's own stop handler (installStopHandler, 10 s grace) installed.
+At main (d9b6ce56e850eb0e095c30da37aa9305b7615c8f), then at the head (7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9), then at the head with one line of agent.ts changed so that the cgroup is never read (00283-2026-12-25-forced-state-path-v2.patch, shown by `git diff --stat`).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probes: 00283-2026-12-20-probe-service-stop-held.sh with 00283-2026-12-20-probe-stop-v3.ts, unchanged.
+
+$ bash probe-service-stop-held.sh <checkout> <probes> stop 10
+probe-service-stop-held (stop) at d9b6ce56e850eb0e095c30da37aa9305b7615c8f, 10 trials
+detail trial 1: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 2: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 3: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 4: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 5: the command ran in probe279-held-<8 hex>.service; locks released 301 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 6: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 7: the command ran in probe279-held-<8 hex>.service; locks released 301 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 8: the command ran in probe279-held-<8 hex>.service; locks released 301 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 9: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 10: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: deactivating, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+RESULT the command ran in: probe279-held-<8 hex>.service
+RESULT child running when the handler had released the locks, true: 10 of 10
+RESULT the handler released the locks under 2 s after the signal: 10 of 10
+RESULT survivors the handler logged, none: 10 of 10
+RESULT runAgent threw RunStopping: 10 of 10
+exit code: 0
+
+$ bash probe-service-stop-held.sh <checkout> <probes> term 3
+probe-service-stop-held (term) at d9b6ce56e850eb0e095c30da37aa9305b7615c8f, 3 trials
+detail trial 1: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: active, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 2: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: active, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+detail trial 3: the command ran in probe279-held-<8 hex>.service; locks released 302 ms after the signal; child running then: true; command running then: false; the command's unit then: active, its cgroup: populated 1; survivors logged: none; runAgent threw RunStopping
+RESULT the command ran in: probe279-held-<8 hex>.service
+RESULT child running when the handler had released the locks, true: 3 of 3
+RESULT the handler released the locks under 2 s after the signal: 3 of 3
+RESULT survivors the handler logged, none: 3 of 3
+RESULT runAgent threw RunStopping: 3 of 3
+exit code: 0
+
+$ bash probe-service-stop-held.sh <checkout> <probes> stop 10
+probe-service-stop-held (stop) at 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9, 10 trials
+detail trial 1: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10295 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 2: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10293 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 3: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10225 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 4: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10306 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 5: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10224 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 6: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10300 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 7: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10234 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 8: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10222 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 9: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10271 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 10: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10348 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+RESULT the command ran in: loop-9279-worker-<8 hex>.scope
+RESULT child running when the handler had released the locks, false: 10 of 10
+RESULT the handler released the locks 9 s or more after the signal: 10 of 10
+RESULT survivors the handler logged, none: 10 of 10
+RESULT runAgent threw RunStopping: 10 of 10
+exit code: 0
+
+$ bash probe-service-stop-held.sh <checkout> <probes> term 3
+probe-service-stop-held (term) at 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9, 3 trials
+detail trial 1: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10263 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 2: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10283 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 3: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10230 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+RESULT the command ran in: loop-9279-worker-<8 hex>.scope
+RESULT child running when the handler had released the locks, false: 3 of 3
+RESULT the handler released the locks 9 s or more after the signal: 3 of 3
+RESULT survivors the handler logged, none: 3 of 3
+RESULT runAgent threw RunStopping: 3 of 3
+exit code: 0
+
+The head with the cgroup read taken out:
+
+$ git diff --stat
+ skills/fix-github-issue/lib/agent.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit code: 0
+
+$ bash probe-service-stop-held.sh <checkout> <probes> stop 5
+probe-service-stop-held (stop) at 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9, 5 trials
+detail trial 1: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10298 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 2: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10294 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 3: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10255 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 4: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10301 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 5: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10306 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+RESULT the command ran in: loop-9279-worker-<8 hex>.scope
+RESULT child running when the handler had released the locks, false: 5 of 5
+RESULT the handler released the locks 9 s or more after the signal: 5 of 5
+RESULT survivors the handler logged, none: 5 of 5
+RESULT runAgent threw RunStopping: 5 of 5
+exit code: 0
+

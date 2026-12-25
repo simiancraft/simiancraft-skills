@@ -1,0 +1,37 @@
+Whether the emptied scope's unit is still loaded when runAgent returns, and what a start costs, at the head (7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probe: 00283-2026-12-20-probe-unit-after-return.ts, unchanged. No other probe that starts a unit named loop-9279-* ran at the same time.
+
+$ bun probe-unit-after-return.ts
+probe-unit-after-return at 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9, 20 runs
+detail scopeAvailable(): true
+detail run 1: exit code 0; runAgent took 20 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 15 ms after the return
+detail run 2: exit code 0; runAgent took 17 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 14 ms after the return
+detail run 3: exit code 0; runAgent took 16 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 13 ms after the return
+detail run 4: exit code 0; runAgent took 16 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 17 ms after the return
+detail run 5: exit code 0; runAgent took 16 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 16 ms after the return
+detail run 6: exit code 0; runAgent took 18 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 14 ms after the return
+detail run 7: exit code 0; runAgent took 15 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 12 ms after the return
+detail run 8: exit code 0; runAgent took 13 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 16 ms after the return
+detail run 9: exit code 0; runAgent took 16 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 13 ms after the return
+detail run 10: exit code 0; runAgent took 13 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 13 ms after the return
+detail run 11: exit code 0; runAgent took 14 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 13 ms after the return
+detail run 12: exit code 0; runAgent took 16 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 19 ms after the return
+detail run 13: exit code 0; runAgent took 16 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 17 ms after the return
+detail run 14: exit code 0; runAgent took 20 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 13 ms after the return
+detail run 15: exit code 0; runAgent took 16 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 16 ms after the return
+detail run 16: exit code 0; runAgent took 18 ms; units still loaded at the return: 1; its state: inactive; its cgroup: no cgroup; no unit listed 14 ms after the return
+detail run 17: exit code 0; runAgent took 15 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 12 ms after the return
+detail run 18: exit code 0; runAgent took 15 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 13 ms after the return
+detail run 19: exit code 0; runAgent took 15 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 12 ms after the return
+detail run 20: exit code 0; runAgent took 14 ms; units still loaded at the return: 1; its state: active; its cgroup: no cgroup; no unit listed 13 ms after the return
+RESULT runs in which a unit was still loaded when runAgent returned: some
+detail runs in which a unit was still loaded when runAgent returned: 20 of 20
+RESULT runs in which that unit's cgroup held a process: 0 of 20
+RESULT every such unit was unloaded within 2 s of the return: true
+detail longest time until no unit was listed, in ms: 19
+detail runAgent took, in ms: least 13, greatest 20
+exit code: 0
+

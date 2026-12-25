@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process",
+    "cost"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "bun probe-unit-after-return.ts from the root of a checkout at the head",
+  "content_hash": "sha256:3628150a6b2b503aa092f4e61d221da8c626d373e29dbca9a25bf9c6f1adf299"
+}

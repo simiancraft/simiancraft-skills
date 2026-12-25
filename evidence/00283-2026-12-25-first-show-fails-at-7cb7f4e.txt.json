@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "failed-read"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "bash probe-first-show-fails.sh <checkout> first|all <trials> at both commits",
+  "content_hash": "sha256:51d7705fbe20d5112f9324e90bcc903c50c281f7d38544df6a9861f4bd5ac105"
+}

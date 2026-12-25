@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "failed-read"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "bash probe-service-stop-held-v2.sh <checkout> <probes> stop-show-fails 3 at both commits; stop-nothing-reads 3 at the head",
+  "content_hash": "sha256:a145921f38d2d0e827fc5c56a003638bdc11d6feabd341c406b1972345826506"
+}

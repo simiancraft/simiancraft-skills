@@ -1,0 +1,78 @@
+The normal-exit test that was there before a failed read was handled, run by name with a `systemctl` first on PATH that fails the first `show` (first) or every `show` (all).
+At the commit last reviewed (306a5800bd460967a743ce6bf66d1540e53184ce) and at the head (7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+Probe: 00283-2026-12-25-probe-first-show-fails.sh, unchanged.
+
+$ bash probe-first-show-fails.sh <checkout> first 3
+probe-first-show-fails (first) at 306a5800bd460967a743ce6bf66d1540e53184ce, 3 trials
+detail trial 1: bun test exit code 1; the stand-in was asked for 1 show(s);  0 pass 1 fail 
+detail trial 1:   (fail) what an agent started and left running > stops a child that called setsid when the agent exits on its own [2110.85ms]
+detail trial 1, the failure as bun printed it:
+    error: expect(received).toBe(expected)
+    
+    Expected: true
+    Received: false
+    
+          at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:298:31)
+    (fail) what an agent started and left running > stops a child that called setsid when the agent exits on its own [2110.85ms]
+detail trial 2: bun test exit code 1; the stand-in was asked for 1 show(s);  0 pass 1 fail 
+detail trial 2:   (fail) what an agent started and left running > stops a child that called setsid when the agent exits on its own [2086.74ms]
+detail trial 3: bun test exit code 1; the stand-in was asked for 1 show(s);  0 pass 1 fail 
+detail trial 3:   (fail) what an agent started and left running > stops a child that called setsid when the agent exits on its own [2117.47ms]
+RESULT the test passed: 0 of 3
+RESULT fewest shows the stand-in was asked for in a trial: 1
+exit code: 0
+
+$ bash probe-first-show-fails.sh <checkout> first 5
+probe-first-show-fails (first) at 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9, 5 trials
+detail trial 1: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 1:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [189.76ms]
+detail trial 2: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 2:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [159.34ms]
+detail trial 3: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 3:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [179.80ms]
+detail trial 4: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 4:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [167.87ms]
+detail trial 5: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 5:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [165.13ms]
+RESULT the test passed: 5 of 5
+RESULT fewest shows the stand-in was asked for in a trial: 2
+exit code: 0
+
+$ bash probe-first-show-fails.sh <checkout> all 3
+probe-first-show-fails (all) at 306a5800bd460967a743ce6bf66d1540e53184ce, 3 trials
+detail trial 1: bun test exit code 1; the stand-in was asked for 1 show(s);  0 pass 1 fail 
+detail trial 1:   (fail) what an agent started and left running > stops a child that called setsid when the agent exits on its own [2105.88ms]
+detail trial 1, the failure as bun printed it:
+    error: expect(received).toBe(expected)
+    
+    Expected: true
+    Received: false
+    
+          at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:298:31)
+    (fail) what an agent started and left running > stops a child that called setsid when the agent exits on its own [2105.88ms]
+detail trial 2: bun test exit code 1; the stand-in was asked for 1 show(s);  0 pass 1 fail 
+detail trial 2:   (fail) what an agent started and left running > stops a child that called setsid when the agent exits on its own [2085.53ms]
+detail trial 3: bun test exit code 1; the stand-in was asked for 1 show(s);  0 pass 1 fail 
+detail trial 3:   (fail) what an agent started and left running > stops a child that called setsid when the agent exits on its own [2103.67ms]
+RESULT the test passed: 0 of 3
+RESULT fewest shows the stand-in was asked for in a trial: 1
+exit code: 0
+
+$ bash probe-first-show-fails.sh <checkout> all 5
+probe-first-show-fails (all) at 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9, 5 trials
+detail trial 1: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 1:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [135.35ms]
+detail trial 2: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 2:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [134.67ms]
+detail trial 3: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 3:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [157.38ms]
+detail trial 4: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 4:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [162.72ms]
+detail trial 5: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 5:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [160.45ms]
+RESULT the test passed: 5 of 5
+RESULT fewest shows the stand-in was asked for in a trial: 2
+exit code: 0
+

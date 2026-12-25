@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "bash probe-service-stop-run.sh <checkout> <probes> 10 at the head",
+  "content_hash": "sha256:2306ae8266d8cb1952ed62c460c48e637e4d8295ade2a20369ff45925c8dc658"
+}
