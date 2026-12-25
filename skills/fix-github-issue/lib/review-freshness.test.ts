@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type CaughtUp, provedBeneath, reviewFreshness } from './pipeline';
+import { type CaughtUp, provedBeneath, reviewFreshness, reviewGateEnvironment } from './pipeline';
 
 const prompt = readFileSync(join(import.meta.dir, '..', 'prompts', 'review.md'), 'utf8');
 
@@ -30,6 +30,37 @@ describe('what freshness means to the reviewer', () => {
   it('reaches the prompt through one placeholder, which replaced the fixed rule', () => {
     expect(prompt.split('{{FRESHNESS}}').length).toBe(2);
     expect(prompt).not.toMatch(/captured at the pull\s+request's current head/);
+  });
+});
+
+describe("which environment the reviewer's own run of the check command is in", () => {
+  it("is the checkout's own when no CI environment is configured, and the review says it was a local run", () => {
+    const text = reviewGateEnvironment({});
+    expect(text).toContain("That run is in this checkout's own environment");
+    expect(text).toContain('In your review, say it was a local run');
+    expect(text).not.toContain('printenv');
+  });
+
+  it("is the CI job's when one is configured: the variables by name, checked before the run, and named in the review", () => {
+    const text = reviewGateEnvironment({
+      ciEnvironment: { STAGE_LINK: '{"stage":"test"}', APP_REGION: 'the CI value' },
+    });
+    expect(text).toContain(
+      "The driver has set the CI job's environment for this turn, so that run sees what CI's will; the variables are `APP_REGION`, `STAGE_LINK`.",
+    );
+    expect(text).toContain('`printenv APP_REGION STAGE_LINK` exits 0');
+    expect(text).toContain('`confidence` says so and names it');
+    expect(text).toContain(
+      'say the check command ran with those CI variables set, by name and never by value',
+    );
+    expect(text).not.toContain('{"stage":"test"}');
+    expect(text).not.toContain('the CI value');
+    expect(text).not.toContain('local run');
+  });
+
+  it('reaches the prompt through one placeholder, beside the instruction to run the check command', () => {
+    expect(prompt.split('{{GATE_ENVIRONMENT}}').length).toBe(2);
+    expect(prompt).toMatch(/Run `\{\{CHECK_COMMAND\}\}`[^\n]*\n[^\n]*\{\{GATE_ENVIRONMENT\}\}/);
   });
 });
 

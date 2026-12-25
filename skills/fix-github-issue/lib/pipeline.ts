@@ -33,7 +33,7 @@ import {
   SETSID,
 } from './agent.ts';
 import type { Blocker } from './blockers.ts';
-import { DEFAULT_STUCK_CHECK_MINUTES } from './config.ts';
+import { ciEnvironmentNames, DEFAULT_STUCK_CHECK_MINUTES, type ProjectConfig } from './config.ts';
 import { type Context, pipelineSeat } from './context.ts';
 import { CONFIRMATION_FILE } from './control-files.ts';
 import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines.ts';
@@ -825,6 +825,18 @@ export function reviewFreshness(beneath?: ProvedBeneath): string {
   ].join('\n');
 }
 
+/**
+ * Which environment the reviewer's own run of the check command is in, and how its review says so:
+ * a reader has to be able to tell a pass in the lane's environment from one in the CI job's.
+ */
+export function reviewGateEnvironment(project: Pick<ProjectConfig, 'ciEnvironment'>): string {
+  const names = ciEnvironmentNames(project);
+  if (names.length === 0)
+    return "That run is in this checkout's own environment, with nothing of the CI job's set for it. In your review, say it was a local run; the pull request's own checks are the run in CI's environment.";
+  const listed = names.map((name) => `\`${name}\``).join(', ');
+  return `The driver has set the CI job's environment for this turn, so that run sees what CI's will; the variables are ${listed}. Check first that each reached your shell (\`printenv ${names.join(' ')}\` exits 0), and leave them as they are; if one did not, the run is not in CI's environment, and \`confidence\` says so and names it. In your review, say the check command ran with those CI variables set, by name and never by value.`;
+}
+
 async function runReviewer(
   ctx: Context,
   issue: number,
@@ -839,6 +851,7 @@ async function runReviewer(
     ROUND: String(round),
     MAX_ROUNDS: String(ctx.knobs.maxReviewRounds),
     FRESHNESS: reviewFreshness(beneath),
+    GATE_ENVIRONMENT: reviewGateEnvironment(ctx.project),
   });
   const { exitCode } = await runAgent(
     ctx,
@@ -847,6 +860,8 @@ async function runReviewer(
     cwd,
     pipelineSeat(ctx, 'reviewer'),
     prompt,
+    undefined,
+    ctx.project.ciEnvironment,
   );
   holdLease(ctx, issue, 'settle the reviewer');
   // A verdict from a process that failed is not a verdict; treating it as one is how a crashed
