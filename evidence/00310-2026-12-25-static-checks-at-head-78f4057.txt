@@ -1,0 +1,49 @@
+Static checks of the change, base 793251effadec6c5450438521d31f848b1cecbda to head 78f40574685182b0874ddcda88d756f7ce5e4909.
+Each block is the command, then its output. Run from a checkout of the repository.
+
+$ git merge-base --is-ancestor 793251effadec6c5450438521d31f848b1cecbda 78f40574685182b0874ddcda88d756f7ce5e4909; echo $?
+0
+
+$ git diff --stat 793251e 78f4057
+ skills/fix-github-issue/lib/context.ts             |   4 +
+ skills/fix-github-issue/lib/scripted-gh.fixture.ts |  46 +++
+ .../fix-github-issue/lib/shell.rate-limit.test.ts  | 445 +++++++++++++++++++++
+ skills/fix-github-issue/lib/shell.ts               | 147 ++++++-
+ 4 files changed, 623 insertions(+), 19 deletions(-)
+
+$ git grep -n -E "ghWaiting|apiWaiting|mutateWaiting|RateLimited|RateLimitWaitExhausted|rateLimitedIn|RATE_LIMIT|scriptedGh" 78f4057 -- skills agents | grep -v -E "lib/(shell\.ts|shell\.rate-limit\.test\.ts|scripted-gh\.fixture\.ts):" | wc -l
+0
+
+$ git grep -n "ctx\.sleep" 78f4057 -- skills   # every reader of the new context field
+78f4057:skills/fix-github-issue/lib/scripted-gh.fixture.ts:10: * runs for real. Put `sleep` on the context (`ctx.sleep`) and a wait for GitHub's rate limit
+78f4057:skills/fix-github-issue/lib/shell.ts:265:      await stoppableSleep(wait, ctx.sleep);
+
+$ for c in 793251e 78f4057; do git grep -n -E "^export (async )?function (sh|shUntrimmed|api|mutate)\(" $c -- skills/fix-github-issue/lib/shell.ts; git show $c:skills/fix-github-issue/lib/shell.ts | grep -A6 "^export function mutate(" ; done
+793251e:skills/fix-github-issue/lib/shell.ts:115:export function sh(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+793251e:skills/fix-github-issue/lib/shell.ts:123:export function shUntrimmed(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+793251e:skills/fix-github-issue/lib/shell.ts:199:export function api(ctx: Context, path: string, args: string[] = []): string {
+793251e:skills/fix-github-issue/lib/shell.ts:271:export function mutate(
+export function mutate(
+  ctx: Context,
+  description: string,
+  cmd: string[],
+  options: { whileStopping?: boolean } = {},
+): void {
+  if (stopping && !options.whileStopping && !isFinishing())
+78f4057:skills/fix-github-issue/lib/shell.ts:139:export function sh(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+78f4057:skills/fix-github-issue/lib/shell.ts:147:export function shUntrimmed(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+78f4057:skills/fix-github-issue/lib/shell.ts:225:export function api(ctx: Context, path: string, args: string[] = []): string {
+78f4057:skills/fix-github-issue/lib/shell.ts:376:export function mutate(
+export function mutate(
+  ctx: Context,
+  description: string,
+  cmd: string[],
+  options: { whileStopping?: boolean } = {},
+): void {
+  mutation(ctx, description, cmd, options)?.();
+
+$ git diff --name-only 793251e 78f4057 -- "*.test.ts"   # test files the change touches
+skills/fix-github-issue/lib/shell.rate-limit.test.ts
+
+$ git grep -n -i "rate limit" 78f4057 -- skills/burn-down-github-issues/references/architecture.md
+78f4057:skills/burn-down-github-issues/references/architecture.md:218:| GitHub secondary rate limits | same retry list; a burst of label edits is enough to trigger one |

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "after",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "cd <checkout of the commit> && bun 00310-2026-12-25-sync-probe.ts, with git rev-parse HEAD printed first",
+  "content_hash": "sha256:5543678ca03e91eb1846aad13ab6f1b7321eeede4ce3bc8e4a945ad053ee9261"
+}

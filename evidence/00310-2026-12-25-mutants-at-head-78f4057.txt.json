@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "mutation",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "cd <clean checkout of the commit> && bun 00310-2026-12-25-mutants.ts, CLAUDECODE unset",
+  "content_hash": "sha256:984d51f72e10f11716f4805296ef246f69d02c5720e919ea93c8b371b261d0cc"
+}

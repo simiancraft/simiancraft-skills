@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "script",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "written by hand; run as: cd <clean checkout> && bun <this file>; edits one file at a time and restores it",
+  "content_hash": "sha256:52ce31a7a18256f483b29287824b4ccc92ecb94e9c496831c42cbf1334ea2de2"
+}

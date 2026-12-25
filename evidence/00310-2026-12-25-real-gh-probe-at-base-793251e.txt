@@ -1,0 +1,156 @@
+commit: 793251effadec6c5450438521d31f848b1cecbda
+gh: gh version 2.108.0 (2026-12-16)
+bun: 1.4.4
+
+== 1. what the real gh prints ==
+[secondary] gh api repos/o/r/issues/7/labels
+    exit 1
+    stderr: gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (HTTP 403)
+    rateLimitedIn(stderr): not exported at this commit
+[primary] gh api repos/o/r/issues/7/labels
+    exit 1
+    stderr: gh: API rate limit exceeded for user ID 1. (HTTP 403)
+    rateLimitedIn(stderr): not exported at this commit
+[primary-429] gh api repos/o/r/issues/7/labels
+    exit 1
+    stderr: gh: API rate limit exceeded for user ID 1. (HTTP 429)
+    rateLimitedIn(stderr): not exported at this commit
+[secondary] gh label create x -R o/r
+    exit 1
+    stderr: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (https://api.github.com/repos/o/r/labels)
+    rateLimitedIn(stderr): not exported at this commit
+[secondary] gh issue view 7 --json labels -R o/r
+    exit 1
+    stderr: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (https://api.github.com/graphql)
+    rateLimitedIn(stderr): not exported at this commit
+[graphql-primary] gh issue view 7 --json labels -R o/r
+    exit 1
+    stderr: GraphQL: API rate limit exceeded for user ID 1.
+    rateLimitedIn(stderr): not exported at this commit
+[comment-quick] gh issue comment 7 --body coded -R o/r
+    exit 1
+    stderr: GraphQL: was submitted too quickly (addComment)
+    rateLimitedIn(stderr): not exported at this commit
+[comment-secondary] gh issue comment 7 --body coded -R o/r
+    exit 1
+    stderr: non-200 OK status code: 403 Forbidden body: "{\"message\":\"You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000.\",\"documentation_url\":\"https://docs.github.com/rest/overview/rate-limits-for-the-rest-api#about-secondary-rate-limits\"}"
+    rateLimitedIn(stderr): not exported at this commit
+[notfound] gh issue view 7 --json labels -R o/r
+    exit 1
+    stderr: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    rateLimitedIn(stderr): not exported at this commit
+
+== 2. the synchronous shell over the real gh ==
+[secondary] api repos/{repo}/issues/7/labels
+    threw Error: gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please incl...
+    server answered 4 [secondary, secondary, secondary, secondary]; took 3.6 s
+[primary] api repos/{repo}/issues/7/labels
+    threw Error: gh: API rate limit exceeded for user ID 1. (HTTP 403)
+    server answered 4 [primary, primary, primary, primary]; took 3.6 s
+[primary-429] api repos/{repo}/issues/7/labels
+    threw Error: gh: API rate limit exceeded for user ID 1. (HTTP 429)
+    server answered 4 [primary-429, primary-429, primary-429, primary-429]; took 3.6 s
+[secondary] sh gh label create x
+    threw Error: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, pleas...
+    server answered 4 [secondary, secondary, secondary, secondary]; took 3.6 s
+[secondary] sh gh issue view 7 --json labels
+    threw Error: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, pleas...
+    server answered 4 [secondary, secondary, secondary, secondary]; took 3.6 s
+[graphql-primary] sh gh issue view 7 --json labels
+    threw Error: GraphQL: API rate limit exceeded for user ID 1.
+    server answered 4 [graphql-primary, graphql-primary, graphql-primary, graphql-primary]; took 3.6 s
+[comment-quick] mutate gh issue comment 7 --body coded
+    threw Error: GraphQL: was submitted too quickly (addComment)
+    server answered 4 [comment-quick, comment-quick, comment-quick, comment-quick] and 4 issue lookups; took 3.6 s
+[comment-secondary] mutate gh issue comment 7 --body coded
+    threw Error: non-200 OK status code: 403 Forbidden body: "{\"message\":\"You have exceeded a secondary rate limit. Please wait a few minutes before you try again. ...
+    server answered 4 [comment-secondary, comment-secondary, comment-secondary, comment-secondary] and 4 issue lookups; took 3.6 s
+[notfound] sh gh issue view 7 --json labels
+    threw Error: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    server answered 1 [notfound]; took under 1.5 s
+[notfound] mutate gh issue comment 7 --body GitHub answered: API rate limit exceeded; secondary rate limit
+    threw Error: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    server answered 1 [notfound]; took under 1.5 s
+[ok] api repos/{repo}/issues/7/labels
+    returned "[{\"name\":\"bug\"}]"
+    server answered 1 [ok]; took under 1.5 s
+
+== 3. skipped: this checkout exports no ghWaiting, apiWaiting, or mutateWaiting ==
+
+== the server's request log ==
+# mode: secondary
+secondary GET /repos/o/r/issues/7/labels -
+# mode: primary
+primary GET /repos/o/r/issues/7/labels -
+# mode: primary-429
+primary-429 GET /repos/o/r/issues/7/labels -
+# mode: secondary
+secondary POST /repos/o/r/labels -
+# mode: secondary
+secondary POST /graphql query
+# mode: graphql-primary
+graphql-primary POST /graphql query
+# mode: comment-quick
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-secondary
+lookup POST /graphql query
+comment-secondary POST /graphql mutation
+# mode: notfound
+notfound POST /graphql query
+# mode: secondary
+secondary GET /repos/o/r/issues/7/labels -
+secondary GET /repos/o/r/issues/7/labels -
+secondary GET /repos/o/r/issues/7/labels -
+secondary GET /repos/o/r/issues/7/labels -
+# mode: primary
+primary GET /repos/o/r/issues/7/labels -
+primary GET /repos/o/r/issues/7/labels -
+primary GET /repos/o/r/issues/7/labels -
+primary GET /repos/o/r/issues/7/labels -
+# mode: primary-429
+primary-429 GET /repos/o/r/issues/7/labels -
+primary-429 GET /repos/o/r/issues/7/labels -
+primary-429 GET /repos/o/r/issues/7/labels -
+primary-429 GET /repos/o/r/issues/7/labels -
+# mode: secondary
+secondary POST /repos/o/r/labels -
+secondary POST /repos/o/r/labels -
+secondary POST /repos/o/r/labels -
+secondary POST /repos/o/r/labels -
+# mode: secondary
+secondary POST /graphql query
+secondary POST /graphql query
+secondary POST /graphql query
+secondary POST /graphql query
+# mode: graphql-primary
+graphql-primary POST /graphql query
+graphql-primary POST /graphql query
+graphql-primary POST /graphql query
+graphql-primary POST /graphql query
+# mode: comment-quick
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-secondary
+lookup POST /graphql query
+comment-secondary POST /graphql mutation
+lookup POST /graphql query
+comment-secondary POST /graphql mutation
+lookup POST /graphql query
+comment-secondary POST /graphql mutation
+lookup POST /graphql query
+comment-secondary POST /graphql mutation
+# mode: notfound
+notfound POST /graphql query
+# mode: notfound
+notfound POST /graphql query
+# mode: ok
+ok GET /repos/o/r/issues/7/labels -
+
+probe exit: 0

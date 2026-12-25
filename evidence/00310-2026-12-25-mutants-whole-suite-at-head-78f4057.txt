@@ -1,0 +1,10 @@
+commit: 78f40574685182b0874ddcda88d756f7ce5e4909
+bun: 1.4.4
+WHOLE_SUITE=1 ONLY=A8,A9,H1
+
+SURVIVED (1491 pass, 0 fail)                   A8 the phrase is read in the command line too, not in stderr alone
+SURVIVED (1491 pass, 0 fail)                   A9 a transport failure is checked before a rate refusal
+SURVIVED (1491 pass, 0 fail)                   H1 createContext drops the sleep it is given
+
+0 killed, 3 survived, of 3 edits
+git status --porcelain: ""

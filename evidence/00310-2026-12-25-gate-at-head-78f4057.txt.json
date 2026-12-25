@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "lint",
+    "types"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/scripted-gh.fixture.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "bun run gate (biome ci --error-on-warnings . && tsc --noEmit -p . && bun test) in a checkout of the commit, CLAUDECODE unset, colour codes and local paths removed",
+  "content_hash": "sha256:23c39d29b59e159e635e7ca9d2b67b46c09489c9974061403845a7d42457d2d6"
+}

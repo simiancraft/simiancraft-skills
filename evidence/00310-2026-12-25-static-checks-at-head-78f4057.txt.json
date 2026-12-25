@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "static"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/scripted-gh.fixture.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts",
+    "skills/burn-down-github-issues/references/architecture.md"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "the git commands printed in the file, run in a checkout of the repository",
+  "content_hash": "sha256:e3d68c4dcaaef4558a9e4b1cc989940059b4f7017a92bd18ce48123485e28c72"
+}

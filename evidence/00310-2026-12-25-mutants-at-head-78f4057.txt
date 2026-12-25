@@ -1,0 +1,44 @@
+commit: 78f40574685182b0874ddcda88d756f7ce5e4909
+bun: 1.4.4
+
+KILLED (15 of 29 tests fail)                   A1 rate refusals are no longer a class: sh throws a plain Error
+KILLED (16 of 29 tests fail)                   A2 the old list back: rate phrases are contention again, retried at 0.5, 1, and 2 s
+KILLED (6 of 29 tests fail)                    A3 the match is case-sensitive
+KILLED (4 of 29 tests fail)                    A4 'secondary rate limit' is not read
+KILLED (14 of 29 tests fail)                   A5 'was submitted too quickly' is not read
+KILLED (6 of 29 tests fail)                    A6 'api rate limit' is not read
+KILLED (1 of 29 tests fail)                    A7 a rate phrase is read in any command, not gh alone
+SURVIVED (29 pass, 0 fail)                     A8 the phrase is read in the command line too, not in stderr alone
+SURVIVED (29 pass, 0 fail)                     A9 a transport failure is checked before a rate refusal
+KILLED (2 of 29 tests fail)                    B1 git contention backs off 1, 2, and 4 s
+KILLED (2 of 29 tests fail)                    B2 git contention is asked three times, not four
+KILLED (1 of 29 tests fail)                    B3 'reference already exists' is no longer contention
+KILLED (2 of 29 tests fail)                    B4 git contention is not retried at all
+KILLED (7 of 29 tests fail)                    C1 one wait only: 60 s
+KILLED (3 of 29 tests fail)                    C2 a third wait: 60, 120, 240 s
+KILLED (8 of 29 tests fail)                    C3 the first wait is 30 s
+KILLED (4 of 29 tests fail)                    C4 the waits do not grow: 60 then 60 s
+KILLED (6 of 29 tests fail)                    C5 the first wait is used every time
+KILLED (3 of 29 tests fail)                    D1 exhaustion throws the last RateLimited, not RateLimitWaitExhausted
+KILLED (1 of 29 tests fail)                    D2 exhaustion carries no cause
+KILLED (4 of 29 tests fail)                    D3 any failure is waited on, not a rate refusal alone
+KILLED (1 of 29 tests fail)                    D4 a transport failure is waited on like a rate refusal
+KILLED (3 of 29 tests fail)                    E1 the wait is one plain sleep: a stop during it is not heard
+KILLED (1 of 29 tests fail)                    E2 a refusal under a stop that has already begun is still waited on
+KILLED (1 of 29 tests fail)                    E3 stoppableSleep does not check the stop once the wait has ended
+KILLED (3 of 29 tests fail)                    E4 stoppableSleep checks the stop only once the wait has ended
+KILLED (12 of 29 tests fail)                   E5 the wait sleeps on the real clock, whatever ctx.sleep is
+KILLED (2 of 29 tests fail)                    F1 mutateWaiting drops its options: whileStopping is ignored
+KILLED (1 of 29 tests fail)                    F2 mutateWaiting repeats the whole preamble on each ask (the write is logged again)
+KILLED (5 of 29 tests fail)                    F3 mutateWaiting does not wait: one write, as mutate
+KILLED (2 of 29 tests fail)                    F4 the stop refusal ignores finishDespiteStop
+KILLED (2 of 29 tests fail)                    F5 a dry run is not recorded and the write is made
+KILLED (2 of 29 tests fail)                    F6 the injected tracker is ignored: gh is run
+KILLED (3 of 29 tests fail)                    G1 ghWaiting returns stdout untrimmed
+KILLED (7 of 29 tests fail)                    G2 ghWaiting does not wait
+KILLED (1 of 29 tests fail)                    G3 apiWaiting does not fill in the repository
+KILLED (2 of 29 tests fail)                    G4 apiWaiting does not wait
+SURVIVED (29 pass, 0 fail)                     H1 createContext drops the sleep it is given
+
+35 killed, 3 survived, of 38 edits
+git status --porcelain: ""

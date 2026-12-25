@@ -1,0 +1,42 @@
+Command: bun test skills/fix-github-issue/lib/shell.rate-limit.test.ts
+Commit: 78f40574685182b0874ddcda88d756f7ce5e4909
+Run with CLAUDECODE unset so bun prints every test line; colour codes removed; the checkout's path replaced by <checkout>.
+----
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/shell.rate-limit.test.ts:
+(pass) what a failed gh command says about rate > reads each of the three refusals, in any case [0.10ms]
+(pass) what a failed gh command says about rate > reads git contention, a transport failure, and an answer as no refusal for rate [0.05ms]
+(pass) the synchronous shell > throws RateLimited for a refused gh command on the first refusal, without sleeping [0.52ms]
+(pass) the synchronous shell > still asks git again after 0.5, 1, and 2 seconds of lock contention [0.25ms]
+(pass) the synchronous shell > gives up on a git lock that outlasts the three waits, as an ordinary error [0.07ms]
+(pass) the synchronous shell > reads a refusal for rate in gh alone: any other command that prints one fails once, as an ordinary error [0.03ms]
+(pass) a gh command that waits out a refusal for rate > asks the refused command again after 60 and then 120 seconds, and returns its answer [0.77ms]
+(pass) a gh command that waits out a refusal for rate > answers at once when nothing refuses: one ask, no wait [0.07ms]
+(pass) a gh command that waits out a refusal for rate > throws RateLimitWaitExhausted for a refusal that outlasts both waits, after three asks [0.41ms]
+(pass) a gh command that waits out a refusal for rate > throws an unrelated failure as it came, at once: one ask, no wait [0.28ms]
+(pass) a gh command that waits out a refusal for rate > throws a transport failure as one, at once: an outage is not a refusal for rate [0.08ms]
+(pass) a gh command that waits out a refusal for rate > throws an unrelated failure that follows a refusal, without waiting again [0.08ms]
+(pass) a gh command that waits out a refusal for rate > asks only the refused command again, never one that was answered before it [0.08ms]
+(pass) a gh command that waits out a refusal for rate > stops waiting when the run is signalled during the wait, and never asks again [0.16ms]
+(pass) a gh command that waits out a refusal for rate > stops during the second wait too: two asks, and no third [0.07ms]
+(pass) a gh command that waits out a refusal for rate > does not wait at all for a command refused once the run is already stopping [0.05ms]
+(pass) a gh api read that waits out a refusal for rate > fills in the repository, takes no pin, and asks again after the wait [0.10ms]
+(pass) a gh api read that waits out a refusal for rate > throws RateLimitWaitExhausted when the refusal outlasts both waits [0.08ms]
+(pass) a mutation that waits out a refusal for rate > writes again after each wait until GitHub takes it, and says the write once [0.14ms]
+(pass) a mutation that waits out a refusal for rate > throws RateLimitWaitExhausted for a refusal that outlasts both waits, and an unrelated failure at once [0.16ms]
+(pass) a mutation that waits out a refusal for rate > records a dry run and runs nothing [0.05ms]
+(pass) a mutation that waits out a refusal for rate > writes to an injected tracker instead of gh, and waits on its refusals the same way [0.09ms]
+(pass) a mutation that waits out a refusal for rate > refuses a stopping run before the first write, as mutate does [0.07ms]
+(pass) a mutation that waits out a refusal for rate > lets a release and a confirmed merge record write once under a stop [0.14ms]
+(pass) a mutation that waits out a refusal for rate > never writes a refused release again once the run is stopping: one write, no wait [0.08ms]
+(pass) a mutation that waits out a refusal for rate > never writes again after a stop signalled during the wait [0.05ms]
+(pass) the synchronous mutation, unchanged > throws RateLimited on the first refusal and waits for nothing [0.05ms]
+(pass) the synchronous mutation, unchanged > keeps its dry run, its injected tracker, and its refusal of a stopping run [0.04ms]
+(pass) the scripted gh > answers gh alone: every other command runs for real [1.32ms]
+
+ 29 pass
+ 0 fail
+ 204 expect() calls
+Ran 29 tests across 1 file. [11.00ms]
+exit=0

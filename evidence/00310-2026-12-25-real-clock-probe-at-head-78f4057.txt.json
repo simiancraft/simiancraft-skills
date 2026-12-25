@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "timing"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "00310-2026-12-25-real-gh-run.sh <checkout of the commit> 00310-2026-12-25-real-clock-probe.ts; gh 2.108.0 against the stand-in server, real clock",
+  "content_hash": "sha256:cf5898aeebdb1af720b295c2f8b56a71b2ca3ce8d232a28570a74e4623cbf40f"
+}

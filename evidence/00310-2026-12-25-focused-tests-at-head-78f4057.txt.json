@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/scripted-gh.fixture.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "bun test skills/fix-github-issue/lib/shell.rate-limit.test.ts in a checkout of the commit, CLAUDECODE unset",
+  "content_hash": "sha256:c35ecc6a79a385aa3c38f6ef17cf068a7b42283e7b9801b10ea1c2878be8c33b"
+}

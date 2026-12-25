@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "after",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "00310-2026-12-25-real-gh-run.sh <checkout of the commit> 00310-2026-12-25-real-gh-probe.ts; gh 2.108.0 against the stand-in server",
+  "content_hash": "sha256:ab1b26a9bb3d0d226b0f65b15720018615f086ca0b6dcb4530869bb174a8547c"
+}

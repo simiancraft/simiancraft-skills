@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "written by hand; run as: cd <checkout> && bun <this file>; reads the checkout, starts no process, writes nothing",
+  "content_hash": "sha256:a78c8eac174040eabe297937eeca22c542721511e7f50e5b0d55869f19818a1d"
+}
