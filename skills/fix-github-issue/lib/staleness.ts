@@ -8,7 +8,7 @@
  */
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { dirname, extname, join } from 'node:path';
+import { dirname, extname, isAbsolute, join } from 'node:path';
 import type { Context } from './context.ts';
 import { sh, shUntrimmed } from './shell.ts';
 
@@ -295,45 +295,74 @@ function diffPaths(ctx: Context, cwd: string, args: string[]): string[] {
     .filter(Boolean);
 }
 
+/** The mode git records for a symbolic link, whose blob is the destination the link names. */
+const LINK_MODE = '120000';
+
+/** The links a path may run through before it is no file, as the kernel counts them. */
+const MAX_LINK_HOPS = 40;
+
 /**
- * How the base changed each path in `range` (`A` added, `D` deleted, anything else present on both
- * sides), read NUL-delimited and without rename detection, as `staleAgainstBase` lists them.
+ * How the base changed a path: its status letter (`A` added, `D` deleted, anything else present on
+ * both sides) and its mode before and after.
  */
-function diffStatuses(ctx: Context, cwd: string, range: string): Map<string, string> {
-  const fields = shUntrimmed(
-    ctx,
-    ['git', 'diff', '--name-status', '-z', '--no-renames', range],
-    cwd,
-  ).split('\0');
-  const statuses = new Map<string, string>();
-  for (let at = 0; at + 1 < fields.length; at += 2) statuses.set(fields[at + 1], fields[at]);
-  return statuses;
+type BaseChange = { status: string; modes: readonly [string, string] };
+
+/**
+ * How the base changed each path in `range`, read NUL-delimited and without rename detection, as
+ * `staleAgainstBase` lists them.
+ */
+function baseChanges(ctx: Context, cwd: string, range: string): Map<string, BaseChange> {
+  const raw = shUntrimmed(ctx, ['git', 'diff', '--raw', '-z', '--no-renames', range], cwd);
+  const fields = raw.split('\0');
+  const changes = new Map<string, BaseChange>();
+  for (let at = 0; at + 1 < fields.length; at += 2) {
+    // `:100644 120000 <object> <object> T`, then the path in a field of its own.
+    const [before, after, , , status] = fields[at].slice(1).split(' ');
+    changes.set(fields[at + 1], { status, modes: [before, after] });
+  }
+  return changes;
 }
 
-/** The files HEAD tracks, read NUL-delimited: blobs only, so a submodule is no file to import. */
-function trackedFiles(ctx: Context, cwd: string): Set<string> {
-  const tracked = new Set<string>();
+/**
+ * The files HEAD tracks, each with its mode, read NUL-delimited: blobs only, so a submodule is no
+ * file to import.
+ */
+function trackedFiles(ctx: Context, cwd: string): Map<string, string> {
+  const tracked = new Map<string, string>();
   for (const entry of shUntrimmed(ctx, ['git', 'ls-tree', '-r', '-z', 'HEAD'], cwd).split('\0')) {
     const tab = entry.indexOf('\t');
-    if (tab > 0 && entry.slice(0, tab).split(' ')[1] === 'blob') tracked.add(entry.slice(tab + 1));
+    const [mode, type] = entry.slice(0, Math.max(tab, 0)).split(' ');
+    if (type === 'blob') tracked.set(entry.slice(tab + 1), mode);
   }
   return tracked;
 }
 
 /**
  * The lane's tree with every file the base changed as it stood at one end of that change: which
- * files are there, and what each imports.
+ * files are there, what each imports, and where a link git tracks leads.
  */
 type Snapshot = {
+  /** Whether a path, followed through every link on its way, ends at a file. */
   holds: (file: string) => boolean;
   specifiers: (file: string) => string[];
+  /**
+   * The first link on the way to a path, and the path with that link replaced by the destination
+   * it names; null where the path runs through no link.
+   */
+  hop: (file: string) => { link: string; to: string } | null;
 };
 
 /**
  * The files among `seeds` that reach a module the lane changed by following imports through one
- * snapshot, transitively. A candidate the lane changed that the snapshot does not hold counts as
- * reached: a module the lane deleted or moved away is in no tree for the resolver to find, and an
- * import of it is the edge that matters most. Null past `CLOSURE_CAP` files.
+ * snapshot, transitively. A module the lane deleted or moved away is in no tree for the resolver
+ * to find, and an import of it is the edge that matters most, so a candidate the lane changed
+ * that the snapshot does not hold counts as reached where the import would have found it: a
+ * candidate the resolver tries before the file the import reaches, or a platform variant of any
+ * candidate, as `shadowingArrivals` counts them. One tried after that file never won the import.
+ *
+ * A path that runs through a link is followed to the link's destination, one link at a time, and
+ * what the file there imports resolves from where it really is. A link the lane changed ends the
+ * path as any module it changed does. Null past `CLOSURE_CAP` files.
  */
 function reachingLaneChange(
   ctx: Context,
@@ -344,14 +373,25 @@ function reachingLaneChange(
   const isSource = (file: string) => ctx.project.sourceExtensions.some((ext) => file.endsWith(ext));
   const reached = (file: string, specifier: string): string[] => {
     const candidates = resolutionCandidates(ctx, file, specifier);
-    const named = [
-      ...candidates,
-      ...candidates.flatMap((candidate) => platformVariants(ctx, candidate)),
-    ];
+    const found = candidates.findIndex(snapshot.holds);
     return [
       ...resolveOnEveryPlatform(ctx, snapshot.holds, file, specifier),
-      ...named.filter((candidate) => laneChanged.has(candidate) && !snapshot.holds(candidate)),
+      ...candidates
+        .flatMap((candidate) => platformVariants(ctx, candidate))
+        .filter((variant) => laneChanged.has(variant)),
+      ...(found < 0 ? candidates : candidates.slice(0, found)).filter((candidate) =>
+        laneChanged.has(candidate),
+      ),
     ];
+  };
+  const imported = (file: string): string[] =>
+    isSource(file)
+      ? snapshot.specifiers(file).flatMap((specifier) => reached(file, specifier))
+      : [];
+  const beyond = (file: string): string[] => {
+    const hop = snapshot.hop(file);
+    if (hop === null) return imported(file);
+    return [laneChanged.has(hop.link) ? hop.link : hop.to];
   };
 
   /** Each file walked, with the files its imports reach; a module the lane changed ends its path. */
@@ -360,10 +400,7 @@ function reachingLaneChange(
   while (queue.length > 0) {
     const file = queue.pop();
     if (!file || reaches.has(file)) continue;
-    const found =
-      laneChanged.has(file) || !isSource(file)
-        ? []
-        : snapshot.specifiers(file).flatMap((specifier) => reached(file, specifier));
+    const found = laneChanged.has(file) ? [] : beyond(file);
     reaches.set(file, found);
     if (reaches.size > CLOSURE_CAP) return null;
     for (const next of found) if (!reaches.has(next)) queue.push(next);
@@ -405,8 +442,15 @@ function reachingLaneChange(
  * Every other file is the same in both snapshots: the working tree's, or HEAD's where a file HEAD
  * tracks is missing from disk.
  *
+ * A link git tracks holds no source: its blob is the destination it names. Each snapshot follows
+ * one to that destination among its own files, whether the link stands for a file or for a
+ * directory on the way to one, so a link the base added leads somewhere before the merge and one
+ * it deleted still does after. Which paths are links, and where each leads, is read from git: the
+ * base's end for one the base changed, HEAD for any other. A link that ends at no file is no file.
+ *
  * Null when a walk could not finish, which the caller reads as stale: more than `CLOSURE_CAP`
- * files in one snapshot, or a read that failed.
+ * files in one snapshot, a read that failed, or a link that leaves the repository, where no
+ * snapshot can follow it.
  */
 function reverseConsumers(
   ctx: Context,
@@ -423,10 +467,11 @@ function reverseConsumers(
 
   try {
     const prior = sh(ctx, ['git', 'merge-base', sinceSha, target], cwd);
-    const statuses = diffStatuses(ctx, cwd, `${sinceSha}...${target}`);
+    const changes = baseChanges(ctx, cwd, `${sinceSha}...${target}`);
     const tracked = trackedFiles(ctx, cwd);
-    const at = (rev: string, file: string) =>
-      specifiersIn(shUntrimmed(ctx, ['git', 'show', `${rev}:${file}`], cwd));
+    const show = (rev: string, file: string) =>
+      shUntrimmed(ctx, ['git', 'show', `${rev}:${file}`], cwd);
+    const at = (rev: string, file: string) => specifiersIn(show(rev, file));
     const untouched = new Map<string, string[]>();
     const untouchedSpecifiers = (file: string): string[] => {
       const known = untouched.get(file);
@@ -435,17 +480,67 @@ function reverseConsumers(
       untouched.set(file, read);
       return read;
     };
-    /** The snapshot at `rev`, where a file the base changed with status `absent` is not there. */
-    const snapshotAt = (rev: string, absent: 'A' | 'D'): Snapshot => ({
-      holds: (file) => {
-        const status = statuses.get(file);
-        return status === undefined ? tracked.has(file) || isFileIn(cwd, file) : status !== absent;
-      },
-      specifiers: (file) => (statuses.has(file) ? at(rev, file) : untouchedSpecifiers(file)),
-    });
+    const untouchedLinks = [...tracked.keys()].filter(
+      (file) => tracked.get(file) === LINK_MODE && !changes.has(file),
+    );
+    /**
+     * The snapshot at `rev`, the end of the base's change numbered `end`: a file the base changed
+     * with status `absent` is not there, and one whose mode at that end is a link's is a link.
+     */
+    const snapshotAt = (rev: string, end: 0 | 1, absent: 'A' | 'D'): Snapshot => {
+      const links = new Set(untouchedLinks);
+      for (const [file, change] of changes) if (change.modes[end] === LINK_MODE) links.add(file);
+      const destinations = new Map<string, string>();
+      const destination = (link: string): string => {
+        const known = destinations.get(link);
+        if (known !== undefined) return known;
+        const read = show(changes.has(link) ? rev : 'HEAD', link);
+        destinations.set(link, read);
+        return read;
+      };
+      const hop = (file: string) => {
+        if (links.size === 0) return null;
+        // Shortest first: nothing above the first link found is a link, so its directory is real.
+        for (let slash = file.indexOf('/'); ; slash = file.indexOf('/', slash + 1)) {
+          const link = slash < 0 ? file : file.slice(0, slash);
+          if (links.has(link)) {
+            const text = destination(link);
+            const to = join(dirname(link), text, slash < 0 ? '' : file.slice(slash + 1));
+            if (isAbsolute(text) || to === '..' || to.startsWith('../'))
+              throw new Error(`the link ${link} leaves the repository`);
+            return { link, to };
+          }
+          if (slash < 0) return null;
+        }
+      };
+      /** The path with every link on its way followed; null where the links never end. */
+      const followed = (file: string): string | null => {
+        let path = file;
+        for (let hops = 0; hops <= MAX_LINK_HOPS; hops++) {
+          const next = hop(path);
+          if (next === null) return path;
+          path = next.to;
+        }
+        return null;
+      };
+      const isFile = (file: string): boolean => {
+        const change = changes.get(file);
+        return change === undefined
+          ? tracked.has(file) || isFileIn(cwd, file)
+          : change.status !== absent;
+      };
+      return {
+        holds: (file) => {
+          const path = followed(file);
+          return path !== null && isFile(path);
+        },
+        specifiers: (file) => (changes.has(file) ? at(rev, file) : untouchedSpecifiers(file)),
+        hop,
+      };
+    };
 
     const consumers = new Set<string>();
-    for (const snapshot of [snapshotAt(prior, 'A'), snapshotAt(target, 'D')]) {
+    for (const snapshot of [snapshotAt(prior, 0, 'A'), snapshotAt(target, 1, 'D')]) {
       const reaching = reachingLaneChange(ctx, snapshot, seeds, laneChanged);
       if (reaching === null) return null;
       for (const seed of seeds) if (reaching.has(seed)) consumers.add(seed);

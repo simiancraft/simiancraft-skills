@@ -88,10 +88,15 @@ in its whole-change form (see the honest limits below for what "whole-change" co
    there only after, one it deleted only before). A file that reaches the change in either tree
    is stale, so an import the base removed counts as much as one it added; the two trees are
    never joined, since an import one file lost and an import another gained make a path neither
-   tree held. Count a module the change deleted or moved as touched. Each walk has the same size
-   cap: a walk that fills the cap exactly still answers, and one that outgrows it, or meets a
-   read that fails, calls the proof stale. Release artifacts are not asked this question: the
-   change does not read a file that reads it.
+   tree held. Count a module the change deleted or moved as touched, but only where the import
+   would have reached it: a missing file the resolver tries before the one the import finds, not
+   one it tries after (`./widget` finds `widget.ts` whether or not `widget/index.ts` is still
+   there). Git stores a symbolic link as the destination it names, a text with no import in it,
+   so follow a link to that destination within the same tree, whether it stands for a file or
+   for a directory on the way to one; a link that ends at no file is no file. Each walk has the
+   same size cap: a walk that fills the cap exactly still answers, and one that outgrows it,
+   meets a read that fails, or meets a link that leaves the repository calls the proof stale.
+   Release artifacts are not asked this question: the change does not read a file that reads it.
 
 Honest limits: a static walk does not see string-built import paths, CSS and
 asset coupling outside explicit imports, or coupling through a database. The global-invalidator
