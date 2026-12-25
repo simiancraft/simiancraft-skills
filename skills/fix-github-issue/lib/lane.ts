@@ -45,8 +45,12 @@ export function dirtyPaths(ctx: Context, cwd: string): string[] {
  */
 export function resetLane(ctx: Context, issue: number, cwd: string): void {
   // The reset below detaches, cleans ignored files, and deletes the branch: done anywhere but this
-  // issue's own worktree (the main checkout through a symlink, a locked lane), it destroys.
-  const refusal = present(cwd) ? reuseRefusal(ctx, issue, cwd) : 'nothing is there';
+  // issue's own worktree (the main checkout through a symlink, a locked lane), it destroys. The
+  // clean also takes what removal keeps a lane for (`nestedRefusal`): git spares a nested checkout
+  // only where it recognizes one by its `.git`, and a bare repository below the lane has none.
+  const refusal = present(cwd)
+    ? (reuseRefusal(ctx, issue, cwd) ?? nestedRefusal(canonicalPath(cwd)))
+    : 'nothing is there';
   if (refusal) throw new Error(`refusing to reset the lane for #${issue} at ${cwd}: ${refusal}`);
   const remote = ctx.project.remote;
   const base = ctx.project.baseBranch;
