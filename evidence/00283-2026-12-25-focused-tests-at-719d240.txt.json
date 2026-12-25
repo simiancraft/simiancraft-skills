@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "bun test over the two test files at the head and at main",
+  "content_hash": "sha256:6c95e1929afc6e3f765981cbaef95475d33352592f22586646d1505f2b0171f0"
+}

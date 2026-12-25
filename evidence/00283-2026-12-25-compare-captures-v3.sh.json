@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "the comparison script as run",
+  "content_hash": "sha256:5a3e1cf970da6ae081bec1bd427e0cf3faa56dad55f472cd72ff8db713d382c5"
+}

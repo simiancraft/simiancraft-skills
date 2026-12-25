@@ -1,0 +1,28 @@
+How long the rewritten test's command takes to exit, against its 400 ms cap, with four and with eight spinning shells on its one processor. At the head (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for the checkout path and <probes> for the directory holding the probe files. Probes: 00283-2026-12-25-command-exit-time-beside.sh, which runs 00283-2026-12-25-command-exit-time.sh unchanged.
+
+$ bash command-exit-time-beside.sh <probes> <checkout> 2 20
+command-exit-time-beside: 2 more spinning shells on processor 5, 4 in all
+command-exit-time (one-processor) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6, 20 runs
+detail load average when the probe began: 24.54 27.04 26.83, on 128 processors
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+detail exit after, in ms, each run in order: 340 343 333 362 329 351 360 342 349 359 347 338 331 320 323 334 355 338 363 352
+detail least 320 ms, median 342 ms, most 363 ms
+RESULT runs that exited 0 with the child leading a session of its own: 20 of 20
+RESULT runs that took 400 ms or longer: 0 of 20
+exit code: 0
+
+$ bash command-exit-time-beside.sh <probes> <checkout> 6 20
+command-exit-time-beside: 6 more spinning shells on processor 5, 8 in all
+command-exit-time (one-processor) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6, 20 runs
+detail load average when the probe began: 24.58 27.00 26.82, on 128 processors
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+detail exit after, in ms, each run in order: 614 619 605 610 604 618 637 615 581 587 619 615 621 617 585 614 618 615 603 599
+detail least 581 ms, median 614 ms, most 637 ms
+RESULT runs that exited 0 with the child leading a session of its own: 20 of 20
+RESULT runs that took 400 ms or longer: 20 of 20
+exit code: 0
+

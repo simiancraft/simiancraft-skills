@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "determinism"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "command-exit-time-beside.sh at the head with 2 and with 6 more spinning shells",
+  "content_hash": "sha256:9b809a40686fa103495bc005a79ab66e65025849389a10e8a65c1619085a57d3"
+}

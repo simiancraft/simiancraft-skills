@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "probe-service-stop-held.sh stop and term at main and at the head, and stop at the head with forced-state-path-v2.patch",
+  "content_hash": "sha256:920f7bc5b35d82c1c4ed4a751f10895f0355c0cbd45b03f63a6f8e9ca0bb3edd"
+}

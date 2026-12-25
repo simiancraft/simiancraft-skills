@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "python3 mutate-v4.py <names> in seven checkouts at the head",
+  "content_hash": "sha256:c74eb9a34ff48f9196cc0a4a8f7ad19430f56aad54532188965eec46b8ba5aa4"
+}

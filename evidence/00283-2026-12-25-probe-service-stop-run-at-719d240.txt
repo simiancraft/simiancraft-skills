@@ -1,0 +1,22 @@
+`systemctl --user stop` of a driver's service with the run's stop handler installed and runAgent in flight, at the head (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probes: 00283-2026-12-20-probe-service-stop-run.sh with 00283-2026-12-20-probe-stop-v2.ts, unchanged.
+
+$ bash probe-service-stop-run.sh <checkout> <probes> 10
+probe-service-stop-run at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6, 10 trials
+detail trial 1: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 2: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 3: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 4: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 5: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 6: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 7: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 8: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 9: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+detail trial 10: the command ran in loop-9279-worker-<8 hex>.scope; runAgent threw RunStopping; anything left running after the stop returned: false
+RESULT the command ran in: loop-9279-worker-<8 hex>.scope
+RESULT runAgent threw RunStopping: 10 of 10
+exit code: 0
+

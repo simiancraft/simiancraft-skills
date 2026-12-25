@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "determinism"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "probe-racy-test.sh at f8f186f (20 runs) and at the head (30 runs); the test by name with no-setsid.patch and without",
+  "content_hash": "sha256:708a6c4ebfa8c1ebaae15ee98f2ea94ac1378e85a24395315b298f8ef5774e1b"
+}

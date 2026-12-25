@@ -1,0 +1,66 @@
+A driver that runs as a user service and ends, with one command in flight and a detached child: at main (35eac140427b9fcea0fc3b97cf5d3de726238abf) and then at the head (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probes: 00283-2026-12-20-probe-driver-killed-v2.sh with 00283-2026-12-20-probe-stop-v2.ts, unchanged.
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> kill
+probe-driver-killed-v2 (kill) at 35eac140427b9fcea0fc3b97cf5d3de726238abf
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+exit code: 0
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> exit
+probe-driver-killed-v2 (exit) at 35eac140427b9fcea0fc3b97cf5d3de726238abf
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+exit code: 0
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> stop
+probe-driver-killed-v2 (stop) at 35eac140427b9fcea0fc3b97cf5d3de726238abf
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+exit code: 0
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> kill
+probe-driver-killed-v2 (kill) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+exit code: 0
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> exit
+probe-driver-killed-v2 (exit) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+exit code: 0
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> stop
+probe-driver-killed-v2 (stop) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+exit code: 0
+

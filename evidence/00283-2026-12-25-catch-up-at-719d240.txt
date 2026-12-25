@@ -1,0 +1,86 @@
+What the merge of main into the branch brought to the head (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6), read from the commits with git alone.
+Script: 00283-2026-12-20-catch-up-check.ts, unchanged.
+$ bun catch-up-check.ts d9b6ce56e850eb0e095c30da37aa9305b7615c8f 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9 35eac140427b9fcea0fc3b97cf5d3de726238abf 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+
+old base d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+old head 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9
+new base 35eac140427b9fcea0fc3b97cf5d3de726238abf
+new head 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+new head's parents: 7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9 35eac140427b9fcea0fc3b97cf5d3de726238abf
+old head is an ancestor of new head: yes
+new base is an ancestor of new head: yes
+
+$ git diff --numstat <old head> <new head>   (what the merge brought to the head)
+41	0	skills/burn-down-github-issues/loop.source.test.ts
+7	0	skills/burn-down-github-issues/loop.ts
+5	0	skills/fix-github-issue/lib/context.ts
+128	0	skills/fix-github-issue/lib/skill-commit.test.ts
+52	0	skills/fix-github-issue/lib/skill-commit.ts
+
+$ git diff --numstat <old base> <new base>   (how the base moved)
+41	0	skills/burn-down-github-issues/loop.source.test.ts
+7	0	skills/burn-down-github-issues/loop.ts
+5	0	skills/fix-github-issue/lib/context.ts
+128	0	skills/fix-github-issue/lib/skill-commit.test.ts
+52	0	skills/fix-github-issue/lib/skill-commit.ts
+
+incoming paths among lockfile, manifest, lint, type, test, and workflow configuration: 0
+
+$ the change: git diff --numstat <base> <head>, old pair then new pair
+472	17	skills/fix-github-issue/lib/agent.timeout.test.ts
+295	31	skills/fix-github-issue/lib/agent.ts
+35	0	skills/fix-github-issue/lib/failing-systemctl.fixture.ts
+3	1	skills/fix-github-issue/lib/stop.ts
+232	2	skills/fix-github-issue/lib/stopping.test.ts
+33	0	skills/fix-github-issue/references/pipeline.md
+--
+472	17	skills/fix-github-issue/lib/agent.timeout.test.ts
+295	31	skills/fix-github-issue/lib/agent.ts
+35	0	skills/fix-github-issue/lib/failing-systemctl.fixture.ts
+3	1	skills/fix-github-issue/lib/stop.ts
+232	2	skills/fix-github-issue/lib/stopping.test.ts
+33	0	skills/fix-github-issue/references/pipeline.md
+
+$ git diff <base> <head> | git patch-id --stable, old pair then new pair
+f8c160ce31ffdacfc4c939461818ad6561b9104e
+f8c160ce31ffdacfc4c939461818ad6561b9104e
+equal: yes
+
+$ the same, one file of the change at a time
+yes same patch  skills/fix-github-issue/lib/agent.timeout.test.ts
+yes same patch  skills/fix-github-issue/lib/agent.ts
+yes same patch  skills/fix-github-issue/lib/failing-systemctl.fixture.ts
+yes same patch  skills/fix-github-issue/lib/stop.ts
+yes same patch  skills/fix-github-issue/lib/stopping.test.ts
+yes same patch  skills/fix-github-issue/references/pipeline.md
+
+$ import closure at the new head, from each starting point, against the incoming files
+the two test files of the change: 33 files; incoming files among them: 2 (skills/fix-github-issue/lib/context.ts, skills/fix-github-issue/lib/skill-commit.ts)
+agent.ts alone: 28 files; incoming files among them: 2 (skills/fix-github-issue/lib/context.ts, skills/fix-github-issue/lib/skill-commit.ts)
+what the probes import (agent.ts, engines.ts, context.ts, and the fake tracker): 29 files; incoming files among them: 2 (skills/fix-github-issue/lib/context.ts, skills/fix-github-issue/lib/skill-commit.ts)
+
+$ the shortest chain of imports from each starting file to each incoming file it reaches
+fix-github-issue/lib/agent.timeout.test.ts -> fix-github-issue/lib/context.ts
+fix-github-issue/lib/agent.timeout.test.ts -> fix-github-issue/lib/context.ts -> fix-github-issue/lib/skill-commit.ts
+fix-github-issue/lib/stopping.test.ts -> fix-github-issue/lib/context.ts
+fix-github-issue/lib/stopping.test.ts -> fix-github-issue/lib/context.ts -> fix-github-issue/lib/skill-commit.ts
+fix-github-issue/lib/agent.ts -> fix-github-issue/lib/context.ts
+fix-github-issue/lib/agent.ts -> fix-github-issue/lib/context.ts -> fix-github-issue/lib/skill-commit.ts
+fix-github-issue/lib/context.ts
+fix-github-issue/lib/context.ts -> fix-github-issue/lib/skill-commit.ts
+carve-github-issue/lib/fake-tracker.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/context.ts
+carve-github-issue/lib/fake-tracker.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/context.ts -> fix-github-issue/lib/skill-commit.ts
+starting files with no chain to any incoming file: fix-github-issue/lib/engines.ts
+
+$ same blob at the old head and the new head? (every file in the closures above, and the configuration)
+same: 37; different: 2
+DIFFERENT  skills/fix-github-issue/lib/context.ts
+DIFFERENT  skills/fix-github-issue/lib/skill-commit.ts
+
+$ the change's own files: blob at the old head, blob at the new head
+same       skills/fix-github-issue/lib/agent.timeout.test.ts
+same       skills/fix-github-issue/lib/agent.ts
+same       skills/fix-github-issue/lib/failing-systemctl.fixture.ts
+same       skills/fix-github-issue/lib/stop.ts
+same       skills/fix-github-issue/lib/stopping.test.ts
+same       skills/fix-github-issue/references/pipeline.md

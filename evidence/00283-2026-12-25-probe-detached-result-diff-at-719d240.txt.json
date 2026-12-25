@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "the RESULT lines of the two probe-detached transcripts, paired line by line",
+  "content_hash": "sha256:80cdcd0c6ad88f76dcf005cc0778854c13a29d7311ba3d406ab95d068983ad68"
+}

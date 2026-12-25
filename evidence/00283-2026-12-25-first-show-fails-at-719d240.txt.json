@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "probe-first-show-fails.sh first and all at 306a580 and at the head",
+  "content_hash": "sha256:f7a3d1a6db1669d68a79bce9dc7ed412fb18ce05f8d24cbb8abb7fa7dfd0d42a"
+}

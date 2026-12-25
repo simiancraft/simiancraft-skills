@@ -1,0 +1,123 @@
+What a started command left running, after runAgent returned, at the head (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probe: 00283-2026-12-20-probe-detached.ts, unchanged. No other probe that starts a unit named loop-9279-* ran at the same time.
+
+$ bun probe-detached.ts
+probe-detached at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+exports of agent.ts that name a scope: ["agentScope","inScope","scopeAvailable","scopeUnit"]
+scopeAvailable(): true
+
+== cap-daemon: the agent starts a child in a session of its own, then runs past the cap
+detail cap-daemon agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+detail cap-daemon while the agent runs: agent pid 3307950 (pgrp 3307950, sid 3307950); child pid 3307959 (pgrp 3307959, sid 3307959, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT cap-daemon child shares the agent's process group: false
+RESULT cap-daemon child shares the agent's session: false
+RESULT cap-daemon agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT cap-daemon child's cgroup: loop-9279-worker-<8 hex>.scope
+detail cap-daemon units named loop-9279-* while the agent runs: ["loop-9279-worker-<8 hex>.scope"]
+RESULT cap-daemon runAgent returned: true
+RESULT cap-daemon run: exitCode 143, timedOut true
+detail cap-daemon runAgent took 2.1 s (cap 2 s)
+detail cap-daemon driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798209069615.log)
+detail cap-daemon driver log: #9279  worker exceeded 0.03333333333333333 minutes; killing it
+detail cap-daemon driver log: #9279  worker timed out at 0.03333333333333333 minutes and was killed; its answer is not trusted
+RESULT cap-daemon child still running after runAgent returned: false
+RESULT cap-daemon units named loop-9279-* left loaded: 0
+
+== exit-daemon: the agent starts a child in a session of its own, then exits 0 on its own a second later
+detail exit-daemon agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-daemon while the agent runs: agent pid 3309386 (pgrp 3309386, sid 3309386); child pid 3309393 (pgrp 3309393, sid 3309393, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-daemon child shares the agent's process group: false
+RESULT exit-daemon child shares the agent's session: false
+RESULT exit-daemon agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT exit-daemon child's cgroup: loop-9279-worker-<8 hex>.scope
+detail exit-daemon units named loop-9279-* while the agent runs: ["loop-9279-worker-<8 hex>.scope"]
+RESULT exit-daemon runAgent returned: true
+RESULT exit-daemon run: exitCode 0, timedOut false
+detail exit-daemon runAgent took 1.1 s (cap 30 s)
+detail exit-daemon driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798209071689.log)
+RESULT exit-daemon child still running after runAgent returned: false
+RESULT exit-daemon units named loop-9279-* left loaded: 0
+
+== exit-same-group: the agent backgrounds a child that stays in the agent's own process group, then exits 0 on its own a second later
+detail exit-same-group agent argv: ["sh","-c","sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-same-group while the agent runs: agent pid 3309918 (pgrp 3309918, sid 3309918); child pid 3309919 (pgrp 3309918, sid 3309918, ppid 3309918 = /usr/bin/sh -c sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0)
+RESULT exit-same-group child shares the agent's process group: true
+RESULT exit-same-group child shares the agent's session: true
+RESULT exit-same-group agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT exit-same-group child's cgroup: loop-9279-worker-<8 hex>.scope
+detail exit-same-group units named loop-9279-* while the agent runs: ["loop-9279-worker-<8 hex>.scope"]
+RESULT exit-same-group runAgent returned: true
+RESULT exit-same-group run: exitCode 0, timedOut false
+detail exit-same-group runAgent took 1.1 s (cap 30 s)
+detail exit-same-group driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798209072807.log)
+RESULT exit-same-group child still running after runAgent returned: false
+RESULT exit-same-group units named loop-9279-* left loaded: 0
+
+== cap-job-group: the agent is a shell with job control, so its background job leads a process group of its own; then it runs past the cap
+detail cap-job-group agent argv: ["bash","-c","set -m; sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+detail cap-job-group while the agent runs: agent pid 3312118 (pgrp 3312118, sid 3312118); child pid 3312119 (pgrp 3312119, sid 3312118, ppid 3312118 = sleep 300)
+RESULT cap-job-group child shares the agent's process group: false
+RESULT cap-job-group child shares the agent's session: true
+RESULT cap-job-group agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT cap-job-group child's cgroup: loop-9279-worker-<8 hex>.scope
+detail cap-job-group units named loop-9279-* while the agent runs: ["loop-9279-worker-<8 hex>.scope"]
+RESULT cap-job-group runAgent returned: true
+RESULT cap-job-group run: exitCode 143, timedOut true
+detail cap-job-group runAgent took 2.0 s (cap 2 s)
+detail cap-job-group driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798209073921.log)
+detail cap-job-group driver log: #9279  worker exceeded 0.03333333333333333 minutes; killing it
+detail cap-job-group driver log: #9279  worker timed out at 0.03333333333333333 minutes and was killed; its answer is not trusted
+RESULT cap-job-group child still running after runAgent returned: false
+RESULT cap-job-group units named loop-9279-* left loaded: 0
+
+== exit-daemon-ignores-term: the detached child ignores SIGTERM; the agent exits 0 on its own a second later
+detail exit-daemon-ignores-term agent argv: ["sh","-c","( setsid sh -c 'trap \"\" TERM; echo $$ > child.pid; while :; do sleep 1; done' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-daemon-ignores-term while the agent runs: agent pid 3313557 (pgrp 3313557, sid 3313557); child pid 3313560 (pgrp 3313560, sid 3313560, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-daemon-ignores-term child shares the agent's process group: false
+RESULT exit-daemon-ignores-term child shares the agent's session: false
+RESULT exit-daemon-ignores-term agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT exit-daemon-ignores-term child's cgroup: loop-9279-worker-<8 hex>.scope
+detail exit-daemon-ignores-term units named loop-9279-* while the agent runs: ["loop-9279-worker-<8 hex>.scope"]
+RESULT exit-daemon-ignores-term runAgent returned: true
+RESULT exit-daemon-ignores-term run: exitCode 0, timedOut false
+detail exit-daemon-ignores-term runAgent took 11.1 s (cap 30 s)
+detail exit-daemon-ignores-term driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798209075956.log)
+RESULT exit-daemon-ignores-term child still running after runAgent returned: false
+RESULT exit-daemon-ignores-term units named loop-9279-* left loaded: 0
+
+== exit-daemon-holds-output: the detached child keeps the agent's stdout open and would end by itself after 15 s; the agent exits 0 after 1 s; the cap is 2 s
+detail exit-daemon-holds-output agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 15'  & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-daemon-holds-output while the agent runs: agent pid 3320312 (pgrp 3320312, sid 3320312); child pid 3320316 (pgrp 3320316, sid 3320316, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-daemon-holds-output child shares the agent's process group: false
+RESULT exit-daemon-holds-output child shares the agent's session: false
+RESULT exit-daemon-holds-output agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT exit-daemon-holds-output child's cgroup: loop-9279-worker-<8 hex>.scope
+detail exit-daemon-holds-output units named loop-9279-* while the agent runs: ["loop-9279-worker-<8 hex>.scope"]
+RESULT exit-daemon-holds-output runAgent returned: true
+RESULT exit-daemon-holds-output run: exitCode 0, timedOut false
+detail exit-daemon-holds-output runAgent took 1.1 s (cap 2 s)
+detail exit-daemon-holds-output driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798209087075.log)
+RESULT exit-daemon-holds-output child still running after runAgent returned: false
+RESULT exit-daemon-holds-output units named loop-9279-* left loaded: 0
+
+== pass-through: the agent prints its role, directory, and second argument, writes to stderr, and exits 7
+detail pass-through agent argv: ["sh","-c","echo \"role=$LOOP_ROLE\"; echo \"dir=$(basename \"$PWD\")\"; printf \"arg=%s\\n\" \"$1\"; echo \"to stderr\" >&2; exit 7","sh","costs $5 at ${HOME}, pid $$, 100%n"]
+RESULT pass-through run: exitCode 7, timedOut false
+detail pass-through log header: <time> worker on #9279 via fixture:unused in loop-9279-worker-<8 hex>.scope
+RESULT pass-through log: role=worker
+RESULT pass-through log: dir=pass-through
+RESULT pass-through log: arg=costs $5 at ${HOME}, pid $$, 100%n
+RESULT pass-through log: stderr: to stderr
+RESULT pass-through log: stderr: 
+RESULT pass-through log: exit code: 7
+
+== overhead: five runs of an agent that is the command `true`
+detail overhead runAgent took, in ms: [16,14,13,14,14]
+RESULT overhead units named loop-9279-* left loaded: 1
+
+probe done
+exit code: 0
+

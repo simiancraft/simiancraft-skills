@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "bun probe-detached-v2.ts held at the head",
+  "content_hash": "sha256:20aa7ecff65fabbb05355c701c36f09c82456ea74ac2658c57480810b479c6cf"
+}

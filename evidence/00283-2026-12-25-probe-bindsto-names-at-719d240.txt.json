@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "probe-bindsto-names.sh",
+  "content_hash": "sha256:bdf98e95f437e71d935a38f42c95ad2feda230b4e5746d6193c86593ff77f179"
+}

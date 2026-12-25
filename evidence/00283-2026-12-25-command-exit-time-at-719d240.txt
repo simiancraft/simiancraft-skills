@@ -1,0 +1,139 @@
+How long the rewritten test's command takes to exit against its 400 ms cap, and whether the test passes when everything shares one processor with spinning shells. At the head (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6); the last blocks repeat one case at f8f186f976b2d2ae6315e7d70841871c76435f40 (the commit before the test was rewritten) and run the whole file at the head and at main (35eac140427b9fcea0fc3b97cf5d3de726238abf).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+While this was captured, seven mutation passes, a run of the whole suite, repeats of the test file, and the other probes of this proof ran in other checkouts on the same host.
+<checkout> stands for the checkout path and <tmp> for a temporary directory. Probes: 00283-2026-12-25-command-exit-time.sh and 00283-2026-12-25-test-on-one-processor.sh, unchanged.
+
+$ bash command-exit-time.sh <checkout> 40
+command-exit-time at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6, 40 runs
+detail load average when the probe began: 21.31 24.10 25.79, on 128 processors
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+detail exit after, in ms, each run in order: 66 66 67 66 66 66 66 66 67 89 66 67 67 66 66 66 67 66 67 66 66 67 67 67 66 66 68 72 67 66 66 67 67 66 66 67 66 67 66 67
+detail least 66 ms, median 66 ms, most 89 ms
+RESULT runs that exited 0 with the child leading a session of its own: 40 of 40
+RESULT runs that took 400 ms or longer: 0 of 40
+exit code: 0
+
+$ bash command-exit-time.sh <checkout> 40 one-processor
+command-exit-time (one-processor) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6, 40 runs
+detail load average when the probe began: 21.28 24.05 25.76, on 128 processors
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+detail exit after, in ms, each run in order: 212 209 207 221 217 215 185 209 189 212 201 214 217 200 240 208 216 216 211 194 217 210 208 230 212 214 220 208 217 212 188 212 190 185 211 190 210 217 215 215
+detail least 185 ms, median 212 ms, most 240 ms
+RESULT runs that exited 0 with the child leading a session of its own: 40 of 40
+RESULT runs that took 400 ms or longer: 0 of 40
+exit code: 0
+
+$ bash test-on-one-processor.sh <checkout> 2 10 'something it detached held its output past the cap'
+test-on-one-processor at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6: 10 runs beside 2 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'
+detail load average when the probe began: 22.04 24.13 25.77, on 128 processors
+detail run 1: exit code 0;  1 pass 0 fail 
+detail run 2: exit code 0;  1 pass 0 fail 
+detail run 3: exit code 0;  1 pass 0 fail 
+detail run 4: exit code 0;  1 pass 0 fail 
+detail run 5: exit code 0;  1 pass 0 fail 
+detail run 6: exit code 0;  1 pass 0 fail 
+detail run 7: exit code 0;  1 pass 0 fail 
+detail run 8: exit code 0;  1 pass 0 fail 
+detail run 9: exit code 0;  1 pass 0 fail 
+detail run 10: exit code 0;  1 pass 0 fail 
+RESULT runs that failed: 0 of 10
+exit code: 0
+
+$ bash test-on-one-processor.sh <checkout> 4 10 'something it detached held its output past the cap'
+test-on-one-processor at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6: 10 runs beside 4 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'
+detail load average when the probe began: 23.69 24.33 25.79, on 128 processors
+detail run 1: exit code 0;  1 pass 0 fail 
+detail run 2: exit code 0;  1 pass 0 fail 
+detail run 3: exit code 0;  1 pass 0 fail 
+detail run 4: exit code 0;  1 pass 0 fail 
+detail run 5: exit code 0;  1 pass 0 fail 
+detail run 6: exit code 0;  1 pass 0 fail 
+detail run 7: exit code 0;  1 pass 0 fail 
+detail run 8: exit code 0;  1 pass 0 fail 
+detail run 9: exit code 0;  1 pass 0 fail 
+detail run 10: exit code 0;  1 pass 0 fail 
+RESULT runs that failed: 0 of 10
+exit code: 0
+
+$ bash test-on-one-processor.sh <checkout> 8 10 'something it detached held its output past the cap'
+test-on-one-processor at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6: 10 runs beside 8 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'
+detail load average when the probe began: 24.54 24.48 25.80, on 128 processors
+detail run 1: exit code 1;  0 pass 1 fail 
+detail run 1:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2566.31ms]
+detail run 1:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 2: exit code 1;  0 pass 1 fail 
+detail run 2:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2569.03ms]
+detail run 2:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 3: exit code 1;  0 pass 1 fail 
+detail run 3:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2605.18ms]
+detail run 3:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 4: exit code 1;  0 pass 1 fail 
+detail run 4:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2597.73ms]
+detail run 4:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 5: exit code 1;  0 pass 1 fail 
+detail run 5:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2603.48ms]
+detail run 5:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 6: exit code 1;  0 pass 1 fail 
+detail run 6:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2599.48ms]
+detail run 6:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 7: exit code 1;  0 pass 1 fail 
+detail run 7:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2595.50ms]
+detail run 7:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 8: exit code 1;  0 pass 1 fail 
+detail run 8:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2595.52ms]
+detail run 8:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 9: exit code 1;  0 pass 1 fail 
+detail run 9:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2598.01ms]
+detail run 9:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 10: exit code 1;  0 pass 1 fail 
+detail run 10:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2622.93ms]
+detail run 10:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+RESULT runs that failed: 10 of 10
+RESULT failed in 10 of 10 runs: an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap
+exit code: 0
+
+At f8f186f976b2d2ae6315e7d70841871c76435f40, the test before its rewrite:
+
+$ bash test-on-one-processor.sh <checkout> 2 10 'something it detached held its output past the cap'
+test-on-one-processor at f8f186f976b2d2ae6315e7d70841871c76435f40: 10 runs beside 2 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'
+detail load average when the probe began: 30.10 25.79 26.19, on 128 processors
+detail run 1: exit code 1;  0 pass 1 fail 
+detail run 1:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [63.77ms]
+detail run 1:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:196:80)
+detail run 2: exit code 0;  1 pass 0 fail 
+detail run 3: exit code 0;  1 pass 0 fail 
+detail run 4: exit code 0;  1 pass 0 fail 
+detail run 5: exit code 0;  1 pass 0 fail 
+detail run 6: exit code 1;  0 pass 1 fail 
+detail run 6:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [70.59ms]
+detail run 6:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:196:80)
+detail run 7: exit code 0;  1 pass 0 fail 
+detail run 8: exit code 0;  1 pass 0 fail 
+detail run 9: exit code 0;  1 pass 0 fail 
+detail run 10: exit code 0;  1 pass 0 fail 
+RESULT runs that failed: 2 of 10
+RESULT failed in 2 of 10 runs: an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap
+exit code: 0
+
+The whole file, at the head and then at main:
+
+$ bash test-on-one-processor.sh <checkout> 2 3
+test-on-one-processor at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6: 3 runs beside 2 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 31.16 26.31 26.35, on 128 processors
+detail run 1: exit code 0;  27 pass 0 fail 
+detail run 2: exit code 0;  27 pass 0 fail 
+detail run 3: exit code 0;  27 pass 0 fail 
+RESULT runs that failed: 0 of 3
+exit code: 0
+
+$ bash test-on-one-processor.sh <checkout> 2 3
+test-on-one-processor at 35eac140427b9fcea0fc3b97cf5d3de726238abf: 3 runs beside 2 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 30.46 27.08 26.62, on 128 processors
+detail run 1: exit code 0;  11 pass 0 fail 
+detail run 2: exit code 0;  11 pass 0 fail 
+detail run 3: exit code 0;  11 pass 0 fail 
+RESULT runs that failed: 0 of 3
+exit code: 0
+

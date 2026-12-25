@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "gate",
+    "tests",
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "gh run view 51799411564 --log, excerpted",
+  "content_hash": "sha256:73d781126a1d29c34607e91c8c55074cc5d8e800e3970dde7c2be8b6d585abac"
+}

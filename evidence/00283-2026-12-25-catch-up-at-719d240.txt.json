@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "merge"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "bun catch-up-check.ts <old base> <old head> <new base> <new head>",
+  "content_hash": "sha256:97dcee574ab057c83cca455f644cab1ff3278f4b45550b11ad04445eed555b30"
+}
