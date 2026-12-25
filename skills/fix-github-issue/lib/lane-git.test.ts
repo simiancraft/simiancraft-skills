@@ -12,12 +12,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { flat } from '../../../test/source-shape.ts';
 import type { ProjectConfig } from './config.ts';
 import type { Context } from './context.ts';
 import { dirtyPaths, removeLane, worktreeFor } from './lane.ts';
-import { laneBinding, laneGitEnv } from './lane-git.ts';
+import { laneBinding, laneGitEnv, laneRefusal } from './lane-git.ts';
 import { sh } from './shell.ts';
 
 /** A real remote, a real main checkout, real linked lanes: the binding is read from git's own files. */
@@ -148,6 +148,85 @@ describe('the binding of a directory the driver runs git in', () => {
       /git registered it at .*wt-link-14\/issue-14, which leads here through a link/,
     );
     expect(() => sh(ctx(), ['git', 'status', '--porcelain'], dir)).toThrow(/will not run git in/);
+  });
+
+  it('refuses a lane whose registration names anything in it but its .git, as git itself lists none there', () => {
+    const dir = lane(18);
+    const head = git(dir, 'rev-parse', 'HEAD');
+    const backlink = join(adminOf(18), 'gitdir');
+    const written = readFileSync(backlink, 'utf8');
+    expect(written.trim()).toBe(join(dir, '.git'));
+    // Each has the lane as its parent, so a reading that takes the parent finds the lane; the last
+    // ends in the letters `.git` without being the lane's `.git`.
+    for (const named of ['other', '.git/', 'other.git']) {
+      writeFileSync(backlink, `${join(dir, named)}\n`);
+      // The control: git lists this registration at the whole path, prunable, and none at the lane.
+      const listed = git(repo, 'worktree', 'list', '--porcelain').split('\n\n');
+      expect(listed.filter((block) => block.startsWith(`worktree ${dir}\n`))).toEqual([]);
+      expect(listed.find((block) => block.startsWith(`worktree ${join(dir, named)}\n`))).toMatch(
+        /^prunable /m,
+      );
+
+      expect(() => laneBinding(repo, dir)).toThrow(
+        /will not run git in .*issue-18: it is neither the main checkout nor a worktree this repository has registered/,
+      );
+      // The driver's status and a driver write are both refused before git starts.
+      const spawned = spyOn(Bun, 'spawnSync');
+      try {
+        expect(() => dirtyPaths(ctx(), dir)).toThrow(/will not run git in/);
+        expect(() => sh(ctx(), ['git', 'update-ref', 'refs/loop/probe-18', head], dir)).toThrow(
+          /will not run git in/,
+        );
+        expect(spawned.mock.calls.filter(([, options]) => options?.cwd === dir)).toEqual([]);
+      } finally {
+        spawned.mockRestore();
+      }
+      expect(() => git(repo, 'rev-parse', '--verify', '--quiet', 'refs/loop/probe-18')).toThrow();
+    }
+    // Put back as git wrote it, the lane is the registered one again.
+    writeFileSync(backlink, written);
+    expect(dirtyPaths(ctx(), dir)).toEqual([]);
+    sh(ctx(), ['git', 'update-ref', 'refs/loop/bound-18', head], dir);
+    expect(git(repo, 'rev-parse', 'refs/loop/bound-18')).toBe(head);
+  });
+
+  it('binds a lane whose registration names its .git relative to the admin directory', () => {
+    const dir = lane(19);
+    const named = relative(adminOf(19), join(dir, '.git'));
+    expect(named).toStartWith('../');
+    writeFileSync(join(adminOf(19), 'gitdir'), `${named}\n`);
+    expect(laneBinding(repo, dir)).toEqual({
+      worktree: dir,
+      gitDir: adminOf(19),
+      commonDir: join(repo, '.git'),
+    });
+    expect(dirtyPaths(ctx(), dir)).toEqual([]);
+    // The same rule for a relative backlink: its last part must be the lane's `.git`.
+    writeFileSync(join(adminOf(19), 'gitdir'), `${relative(adminOf(19), join(dir, 'other'))}\n`);
+    expect(() => sh(ctx(), ['git', 'status', '--porcelain'], dir)).toThrow(/will not run git in/);
+  });
+
+  it('says why it would refuse a directory, without throwing and without running git there', () => {
+    const dir = lane(25);
+    const spawned = spyOn(Bun, 'spawnSync');
+    try {
+      expect(laneRefusal(repo, repo)).toBeNull();
+      expect(laneRefusal(repo, dir)).toBeNull();
+      writeFileSync(join(dir, '.git'), `gitdir: ${join(repo, '.git')}\n`);
+      expect(laneRefusal(repo, dir)).toBe(
+        `its .git points at ${join(repo, '.git')}, not at its registration ${adminOf(25)}`,
+      );
+      // A file where the lane stood has no `.git` to read: refused, not an error.
+      rmSync(dir, { recursive: true, force: true });
+      writeFileSync(dir, 'not a directory\n');
+      expect(laneRefusal(repo, dir)).toBe(
+        `its .git is not a file naming a git directory, not at its registration ${adminOf(25)}`,
+      );
+      expect(spawned.mock.calls.filter(([, options]) => options?.cwd === dir)).toEqual([]);
+    } finally {
+      spawned.mockRestore();
+      rmSync(dir, { force: true });
+    }
   });
 
   it('knows the main checkout through a link, whichever side names it that way', () => {
@@ -413,7 +492,7 @@ describe('git spawned without the shell, across the skills', () => {
       'prove-github-issue/lib/prove.ts': 1,
       // A lane, bound: `merge-base --is-ancestor` in `placeWork`, `diff` and `patch-id` in `netChangeId`.
       'fix-github-issue/lib/pipeline.ts': 3,
-      // `probeGit`, in the main checkout only (below), and `checkoutAt`, unbound on purpose.
+      // `probeGit` and `checkoutAt`, each in the main checkout only (below).
       'fix-github-issue/lib/lane.ts': 2,
     });
   });
@@ -432,5 +511,13 @@ describe('git spawned without the shell, across the skills', () => {
   it('runs probeGit, which binds nothing, in the main checkout alone', () => {
     const calls = sources.flatMap(({ text }) => text.match(/\bprobeGit\([^,)]*/g) ?? []);
     expect([...new Set(calls)].sort()).toEqual(['probeGit(ctx.repoRoot', 'probeGit(cwd: string']);
+  });
+
+  it('runs checkoutAt, which leaves git to find the repository, in the main checkout alone', () => {
+    const calls = sources.flatMap(({ text }) => text.match(/\bcheckoutAt\([^,)]*/g) ?? []);
+    expect([...new Set(calls)].sort()).toEqual([
+      'checkoutAt(ctx.repoRoot',
+      'checkoutAt(dir: string',
+    ]);
   });
 });

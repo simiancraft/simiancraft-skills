@@ -11,7 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { deadOnThisHost } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
-import { canonicalPath, registrationsNaming } from './lane-git.ts';
+import { canonicalPath, laneRefusal, registrationsNaming } from './lane-git.ts';
 import { acquirePidLock } from './pid-lock.ts';
 import { sh } from './shell.ts';
 
@@ -490,8 +490,9 @@ export function keepUnfetchedTip(
  * refuse `checkout -B` too; earlier git allows that one, leaving two worktrees on one branch.
  * A holder is released only on evidence that it is an abandoned lane of this issue: its lane by the
  * rule cleanup uses (`laneOwner`), not kept out by that rule (`keepsOut`: locked under any
- * registration, a link, or unproven), not in flight in this run, and either gone or still this
- * repository's worktree on the branch. A live one is detached where it stands, its files
+ * registration, a link, or unproven), not in flight in this run, and either gone or still on the
+ * branch, read through its binding: a holder that disagrees with its registration is refused that
+ * read, so it is not released. A live one is detached where it stands, its files
  * and commits untouched; a registration whose directory is gone is removed. Any other holder is
  * refused, naming where it is, and cleanup leaves it alone too. The issue's claim, taken before
  * placement, keeps other runs out of its lanes.
@@ -499,16 +500,11 @@ export function keepUnfetchedTip(
 export function releaseBranch(ctx: Context, issue: number, branch: string, here: string): void {
   const lane = canonicalPath(here);
   const busy = new Set([...inFlight.values()].map((held) => canonicalPath(held.dir)));
-  const ours = checkoutAt(ctx.repoRoot)?.common;
   const entries = worktreeEntries(ctx);
   for (const holder of entries) {
     if (holder.branch !== branch || holder.dir === lane) continue;
     const gone = !existsSync(holder.dir);
-    const there = checkoutAt(holder.dir);
-    const intact =
-      there?.top === holder.dir &&
-      there.common === ours &&
-      symbolicHead(ctx, holder.dir) === `refs/heads/${branch}`;
+    const intact = !gone && symbolicHead(ctx, holder.dir) === `refs/heads/${branch}`;
     const abandoned =
       isLaneOf(ctx, holder.dir, issue) &&
       !keepsOut(ctx, holder.dir, entries) &&
@@ -548,10 +544,9 @@ function symbolicHead(ctx: Context, dir: string): string | null {
 }
 
 /**
- * The checkout a directory holds, as git sees it from there, or null where git finds none. The one
- * git command the driver runs in a lane unbound, on purpose: it reads the directory's own claim
- * (`rev-parse` of three paths, nothing else), which `keepReason` holds against the registration.
- * Nothing is trusted from it, and every other git command in a lane is bound (`laneBinding`).
+ * The checkout a directory holds, as git sees it from there, or null where git finds none. Asked of
+ * the main checkout alone: git left to find a repository from inside a lane reads the lane's `.git`,
+ * which an agent writes. What a lane is, is read from its registration instead (`laneRefusal`).
  */
 export function checkoutAt(dir: string): { top: string; common: string; gitDir: string } | null {
   if (!existsSync(dir)) return null;
@@ -716,7 +711,7 @@ export function removeStrayWorktrees(ctx: Context, issue: number): number {
  * repository's own linked worktree for this issue (`reuseRefusal` finds nothing), and hold no
  * checkout of its own at its root or anywhere below it (`nestedCheckout`), since git deletes the
  * directory recursively, nested checkouts and their locks included. Anything unproven (a link, a
- * directory git sees no checkout in, another repository, a lock, the main checkout) is kept and
+ * directory with no `.git` of its own, another repository, a lock, the main checkout) is kept and
  * logged. The loop's own lock, this run's or a dead run's, is released immediately before the
  * removal. When git itself refuses, the directory stays: git's check at the moment of removal is the
  * last word, and a refusal is never license to delete the tree by hand.
@@ -900,12 +895,14 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
  * path that now resolves to this one (a lane moved by hand, a link left where it was) is not this
  * directory's, so it is kept.
  * One that exists is kept while another registered worktree or the main checkout lies beneath it,
- * and otherwise must be proven this repository's own linked worktree: registered, and seen by git
- * from inside as a checkout whose top is the directory itself, whose common directory is the main
- * checkout's, and whose own git directory is the admin directory that registration names (a
- * worktree moved into another's path is not that worktree, and a directory whose `.git` points at
- * the common directory would share the main checkout's HEAD and index). Where git sees no checkout
- * at all (a bare repository, a plain directory) nothing is proven, so it is kept.
+ * and otherwise must be proven this repository's own linked worktree: registered, and in agreement
+ * with that registration by the rule every bound git command uses (`laneRefusal`). Its own `.git`
+ * must be a file naming the admin directory the registration names, and that admin directory must
+ * lead to the main checkout's common directory (a worktree moved into another's path is not that
+ * worktree, a clone has a `.git` directory, and a directory whose `.git` points at the common
+ * directory would share the main checkout's HEAD and index). Where there is no such file (a bare
+ * repository, a plain directory inside some other checkout) nothing is proven, so it is kept. No
+ * git runs in the directory for any of this: the proof is read from files, the registration's first.
  */
 function keepReason(
   ctx: Context,
@@ -957,17 +954,9 @@ function keepReason(
   if (inside) return `${inside} lies inside it, and would go with it`;
   const unproven = (why: string) => `it is not verifiably this repository's worktree: ${why}`;
   if (!entry) return unproven('git has none registered there');
-  const there = checkoutAt(path);
-  if (!there) return unproven('git sees no checkout there');
-  if (there.common !== ours) return unproven('it holds another repository');
-  if (mainCheckouts(ctx).has(there.top)) return unproven('it lies inside the main checkout');
-  if (there.top !== path) return unproven(`it lies inside ${there.top}, not a worktree of its own`);
-  // A worktree moved into another registration's directory passes everything above. Git's own
-  // removal refuses it as not pointing back, and nothing may treat it as that registration's lane.
-  const admins = stored.map((r) => r.admin);
-  if (admins.length !== 1 || canonicalPath(admins[0]) !== there.gitDir)
-    return unproven(
-      `its git directory ${there.gitDir} is not the one its registration names, so it is another worktree moved here`,
-    );
-  return null;
+  // A clone, a plain directory, a worktree moved into this registration's path, and a `.git` naming
+  // the common directory each fail here: none has a `.git` file naming this registration's admin
+  // directory. Git's own removal refuses such a directory as not pointing back.
+  const disagrees = laneRefusal(ctx.repoRoot, path);
+  return disagrees ? unproven(disagrees) : null;
 }

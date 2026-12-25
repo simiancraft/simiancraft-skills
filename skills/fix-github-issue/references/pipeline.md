@@ -443,9 +443,14 @@ added later fails until it is listed.
 
 The binding is three paths, read from the main checkout's side and never from the lane: the lane's
 directory, the one admin directory under the main checkout's `worktrees/` whose `gitdir` file names
-it, and the main checkout's common directory. Git is handed them as `GIT_WORK_TREE`, `GIT_DIR`, and
-`GIT_COMMON_DIR`, so it reads no `.git` pointer and takes configuration, hooks, and objects from
-this repository. The main checkout itself is not bound; git runs there as it always has.
+the lane's `.git`, and the main checkout's common directory. Git is handed them as `GIT_WORK_TREE`,
+`GIT_DIR`, and `GIT_COMMON_DIR`, so it reads no `.git` pointer and takes configuration, hooks, and
+objects from this repository. The main checkout itself is not bound; git runs there as it always
+has.
+
+The `gitdir` file is a backlink, absolute or relative to the admin directory, and it names a lane
+only when its last part is `.git`. One that ends in anything else (`<lane>/other`) git itself lists
+as a prunable worktree at the whole path, so it registers nothing at the lane.
 
 A directory that is neither the main checkout nor a lane in agreement with its registration is
 refused before git runs, with `will not run git in <dir>` and the reason: no registration names it,
@@ -456,9 +461,14 @@ guarantee, not a courtesy: git's ref store reads `commondir` itself whatever `GI
 (seen on git 2.53.0), so against a redirected `commondir` the refs are kept in this repository by
 the check alone, which is made immediately before each command and not held across it.
 
-One git command stays unbound on purpose: `checkoutAt` asks git what a directory claims to be
-(`rev-parse` of three paths), and the reuse and cleanup rules hold that claim against the
-registration. Nothing is trusted from the answer.
+No git command runs in a lane unbound, the question of what a directory is included. The reuse and
+cleanup rules (`keepReason` in `lib/lane.ts`) and the release of a branch a dead lane holds
+(`releaseBranch`) decide it by the same check (`laneRefusal`): the registration and the directory's
+`.git` file are read, and nothing is run there. A clone, a plain directory, another worktree moved
+into the path, and a `.git` naming the common directory are each kept out as `not verifiably this
+repository's worktree`, with the reason the check gives. `checkoutAt` and `probeGit`, which leave
+git to find the repository, run in the main checkout alone; the test that holds the list above
+holds that too.
 
 ## Known gaps
 

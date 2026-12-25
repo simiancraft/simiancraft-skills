@@ -47,6 +47,11 @@ export function canonicalPath(path: string, real: (path: string) => string = rea
  * link. Git's porcelain list does not print the admin directory, and with relative paths configured
  * it prints the stored path with its links resolved. Read from the registration's side, not from the
  * checkout's own `.git` file: that file is the claim being checked.
+ *
+ * The `gitdir` file is a backlink to the worktree's `.git`, absolute or relative to the admin
+ * directory, and it names a worktree only when its last part is `.git`. Git reads it the same way:
+ * a backlink ending in anything else it lists as a worktree at the whole path, prunable, never at
+ * the parent. So `<lane>/other` registers nothing at `<lane>`.
  */
 export function registrationsNaming(
   common: string,
@@ -62,7 +67,9 @@ export function registrationsNaming(
   return names.flatMap((name) => {
     const admin = join(root, name);
     try {
-      const stored = dirname(resolve(admin, readFileSync(join(admin, 'gitdir'), 'utf8').trim()));
+      const backlink = readFileSync(join(admin, 'gitdir'), 'utf8').trim();
+      if (!backlink.endsWith('/.git')) return [];
+      const stored = dirname(resolve(admin, backlink));
       return canonicalPath(stored) === path ? [{ admin, stored }] : [];
     } catch {
       return [];
@@ -111,24 +118,15 @@ function pointedAt(file: string, prefix = ''): string | null {
 }
 
 /**
- * The binding for a directory the driver is about to run git in: null for the main checkout, where
- * git runs as it always has, and the three paths for a lane. The paths come from the main checkout
- * alone: its common directory, and the one admin directory under it whose `gitdir` names the lane.
- * Nothing in the lane is a source for them.
- *
- * Throws, before anything is run, for a directory that is neither: one no registration names, one
- * two name, one registered through a link, one whose admin directory is a link or whose `commondir`
- * leads to another repository, or one whose own `.git` is not a file pointing at that admin
- * directory. The lane's files are read only to refuse it; a lane that disagrees with its registration
- * has been replaced or redirected, and what a seat then commits there is not in this repository.
+ * What the registrations say of a directory, with nothing thrown and no git run in it: `null` for the
+ * main checkout, the three paths for a lane in agreement with its registration, and otherwise why it
+ * is neither. The one reading behind `laneBinding` and `laneRefusal`.
  */
-export function laneBinding(repoRoot: string, cwd: string): LaneBinding | null {
+function readLane(repoRoot: string, cwd: string): LaneBinding | null | { refused: string } {
   if (cwd === repoRoot) return null;
   const worktree = canonicalPath(cwd);
   if (worktree === canonicalPath(repoRoot)) return null;
-  const refuse = (why: string): never => {
-    throw new Error(`will not run git in ${cwd}: ${why}`);
-  };
+  const refuse = (refused: string) => ({ refused });
   const commonDir = mainCommonDir(repoRoot);
   if (!commonDir) return refuse(`git names no common directory for the main checkout ${repoRoot}`);
   const named = registrationsNaming(commonDir, worktree);
@@ -161,6 +159,36 @@ export function laneBinding(repoRoot: string, cwd: string): LaneBinding | null {
       `its .git ${claims ? `points at ${claims}` : 'is not a file naming a git directory'}, not at its registration ${admin}`,
     );
   return { worktree, gitDir: admin, commonDir };
+}
+
+/**
+ * The binding for a directory the driver is about to run git in: null for the main checkout, where
+ * git runs as it always has, and the three paths for a lane. The paths come from the main checkout
+ * alone: its common directory, and the one admin directory under it whose `gitdir` names the lane's
+ * `.git`. Nothing in the lane is a source for them.
+ *
+ * Throws, before anything is run, for a directory that is neither: one no registration names, one
+ * two name, one registered through a link, one whose admin directory is a link or whose `commondir`
+ * leads to another repository, or one whose own `.git` is not a file pointing at that admin
+ * directory. The lane's files are read only to refuse it; a lane that disagrees with its registration
+ * has been replaced or redirected, and what a seat then commits there is not in this repository.
+ */
+export function laneBinding(repoRoot: string, cwd: string): LaneBinding | null {
+  const read = readLane(repoRoot, cwd);
+  if (read && 'refused' in read) throw new Error(`will not run git in ${cwd}: ${read.refused}`);
+  return read;
+}
+
+/**
+ * Why the driver would not run git in a directory (`laneBinding`), or null when it would: the
+ * directory is the main checkout, or a lane in agreement with its registration. For the rules that
+ * decide whether a directory is a lane at all (reuse, cleanup): they ask this, read from the
+ * registration and the directory's `.git` file, where they once ran git in the directory to hear its
+ * own account. No git runs in the directory for the answer.
+ */
+export function laneRefusal(repoRoot: string, dir: string): string | null {
+  const read = readLane(repoRoot, dir);
+  return read && 'refused' in read ? read.refused : null;
 }
 
 /**

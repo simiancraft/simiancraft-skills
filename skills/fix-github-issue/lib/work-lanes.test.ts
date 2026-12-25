@@ -3496,6 +3496,119 @@ describe("the git commands the driver spawns itself in a lane carry the lane's b
     expect(git(held, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
   });
 
+  it('proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound', async () => {
+    const dir = lane(2966);
+    const held = join(repo, 'wt', 'issue-2966-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', held, 'origin/main');
+    code(held, 'fix/bound-2966');
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(2966)]), 'unused');
+    let removed = false;
+    const ran = await spawnedGit([], () => {
+      expect(worktreeFor(ctx, 2966)).toBe(dir);
+      releaseBranch(ctx, 2966, 'fix/bound-2966', dir);
+      removed = removeLane(ctx, 2966, held);
+    });
+    expect(removed).toBe(true);
+    // Reuse reads the lane's status; the release reads the holder's HEAD and detaches it.
+    const inPrimary = ran.filter((options) => options.cwd === dir);
+    const inHolder = ran.filter((options) => options.cwd === held);
+    expect(inPrimary.length).toBeGreaterThan(0);
+    expect(inHolder.length).toBeGreaterThan(1);
+    expect(inPrimary).toMatchObject(inPrimary.map(() => boundTo(dir)));
+    expect(inHolder).toMatchObject(inHolder.map(() => boundTo(held)));
+    // No git process stood anywhere else below the lanes' root, either.
+    expect(
+      ran.filter(
+        (options) =>
+          options.cwd !== dir && options.cwd !== held && options.cwd !== canonicalPath(repo),
+      ),
+    ).toEqual([]);
+  });
+
+  it('refuses a foreign checkout standing at a registered lane path from its files, with no git run in it', async () => {
+    const ctx = (n: number) => context(new FakeTracker(BOT, [fakeIssue(n)]), 'unused');
+    const admin = (n: number) => join(canonicalPath(repo), '.git', 'worktrees', `issue-${n}`);
+    /** The refusal reuse gives for the lane, and every git process run in the lane to reach it. */
+    const refused = async (n: number, dir: string) => {
+      let why = '';
+      const ran = await spawnedGit([], () => {
+        try {
+          worktreeFor(ctx(n), n);
+        } catch (error) {
+          why = (error as Error).message;
+        }
+      });
+      expect(ran.filter((options) => options.cwd === dir)).toEqual([]);
+      // Cleanup reads the same rule, and leaves what it cannot prove.
+      expect(removeLane(ctx(n), n, dir)).toBe(false);
+      expect(existsSync(dir)).toBe(true);
+      return why;
+    };
+    const notItsOwn = "it is not verifiably this repository's worktree: its .git";
+
+    // Another repository, in the directory the registration still names.
+    const clone = lane(2967);
+    rmSync(clone, { recursive: true, force: true });
+    git(scratch, 'clone', '-q', repo, clone);
+    expect(await refused(2967, clone)).toContain(
+      `${notItsOwn} is not a file naming a git directory, not at its registration ${admin(2967)}`,
+    );
+
+    // Another worktree of this repository, moved by hand into the registered path.
+    const moved = lane(2968);
+    const from = join(repo, 'wt', 'elsewhere-2968');
+    git(repo, 'worktree', 'add', '-q', '--detach', from, 'origin/main');
+    rmSync(moved, { recursive: true, force: true });
+    renameSync(from, moved);
+    expect(await refused(2968, moved)).toContain(
+      `${notItsOwn} points at ${join(canonicalPath(repo), '.git', 'worktrees', 'elsewhere-2968')}, not at its registration ${admin(2968)}`,
+    );
+
+    // A pointer at the common directory, which would share the main checkout's HEAD and index.
+    const shared = lane(2969);
+    writeFileSync(join(shared, '.git'), `gitdir: ${join(canonicalPath(repo), '.git')}\n`);
+    expect(await refused(2969, shared)).toContain(
+      `${notItsOwn} points at ${join(canonicalPath(repo), '.git')}, not at its registration ${admin(2969)}`,
+    );
+
+    // A plain directory, which git left to itself would read as part of the main checkout.
+    const plain = lane(2970);
+    rmSync(join(plain, '.git'));
+    expect(await refused(2970, plain)).toContain(
+      `${notItsOwn} is not a file naming a git directory, not at its registration ${admin(2970)}`,
+    );
+  });
+
+  it('does not release a branch from a holder whose .git was replaced, and runs no git in it', async () => {
+    const here = join(repo, 'wt', 'issue-2971');
+    const held = join(repo, 'wt', 'issue-2971-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', held, 'origin/main');
+    code(held, 'fix/bound-2971');
+    // A second repository standing on the same branch name, which the pointer now names.
+    const other = join(scratch, 'other-2971');
+    git(scratch, 'clone', '-q', repo, other);
+    git(other, 'switch', '-q', '-c', 'fix/bound-2971');
+    const pointer = readFileSync(join(held, '.git'), 'utf8');
+    writeFileSync(join(held, '.git'), `gitdir: ${join(other, '.git')}\n`);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(2971)]), 'unused');
+    try {
+      let why = '';
+      const ran = await spawnedGit([], () => {
+        try {
+          releaseBranch(ctx, 2971, 'fix/bound-2971', here);
+        } catch (error) {
+          why = (error as Error).message;
+        }
+      });
+      expect(why).toContain('not an abandoned lane of #2971');
+      expect(ran.filter((options) => options.cwd === held)).toEqual([]);
+      expect(git(other, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/bound-2971');
+    } finally {
+      writeFileSync(join(held, '.git'), pointer);
+    }
+    expect(git(held, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/bound-2971');
+  });
+
   it('binds both processes of the net-change comparison around a catch-up', async () => {
     const dir = lane(2963);
     const sha = code(dir, 'fix/bound-2963');
