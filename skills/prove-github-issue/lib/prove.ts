@@ -19,6 +19,7 @@ import {
 import type { ProjectConfig } from '../../fix-github-issue/lib/config.ts';
 import { type Context, pipelineSeat } from '../../fix-github-issue/lib/context.ts';
 import { PROOF_FILE } from '../../fix-github-issue/lib/control-files.ts';
+import { laneGitEnv } from '../../fix-github-issue/lib/lane-git.ts';
 import { sh } from '../../fix-github-issue/lib/shell.ts';
 import type { Touch } from '../../fix-github-issue/lib/work-markers.ts';
 
@@ -271,9 +272,12 @@ export async function runProve(
           issue.number,
           `proved ${String(result.sha).slice(0, 12)} on a lane now at ${now.slice(0, 12)}, but it was given ${head.slice(0, 12)}, and pushes nothing; log ends: ${logTail(logPath)}`,
         );
+      // Spawned here and not through `sh`, so that any failure of git reads as 'not there'; bound to
+      // the lane's registration all the same, and a lane that disagrees with it is refused as `sh`
+      // refuses it.
       const remote = Bun.spawnSync(
         ['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${coded.branch}`],
-        { cwd, stdout: 'pipe', stderr: 'pipe' },
+        { cwd, env: laneGitEnv(ctx.repoRoot, cwd), stdout: 'pipe', stderr: 'pipe' },
       );
       const onRemote = remote.stdout.toString().trim().split(/\s+/)[0] ?? '';
       if (onRemote !== head)

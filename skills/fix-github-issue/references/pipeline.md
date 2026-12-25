@@ -434,7 +434,12 @@ A lane's files are an agent's to write, its `.git` pointer included, and git run
 takes its repository from what it finds there, and with it the commands that repository's
 configuration names. So the driver does not let git find a lane's repository. Every git command it
 runs with a lane as the working directory is bound first (`laneGitEnv` in `lib/lane-git.ts`): `sh`
-applies it to every `git` command, and the two commands `pipeline.ts` spawns itself ask for it.
+applies it to every `git` command, and the five git processes spawned in a lane without `sh` ask
+for it themselves. Three are in `pipeline.ts` (`merge-base --is-ancestor` in `placeWork`, and
+`diff` and `patch-id` in `netChangeId`); the other two are the `ls-remote` that checks a coder's
+push in `code-github-issue/lib/code.ts` and a prover's head in `prove-github-issue/lib/prove.ts`.
+A test in `lib/lane-git.test.ts` holds the list of every file that spawns git without `sh`, so one
+added later fails until it is listed.
 
 The binding is three paths, read from the main checkout's side and never from the lane: the lane's
 directory, the one admin directory under the main checkout's `worktrees/` whose `gitdir` file names
@@ -461,6 +466,13 @@ The binding above covers the driver's own git commands and nothing else run in a
 `project.smokeCommand` and the agents, with whatever they run, go on as before. A gitlink in the
 lane's index over a nested repository still runs that repository's configuration when the driver's
 `git status` inspects it (seen on git 2.53.0); nested repositories are not bound.
+
+The binding trusts the registration's side as it stands: the common directory and the lane's admin
+directory under it. Nothing confines a seat from writing there yet, so configuration a seat puts
+in either is this repository's configuration to a bound command. One case is easy to miss: with
+`extensions.worktreeConfig` true (`git sparse-checkout` sets it), git reads `config.worktree` in
+the admin directory, beside the `commondir` the check reads, and a command named there runs under
+a binding the check accepts (seen on git 2.53.0). The check does not read that file.
 
 
 Extracting the pull master into its own process, with enough durable state on the pull request to

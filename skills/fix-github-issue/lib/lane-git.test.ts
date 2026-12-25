@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -12,6 +13,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { flat } from '../../../test/source-shape.ts';
 import type { ProjectConfig } from './config.ts';
 import type { Context } from './context.ts';
 import { dirtyPaths, removeLane, worktreeFor } from './lane.ts';
@@ -136,6 +138,82 @@ describe('the binding of a directory the driver runs git in', () => {
     symlinkSync(moved, admin);
     expect(() => laneBinding(repo, dir)).toThrow(/its registration .* is a link/);
   });
+
+  it('refuses a lane its registration reaches through a link', () => {
+    const dir = lane(14);
+    const link = join(scratch, 'wt-link-14');
+    symlinkSync(join(repo, 'wt'), link);
+    writeFileSync(join(adminOf(14), 'gitdir'), `${join(link, 'issue-14', '.git')}\n`);
+    expect(() => laneBinding(repo, dir)).toThrow(
+      /git registered it at .*wt-link-14\/issue-14, which leads here through a link/,
+    );
+    expect(() => sh(ctx(), ['git', 'status', '--porcelain'], dir)).toThrow(/will not run git in/);
+  });
+
+  it('knows the main checkout through a link, whichever side names it that way', () => {
+    const link = join(scratch, 'repo-link');
+    symlinkSync(repo, link);
+    expect(laneBinding(repo, link)).toBeNull();
+    expect(laneBinding(link, repo)).toBeNull();
+    expect(sh(ctx(), ['git', 'rev-parse', '--show-toplevel'], link)).toBe(repo);
+    // A lane is bound to the same three paths when the main checkout is named through the link.
+    const dir = lane(15);
+    expect(laneBinding(link, dir)).toEqual({
+      worktree: dir,
+      gitDir: adminOf(15),
+      commonDir: join(repo, '.git'),
+    });
+  });
+
+  it('holds the common directory in canonical form, however git spells it', () => {
+    // Git 2.53.0 answers `--path-format=absolute` with every link resolved, so no real checkout
+    // shows this: git's answer is replaced here by one spelled through a link.
+    const link = join(scratch, 'repo-spelled');
+    symlinkSync(repo, link);
+    const dir = lane(16);
+    const real = Bun.spawnSync;
+    const spawned = spyOn(Bun, 'spawnSync').mockImplementation(((
+      argv: string[],
+      options: object,
+    ) =>
+      argv.includes('--git-common-dir')
+        ? { exitCode: 0, stdout: Buffer.from(`${join(link, '.git')}\n`), stderr: Buffer.from('') }
+        : real(argv, options)) as typeof Bun.spawnSync);
+    try {
+      expect(laneBinding(link, dir)).toEqual({
+        worktree: dir,
+        gitDir: adminOf(16),
+        commonDir: join(repo, '.git'),
+      });
+    } finally {
+      spawned.mockRestore();
+    }
+  });
+
+  it("carries the process's own environment into a bound command", () => {
+    const dir = lane(17);
+    const before = { name: process.env.GIT_AUTHOR_NAME, email: process.env.GIT_AUTHOR_EMAIL };
+    process.env.GIT_AUTHOR_NAME = 'An Identity The Driver Was Given';
+    process.env.GIT_AUTHOR_EMAIL = 'given@driver.example';
+    try {
+      expect(laneGitEnv(repo, dir)).toMatchObject({
+        PATH: process.env.PATH,
+        GIT_AUTHOR_NAME: 'An Identity The Driver Was Given',
+      });
+      // What the driver's own environment tells git reaches git in a lane too.
+      expect(sh(ctx(), ['git', 'var', 'GIT_AUTHOR_IDENT'], dir)).toStartWith(
+        'An Identity The Driver Was Given <given@driver.example> ',
+      );
+    } finally {
+      for (const [key, value] of [
+        ['GIT_AUTHOR_NAME', before.name],
+        ['GIT_AUTHOR_EMAIL', before.email],
+      ] as const) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
 });
 
 describe('a lane whose .git pointer was replaced', () => {
@@ -179,6 +257,30 @@ describe('a lane whose .git pointer was replaced', () => {
     rmSync(join(dir, '.git'));
     expect(() => laneBinding(repo, dir)).toThrow(/its \.git is not a file naming a git directory/);
     git(dir, 'init', '-q');
+    expect(() => laneBinding(repo, dir)).toThrow(/its \.git is not a file naming a git directory/);
+  });
+
+  it('is refused when the pointer is a link, even to a file that names the registration', () => {
+    const dir = lane(22);
+    const elsewhere = join(scratch, 'pointer-22');
+    writeFileSync(elsewhere, `gitdir: ${adminOf(22)}\n`);
+    rmSync(join(dir, '.git'));
+    symlinkSync(elsewhere, join(dir, '.git'));
+    expect(() => laneBinding(repo, dir)).toThrow(/its \.git is not a file naming a git directory/);
+  });
+
+  it('is refused when the pointer does not begin with gitdir:', () => {
+    const dir = lane(23);
+    // A first word as long as the one git writes: only the word itself tells the two apart.
+    writeFileSync(join(dir, '.git'), `gitfile ${adminOf(23)}\n`);
+    expect(() => laneBinding(repo, dir)).toThrow(/its \.git is not a file naming a git directory/);
+  });
+
+  it('is refused when the pointer has a second line', () => {
+    const dir = lane(24);
+    // Two lines that, read as one path, fold back onto the registration: only the one-line rule
+    // refuses them.
+    writeFileSync(join(dir, '.git'), `gitdir: ${adminOf(24)}/x\n/..\n`);
     expect(() => laneBinding(repo, dir)).toThrow(/its \.git is not a file naming a git directory/);
   });
 });
@@ -278,5 +380,57 @@ describe('a lane as the driver ordinarily uses it', () => {
 
     expect(removeLane(c, 40, dir)).toBe(true);
     expect(existsSync(dir)).toBe(false);
+  });
+});
+
+describe('git spawned without the shell, across the skills', () => {
+  const skills = join(import.meta.dir, '..', '..');
+  const sources = [...new Bun.Glob('**/*.ts').scanSync({ cwd: skills })]
+    .filter((path) => !path.endsWith('.test.ts') && !path.includes('node_modules'))
+    .sort()
+    .map((path) => ({ path, text: flat(readFileSync(join(skills, path), 'utf8')) }));
+
+  it('is spawned only where this list says, each in a directory the list names', () => {
+    // A git process that does not go through `sh` is not bound by it. One added in a lane must ask
+    // for the binding itself (`laneGitEnv`) and be listed here; `references/pipeline.md` ('Git in a
+    // lane') names the ones that run in a lane.
+    const direct = Object.fromEntries(
+      sources.flatMap(({ path, text }) => {
+        const count = text.match(/\bBun\.spawn(Sync)?\(\['git',/g)?.length ?? 0;
+        return count ? [[path, count]] : [];
+      }),
+    );
+    expect(direct).toEqual({
+      // The main checkout, or a directory that is no lane.
+      'burn-down-github-issues/lib/floor/probe.ts': 1,
+      'fix-github-issue/lib/config.ts': 2,
+      'fix-github-issue/lib/follow-base.ts': 1,
+      'fix-github-issue/lib/lane-git.ts': 1,
+      'fix-github-issue/lib/panel.ts': 1,
+      'fix-github-issue/lib/skill-commit.ts': 1,
+      // A lane, bound: the `ls-remote` after a coder's turn and after a prover's.
+      'code-github-issue/lib/code.ts': 1,
+      'prove-github-issue/lib/prove.ts': 1,
+      // A lane, bound: `merge-base --is-ancestor` in `placeWork`, `diff` and `patch-id` in `netChangeId`.
+      'fix-github-issue/lib/pipeline.ts': 3,
+      // `probeGit`, in the main checkout only (below), and `checkoutAt`, unbound on purpose.
+      'fix-github-issue/lib/lane.ts': 2,
+    });
+  });
+
+  it('asks for the binding at every one that runs in a lane', () => {
+    const asking = (path: string) =>
+      sources
+        .find((source) => source.path === path)
+        ?.text.match(/\blaneGitEnv\(ctx\.repoRoot, cwd\)/g)?.length ?? 0;
+    expect(asking('code-github-issue/lib/code.ts')).toBe(1);
+    expect(asking('prove-github-issue/lib/prove.ts')).toBe(1);
+    // One for `placeWork`, one shared by the two processes of `netChangeId`.
+    expect(asking('fix-github-issue/lib/pipeline.ts')).toBe(2);
+  });
+
+  it('runs probeGit, which binds nothing, in the main checkout alone', () => {
+    const calls = sources.flatMap(({ text }) => text.match(/\bprobeGit\([^,)]*/g) ?? []);
+    expect([...new Set(calls)].sort()).toEqual(['probeGit(ctx.repoRoot', 'probeGit(cwd: string']);
   });
 });
