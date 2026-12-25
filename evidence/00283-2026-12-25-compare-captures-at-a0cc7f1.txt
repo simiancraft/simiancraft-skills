@@ -1,0 +1,24 @@
+The lines that do not vary between runs, in the capture at the reviewed commit (6b079b7175087f015749ed59f1391ba766ae57e5) against the capture at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630), for each stored probe that ran unchanged at both.
+Read from the evidence branch at e0dcc573575b901456e4111fa1cf485c84742b23.
+
+$ bash compare-captures-v5.sh e0dcc573575b901456e4111fa1cf485c84742b23
+57 lines compared (all), 0 differ: probe-detached-before-at-35eac14-02.txt against probe-detached-before-at-35eac14-03.txt
+57 lines compared (all), 0 differ: probe-detached-after-at-6b079b7.txt against probe-detached-after-at-a0cc7f1.txt
+34 lines compared (all), 0 differ: probe-detached-held-at-6b079b7.txt against probe-detached-held-at-a0cc7f1.txt
+57 lines compared (all), 0 differ: probe-detached-no-user-manager-at-6b079b7.txt against probe-detached-no-user-manager-at-a0cc7f1.txt
+31 lines compared (all), 0 differ: probe-detached-held-no-user-manager-at-6b079b7.txt against probe-detached-held-no-user-manager-at-a0cc7f1.txt
+4 lines compared (all), 0 differ: probe-unit-after-return-at-6b079b7.txt against probe-unit-after-return-at-a0cc7f1.txt
+28 lines compared (all), 0 differ: probe-stop-at-6b079b7.txt against probe-stop-at-a0cc7f1.txt
+30 lines compared (all), 0 differ: service-stop-held-at-6b079b7.txt against service-stop-held-at-a0cc7f1.txt
+12 lines compared (all), 0 differ: service-stop-reads-fail-at-6b079b7.txt against service-stop-reads-fail-at-a0cc7f1.txt
+6 lines compared (all), 0 differ: first-show-fails-at-6b079b7.txt against first-show-fails-at-a0cc7f1.txt
+42 lines compared (all), 0 differ: probe-driver-ended-at-6b079b7.txt against probe-driver-ended-at-a0cc7f1.txt
+18 lines compared (all), 0 differ: probe-driver-killed-child-ignores-term-at-6b079b7.txt against probe-driver-killed-child-ignores-term-at-a0cc7f1.txt
+12 lines compared (all), 0 differ: probe-driver-plain-at-6b079b7.txt against probe-driver-plain-at-a0cc7f1.txt
+4 lines compared (all), 0 differ: probe-service-stop-at-6b079b7.txt against probe-service-stop-at-a0cc7f1.txt
+3 lines compared (all), 0 differ: probe-service-stop-run-at-6b079b7.txt against probe-service-stop-run-at-a0cc7f1.txt
+110 lines compared (all), 0 differ: service-names-at-6b079b7.txt against service-names-at-a0cc7f1.txt
+84 lines compared (all), 0 differ: service-ends-other-names-at-6b079b7.txt against service-ends-other-names-at-a0cc7f1.txt
+24 lines compared (all), 0 differ: service-stop-held-other-names-at-6b079b7.txt against service-stop-held-other-names-at-a0cc7f1.txt
+14 lines compared (all), 0 differ: bindsto-escapes-at-6b079b7.txt against bindsto-escapes-at-a0cc7f1.txt
+lines compared in all: 627; lines that differ in all: 0
