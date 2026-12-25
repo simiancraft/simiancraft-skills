@@ -9,9 +9,11 @@
  * One kind of work comes back rather than arriving new: a dead letter with a pull request, once a
  * person lifts it. Removing the label is the redrive its note promises, so the refill resumes that
  * pull request in the run that is going, not at the next start. Only a lift this run watched
- * counts: a placement of this run showed the letter, and a later one shows it gone. Every other
- * pull request with no driver still waits for the next start, so a lane that settled without
- * closing its issue is not taken again by the run that just left it.
+ * counts: a placement of this run showed the letter, and a later one shows it gone. Every placement
+ * a refill reads is watched, the ones it reads before and between its rounds of sizing included,
+ * since sizing takes long enough for a person to lift a letter under it. Every other pull request
+ * with no driver still waits for the next start, so a lane that settled without closing its issue
+ * is not taken again by the run that just left it.
  */
 
 /** The slice of a placement this module reads: the lane each issue is in, and why. */
@@ -56,7 +58,8 @@ export type AdmissionDeps<I extends PlacedIssue, P = never> = {
   deadLetter: (issue: I) => boolean;
   /**
    * The run's selection over pull requests with no driver, in its order, with the pull request each
-   * one resumes. It is handed only the cards whose dead letter was lifted, never the whole placement.
+   * one resumes. It is handed only the cards whose dead letter was lifted, never the whole placement,
+   * and each as the newest placement of the refill has it.
    */
   resumable: (lifted: AdmissionPlacement<I>) => Array<{ issue: I; pull: P }>;
   log: (line: string) => void;
@@ -93,17 +96,18 @@ export function createAdmission<I extends PlacedIssue, P = never>(
   let handed = 0;
 
   /**
-   * Records the dead letters `placement` shows and returns the cards whose letter was lifted since
-   * an earlier placement showed it. A lift is reported once: the card is forgotten as a dead letter
-   * here, so one that is not resumed now waits for the next start like any other.
+   * Records the dead letters `placement` shows, and adds to `lifted` the issues whose letter is gone
+   * since an earlier placement showed it. A lift is noted once: the card is forgotten as a dead
+   * letter here, so one that is not resumed by this refill waits for the next start like any other.
+   * A card the placement shows dead-lettered again is no longer lifted.
    */
-  const watch = (placement: AdmissionPlacement<I>): AdmissionPlacement<I> => {
-    const lifted: AdmissionPlacement<I> = new Map();
+  const watch = (placement: AdmissionPlacement<I>, lifted: Set<number>): void => {
     for (const [number, placed] of placement) {
-      if (deps.deadLetter(placed.issue)) deadLetters.add(number);
-      else if (deadLetters.delete(number)) lifted.set(number, placed);
+      if (deps.deadLetter(placed.issue)) {
+        deadLetters.add(number);
+        lifted.delete(number);
+      } else if (deadLetters.delete(number)) lifted.add(number);
     }
-    return lifted;
   };
 
   /**
@@ -142,7 +146,15 @@ export function createAdmission<I extends PlacedIssue, P = never>(
       const room = deps.limit - handed;
       if (room <= 0) return [];
       deps.fetchBase();
-      let placement = await deps.place();
+      // Every placement this refill reads is watched as it arrives. Sizing replaces the placement,
+      // and a letter that only the replaced one showed would otherwise never be seen lifted.
+      const lifted = new Set<number>();
+      const read = async () => {
+        const placed = await deps.place();
+        watch(placed, lifted);
+        return placed;
+      };
+      let placement = await read();
       reportStuck(placement);
       // Sizing can create work: an oversized card goes to the knife, whose children arrive unsized.
       // Size again until nothing new is unsized, so a refill asked at idle does not end the run with
@@ -165,14 +177,20 @@ export function createAdmission<I extends PlacedIssue, P = never>(
           break;
         }
         for (const n of sized) appraised.add(n);
-        placement = await deps.place();
+        placement = await read();
         if (sized.length === 0) break;
       }
       if (deps.stopping()) return [];
+      // The lifted cards as the newest placement has them: the selection judges today's facts, and
+      // a card that placement no longer holds (its issue closed meanwhile) has nothing to resume.
+      const liftedCards: AdmissionPlacement<I> = new Map();
+      for (const number of lifted) {
+        const placed = placement.get(number);
+        if (placed) liftedCards.set(number, placed);
+      }
       // Finished work first, as at the start: a lifted dead letter's pull request ahead of anything new.
-      const lifted = watch(placement);
       const eligible: Array<Admitted<I, P>> = [
-        ...(lifted.size > 0 ? deps.resumable(lifted) : []),
+        ...(liftedCards.size > 0 ? deps.resumable(liftedCards) : []),
         ...deps
           .select(placement)
           .filter((issue) => !dispatched.has(issue.number))

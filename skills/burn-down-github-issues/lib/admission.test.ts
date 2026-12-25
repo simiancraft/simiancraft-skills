@@ -31,7 +31,13 @@ const CEILING = 5;
 
 function world(
   fakes: Fake[],
-  opts: { limit?: number; appraiseLimit?: number; lockHeld?: boolean } = {},
+  opts: {
+    limit?: number;
+    appraiseLimit?: number;
+    lockHeld?: boolean;
+    /** What else happens on the tracker while a round of sizing runs; `round` counts from 1. */
+    duringAppraisal?: (fakes: Map<number, Fake>, round: number) => void;
+  } = {},
 ) {
   const byNumber = new Map(fakes.map((f) => [f.number, f]));
   const lines: string[] = [];
@@ -41,6 +47,7 @@ function world(
   /** The card numbers each call of the resume selection was given. */
   const offered: number[][] = [];
   let stopping = false;
+  let rounds = 0;
   const issueOf = (f: Fake): Issue => ({
     number: f.number,
     blockedBy: {
@@ -95,6 +102,8 @@ function world(
         if (f.size > CEILING)
           for (const child of f.carveInto ?? []) byNumber.set(child.number, { ...child });
       }
+      rounds += 1;
+      opts.duringAppraisal?.(byNumber, rounds);
       return inbox.map(({ issue }) => issue.number);
     },
     select: (placement) =>
@@ -417,6 +426,77 @@ describe('a dead letter a person lifts during the run', () => {
     expect(w.worked).toEqual([1, 2, 3]);
     expect(w.resumed).toEqual([]);
     expect(w.offered).toEqual([[1]]);
+  });
+
+  /** What a refill handed out: the issue, and the pull request when the hand-off is a resume. */
+  const handOffs = (admitted: Array<Admitted<Issue, { number: number }>>) =>
+    admitted.map(({ issue, pull }) => (pull ? [issue.number, pull.number] : [issue.number]));
+
+  it('resumes a letter lifted while the refill sizes, when only the placement before the sizing showed it', async () => {
+    // The run wrote the letter on #7 after its start, so nothing recorded it before this refill.
+    // The refill's first placement shows it; the sizing of #8 replaces that placement, and the
+    // label is gone from the next one.
+    const w = world(
+      [
+        { number: 7, size: 3, blockers: [], pull: 9, dead: true },
+        { number: 8, blockers: [] },
+      ],
+      { duringAppraisal: (fakes) => (fakes.get(7)!.dead = false) },
+    );
+    expect(handOffs(await w.admission.admit())).toEqual([[7, 9], [8]]);
+    expect(w.lines).toContain('#7  resumed mid-run: its dead letter was lifted (E1)');
+    // Once for the lift: the next refill has nothing.
+    expect(handOffs(await w.admission.admit())).toEqual([]);
+    expect(w.offered).toEqual([[7]]);
+  });
+
+  it('resumes a letter that only a placement between two rounds of sizing showed', async () => {
+    // #8 goes to the knife and its child #10 arrives unsized, so the refill sizes twice. Another
+    // lane writes the letter on #7 during the first round, and a person lifts it during the second.
+    const w = world(
+      [
+        { number: 7, size: 3, blockers: [], pull: 9 },
+        { number: 8, blockers: [], sizeOnAppraisal: 8, carveInto: [{ number: 10, blockers: [] }] },
+      ],
+      { duringAppraisal: (fakes, round) => (fakes.get(7)!.dead = round === 1) },
+    );
+    expect(handOffs(await w.admission.admit())).toEqual([[7, 9], [10]]);
+    expect(w.offered).toEqual([[7]]);
+  });
+
+  it('judges a lift by the newest placement: a letter written again under the sizing is not resumed', async () => {
+    // Lifted during the first round of sizing, dead-lettered again during the second.
+    const w = world(
+      [
+        { number: 7, size: 3, blockers: [], pull: 9, dead: true },
+        { number: 8, blockers: [], sizeOnAppraisal: 8, carveInto: [{ number: 10, blockers: [] }] },
+      ],
+      { duringAppraisal: (fakes, round) => (fakes.get(7)!.dead = round === 2) },
+    );
+    expect(handOffs(await w.admission.admit())).toEqual([[10]]);
+    expect(w.offered).toEqual([]);
+    // The second letter is still watched, so its lift is taken up.
+    w.fakes.get(7)!.dead = false;
+    expect(handOffs(await w.admission.admit())).toEqual([[7, 9]]);
+    expect(w.offered).toEqual([[7]]);
+  });
+
+  it('puts nothing to the selection for a lifted card the newest placement no longer holds', async () => {
+    // Lifted during the first round of sizing, and its issue closed during the second.
+    const w = world(
+      [
+        { number: 7, size: 3, blockers: [], pull: 9, dead: true },
+        { number: 8, blockers: [], sizeOnAppraisal: 8, carveInto: [{ number: 10, blockers: [] }] },
+      ],
+      {
+        duringAppraisal: (fakes, round) => {
+          if (round === 1) fakes.get(7)!.dead = false;
+          else fakes.get(7)!.closed = 'COMPLETED';
+        },
+      },
+    );
+    expect(handOffs(await w.admission.admit())).toEqual([[10]]);
+    expect(w.offered).toEqual([]);
   });
 
   it('counts a resume against the limit, and says so when the limit leaves one out', async () => {
