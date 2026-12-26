@@ -1,0 +1,36 @@
+# run 51918254132 of simiancraft/simiancraft-skills, from its log
+# captured 2026-12-26T07:57:06Z
+
+$ gh run view 51918254132 --json event,status,conclusion,headSha,createdAt,workflowName
+{"conclusion":"success","createdAt":"2026-12-26T07:54:25Z","event":"pull_request","headSha":"9a07764dd10e90cf5de189f256136ff100682e9b","status":"completed","workflowName":"CI"}
+
+$ gh run view 51918254132 --json jobs    # each step and how it ended
+Lint, Typecheck, Test / Set up job: success
+Lint, Typecheck, Test / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+Lint, Typecheck, Test / Setup Bun: success
+Lint, Typecheck, Test / Install dependencies: success
+Lint, Typecheck, Test / Configure git: success
+Lint, Typecheck, Test / Gate (Biome, tsc, bun test): success
+Lint, Typecheck, Test / Post Setup Bun: success
+Lint, Typecheck, Test / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+Lint, Typecheck, Test / Complete job: success
+
+# lines of the log: the checkout, the bun version, the command, and its totals
+    | HEAD is now at 5bc7baf Merge 9a07764dd10e90cf5de189f256136ff100682e9b into 480abe7b073e2e6708313f9716918a8ae12c8286
+    |   bun-version: 1.4.4
+    | ##[group]Run bun run gate
+    | Checked 401 files in 483ms. No fixes applied.
+    |  1765 pass
+    |  0 fail
+    | Ran 1765 tests across 73 files. [116.59s]
+
+$ gh api repos/simiancraft/simiancraft-skills/git/commits/<the commit the run checked out>    # resolved from 5bc7baf
+commit 5bc7bafd2e3f445cf0669e70bc196db1f755b785
+  tree 605c635b3d567c96e3279e7e67f426680945e96f
+  parents 480abe7b073e2e6708313f9716918a8ae12c8286 9a07764dd10e90cf5de189f256136ff100682e9b
+$ git rev-parse 9a07764dd10e90cf5de189f256136ff100682e9b^{tree}
+605c635b3d567c96e3279e7e67f426680945e96f
+the run's tree is the head's own tree
+
+# (pass), (fail), and (skip) lines in the log: 1765, 0, 0
+# cases the focused transcript lists as passing: 18; in the run's log as passing: 18
