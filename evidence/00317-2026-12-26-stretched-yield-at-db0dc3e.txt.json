@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "db0dc3e21ae010659843ae9352e00ea6cccacb7b",
+  "capture_method": "bash 00317-2026-12-25-stretched-yield.sh db0dc3e 5, from the root of a checkout with dependencies installed",
+  "content_hash": "sha256:34d4263ec3a7d8531eb057b7742535a1ce7d1c129956812333d3123b37245eb0"
+}

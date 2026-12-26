@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "flow",
+    "driver",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/lib/carving.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "db0dc3e21ae010659843ae9352e00ea6cccacb7b",
+  "capture_method": "bash 00317-2026-12-25-opening-e2e-v3-under-edit.sh <scratch checkout of db0dc3e> f1 board-stale-claim-person-pull",
+  "content_hash": "sha256:e76513b6d884f6ed7189c2b99b3ac45b69b30cf1d53e0d283f3d51d6de92a3bd"
+}

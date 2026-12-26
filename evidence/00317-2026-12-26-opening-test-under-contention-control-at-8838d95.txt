@@ -1,0 +1,37 @@
+# skills/burn-down-github-issues/loop.opening.test.ts, repeated 200 times per row, nothing edited
+# commit checked out: 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; git status --porcelain prints 0 line(s)
+# bun 1.4.4; captured 2026-12-26T06:38:00Z; 128 processors; load average at the start: 29.95 32.26 33.71
+
+unpinned
+  runs that failed: 0 of 200
+
+pinned to processor 117
+  runs that failed: 0 of 200
+
+pinned to processor 117 beside 2 spinning shells on it
+  runs that failed: 1 of 200
+  failing tests, with the number of runs each failed in:
+        1 (fail) the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane
+  the expectation that failed in the first failing run:
+    | 220 |     expect(r.events).toEqual(['worked #1', 'sweep began over #1', 'settled #1']);
+    |                            ^
+    | error: expect(received).toEqual(expected)
+    | 
+    | @@ -2,3 +2,2 @@
+    |     "worked #1",
+    | -   "sweep began over #1",
+    |     "settled #1",
+    | 
+    | - Expected  - 1
+    | + Received  + 0
+    | 
+    |       at <anonymous> (<checkout>/skills/burn-down-github-issues/loop.opening.test.ts:220:22)
+    | (fail) the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane [11.95ms]
+    | 
+    |  13 pass
+    |  1 fail
+
+pinned to processor 117 beside 8 spinning shells on it
+  runs that failed: 0 of 200
+
+# load average at the end: 49.75 37.81 35.49

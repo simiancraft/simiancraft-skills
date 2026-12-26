@@ -1,0 +1,110 @@
+old base        bb74d092008cbaf355eeff6af959fb3620c294d1
+proved head     4b4c8fedd1ca104052bc57ab08285e79483d1c76
+caught-up head  db0dc3e21ae010659843ae9352e00ea6cccacb7b
+
+1. from the proved head to the caught-up head, first parents only
+   a0f7c1899adb17be78f99ec71df560d117efa64c  merge; second parent 247cbfeb85ce82591aa8fe7acbe04a24c13a8aff (a later base)
+   db0dc3e21ae010659843ae9352e00ea6cccacb7b  merge; second parent 5276a691ed8ec43d526999d5ba6b400ea43e7f9b (a later base)
+   every commit after the proved head is a merge of a later base: True
+   new base        5276a691ed8ec43d526999d5ba6b400ea43e7f9b
+   merge-base of the caught-up head and the new base is the new base: True
+   pull requests the base gained (first parents of the new base since the old base):
+     5276a69 Merge pull request #302 from simiancraft/fix/fail-closed-on-computed-module-loads-225
+     43e26be Merge pull request #278 from simiancraft/fix/extract-maestro-driving-and-assertion-gates-228
+     247cbfe Merge pull request #315 from simiancraft/fix/rescue-closed-issue-dirty-lane-149
+
+2. files that differ between the proved head and the caught-up head (13)
+     skills/android-emulator-harness/SKILL.md
+     skills/android-emulator-harness/references/apk.md
+     skills/android-emulator-harness/references/capture.md
+     skills/android-emulator-harness/references/driving.md
+     skills/burn-down-github-issues/references/operating.md
+     skills/fix-github-issue/lib/lane-work.test.ts
+     skills/fix-github-issue/lib/lane.ts
+     skills/fix-github-issue/lib/resume.ts
+     skills/fix-github-issue/lib/staleness.test.ts
+     skills/fix-github-issue/lib/staleness.ts
+     skills/fix-github-issue/references/pipeline.md
+     skills/mobile-accessibility/SKILL.md
+     skills/prove-work-on-github/references/freshness-and-reproof.md
+   lockfile, package manifest, type, lint, or CI configuration among them: none
+
+3. the 11 files the change touches (old base to proved head)
+   skills/burn-down-github-issues/SKILL.md
+     proved a2018ff807aed7e98a7ef03941df78fec54e121d
+     now    a2018ff807aed7e98a7ef03941df78fec54e121d   same blob
+   skills/burn-down-github-issues/lib/admission.test.ts
+     proved 7ffaee49f0513312ddd30dc095b75fd2c30932cc
+     now    7ffaee49f0513312ddd30dc095b75fd2c30932cc   same blob
+   skills/burn-down-github-issues/lib/admission.ts
+     proved 7d2e74ed98d7e4ce6f8c7b31d9b1f7b966142d07
+     now    7d2e74ed98d7e4ce6f8c7b31d9b1f7b966142d07   same blob
+   skills/burn-down-github-issues/lib/preflight.test.ts
+     proved 79ff87dd7e1a0537dd71462c49895e18f06ba3bb
+     now    79ff87dd7e1a0537dd71462c49895e18f06ba3bb   same blob
+   skills/burn-down-github-issues/loop.opening.test.ts
+     proved 8780bdeb3af5e4efe2faf80a7d61077d016b14fb
+     now    8780bdeb3af5e4efe2faf80a7d61077d016b14fb   same blob
+   skills/burn-down-github-issues/loop.source.test.ts
+     proved 5eebc56b78f4e234d10bcc8cf1f36c299e3c8129
+     now    5eebc56b78f4e234d10bcc8cf1f36c299e3c8129   same blob
+   skills/burn-down-github-issues/loop.ts
+     proved 87745a3bcff95ce822b795cdd4395bfd54b91635
+     now    87745a3bcff95ce822b795cdd4395bfd54b91635   same blob
+   skills/burn-down-github-issues/references/architecture.md
+     proved 4c8e042f6b4cb21ee50a211141f8680930340a42
+     now    4c8e042f6b4cb21ee50a211141f8680930340a42   same blob
+   skills/burn-down-github-issues/references/operating.md
+     proved 9bc8fd6d7719be52f6525930a4422f5c3b7e74d2
+     now    7245cd2d3dc7e836c0449890267d159ffff14ee9   DIFFERS
+   skills/fix-github-issue/lib/pool.test.ts
+     proved a120e0064e8016579e9742599cced9749b68997d
+     now    a120e0064e8016579e9742599cced9749b68997d   same blob
+   skills/fix-github-issue/lib/pool.ts
+     proved 12430a45af7fee888330ab432981e2ad2ded20c7
+     now    12430a45af7fee888330ab432981e2ad2ded20c7   same blob
+   same blob at both heads: 10 of 11
+   patch-id of the whole change against the old base: b4c180bcaa3e6ed6dbacb9ead155ca3111ee1adf
+   patch-id of the whole change against the new base: b4c180bcaa3e6ed6dbacb9ead155ca3111ee1adf   the same
+   files in `git diff <new base> <caught-up head>`: 11; the same set as the change's: True
+   skills/burn-down-github-issues/references/operating.md: patch-id of its own diff, old pair bfe961f49e9a9d8049ccc8ea9283182a93c3e082; new pair bfe961f49e9a9d8049ccc8ea9283182a93c3e082   the same
+     hunks between the two heads (what the base brought to this file):
+       @@ -361,2 +361,27 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
+
+4. the relative-import closure of the change's 8 TypeScript files at the caught-up head: 62 files
+   production files of the change: skills/burn-down-github-issues/lib/admission.ts, skills/burn-down-github-issues/loop.ts, skills/fix-github-issue/lib/pool.ts
+   files of the closure that differ between the two heads (3):
+     skills/fix-github-issue/lib/lane.ts
+       reached from: admission.test.ts, preflight.test.ts, loop.opening.test.ts, loop.ts, pool.test.ts, pool.ts
+       functions added: heldOnDisk, keepUncommittedWork, removeDirtyLane; removed: none; text differs: none
+     skills/fix-github-issue/lib/resume.ts
+       reached from: loop.ts
+       functions added: isClosed; removed: none; text differs: reconcile
+     skills/fix-github-issue/lib/staleness.ts
+       reached from: admission.test.ts, preflight.test.ts, loop.opening.test.ts, loop.ts, pool.test.ts, pool.ts
+       functions added: coverageGap, loadOperand, past, pastGap, sourceLoads, walkImports; removed: importSpecifiers; text differs: behindBeyondNoise, importClosure, shadowingArrivals, staleAgainstBase
+   differing files outside the closure (10):
+     skills/android-emulator-harness/SKILL.md
+     skills/android-emulator-harness/references/apk.md
+     skills/android-emulator-harness/references/capture.md
+     skills/android-emulator-harness/references/driving.md
+     skills/burn-down-github-issues/references/operating.md
+     skills/fix-github-issue/lib/lane-work.test.ts
+     skills/fix-github-issue/lib/staleness.test.ts
+     skills/fix-github-issue/references/pipeline.md
+     skills/mobile-accessibility/SKILL.md
+     skills/prove-work-on-github/references/freshness-and-reproof.md
+
+5. what the change's production files import from the differing files of the closure
+   skills/burn-down-github-issues/loop.ts imports from skills/fix-github-issue/lib/lane.ts:
+     claimLock: same text at both heads; call sites in loop.ts: 3
+     keepsOut: same text at both heads; call sites in loop.ts: 1
+   skills/burn-down-github-issues/loop.ts imports from skills/fix-github-issue/lib/resume.ts:
+     claimHolder: same text at both heads; call sites in loop.ts: 1
+     findStranded: same text at both heads; call sites in loop.ts: 1
+     judgeLane: same text at both heads; call sites in loop.ts: 1
+     parkForInspection: same text at both heads; call sites in loop.ts: 1
+     reconcile: text differs between the heads; call sites in loop.ts: 1
+     resumeStranded: same text at both heads; call sites in loop.ts: 1
+   skills/burn-down-github-issues/loop.ts imports from skills/fix-github-issue/lib/staleness.ts:
+     importClosure: text differs between the heads; call sites in loop.ts: 1

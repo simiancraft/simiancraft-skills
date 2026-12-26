@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/lib/carving.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "db0dc3e21ae010659843ae9352e00ea6cccacb7b",
+  "capture_method": "written by hand; 00317-2026-12-25-opening-e2e-v3.sh with the scenes closed-lane and dirty-lane added",
+  "content_hash": "sha256:ae6c45296c6423a9b95b1513b744002c0884732e33c71f0032293fff734c9b8c"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/pool.ts"
+  ],
+  "capture_commit": "db0dc3e21ae010659843ae9352e00ea6cccacb7b",
+  "capture_method": "env -u CLAUDECODE bash 00317-2026-12-25-tests-over-other-production.sh db0dc3e cb82ebd, from the root of a checkout with dependencies installed",
+  "content_hash": "sha256:0aae2f7b821ecbe818879e11f136a2e49004e7ea5081aadb6ae442a83723ce10"
+}

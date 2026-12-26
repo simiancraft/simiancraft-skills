@@ -1,0 +1,81 @@
+# scene board-stale-claim-person-pull of 00317-2026-12-25-opening-e2e-v3.sh over db0dc3e21ae010659843ae9352e00ea6cccacb7b with one edit in place
+# captured 2026-12-26T06:41:56Z; bun 1.4.4
+# edit f1 (main: no card is kept out of the first batch for a claim label (the filter keeps every card)), left in place:
+diff --git a/skills/burn-down-github-issues/loop.ts b/skills/burn-down-github-issues/loop.ts
+index 87745a3..c9e1f7d 100644
+--- a/skills/burn-down-github-issues/loop.ts
++++ b/skills/burn-down-github-issues/loop.ts
+@@ -1747,3 +1747,3 @@ async function main(): Promise<void> {
+       ([, { issue }]) =>
+-        !issue.labels.some(({ name }) => name === 'loop/working' || name === 'loop/carving'),
++        true,
+     ),
+
+scene board-stale-claim-person-pull at db0dc3e21ae010659843ae9352e00ea6cccacb7b; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 32057e221129a44753f9266ca69d9cd6762ac72ec0e651928d68804a67370e9d
+
+start: a board, with the cards of issues 8 and 10 both in its Ready column. Issue 8 is Ready. Issue 10 carries loop/working with one working claim of an earlier run, expired on 2026-12-25 at 10:30 UTC and never released, and nothing announced as coded; open pull request 12, by a person on a-persons-branch, owns it (Refs #10); sizing is off
+  the board at the start:
+    issue 8: B1 Ready
+    issue 10: B1 Ready
+  labels at the start:
+    issue 8: size: 2
+    issue 10: size: 2, loop/working
+  the thread of issue 10 at the start:
+    | <!-- carve-claim kind=working run=<run> at=2026-12-25T10:00:00.000Z expires=2026-12-25T10:30:00.000Z token=<token> -->
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 3.1 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Working 2 issue(s) already Ready, 2 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+  every line the driver printed that names issue 10:
+    | #10, #8
+    | #10 a piece of work an earlier run died on, which a person then fixed (10)
+    |   claim #10 (working)
+    |   label #10 loop/working
+    |   mark #10 loop/coded-by: fixture
+    |   running coder on #10 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/10-coder-1798267316761.log)
+    | #10  board: D1 Coding
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: 
+    | #10  worker failed; leaving it untouched
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+    | #10  board: Q3 Work DLQ (The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not t)
+  turns:
+       0.5 s  enter coder     issue 10
+       0.6 s  enter coder     issue 8
+       2.5 s  leave coder     issue 10
+       2.6 s  leave coder     issue 8
+  lane turns (coder or prover): 2; most open at one moment: 2
+  coder turns on issue 10: 1; prover turns on issue 10: 0
+  labels at the end:
+    issue 8: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 10: size: 2, loop/coded-by: fixture, loop/dlq: work
+  the thread of issue 10 at the end:
+    | <!-- carve-claim kind=working run=<run> at=2026-12-25T10:00:00.000Z expires=2026-12-25T10:30:00.000Z token=<token> -->
+    | <!-- carve-claim kind=working run=<run> at=2026-12-26T06:41:56.497Z expires=2026-12-26T07:11:56.497Z token=<token> -->
+    | <!-- loop-note -->
+    | <!-- carve-unclaim kind=working run=<run> -->
+  the board's Status writes, in order:
+       0.5 s  issue 10 to D1 Coding
+       0.6 s  issue 8 to D1 Coding
+       2.7 s  issue 10 to Q3 Work DLQ
+       2.9 s  issue 8 to Q3 Work DLQ
+  the board at the end:
+    issue 8: Q3 Work DLQ
+    issue 10: Q3 Work DLQ
+  board stand-in: 6 read(s), 8 write(s)
+  pull request 12 at the end: OPEN, draft: false; lanes left on disk: 0; branches on the remote that end in -10: 
+  stand-in tracker: 44 read(s), 20 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  32057e221129a44753f9266ca69d9cd6762ac72ec0e651928d68804a67370e9d (unchanged)
+
+$ git status --porcelain    # in the scratch checkout, after the restore
+[empty: every file is restored]

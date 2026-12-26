@@ -1,0 +1,76 @@
+$ bash 00317-2026-12-25-e2e-compare.sh 00317-2026-12-26-opening-e2e-v3-at-head-db0dc3e.txt 00317-2026-12-25-opening-e2e-v3-at-head-4b4c8fe.txt
+# scene transcripts compared, run-to-run values apart
+# later:   00317-2026-12-26-opening-e2e-v3-at-head-db0dc3e.txt (db0dc3e21ae010659843ae9352e00ea6cccacb7b)
+# earlier: 00317-2026-12-25-opening-e2e-v3-at-head-4b4c8fe.txt (4b4c8fedd1ca104052bc57ab08285e79483d1c76)
+
+sizing: the same 29 lines
+carve: the same 40 lines
+limit: the same 17 lines
+limit-ready: the same 18 lines
+shared: the same 23 lines
+idle: the same 19 lines
+empty: the same 13 lines
+stop: the same 35 lines
+refused: the same 80 lines
+stale-claim: the same 28 lines
+held-meanwhile: the same 27 lines
+
+$ bash 00317-2026-12-25-e2e-compare.sh 00317-2026-12-26-opening-e2e-v3-at-base-5276a69.txt 00317-2026-12-25-opening-e2e-v3-at-base-bb74d09.txt
+# scene transcripts compared, run-to-run values apart
+# later:   00317-2026-12-26-opening-e2e-v3-at-base-5276a69.txt (5276a691ed8ec43d526999d5ba6b400ea43e7f9b)
+# earlier: 00317-2026-12-25-opening-e2e-v3-at-base-bb74d09.txt (bb74d092008cbaf355eeff6af959fb3620c294d1)
+
+sizing: the same 28 lines
+carve: the same 40 lines
+limit: the same 17 lines
+limit-ready: the same 18 lines
+shared: 23 lines earlier, 23 later; lines that differ (< earlier, > later):
+    <        <T> s  enter prover    issue 7
+    <        <T> s  leave prover    issue 7
+    >        <T> s  enter prover    issue 7
+    >        <T> s  leave prover    issue 7
+idle: the same 19 lines
+empty: the same 13 lines
+stop: the same 27 lines
+refused: the same 37 lines
+stale-claim: the same 26 lines
+held-meanwhile: the same 23 lines
+
+$ bash 00317-2026-12-25-e2e-compare.sh 00317-2026-12-26-opening-e2e-v3-board-scenes-at-head-db0dc3e.txt 00317-2026-12-25-opening-e2e-v3-board-scenes-at-head-4b4c8fe.txt
+# scene transcripts compared, run-to-run values apart
+# later:   00317-2026-12-26-opening-e2e-v3-board-scenes-at-head-db0dc3e.txt (db0dc3e21ae010659843ae9352e00ea6cccacb7b)
+# earlier: 00317-2026-12-25-opening-e2e-v3-board-scenes-at-head-4b4c8fe.txt (4b4c8fedd1ca104052bc57ab08285e79483d1c76)
+
+board-stale-claim: the same 72 lines
+board-stale-claim-person-pull: the same 45 lines
+board-stale-claim-limit: the same 48 lines
+board-stale-claim-only: the same 69 lines
+board-carving-claim: the same 66 lines
+board-live-claim: the same 42 lines
+
+$ bash 00317-2026-12-25-e2e-compare.sh 00317-2026-12-26-opening-e2e-v3-board-scenes-at-base-5276a69.txt 00317-2026-12-25-opening-e2e-v3-board-scenes-at-base-bb74d09.txt
+# scene transcripts compared, run-to-run values apart
+# later:   00317-2026-12-26-opening-e2e-v3-board-scenes-at-base-5276a69.txt (5276a691ed8ec43d526999d5ba6b400ea43e7f9b)
+# earlier: 00317-2026-12-25-opening-e2e-v3-board-scenes-at-base-bb74d09.txt (bb74d092008cbaf355eeff6af959fb3620c294d1)
+
+board-stale-claim: the same 72 lines
+board-stale-claim-person-pull: the same 45 lines
+board-stale-claim-limit: the same 68 lines
+board-stale-claim-only: the same 69 lines
+board-carving-claim: the same 65 lines
+board-live-claim: the same 41 lines
+
+$ bash 00317-2026-12-25-e2e-compare.sh 00317-2026-12-26-opening-e2e-v3-labelled-ready-at-head-db0dc3e.txt 00317-2026-12-25-opening-e2e-v3-labelled-ready-at-head-4b4c8fe.txt
+# scene transcripts compared, run-to-run values apart
+# later:   00317-2026-12-26-opening-e2e-v3-labelled-ready-at-head-db0dc3e.txt (db0dc3e21ae010659843ae9352e00ea6cccacb7b)
+# earlier: 00317-2026-12-25-opening-e2e-v3-labelled-ready-at-head-4b4c8fe.txt (4b4c8fedd1ca104052bc57ab08285e79483d1c76)
+
+labelled-ready: the same 29 lines
+
+$ bash 00317-2026-12-25-e2e-compare.sh 00317-2026-12-26-opening-e2e-v3-labelled-ready-at-base-5276a69.txt 00317-2026-12-25-opening-e2e-v3-labelled-ready-at-base-bb74d09.txt
+# scene transcripts compared, run-to-run values apart
+# later:   00317-2026-12-26-opening-e2e-v3-labelled-ready-at-base-5276a69.txt (5276a691ed8ec43d526999d5ba6b400ea43e7f9b)
+# earlier: 00317-2026-12-25-opening-e2e-v3-labelled-ready-at-base-bb74d09.txt (bb74d092008cbaf355eeff6af959fb3620c294d1)
+
+labelled-ready: the same 28 lines
+

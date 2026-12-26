@@ -1,0 +1,35 @@
+# 00317-2026-12-25-opening-e2e-v3.sh at db0dc3e21ae010659843ae9352e00ea6cccacb7b; scenes: labelled-ready
+# captured 2026-12-26T06:39:16Z; bun 1.4.4; git version 2.53.0; every scene of every checkout (base head) ran at the same time on one machine
+# git status --porcelain in the checkout prints 0 line(s)
+# <W> is the scene's temporary directory and <skills> the checkout's skills directory; times are seconds since the driver was started and vary from run to run
+
+================ labelled-ready
+scene labelled-ready at db0dc3e21ae010659843ae9352e00ea6cccacb7b; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 6d19f9e78e4119372c35c8b1339209cb6f0c991d7d5708c2ced794ba16a8f8f7
+
+start: issues 8 and 10 are Ready (sized 2 points), and issue 8 also carries loop/coded-by: fixture; issue 12 is open with no size label; sizing is on
+$ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 9.1 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Working 2 issue(s) already Ready, 2 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+    | Appraising 1 issue(s), 3 at a time
+    | Working 1 more issue(s) the sweep and the sizing stage left Ready
+  turns:
+       0.5 s  enter coder     issue 10
+       0.6 s  enter coder     issue 8
+       0.6 s  enter appraiser issue 12
+       2.5 s  leave coder     issue 10
+       2.6 s  leave coder     issue 8
+       6.6 s  leave appraiser issue 12
+       6.9 s  enter coder     issue 12
+       8.9 s  leave coder     issue 12
+  lane turns (coder or prover) begun before the first appraiser turn ended: 2 of 3; ended before it: 2
+  lane turns (coder or prover): 3; most open at one moment: 2
+  labels at the end:
+    issue 8: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 10: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 12: size: 2, loop/coded-by: fixture, loop/dlq: work
+  stand-in tracker: 60 read(s), 32 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  6d19f9e78e4119372c35c8b1339209cb6f0c991d7d5708c2ced794ba16a8f8f7 (unchanged)

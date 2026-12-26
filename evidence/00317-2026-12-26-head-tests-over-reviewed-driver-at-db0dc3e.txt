@@ -1,0 +1,122 @@
+# skills/burn-down-github-issues/loop.opening.test.ts of db0dc3e21ae010659843ae9352e00ea6cccacb7b, run over skills/burn-down-github-issues/loop.ts of two commits
+# bun 1.4.4; captured 2026-12-26T06:41:28Z; the copy of the tree is printed as <copy>
+# blob of skills/burn-down-github-issues/loop.ts at db0dc3e21ae010659843ae9352e00ea6cccacb7b: 87745a3bcff95ce822b795cdd4395bfd54b91635
+# blob of skills/burn-down-github-issues/loop.ts at cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2: 6ed4d4a52d67a169e7a1f370eed88058cbfc3041
+
+$ bun test skills/burn-down-github-issues/loop.opening.test.ts    # over skills/burn-down-github-issues/loop.ts as committed at db0dc3e: blob 87745a3bcff95ce822b795cdd4395bfd54b91635
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/loop.opening.test.ts:
+(pass) the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane [5.24ms]
+(pass) the start of a run > sweeps the backlog it read before any lane started [2.97ms]
+(pass) the start of a run > asks for no refill while the sweep and the sizing stage run, then one for the lanes that settled beside them [12.62ms]
+(pass) the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver [7.05ms]
+(pass) the start of a run > never runs more lanes than the concurrency, whichever batch they came from [7.37ms]
+(pass) the start of a run > does not take a card the first batch worked again, though the later placement still shows it Ready [2.58ms]
+(pass) the start of a run > with nothing Ready at the start, sweeps and sizes first, then works what that made Ready [2.86ms]
+(pass) the start of a run > counts the first batch against --limit before the second, and names what the limit left out [5.40ms]
+(pass) the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out [2.74ms]
+(pass) the start of a run > starts no lane on a card carrying a claim label, though its card sits in Ready, and resumes its pull request once the sweep has cleared the claim [4.91ms]
+(pass) the start of a run > spends none of --limit in the first batch on a card carrying a claim label [2.64ms]
+(pass) the start of a run > holds a card carrying loop/carving back the same way, and works it once the sweep has cleared the claim [2.52ms]
+(pass) the start of a run > makes the first selection quietly, and the one after the sizing stage aloud [2.64ms]
+(pass) the start of a run > says nothing is Ready only when the whole run handed nothing to a worker [2.71ms]
+(pass) a sweep that throws beside working lanes > lets the work already handed out finish, admits nothing more, and ends the run on the error [4.72ms]
+(pass) a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep [5.55ms]
+(pass) a sweep that throws beside working lanes > ends a run that had nothing Ready on the error too, without calling it idle [0.49ms]
+(pass) the selection made after the sizing stage > passes over a card this run already handed to a worker, whatever lane it is in now [0.47ms]
+(pass) the selection made after the sizing stage > under --only, writes no line for a card the first batch is working or has closed [0.18ms]
+(pass) the selection made after the sizing stage > under --only with nothing handed out, names every card it leaves, as before [0.14ms]
+
+ 20 pass
+ 0 fail
+ 71 expect() calls
+Ran 20 tests across 1 file. [81.00ms]
+[exit 0]
+
+$ bun test skills/burn-down-github-issues/loop.opening.test.ts    # over skills/burn-down-github-issues/loop.ts of cb82ebd: blob 6ed4d4a52d67a169e7a1f370eed88058cbfc3041
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/loop.opening.test.ts:
+(pass) the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane [5.02ms]
+(pass) the start of a run > sweeps the backlog it read before any lane started [2.77ms]
+(pass) the start of a run > asks for no refill while the sweep and the sizing stage run, then one for the lanes that settled beside them [12.66ms]
+(pass) the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver [7.07ms]
+(pass) the start of a run > never runs more lanes than the concurrency, whichever batch they came from [6.87ms]
+(pass) the start of a run > does not take a card the first batch worked again, though the later placement still shows it Ready [2.56ms]
+(pass) the start of a run > with nothing Ready at the start, sweeps and sizes first, then works what that made Ready [2.77ms]
+(pass) the start of a run > counts the first batch against --limit before the second, and names what the limit left out [5.26ms]
+(pass) the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out [2.44ms]
+417 |     // The first placement shows both cards in Ready, and the run has room for two lanes.
+418 |     expect(r.placements).toEqual([{ 1: 'B1', 2: 'B1' }]);
+419 |     lanes.resolve();
+420 |     await r.settleOf(1).promise;
+421 |     // Only the card with no claim started beside the sweep; the other took no lane and no hand-off.
+422 |     expect(r.events).toEqual(['worked #1', 'sweep began over #1 #2', 'settled #1']);
+                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "worked #1",
++   "worked #2",
+    "sweep began over #1 #2",
+    "settled #1",
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/burn-down-github-issues/loop.opening.test.ts:422:22)
+(fail) the start of a run > starts no lane on a card carrying a claim label, though its card sits in Ready, and resumes its pull request once the sweep has cleared the claim [2.62ms]
+447 |         { number: 2, size: 3 },
+448 |       ],
+449 |       { sweepHeld: sweep.promise, limit: 1 },
+450 |     );
+451 |     await r.sweepBegan;
+452 |     expect([...r.ADMISSION.dispatched]).toEqual([2]);
+                                              ^
+error: expect(received).toEqual(expected)
+
+  [
+-   2,
++   1,
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/burn-down-github-issues/loop.opening.test.ts:452:41)
+(fail) the start of a run > spends none of --limit in the first batch on a card carrying a claim label [0.40ms]
+461 |   it('holds a card carrying loop/carving back the same way, and works it once the sweep has cleared the claim', async () => {
+462 |     const sweep = Promise.withResolvers<void>();
+463 |     const r = run([{ number: 1, size: 3, claim: 'loop/carving' }], { sweepHeld: sweep.promise });
+464 |     await r.sweepBegan;
+465 |     expect(r.placements).toEqual([{ 1: 'B1' }]);
+466 |     expect(r.events).toEqual(['sweep began over #1']);
+                           ^
+error: expect(received).toEqual(expected)
+
+  [
++   "worked #1",
+    "sweep began over #1",
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/burn-down-github-issues/loop.opening.test.ts:466:22)
+(fail) the start of a run > holds a card carrying loop/carving back the same way, and works it once the sweep has cleared the claim [0.42ms]
+(pass) the start of a run > makes the first selection quietly, and the one after the sizing stage aloud [2.38ms]
+(pass) the start of a run > says nothing is Ready only when the whole run handed nothing to a worker [2.67ms]
+(pass) a sweep that throws beside working lanes > lets the work already handed out finish, admits nothing more, and ends the run on the error [4.81ms]
+(pass) a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep [5.24ms]
+(pass) a sweep that throws beside working lanes > ends a run that had nothing Ready on the error too, without calling it idle [0.57ms]
+(pass) the selection made after the sizing stage > passes over a card this run already handed to a worker, whatever lane it is in now [0.68ms]
+(pass) the selection made after the sizing stage > under --only, writes no line for a card the first batch is working or has closed [0.19ms]
+(pass) the selection made after the sizing stage > under --only with nothing handed out, names every card it leaves, as before [0.16ms]
+
+ 17 pass
+ 3 fail
+ 56 expect() calls
+Ran 20 tests across 1 file. [73.00ms]
+[exit 1]

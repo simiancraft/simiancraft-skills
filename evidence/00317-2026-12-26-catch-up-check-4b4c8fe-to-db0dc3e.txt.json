@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "diff"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/references/operating.md",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "db0dc3e21ae010659843ae9352e00ea6cccacb7b",
+  "capture_method": "python3 00317-2026-12-26-catch-up-check.py bb74d09 4b4c8fe db0dc3e, from any clone that holds the three commits",
+  "content_hash": "sha256:c71cf6dcfacea9c96e902107ad47d0eb2ca27149031f998d7fb8799337bcadc8"
+}
