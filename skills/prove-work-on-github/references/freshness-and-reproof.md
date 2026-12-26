@@ -81,9 +81,19 @@ in its whole-change form (see the honest limits below for what "whole-change" co
    whichever one its platform resolved.
 4. **Intersect** incoming against the closure. A non-empty intersection means reacquire; an empty
    one means the movement did not reach what this proof covers.
+5. **Shared tables**, where the repository has a database and says how its source declares a
+   table (a code symbol and an SQL name): reacquire as well when an incoming file names a table
+   that one of the change's own files names. Read the incoming file before and after the base's
+   movement, since a change that stops naming a table reached it too, and take a file that builds
+   a relation's name at run time, or whose SQL you cannot read to its end, as naming every table. Two modules that read and write one table
+   depend on each other with no import between them, so no closure holds the pair. If the scan
+   cannot be completed, call the proof stale.
 
-Honest limits: a static walk does not see reverse consumers, CSS and
-asset coupling outside explicit imports, or coupling through a database. The global-invalidator
+Honest limits: a static walk does not see reverse consumers, or CSS and
+asset coupling outside explicit imports. Coupling through a database is seen only as step 5 sees
+it: between files that themselves name a declared table. A read that reaches the table through
+another module, a relation the source never declares (a view, say), and logic inside the database
+(a trigger, a cascade) stay unseen. The global-invalidator
 list is the blunt instrument covering what the walk cannot; a repository with heavy non-import
 coupling should widen that list rather than trust the closure. A string-built import path is not
 followed, only failed closed on, so work that reaches one reproves on any base movement. And the

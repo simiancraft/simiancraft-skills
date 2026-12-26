@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { platformExtensionsFault } from './config.ts';
+import { dirname, join } from 'node:path';
+import { platformExtensionsFault, sharedTablesFault } from './config.ts';
 import type { Context } from './context.ts';
 import {
   behindBase,
@@ -11,7 +11,13 @@ import {
   importClosure,
   resolveSpecifier,
   resolveSpecifierOnEveryPlatform,
+  SQL_READ_FACTOR,
   staleAgainstBase,
+  TABLE_SCAN_BYTE_CAP,
+  TABLE_SCAN_FILE_CAP,
+  TYPE_ARGUMENTS_REACH,
+  tablesDeclaredIn,
+  undiscoveredTablesFault,
   walkImports,
 } from './staleness.ts';
 
@@ -943,5 +949,693 @@ describe('importClosure: platform variants of an import', () => {
     expect(platformExtensionsFault(PLATFORMS)).toBeNull();
     for (const value of ['.web', ['web'], ['.web.ts'], ['.'], ['./web'], [1], null, {}])
       expect(platformExtensionsFault(value)).toContain('project.platformExtensions');
+  });
+});
+
+/** How the fixture's schema files spell a table: the symbol code names, then the SQL name. */
+const DECLARATION = String.raw`export const (?<symbol>\w+)\s*=\s*pgTable\(\s*['"](?<name>[^'"]+)['"]`;
+
+const READER = 'db/glyphs/query.ts';
+const WRITER = 'db/glyphs/mutation.ts';
+const OTHER_TABLE = 'db/prompts/mutation.ts';
+const NO_TABLE = 'src/unrelated.ts';
+
+/**
+ * A bare remote, a lane, and a clone that lands upstream, over a tree with two declared tables
+ * (`glyphs` and `prompts`), a reader and a writer of `glyphs` that import the schema and never each
+ * other, a writer of `prompts`, and a module that names no table. The lane's branch makes the
+ * edits in `branch`: by default it edits the reader alone. The log is kept.
+ */
+function tableRepository(
+  branch: Record<string, string> = {
+    [READER]:
+      "import { glyphs_table } from '../glyphs.sql';\nexport const glyphs = () => from(glyphs_table).limit(1);\n",
+  },
+) {
+  const root = scratch('staleness-tables-');
+  const remote = join(root, 'remote.git');
+  const lane = join(root, 'lane');
+  const other = join(root, 'other');
+  git(root, 'init', '--bare', '-b', 'development', remote);
+  git(root, 'clone', '-q', remote, lane);
+  git(lane, 'config', 'user.email', 'test@example.com');
+  git(lane, 'config', 'user.name', 'test');
+  const write = (dir: string, files: Record<string, string>) => {
+    for (const [file, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, file)), { recursive: true });
+      writeFileSync(join(dir, file), body);
+    }
+    git(dir, 'add', '.');
+  };
+  write(lane, {
+    'db/glyphs.sql.ts': "export const glyphs_table = pgTable('glyphs', {});\n",
+    'db/prompts.sql.ts': "export const prompts_table = pgTable('prompts', {});\n",
+    [READER]:
+      "import { glyphs_table } from '../glyphs.sql';\nexport const glyphs = () => from(glyphs_table);\n",
+    [WRITER]:
+      "import { glyphs_table } from '../glyphs.sql';\nexport const updateGlyph = () => update(glyphs_table);\n",
+    [OTHER_TABLE]:
+      "import { prompts_table } from '../prompts.sql';\nexport const updatePrompt = () => update(prompts_table);\n",
+    [NO_TABLE]: 'export const unrelated = 1;\n',
+    'docs/notes.md': 'notes\n',
+    'bun.lock': 'lock 1\n',
+  });
+  git(lane, 'commit', '-q', '-m', 'first');
+  git(lane, 'push', '-q', '-u', 'origin', 'development');
+  git(root, 'clone', '-q', remote, other);
+  git(other, 'config', 'user.email', 'test@example.com');
+  git(other, 'config', 'user.name', 'test');
+  git(lane, 'switch', '-q', '-c', 'fix/glyphs-12');
+  write(lane, branch);
+  git(lane, 'commit', '-q', '-m', 'fix the glyphs');
+  const logged: string[] = [];
+  const ctx = {
+    repoRoot: lane,
+    project: {
+      repo: 'example/repo',
+      remote: 'origin',
+      baseBranch: 'development',
+      alwaysInvalidates: ['bun.lock', 'db/migrations/'],
+      releaseArtifacts: [],
+      pathAliases: [],
+      sourceExtensions: ['.ts'],
+      sharedTables: { declaredIn: ['.sql.ts'], declaration: DECLARATION },
+    },
+    log: (line: string) => logged.push(line),
+  } as unknown as Context;
+  return { ctx, lane, other, logged, proofHead: git(lane, 'rev-parse', 'HEAD') };
+}
+
+/** Lands one commit upstream: each file written with its body, or removed where the body is null. */
+function land(other: string, files: Record<string, string | null>): void {
+  for (const [file, body] of Object.entries(files)) {
+    if (body === null) {
+      git(other, 'rm', '-q', file);
+      continue;
+    }
+    mkdirSync(dirname(join(other, file)), { recursive: true });
+    writeFileSync(join(other, file), body);
+    git(other, '--literal-pathspecs', 'add', '--', file);
+  }
+  git(other, 'commit', '-q', '-m', 'land upstream');
+  git(other, 'push', '-q', 'origin', 'development');
+}
+
+/** A branch that edits only the module that names no table. */
+const NAMES_NO_TABLE = { [NO_TABLE]: 'export const unrelated = 2;\n' };
+
+const WRITER_EDITED =
+  "import { glyphs_table } from '../glyphs.sql';\nexport const updateGlyph = () => update(glyphs_table).returning();\n";
+
+const RUNTIME_NAME = 'export const all = (relation) => sql.identifier(relation);\n';
+
+describe('staleAgainstBase: modules that share a database table', () => {
+  it('says yes when the base changed a writer of the table the change reads, with no import between them', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    expect([...importClosure(ctx, lane, [READER])].sort()).toEqual(['db/glyphs.sql.ts', READER]);
+    land(other, { [WRITER]: WRITER_EDITED });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
+    expect(logged).toEqual([`the base reached a table this change names: ${WRITER} names glyphs`]);
+  });
+
+  it('says no for the same pair when the config declares no shared tables', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    delete (ctx.project as { sharedTables?: unknown }).sharedTables;
+    land(other, { [WRITER]: WRITER_EDITED });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    expect(logged).toEqual([]);
+  });
+
+  it('says no when the base changed a module that names another table, or names none', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    land(other, {
+      [OTHER_TABLE]:
+        "import { prompts_table } from '../prompts.sql';\nexport const updatePrompt = () => update(prompts_table).returning();\n",
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, { [NO_TABLE]: 'export const unrelated = 2;\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    expect(logged).toEqual([]);
+  });
+
+  it('says no when the change itself names no table, whatever the base changed', () => {
+    const { ctx, lane, other, proofHead } = tableRepository(NAMES_NO_TABLE);
+    land(other, { [WRITER]: WRITER_EDITED, 'db/dynamic.ts': RUNTIME_NAME });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
+  it('matches the symbol as a whole word, not inside a longer identifier', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    land(other, {
+      'src/longer.ts':
+        'export const archived_glyphs_table = 1;\nexport const glyphs_tables = $glyphs_table;\n',
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, {
+      'src/member.ts': 'export const rows = () => db.query.glyphs_table.findMany();\n',
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/member.ts']);
+    // The symbol inside a longer identifier first, and whole further on.
+    land(other, {
+      'src/later.ts':
+        'export const archived_glyphs_table = 1;\nexport const rows = () => from(glyphs_table);\n',
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/later.ts', 'src/member.ts']);
+  });
+
+  it('reads the SQL name inside SQL text, in any case, and nowhere else', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    // The word alone, in code, a comment, and a plain string, is not the table.
+    land(other, { 'src/glyphs.ts': "// glyphs\nexport const glyphs = 'glyphs';\n" });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, {
+      'db/report.ts': 'export const count = () => sql`select count(*) from Glyphs`;\n',
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['db/report.ts']);
+    land(other, { 'scripts/backfill.sql': 'UPDATE "glyphs" SET label = upper(label);\n' });
+    land(other, { 'scripts/prompts.sql': 'UPDATE prompts SET label = upper(label);\n' });
+    land(other, { 'scripts/REPORT.SQL': 'SELECT count(*) FROM glyphs;\n' });
+    // A longer tag that ends in sql is another tag.
+    land(other, { 'db/mysql.ts': 'export const count = mysql`select count(*) from glyphs`;\n' });
+    land(other, {
+      'db/typed.ts': 'export const total = sql<number> `select 1 from public.glyphs`;\n',
+    });
+    land(other, { 'db/literal.ts': "export const rows = sql.raw('select id from glyphs');\n" });
+    land(other, {
+      'db/other-literal.ts': "export const rows = sql.raw('select id from prompts');\n",
+    });
+    land(other, {
+      'db/nested.ts':
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: fixture source text, placeholder included.
+        'export const pick = (all) => sql`select ${all ? sql`*` : sql`id`} from ${"}"} glyphs`;\n',
+    });
+    // A template that closed before the word leaves the word outside SQL.
+    land(other, { 'db/after.ts': 'export const one = sql`select 1`;\nexport const glyphs = 1;\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead).sort()).toEqual([
+      'db/literal.ts',
+      'db/nested.ts',
+      'db/report.ts',
+      'db/typed.ts',
+      'scripts/REPORT.SQL',
+      'scripts/backfill.sql',
+    ]);
+  });
+
+  it('reads a branch file that names the table in SQL text alone', () => {
+    const { ctx, lane, other, proofHead } = tableRepository({
+      'db/report.ts': 'export const count = () => sql`select count(*) from glyphs`;\n',
+    });
+    land(other, { [WRITER]: WRITER_EDITED, [OTHER_TABLE]: '// rewritten\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
+  });
+
+  it('says yes when the base stopped naming the table, or removed the file that named it', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    land(other, { [WRITER]: 'export const updateGlyph = () => undefined;\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
+    const removed = tableRepository();
+    land(removed.other, { [WRITER]: null });
+    expect(staleAgainstBase(removed.ctx, removed.lane, removed.proofHead)).toEqual([WRITER]);
+  });
+
+  it('reads an incoming file whose name git would take for pathspec magic', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    land(other, { ':(top) *.ts': 'export const rows = () => from(glyphs_table);\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([':(top) *.ts']);
+  });
+
+  it('takes a relation name built at run time on the base for every table', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    // One literal is a name the source spells, not one built at run time.
+    land(other, { 'db/fixed.ts': "export const prompts = sql.identifier('prompts');\n" });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, { 'db/dynamic.ts': RUNTIME_NAME });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['db/dynamic.ts']);
+    expect(logged.at(-1)).toContain('db/dynamic.ts builds a relation name at run time');
+  });
+
+  it('takes a relation name built at run time in the change for every table', () => {
+    const { ctx, lane, other, proofHead } = tableRepository({
+      'db/dynamic.ts': "export const run = (query) => sql.raw('select ' + query);\n",
+    });
+    land(other, { [NO_TABLE]: 'export const unrelated = 2;\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, { [OTHER_TABLE]: '// prompts_table is written elsewhere now\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([OTHER_TABLE]);
+  });
+
+  it('leaves the global invalidators as they were: they answer alone, before any table is read', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    land(other, { [WRITER]: WRITER_EDITED, 'bun.lock': 'lock 2\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['bun.lock']);
+    const migrated = tableRepository(NAMES_NO_TABLE);
+    land(migrated.other, {
+      'db/migrations/0002.sql': 'ALTER TABLE glyphs ADD COLUMN label text;\n',
+    });
+    expect(staleAgainstBase(migrated.ctx, migrated.lane, migrated.proofHead)).toEqual([
+      'db/migrations/0002.sql',
+    ]);
+    expect([...logged, ...migrated.logged]).toEqual([]);
+  });
+
+  it('does not count a release artifact that names the table', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['changelog/'];
+    land(other, { 'changelog/next.md': 'glyphs_table gained a column\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
+  it('keeps the old proof stale across a catch-up and calls a proof made after it fresh', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    land(other, { [WRITER]: WRITER_EDITED });
+    const base = fetchBase(ctx, lane);
+    expect(staleAgainstBase(ctx, lane, proofHead, base)).toEqual([WRITER]);
+    git(lane, 'merge', '-q', '--no-edit', base);
+    expect(staleAgainstBase(ctx, lane, proofHead, base)).toEqual([WRITER]);
+    expect(staleAgainstBase(ctx, lane, git(lane, 'rev-parse', 'HEAD'), base)).toEqual([]);
+  });
+
+  it('does not follow a symbolic link the change adds to the text it points at', () => {
+    const { ctx, lane, other, proofHead } = tableRepository(NAMES_NO_TABLE);
+    writeFileSync(
+      join(lane, '..', 'outside.ts'),
+      'export const rows = () => from(glyphs_table);\n',
+    );
+    symlinkSync('../../outside.ts', join(lane, 'src/link.ts'));
+    git(lane, 'add', 'src/link.ts');
+    git(lane, 'commit', '-q', '-m', 'add a link');
+    land(other, { [WRITER]: WRITER_EDITED });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
+  it('counts every incoming file when a file the change edited cannot be read as one', () => {
+    // Not a source file, so the closure walk never opens it and the table scan is what meets it.
+    const notes = 'db/notes.md';
+    const { ctx, lane, other, logged, proofHead } = tableRepository({ [notes]: 'glyphs_table\n' });
+    rmSync(join(lane, notes));
+    mkdirSync(join(lane, notes));
+    land(other, { [NO_TABLE]: 'export const unrelated = 2;\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([NO_TABLE]);
+    expect(logged).toEqual([
+      `shared tables not judged (${notes} is not a file); every base change counts as reaching one`,
+    ]);
+  });
+
+  it('reads past a path that a directory replaced, in the change and on the base', () => {
+    const notes = 'docs/notes.md';
+    const { ctx, lane, other, logged } = tableRepository(NAMES_NO_TABLE);
+    git(lane, 'rm', '-q', notes);
+    mkdirSync(join(lane, notes), { recursive: true });
+    writeFileSync(join(lane, notes, 'part.md'), 'glyphs_table\n');
+    git(lane, 'add', '.');
+    git(lane, 'commit', '-q', '-m', 'split the notes');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    // The directory's own file is release noise, so the path it replaced is all that comes in.
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = [`${OTHER_TABLE}/`];
+    land(other, { [OTHER_TABLE]: null, [`${OTHER_TABLE}/generated.ts`]: 'export {};\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, { [WRITER]: WRITER_EDITED });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
+    expect(logged).toEqual([`the base reached a table this change names: ${WRITER} names glyphs`]);
+  });
+
+  it('counts every incoming file when one of them is a submodule, which holds no text', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    writeFileSync(join(other, NO_TABLE), 'export const unrelated = 2;\n');
+    git(other, 'add', NO_TABLE);
+    git(other, 'update-index', '--add', '--cacheinfo', `160000,${proofHead},vendor/lib`);
+    git(other, 'commit', '-q', '-m', 'add a submodule');
+    git(other, 'push', '-q', 'origin', 'development');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([NO_TABLE, 'vendor/lib']);
+    expect(logged.at(-1)).toContain('shared tables not judged (vendor/lib is not a file at ');
+  });
+
+  it('counts every incoming file when the scan would pass its byte cap, and only when it has to scan', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    land(other, { 'assets/large.txt': 'x'.repeat(TABLE_SCAN_BYTE_CAP + 1) });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['assets/large.txt']);
+    expect(logged.at(-1)).toContain(`more than ${TABLE_SCAN_BYTE_CAP} bytes`);
+    const unnamed = tableRepository(NAMES_NO_TABLE);
+    land(unnamed.other, { 'assets/large.txt': 'x'.repeat(TABLE_SCAN_BYTE_CAP + 1) });
+    expect(staleAgainstBase(unnamed.ctx, unnamed.lane, unnamed.proofHead)).toEqual([]);
+  });
+
+  it('counts every incoming file when the declaration files derive no table in the lane', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    (ctx.project as { sharedTables: { declaration: string } }).sharedTables.declaration =
+      'model (?<symbol>\\w+) as (?<name>\\w+)';
+    land(other, { [NO_TABLE]: 'export const unrelated = 2;\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([NO_TABLE]);
+    expect(logged.at(-1)).toContain('sharedTables derives no table in this tree');
+  });
+
+  it('reads a template past the gap before it, an escaped backtick, and a missing end', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    const named: Record<string, string> = {
+      'db/spaced.ts':
+        'export const one = sql\n  // the count\n  /* of rows */ `select 1 from glyphs`;\n',
+      'db/asserted.ts': 'export const one = sql!`select 1 from glyphs`;\n',
+      'db/escaped.ts': "export const one = sql`select '\\`' from glyphs`;\n",
+      // A template that never closes is SQL to the file's end.
+      'db/unclosed.ts': 'export const one = sql`select 1\nfrom glyphs;\n',
+    };
+    // A line comment ends at each of the four line terminators, and the template follows it.
+    for (const [index, end] of ['\n', '\r', '\u2028', '\u2029'].entries())
+      named[`db/line-end-${index}.ts`] =
+        `export const one = sql // counted${end}\`select 1 from glyphs\`;\n`;
+    land(other, {
+      ...named,
+      // An escaped backslash escapes nothing after it: the template ends at its backtick.
+      'db/backslash.ts': "export const one = sql`select '\\\\`;\nexport const glyphs = 1;\n",
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead).sort()).toEqual(Object.keys(named).sort());
+  });
+
+  // biome-ignore-start lint/suspicious/noTemplateCurlyInString: fixture source text, placeholders included.
+  it('reads an interpolation past the comments, strings, templates, and braces inside it', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    const named: Record<string, string> = {
+      'db/block-comment.ts': 'export const one = (x) => sql`select ${x /* } ` */} from glyphs`;\n',
+      'db/line-comment.ts': 'export const one = (x) => sql`select ${x // } `\n} from glyphs`;\n',
+      'db/apostrophe.ts': "export const one = (x) => sql`select ${x /* don't */} from glyphs`;\n",
+      // A block comment that never closes runs to the file's end, and so does the template.
+      'db/open-comment.ts': 'export const one = (x) => sql`select ${x /* } ` from glyphs\n',
+      'db/nested-template.ts':
+        'export const pick = (all) => sql`select ${all ? sql`a } b` : sql``} from glyphs`;\n',
+      'db/strings.ts': 'export const one = (f) => sql`select ${f(\'}\', "`")} from glyphs`;\n',
+      'db/object.ts': 'export const one = (f) => sql`select ${f({ a: 1 }, sql`x`)} from glyphs`;\n',
+    };
+    land(other, {
+      ...named,
+      // Past the template's own end the word is not SQL.
+      'db/closed.ts':
+        'export const one = (x) => sql`select ${x /* } */} from prompts`;\nexport const glyphs = 1;\n',
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead).sort()).toEqual(Object.keys(named).sort());
+  });
+
+  const SEMICOLON_TYPE =
+    'export const rows = sql<{ id: number; label: string }[]>`select json_agg(g) from glyphs g`;\n';
+
+  it('reads a template past type arguments that hold a semicolon, an arrow, a string, or a comment', () => {
+    const { ctx, lane, other, proofHead } = tableRepository();
+    const named: Record<string, string> = {
+      'db/semicolon.ts': SEMICOLON_TYPE,
+      'db/lines.ts':
+        'export const rows = sql<{\n  id: number;\n  label: string;\n}>`select row_to_json(g) from glyphs g`;\n',
+      'db/arrow.ts': 'export const rows = sql<() => number>`select 1 from glyphs`;\n',
+      'db/generic.ts':
+        'export const rows = sql<Array<Record<string, number>>>`select 1 from glyphs`;\n',
+      'db/single-quoted.ts': "export const rows = sql<'>' | 'a'>`select 1 from glyphs`;\n",
+      'db/double-quoted.ts': 'export const rows = sql<">" | "a">`select 1 from glyphs`;\n',
+      'db/block-in-type.ts': 'export const rows = sql<number /* > */>`select 1 from glyphs`;\n',
+      'db/line-in-type.ts': 'export const rows = sql<number // > ;\n> `select 1 from glyphs`;\n',
+      'db/template-type.ts': 'export const rows = sql<`a>${string}`>`select 1 from glyphs`;\n',
+      'db/comment-first.ts':
+        'export const rows = sql /* typed */ <number> /* rows */ `select 1 from glyphs`;\n',
+    };
+    land(other, {
+      ...named,
+      'db/other-typed.ts':
+        'export const rows = sql<{ id: number; label: string }[]>`select 1 from prompts`;\n',
+      // Type arguments with no template after them are not SQL.
+      'db/instantiated.ts': 'export const typed = sql<Row>;\nexport const glyphs = 1;\n',
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead).sort()).toEqual(Object.keys(named).sort());
+  });
+  // biome-ignore-end lint/suspicious/noTemplateCurlyInString: fixture source text, placeholders included.
+
+  it('reads a change that names the table only under type arguments that hold a semicolon', () => {
+    const { ctx, lane, other, proofHead } = tableRepository({ 'db/report.ts': SEMICOLON_TYPE });
+    land(other, { [WRITER]: WRITER_EDITED, [OTHER_TABLE]: '// rewritten\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
+  });
+
+  it('counts every table for type arguments it cannot read to their end', () => {
+    const typed = (length: number) =>
+      `export const rows = sql<${'a'.repeat(length)}>\`select 1 from prompts\`;\n`;
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    // The closing mark inside the reach: the template is read, and it names another table.
+    land(other, { 'db/reached.ts': typed(TYPE_ARGUMENTS_REACH - 2) });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, { 'db/long.ts': typed(TYPE_ARGUMENTS_REACH - 1) });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['db/long.ts']);
+    expect(logged.at(-1)).toBe(
+      'the base reached a table this change names: db/long.ts holds type arguments on the sql tag that the scan cannot read past',
+    );
+    land(other, { 'db/compared.ts': 'export const less = (sql, limit) => sql < limit;\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['db/compared.ts', 'db/long.ts']);
+    // In the change, the same spelling makes every table one the change names.
+    const compared = tableRepository({
+      'db/compared.ts': 'export const less = (sql, limit) => sql < limit;\n',
+    });
+    land(compared.other, { [OTHER_TABLE]: '// prompts_table is written elsewhere now\n' });
+    expect(staleAgainstBase(compared.ctx, compared.lane, compared.proofHead)).toEqual([
+      OTHER_TABLE,
+    ]);
+  });
+
+  it('counts every table for a file whose SQL costs more to read than the scan allows', () => {
+    // Each tag reads to the file's end: `repeats` tags of six characters read three times the
+    // square of `repeats` between them, which passes the allowance one past twice the factor.
+    const nested = (repeats: number) => 'sql`${'.repeat(repeats);
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    land(other, { 'db/nested.txt': nested(2 * SQL_READ_FACTOR) });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, { 'db/deeper.txt': nested(2 * SQL_READ_FACTOR + 1) });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['db/deeper.txt']);
+    expect(logged.at(-1)).toBe(
+      'the base reached a table this change names: db/deeper.txt holds SQL that costs more to read than the scan allows',
+    );
+    // Nesting far past any call depth is read on the scan's own stack, and costs no more.
+    land(other, { 'db/deepest.txt': nested(200_000) });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['db/deeper.txt', 'db/deepest.txt']);
+  });
+
+  it('reads every literal handed to sql.raw or sql.identifier, however the member is reached', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    land(other, {
+      'db/qualified.ts': "export const name = sql.identifier('public', 'glyphs');\n",
+      'db/optional.ts': "export const rows = sql?.raw('select id from glyphs');\n",
+      'db/asserted-member.ts': "export const rows = sql!.raw('select id from glyphs');\n",
+      'db/spaced-member.ts':
+        "export const rows = sql . /* the member */ raw ( 'select id from glyphs' );\n",
+      // Literals that name another table, a trailing comma, no operand, and other members.
+      'db/qualified-other.ts': "export const name = sql.identifier('glyphs_archive', 'prompts');\n",
+      'db/trailing.ts': "export const rows = sql.raw('select id from prompts',);\n",
+      'db/spaced-other.ts': "export const rows = sql . raw ( 'select id from prompts' );\n",
+      'db/members.ts':
+        'export const list = (parts) => sql.join(parts);\nexport const none = sql.raw();\nexport const rawer = sql.rawer(parts);\n',
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([
+      'db/asserted-member.ts',
+      'db/optional.ts',
+      'db/qualified.ts',
+      'db/spaced-member.ts',
+    ]);
+    expect(logged).toEqual([
+      'the base reached a table this change names: db/asserted-member.ts names glyphs; db/optional.ts names glyphs; db/qualified.ts names glyphs, and 1 more',
+    ]);
+  });
+
+  it('takes any other use of sql.raw or sql.identifier for a name built at run time', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    const uses = [
+      'sql?.raw(query)',
+      'sql.raw?.(query)',
+      'sql.raw<Row>(query)',
+      'sql!.identifier(query)',
+      "sql.identifier('public', query)",
+      'names.map(sql.identifier)',
+    ];
+    const files = Object.fromEntries(
+      uses.map((use, index) => [
+        `db/dynamic-${index}.ts`,
+        `export const run = (query, names) => ${use};\n`,
+      ]),
+    );
+    land(other, files);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(Object.keys(files));
+    expect(logged.at(-1)).toContain('db/dynamic-0.ts builds a relation name at run time');
+  });
+
+  it('keeps the bounds the references state', () => {
+    expect([
+      TYPE_ARGUMENTS_REACH,
+      SQL_READ_FACTOR,
+      TABLE_SCAN_FILE_CAP,
+      TABLE_SCAN_BYTE_CAP,
+    ]).toEqual([4096, 16, 2000, 16 * 1024 * 1024]);
+  });
+
+  it('counts every incoming file when the scan would read more files than its cap', () => {
+    const { ctx, lane, other, logged, proofHead } = tableRepository();
+    mkdirSync(join(other, 'notes'));
+    const names = Array.from({ length: TABLE_SCAN_FILE_CAP }, (_, index) => `notes/${index}.md`);
+    for (const name of names) writeFileSync(join(other, name), 'a note\n');
+    git(other, 'add', 'notes');
+    git(other, 'commit', '-q', '-m', 'land the notes');
+    git(other, 'push', '-q', 'origin', 'development');
+    expect(staleAgainstBase(ctx, lane, proofHead).sort()).toEqual([...names].sort());
+    expect(logged).toEqual([
+      `shared tables not judged (the scan would read more than ${TABLE_SCAN_FILE_CAP} files); every base change counts as reaching one`,
+    ]);
+  });
+
+  it('reads a tracked file the change edited and the lane no longer holds as naming nothing', () => {
+    const notes = 'docs/notes.md';
+    const { ctx, lane, other, logged, proofHead } = tableRepository({
+      [READER]:
+        "import { glyphs_table } from '../glyphs.sql';\nexport const glyphs = () => from(glyphs_table).limit(1);\n",
+      [notes]: 'notes on prompts_table\n',
+    });
+    rmSync(join(lane, notes));
+    land(other, { [WRITER]: WRITER_EDITED, [OTHER_TABLE]: '// rewritten\n' });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
+    expect(logged).toEqual([`the base reached a table this change names: ${WRITER} names glyphs`]);
+    // The same where a file now stands at the path's parent.
+    rmSync(join(lane, 'docs'), { recursive: true });
+    writeFileSync(join(lane, 'docs'), 'a file now\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
+    expect(logged).toHaveLength(2);
+  });
+});
+
+describe('sharedTables: the config key and what it finds at startup', () => {
+  it('reads each declaration the pattern matches, and skips one that fills only one group', () => {
+    const text =
+      'export const glyphs_table = pgTable(\'glyphs\', {});\nexport const prompts_table =\n  pgTable(\n    "prompts", {});\n';
+    expect(tablesDeclaredIn(text, DECLARATION)).toEqual([
+      { symbol: 'glyphs_table', name: 'glyphs' },
+      { symbol: 'prompts_table', name: 'prompts' },
+    ]);
+    expect(
+      tablesDeclaredIn(
+        'model Glyph\nmodel Prompt as prompts\n',
+        '^model (?<symbol>\\w+)(?: as (?<name>\\w+))?$',
+      ),
+    ).toEqual([{ symbol: 'Prompt', name: 'prompts' }]);
+  });
+
+  it('accepts an omitted key and a well-formed one, and rejects every other shape', () => {
+    expect(sharedTablesFault(undefined)).toBeNull();
+    expect(sharedTablesFault({ declaredIn: ['.sql.ts'], declaration: DECLARATION })).toBeNull();
+    for (const value of [
+      null,
+      [],
+      'db/',
+      {},
+      { declaredIn: ['.sql.ts'] },
+      { declaration: DECLARATION },
+      { declaredIn: [], declaration: DECLARATION },
+      { declaredIn: '.sql.ts', declaration: DECLARATION },
+      { declaredIn: [''], declaration: DECLARATION },
+      { declaredIn: [1], declaration: DECLARATION },
+      { declaredIn: ['.sql.ts'], declaration: '' },
+      { declaredIn: ['.sql.ts'], declaration: /pgTable/ },
+    ])
+      expect(sharedTablesFault(value), JSON.stringify(value)).toContain(
+        'project.sharedTables must carry declaredIn',
+      );
+    expect(sharedTablesFault({ declaredIn: ['.sql.ts'], declaration: 'pgTable(' })).toContain(
+      'project.sharedTables.declaration is not a regular expression',
+    );
+    for (const declaration of ['pgTable', '(?<symbol>\\w+) = pgTable', "pgTable\\('(?<name>\\w+)'"])
+      expect(sharedTablesFault({ declaredIn: ['.sql.ts'], declaration }), declaration).toContain(
+        'must hold the named groups',
+      );
+  });
+
+  it('refuses a key that finds no declaration file, or derives no table from those it finds', () => {
+    const { lane } = tableRepository();
+    const found = { declaredIn: ['.sql.ts'], declaration: DECLARATION };
+    expect(undiscoveredTablesFault(lane, found)).toBeNull();
+    expect(undiscoveredTablesFault(lane, { ...found, declaredIn: ['schema/'] })).toBe(
+      'project.sharedTables.declaredIn matches no tracked file',
+    );
+    // A file nobody tracks declares nothing the base holds.
+    writeFileSync(
+      join(lane, 'draft.schema.ts'),
+      "export const drafts_table = pgTable('drafts', {});\n",
+    );
+    expect(undiscoveredTablesFault(lane, { ...found, declaredIn: ['.schema.ts'] })).toBe(
+      'project.sharedTables.declaredIn matches no tracked file',
+    );
+    expect(
+      undiscoveredTablesFault(lane, {
+        ...found,
+        declaration: 'model (?<symbol>\\w+) as (?<name>\\w+)',
+      }),
+    ).toBe(
+      'project.sharedTables.declaration derives no table from the 2 tracked file(s) declaredIn matches',
+    );
+    // One declaring file among several is enough: a schema file may hold no table of its own.
+    expect(undiscoveredTablesFault(lane, { ...found, declaredIn: ['db/'] })).toBeNull();
+    expect(undiscoveredTablesFault(scratch('not-a-repository-'), found)).toContain(
+      'the tracked files could not be listed',
+    );
+    // A declaration path that is a directory in the checkout cannot be read as a file.
+    rmSync(join(lane, 'db/prompts.sql.ts'));
+    mkdirSync(join(lane, 'db/prompts.sql.ts'));
+    expect(undiscoveredTablesFault(lane, found)).toBe(
+      'project.sharedTables.declaredIn matches a path that cannot be read (db/prompts.sql.ts is not a file)',
+    );
+  });
+
+  it('refuses startup through loadProjectConfig, and starts on a key that finds its tables', () => {
+    const { lane } = tableRepository();
+    const start = (sharedTables: unknown) => {
+      const project = {
+        name: 'x',
+        repo: 'example/repo',
+        remote: 'origin',
+        baseBranch: 'development',
+        evidenceBranch: 'evidence',
+        checkCommand: 'true',
+        installCommand: 'true',
+        conventionDocs: [],
+        sizingScale: 'none',
+        sharedServices: [],
+        portBase: 41000,
+        portSpan: 1000,
+        pathAliases: [],
+        sourceExtensions: ['.ts'],
+        alwaysInvalidates: [],
+        touchPaths: { migration: [], ci: [] },
+        worktreeRoot: '../loop-lanes',
+        sharedTables,
+      };
+      writeFileSync(
+        join(lane, 'loop.config.ts'),
+        `export default { project: ${JSON.stringify(project)} };\n`,
+      );
+      const options = {
+        invokeRoot: lane,
+        repoRoot: lane,
+        fileName: 'loop.config.ts',
+        positiveIntegers: [],
+        help: [],
+      };
+      const run = Bun.spawnSync(
+        [
+          process.execPath,
+          '-e',
+          `import { loadProjectConfig, PIPELINE_DEFAULTS } from ${JSON.stringify(join(import.meta.dir, 'config.ts'))};
+           await loadProjectConfig({ ...${JSON.stringify(options)}, defaults: PIPELINE_DEFAULTS });`,
+        ],
+        { stdout: 'pipe', stderr: 'pipe' },
+      );
+      return { exitCode: run.exitCode, stderr: run.stderr.toString() };
+    };
+    expect(start({ declaredIn: ['.sql.ts'], declaration: DECLARATION })).toEqual({
+      exitCode: 0,
+      stderr: '',
+    });
+    const none = start({ declaredIn: ['schema/'], declaration: DECLARATION });
+    expect(none.exitCode).toBe(1);
+    expect(none.stderr).toContain('  - project.sharedTables.declaredIn matches no tracked file');
+    const malformed = start({ declaredIn: ['.sql.ts'] });
+    expect(malformed.exitCode).toBe(1);
+    expect(malformed.stderr).toContain('  - project.sharedTables must carry declaredIn');
   });
 });

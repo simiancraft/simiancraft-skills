@@ -2,12 +2,14 @@
  * Freshness: whether a base branch that has moved has moved into the work a proof covers.
  *
  * Covered paths are the import closure of the branch's own diff, not the edited files, plus the
- * global invalidators no import graph can reach. This implements the freshness rule written up in
- * the sibling prove-work-on-github skill's references/freshness-and-reproof.md.
+ * global invalidators no import graph can reach and, where the config says how the source declares
+ * database tables, the tables the diff's files name. This implements the freshness rule written up
+ * in the sibling prove-work-on-github skill's references/freshness-and-reproof.md.
  */
 
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readlinkSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
+import type { SharedTables } from './config.ts';
 import type { Context } from './context.ts';
 import { sh, shUntrimmed } from './shell.ts';
 
@@ -192,9 +194,13 @@ function past(pattern: RegExp, source: string, from: number): number {
  * whose type is written in names (`('./locales/fr' as string)`): neither changes the value. A
  * literal that goes on (`'./locales/' + name`) is not one, and neither is a literal that holds a
  * backslash or an assertion to a type written any other way; those two cost a reproof and hide
- * nothing.
+ * nothing. A literal is returned with the index of what ended it: the call's closing parenthesis,
+ * or the comma before a further operand.
  */
-function loadOperand(source: string, from: number): { specifier: string } | 'none' | 'computed' {
+function loadOperand(
+  source: string,
+  from: number,
+): { specifier: string; end: number } | 'none' | 'computed' {
   let at = pastGap(source, from);
   if (source[at] === ')') return 'none';
   let open = 0;
@@ -224,7 +230,7 @@ function loadOperand(source: string, from: number): { specifier: string } | 'non
     }
   }
   return open === 0 && (source[at] === ')' || source[at] === ',')
-    ? { specifier: literal[1] ?? literal[2] ?? literal[3] ?? '' }
+    ? { specifier: literal[1] ?? literal[2] ?? literal[3] ?? '', end: at }
     : 'computed';
 }
 
@@ -495,6 +501,445 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
   return behind.filter((file) => !artifact(file) || closure.has(file) || shadowing.has(file));
 }
 
+// ---------------------------------------------------------------------------
+// Shared tables: coupling through the database, which no import carries
+// ---------------------------------------------------------------------------
+
+/** A database table as its declaration spells it: the token code names it by, and its SQL name. */
+export type Table = { symbol: string; name: string };
+
+/**
+ * Beyond these the table scan is not worth making; treat the proof as stale and re-review. One
+ * scan counts every file it reads: the declaration files, the branch's changed files, and each
+ * incoming file on both sides of the base's movement.
+ */
+export const TABLE_SCAN_FILE_CAP = 2000;
+export const TABLE_SCAN_BYTE_CAP = 16 * 1024 * 1024;
+
+/** One scan's allowance. The charge for a file is made before the file is read, and throws once spent. */
+function scanBudget(): (bytes: number) => void {
+  let files = 0;
+  let total = 0;
+  return (bytes) => {
+    files += 1;
+    total += bytes;
+    if (files > TABLE_SCAN_FILE_CAP)
+      throw new Error(`the scan would read more than ${TABLE_SCAN_FILE_CAP} files`);
+    if (total > TABLE_SCAN_BYTE_CAP)
+      throw new Error(`the scan would read more than ${TABLE_SCAN_BYTE_CAP} bytes`);
+  };
+}
+
+/**
+ * A path's text as the working tree holds it: a regular file's contents, or a symbolic link's
+ * target, which is what git stores for one (never the file it points at). Null where nothing is
+ * there, a path whose parent is now a file included. Anything else, a directory or a pipe, is not
+ * text, and that is thrown.
+ */
+function treeText(cwd: string, file: string, charge: (bytes: number) => void): string | null {
+  const abs = join(cwd, file);
+  let entry: ReturnType<typeof lstatSync>;
+  try {
+    entry = lstatSync(abs);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return null;
+    throw error;
+  }
+  if (!entry.isSymbolicLink() && !entry.isFile()) throw new Error(`${file} is not a file`);
+  charge(entry.size);
+  return entry.isSymbolicLink() ? readlinkSync(abs) : readFileSync(abs, 'utf8');
+}
+
+/** The tables one declaration file's text declares: each match of the pattern that fills both groups. */
+export function tablesDeclaredIn(text: string, declaration: string): Table[] {
+  const tables: Table[] = [];
+  for (const match of text.matchAll(new RegExp(declaration, 'gm'))) {
+    const { symbol, name } = match.groups ?? {};
+    if (symbol && name) tables.push({ symbol, name });
+  }
+  return tables;
+}
+
+/** The files among `tracked` that `sharedTables.declaredIn` names. */
+const declarationFiles = (tracked: string[], sharedTables: SharedTables): string[] =>
+  tracked.filter((file) => sharedTables.declaredIn.some((pattern) => matchesPath(file, pattern)));
+
+/** Every table the given declaration files declare in the working tree at `cwd`, each once. */
+function tablesDeclaredAt(
+  cwd: string,
+  files: string[],
+  sharedTables: SharedTables,
+  charge: (bytes: number) => void,
+): Table[] {
+  const tables = new Map<string, Table>();
+  for (const file of files) {
+    const text = treeText(cwd, file, charge);
+    if (text === null) continue;
+    for (const table of tablesDeclaredIn(text, sharedTables.declaration))
+      tables.set(`${table.symbol}\0${table.name}`, table);
+  }
+  return [...tables.values()];
+}
+
+/**
+ * What is wrong with a well-formed `sharedTables` in the checkout at `root`, or null. Its
+ * `declaredIn` matching no tracked file, or its pattern deriving no table from the files it does
+ * match, would leave the rule off while the config says it is on; so would a matched path that
+ * cannot be read as a file.
+ */
+export function undiscoveredTablesFault(root: string, sharedTables: SharedTables): string | null {
+  const listed = Bun.spawnSync(['git', 'ls-files', '-z'], { cwd: root, stderr: 'pipe' });
+  if (listed.exitCode !== 0)
+    return `project.sharedTables: the tracked files could not be listed (${listed.stderr.toString().trim()})`;
+  const files = declarationFiles(
+    listed.stdout.toString().split('\0').filter(Boolean),
+    sharedTables,
+  );
+  if (files.length === 0) return 'project.sharedTables.declaredIn matches no tracked file';
+  try {
+    if (tablesDeclaredAt(root, files, sharedTables, () => {}).length > 0) return null;
+  } catch (error) {
+    return `project.sharedTables.declaredIn matches a path that cannot be read (${(error as Error).message})`;
+  }
+  return `project.sharedTables.declaration derives no table from the ${files.length} tracked file(s) declaredIn matches`;
+}
+
+const WORD_CHARACTER = /[\w$]/;
+
+/** Whether `text` holds `word` whole: with no identifier character against it on either side. */
+function holdsWord(text: string, word: string): boolean {
+  for (let at = text.indexOf(word); at !== -1; at = text.indexOf(word, at + 1)) {
+    const before = at === 0 ? '' : text[at - 1];
+    const after = text[at + word.length] ?? '';
+    if (!WORD_CHARACTER.test(before) && !WORD_CHARACTER.test(after)) return true;
+  }
+  return false;
+}
+
+/** The index past the quoted string that opens at `from`; a string ends at its line's end at the latest. */
+function pastQuoted(source: string, from: number): number {
+  for (let at = from + 1; at < source.length; at++) {
+    if (source[at] === '\\') at += 1;
+    else if (source[at] === source[from] || source[at] === '\n') return at + 1;
+  }
+  return source.length;
+}
+
+const LINE_END = /[\n\r\u2028\u2029]/g;
+
+/** Whether a comment opens at `at`. */
+const opensComment = (source: string, at: number): boolean =>
+  source[at] === '/' && (source[at + 1] === '*' || source[at + 1] === '/');
+
+/**
+ * The index past the comment that opens at `from`: a line comment ends past its line terminator, a
+ * block comment past its closing mark, and either at the source's end where it never ends.
+ */
+function pastComment(source: string, from: number): number {
+  if (source[from + 1] === '*') {
+    const close = source.indexOf('*/', from + 2);
+    return close === -1 ? source.length : close + 2;
+  }
+  LINE_END.lastIndex = from;
+  return LINE_END.test(source) ? LINE_END.lastIndex : source.length;
+}
+
+const WHITESPACE = /\s*/y;
+
+/**
+ * The index past any whitespace and comments at `from`. It differs from `pastGap` in one case: a
+ * block comment that never closes is read to the source's end, where `pastGap` stops before it
+ * after searching the whole source for its end. What this reads is therefore what it searched, and
+ * the SQL scan can charge for it.
+ */
+function pastBreak(source: string, from: number): number {
+  let at = from;
+  for (;;) {
+    const next = opensComment(source, at) ? pastComment(source, at) : past(WHITESPACE, source, at);
+    if (next === at) return at;
+    at = next;
+  }
+}
+
+/**
+ * What a span is inside, as `pastSpan` reads it: a template's text, which ends at a backtick, or
+ * code, which ends at the closer that brings its count of open brackets back to zero.
+ */
+type Enclosure = { closer: '`' | '}' | '>'; open: number };
+
+/**
+ * The index past the span that opens at `from`, or -1 where it has not closed before `limit`. The
+ * span is a template (a backtick) or type arguments (`<`).
+ *
+ * A template's text ends at its backtick; a backslash escapes the character after it, and `${`
+ * opens an interpolation, which is code that ends at its matching brace. Type arguments are code
+ * that ends at the matching `>`, where the `>` of an arrow (`=>`) closes nothing. Inside code a
+ * string, a comment, and a nested template are read past whole, so a brace or a backtick inside
+ * one ends nothing. A regular expression literal is not told apart from code: see Known gaps in
+ * the pipeline reference. The reading keeps its own stack, so nesting costs no call depth.
+ */
+function pastSpan(source: string, from: number, limit: number): number {
+  const inside: Enclosure[] = [{ closer: source[from] === '<' ? '>' : '`', open: 1 }];
+  let at = from + 1;
+  const stop = Math.min(limit, source.length);
+  while (at < stop) {
+    const innermost = inside[inside.length - 1];
+    const character = source[at];
+    if (innermost.closer === '`') {
+      if (character === '\\') at += 2;
+      else if (character === '$' && source[at + 1] === '{') {
+        inside.push({ closer: '}', open: 1 });
+        at += 2;
+      } else {
+        if (character === '`') inside.pop();
+        at += 1;
+      }
+    } else if (character === '`') {
+      inside.push({ closer: '`', open: 1 });
+      at += 1;
+    } else if (character === "'" || character === '"') at = pastQuoted(source, at);
+    else if (opensComment(source, at)) at = pastComment(source, at);
+    // An arrow: its `>` closes nothing.
+    else if (character === '=' && source[at + 1] === '>') at += 2;
+    else {
+      if (character === (innermost.closer === '>' ? '<' : '{')) innermost.open += 1;
+      else if (character === innermost.closer) {
+        innermost.open -= 1;
+        if (innermost.open === 0) inside.pop();
+      }
+      at += 1;
+    }
+    if (inside.length === 0) return at;
+  }
+  return -1;
+}
+
+/**
+ * The tag SQL is written under (`sql`, `db.sql`), with any non-null assertion after it (`sql!`);
+ * `raw` and `identifier` are its members.
+ */
+const SQL_TAG = /(?<![\w$])sql(?![\w$])!*/g;
+
+/** How far past a `<` after the tag its type arguments may run (`sql<{ id: number; label: string }[]>`). */
+export const TYPE_ARGUMENTS_REACH = 4096;
+
+/** What reaches a member of the tag: a dot, or an optional chain. */
+const MEMBER_ACCESS = /\??\./y;
+
+/** A member of the tag that takes SQL text or a relation's name as its operand. */
+const SQL_OPERAND_MEMBER = /(?:raw|identifier)(?![\w$])/y;
+
+/**
+ * One file's SQL reading may read this many times the file's length, summed over its tags. Each
+ * tag is read by itself, so a template nested in another is read once for each tag around it, and
+ * source written to nest or to never close would otherwise cost the square of its length.
+ */
+export const SQL_READ_FACTOR = 16;
+
+/** Why a file counts as naming every table: what it says in SQL is not all in its text. */
+const RUN_TIME_NAME = 'builds a relation name at run time';
+const UNREAD_TYPE_ARGUMENTS = 'holds type arguments on the sql tag that the scan cannot read past';
+const UNREAD_SQL = 'holds SQL that costs more to read than the scan allows';
+
+/**
+ * What follows one `sql` tag, read from just past it: SQL text is added to `text`, and the answer
+ * is the index the reading reached, or, as a string, why the file counts as naming every table.
+ *
+ * Type arguments come first where the tag carries them (`sql<Row[]>`) and are read past. Those
+ * that do not close within `TYPE_ARGUMENTS_REACH` characters cannot be, and what they hide may be
+ * a template, so the file names every table. Then a template is SQL, interpolations included. Or
+ * one of the tag's two members follows (`sql.raw`, `sql?.identifier`): called with nothing but
+ * literals, each literal is SQL; any other use of the member (an operand that is not one literal,
+ * an optional call, a call with type arguments, the member passed along uncalled) names a relation
+ * only the running code knows.
+ */
+function sqlAfterTag(source: string, from: number, text: string[]): number | string {
+  let at = pastBreak(source, from);
+  if (source[at] === '<') {
+    const typed = pastSpan(source, at, at + TYPE_ARGUMENTS_REACH);
+    if (typed === -1) return UNREAD_TYPE_ARGUMENTS;
+    at = pastBreak(source, typed);
+  }
+  if (source[at] === '`') {
+    // A template that never closes runs to the source's end: too much is read as SQL, never too little.
+    const closed = pastSpan(source, at, source.length);
+    const end = closed === -1 ? source.length : closed;
+    text.push(source.slice(at, end));
+    return end;
+  }
+  const access = past(MEMBER_ACCESS, source, at);
+  if (access === -1) return at;
+  at = pastBreak(source, access);
+  const member = past(SQL_OPERAND_MEMBER, source, at);
+  if (member === -1) return at;
+  at = pastBreak(source, member);
+  if (source[at] !== '(') return RUN_TIME_NAME;
+  for (;;) {
+    const operand = loadOperand(source, at + 1);
+    if (operand === 'computed') return RUN_TIME_NAME;
+    // No operand, or none after a trailing comma.
+    if (operand === 'none') return at;
+    text.push(operand.specifier);
+    at = operand.end;
+    if (source[at] === ')') return at;
+  }
+}
+
+/**
+ * What a file says in SQL, and why it counts as naming every table where it does (`anyTable`). A
+ * `.sql` file is SQL throughout. Elsewhere SQL is what follows each `sql` tag, as `sqlAfterTag`
+ * reads it; the first tag that names every table ends the reading, since no text can add to that.
+ * The scan reads text, not syntax, so a comment or a string that spells any of these counts as one.
+ *
+ * The reading is bounded: once the tags have read `SQL_READ_FACTOR` times the file's length between
+ * them, the file counts as naming every table.
+ */
+function sqlIn(file: string, source: string): { text: string; anyTable: string | null } {
+  if (file.toLowerCase().endsWith('.sql')) return { text: source, anyTable: null };
+  const text: string[] = [];
+  let allowance = SQL_READ_FACTOR * source.length;
+  for (const tag of source.matchAll(SQL_TAG)) {
+    const from = tag.index + tag[0].length;
+    const reached = sqlAfterTag(source, from, text);
+    if (typeof reached === 'string') return { text: '', anyTable: reached };
+    allowance -= reached - from;
+    if (allowance < 0) return { text: '', anyTable: UNREAD_SQL };
+  }
+  return { text: text.join('\n'), anyTable: null };
+}
+
+/**
+ * The tables among `tables` that a file's text names, and why it counts as naming every table
+ * where it does. A table is named by its symbol as a whole word anywhere in the text, or by its
+ * SQL name as a whole word inside SQL, in any case, since SQL folds an unquoted name.
+ */
+function tablesNamedIn(
+  file: string,
+  text: string,
+  tables: Table[],
+): { named: Table[]; anyTable: string | null } {
+  const sql = sqlIn(file, text);
+  const sqlText = sql.text.toLowerCase();
+  return {
+    named: tables.filter(
+      (table) => holdsWord(text, table.symbol) || holdsWord(sqlText, table.name.toLowerCase()),
+    ),
+    anyTable: sql.anyTable,
+  };
+}
+
+/**
+ * The files a commit holds at the given paths, each with its blob and its size, so a scan can be
+ * charged before it reads. A path the commit lacks, or holds as a directory, has no entry; one it
+ * holds as a submodule has no text to read, and that is thrown.
+ */
+function blobsAt(
+  ctx: Context,
+  cwd: string,
+  rev: string,
+  files: string[],
+): Map<string, { sha: string; size: number }> {
+  const blobs = new Map<string, { sha: string; size: number }>();
+  if (files.length === 0) return blobs;
+  // Literal pathspecs: a changed file's name is data, and one that opens with ':' is not magic.
+  const listing = shUntrimmed(
+    ctx,
+    ['git', '--literal-pathspecs', 'ls-tree', '-l', '-z', rev, '--', ...files],
+    cwd,
+  );
+  for (const entry of listing.split('\0').filter(Boolean)) {
+    const tab = entry.indexOf('\t');
+    const [, type, sha, size] = entry.slice(0, tab).split(/ +/);
+    const file = entry.slice(tab + 1);
+    if (type === 'tree') continue;
+    if (type !== 'blob') throw new Error(`${file} is not a file at ${rev.slice(0, 10)}`);
+    blobs.set(file, { sha, size: Number(size) });
+  }
+  return blobs;
+}
+
+/**
+ * The incoming files that share a database table with this branch's own changed files, each with
+ * what links it; or, as a string, why that cannot be said. Empty where the config declares no
+ * `sharedTables`: the rule is off and nothing is read.
+ *
+ * Two modules that read and write one table depend on each other with no import between them, so
+ * no closure holds the pair. An incoming file is a hit when it names a table that a file the branch
+ * changed also names. The branch's files are read from the working tree, as the closure is. An
+ * incoming file is read on both sides of the base's movement, at the merge base and at `target`: a
+ * change that stops naming a table reached it as surely as one that starts. A file that builds a
+ * relation's name at run time, or holds SQL the scan cannot read to its end, names every table, on
+ * either side.
+ *
+ * The width is the branch's changed files, not their closure: at closure width nearly every server
+ * file names nearly every table, and the rule would tell nothing apart. A read that goes through a
+ * module one import away is therefore not seen.
+ *
+ * Anything that stops the scan (a path that cannot be read as a file, a failed git read, a scan
+ * past its caps, declaration files that derive no table) is the string: the caller counts every
+ * incoming file, since nothing here can say the movement missed the proof.
+ */
+function sharedTableHits(
+  ctx: Context,
+  cwd: string,
+  sinceSha: string,
+  target: string,
+  mine: string[],
+  incoming: string[],
+): Map<string, string> | string {
+  const hits = new Map<string, string>();
+  const sharedTables = ctx.project.sharedTables;
+  if (!sharedTables || incoming.length === 0) return hits;
+  try {
+    const charge = scanBudget();
+    const tracked = shUntrimmed(ctx, ['git', 'ls-files', '-z'], cwd).split('\0').filter(Boolean);
+    const tables = tablesDeclaredAt(
+      cwd,
+      declarationFiles(tracked, sharedTables),
+      sharedTables,
+      charge,
+    );
+    if (tables.length === 0) throw new Error('sharedTables derives no table in this tree');
+
+    const named = new Set<Table>();
+    let anyTable = false;
+    const held = new Set(tracked);
+    for (const file of mine) {
+      // A path the branch removed holds no text, though a directory may stand where it was.
+      if (!held.has(file)) continue;
+      const text = treeText(cwd, file, charge);
+      if (text === null) continue;
+      const naming = tablesNamedIn(file, text, tables);
+      for (const table of naming.named) named.add(table);
+      anyTable ||= naming.anyTable !== null;
+    }
+    if (named.size === 0 && !anyTable) return hits;
+    const candidates = anyTable ? tables : [...named];
+
+    const since = sh(ctx, ['git', 'merge-base', sinceSha, target], cwd);
+    const sides = [blobsAt(ctx, cwd, since, incoming), blobsAt(ctx, cwd, target, incoming)];
+    for (const side of sides) for (const blob of side.values()) charge(blob.size);
+    for (const file of incoming) {
+      const shared = new Set<string>();
+      let anyTable: string | null = null;
+      for (const side of sides) {
+        const blob = side.get(file);
+        if (!blob) continue;
+        const text = shUntrimmed(ctx, ['git', 'cat-file', 'blob', blob.sha], cwd);
+        const naming = tablesNamedIn(file, text, candidates);
+        for (const table of naming.named) shared.add(table.name);
+        anyTable ??= naming.anyTable;
+      }
+      if (anyTable !== null) hits.set(file, anyTable);
+      else if (shared.size > 0) hits.set(file, `names ${[...shared].join(', ')}`);
+    }
+    return hits;
+  } catch (error) {
+    return (error as Error).message.replace(/\s+/g, ' ').slice(0, 300);
+  }
+}
+
 /**
  * What the base has changed since `sinceSha` that this branch's proof actually depends on.
  *
@@ -512,6 +957,10 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
  * A closure the walk could not complete (past the cap, or holding a computed `import()` or
  * `require()` whose target only the running code knows) answers with every incoming file: the proof
  * may depend on any of them, and nothing here can say it does not.
+ *
+ * Where the config declares `sharedTables`, an incoming file that shares a database table with the
+ * branch's changed files counts beside the closure's (`sharedTableHits`), and a table scan that
+ * could not be completed answers with every incoming file as an incomplete closure does.
  */
 export function staleAgainstBase(
   ctx: Context,
@@ -555,5 +1004,16 @@ export function staleAgainstBase(
     return changed;
   }
 
-  return changed.filter((file) => walk.files.has(file));
+  const shared = sharedTableHits(ctx, cwd, sinceSha, target, mine, incoming);
+  if (typeof shared === 'string') {
+    ctx.log(`shared tables not judged (${shared}); every base change counts as reaching one`);
+    return changed;
+  }
+  const linked = [...shared].slice(0, 3).map(([file, link]) => `${file} ${link}`);
+  if (linked.length > 0) {
+    const more = shared.size > 3 ? `, and ${shared.size - 3} more` : '';
+    ctx.log(`the base reached a table this change names: ${linked.join('; ')}${more}`);
+  }
+
+  return changed.filter((file) => walk.files.has(file) || shared.has(file));
 }
