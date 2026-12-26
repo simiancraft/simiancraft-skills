@@ -348,8 +348,33 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
 
 - A killed run skips it entirely, by design. `reconcile` sorts it out next start, keeping any
   worktree whose issue has an open pull request, and keeping a dirty pull-request-less worktree for
-  inspection while it sends the issue to `loop/dlq: work`. A worktree whose issue another live run
-  claims is left alone entirely; that run owns it.
+  inspection while it sends the issue to `loop/dlq: work`. A closed issue takes no dead letter, so
+  its dirty worktree is not kept: what it holds uncommitted is kept under
+  `refs/loop/rescued/issue-<n>/<sha>`, the worktree is removed, and the log names the ref once. The
+  ref is shaped as a `git stash` entry is. Its commit holds the working tree, untracked files
+  included and ignored ones not; its first parent is the lane's HEAD; its second parent holds the
+  index, so a change that was staged and then edited again or deleted on disk is kept both ways.
+  Every file and every link on disk has its path in that commit or is ignored; the disk is walked
+  to make sure of it, since `git status` does not report every file. An ignored file, an empty
+  directory, and a named pipe or a socket are in no commit and go with the worktree.
+  A file marked `skip-worktree` or `assume-unchanged` is kept as it stood on disk as well, though
+  `git status` reported no edit to it; the mark itself is not kept, and a marked file that was
+  absent, as a sparse checkout leaves one, stays as the index held it. One whose directory has
+  become a file is absent too; the commit holds the file that took the directory's place, and the
+  marked file is in the second parent alone. `git show <ref>:<path>`
+  reads a file as it stood on disk and `git show <ref>^2:<path>` as it was staged. To put both
+  back, in a checkout of `<ref>^1` run `git stash apply --index <ref>` and then
+  `git read-tree <ref>^2`. The first puts the files back; where nothing was staged it also stages
+  each file that was untracked. The second sets the index to what was staged and writes no file,
+  so those come back untracked. When either cannot be kept, the worktree stays with its index and
+  files untouched, and each start says why. That is so when the index holds an unresolved merge,
+  when git still reports a path once all of them are staged, when a marked file's name is not
+  UTF-8 text, and when a file on disk is neither in the commit nor ignored. git passes over such
+  a file without reporting it; the usual one sits in the directory of a submodule that was never
+  checked out, where `git status` and `git add` do not look. The line names one such file and
+  counts them; move them elsewhere in the worktree, or delete them, and the next start keeps the
+  rest and removes the worktree. A worktree whose issue another live run claims is left alone
+  entirely; that run owns it.
 - A lane a run is working carries git's own lock, under the reason `loop <run id>`, from the moment
   the run takes the lane until it retires it or lets it go; `git worktree list --porcelain` shows
   it. Cleanup takes the same lock for as long as it reads, publishes from, or detaches a lane an
