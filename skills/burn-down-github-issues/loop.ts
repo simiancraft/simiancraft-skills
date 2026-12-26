@@ -311,6 +311,7 @@ export const CLI = {
     'only',
     'max-points',
     'appraise-limit',
+    'concurrency',
     'pulse',
     'closure',
     'issue',
@@ -337,6 +338,7 @@ Run it from inside the target repository. With no flags it starts a REAL run on 
   --max-points <n>        the largest size a worker may take on (default: the config's)
   --no-appraise           skip the sizing pass
   --appraise-limit <n>    appraise at most n unsized issues (default: the config's)
+  --concurrency <n>       work at most n issues at once, one worktree each (default: the config's)
   --pulse <minutes>       how often the whole operator board is printed
   --silent                print no operator board
   --closure <file>        print every module the import-closure walk reaches from that file, and exit
@@ -501,6 +503,19 @@ const SCOPE = new RunScope(
 );
 const ONLY = SCOPE.effective;
 const APPRAISE_LIMIT = countOption('appraise-limit', CONFIG.appraiseLimit);
+// Lanes at once, for this run only: a machine shared with another loop or job can take fewer than
+// the durable config says without that config being edited. Appraisers hold no worktree and keep
+// the config's `appraiserConcurrency`.
+const CONCURRENCY = (() => {
+  const raw = opt('concurrency');
+  if (raw === undefined) return CONFIG.concurrency;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    console.error(`--concurrency expects a positive integer, got '${raw}'`);
+    process.exit(1);
+  }
+  return parsed;
+})();
 const CLOSURE_PROBE = opt('closure');
 // A read-only probe of the import-closure walk, for verifying a port's `pathAliases` before any
 // agent runs. A closure of one module (only the entry) means aliases resolve nothing, which is
@@ -1698,7 +1713,7 @@ async function main(): Promise<void> {
     );
     for (const entry of stranded)
       place(entry.issue.number, entry.issue.title, 'E1', `resumed PR #${entry.result.pr}`);
-    await resumeStranded(ctx, stranded, CONFIG.concurrency, MAX_POINTS);
+    await resumeStranded(ctx, stranded, CONCURRENCY, MAX_POINTS);
   }
 
   // The sweep: finish what a crash left announced, repair torn claims and pauses, and hand the
@@ -1762,7 +1777,7 @@ async function main(): Promise<void> {
   if (resumable.length > 0) {
     step(`Resuming ${resumable.length} pull request(s) with no driver`);
     log(resumable.map((r) => `#${r.issue.number} (PR #${r.pull.number})`).join(', '));
-    await pool(resumable, CONFIG.concurrency, resumePull, ({ issue }) => `#${issue.number}`);
+    await pool(resumable, CONCURRENCY, resumePull, ({ issue }) => `#${issue.number}`);
   }
   // Recorded before any lane runs, so the refill neither repeats this batch nor leaves it out of `--limit`.
   ADMISSION.start([
@@ -1784,12 +1799,12 @@ async function main(): Promise<void> {
   }
 
   step(
-    `Working ${first.length} issue(s), ${Math.min(CONFIG.concurrency, first.length)} at a time; more join as lanes settle`,
+    `Working ${first.length} issue(s), ${Math.min(CONCURRENCY, first.length)} at a time; more join as lanes settle`,
   );
   log(first.map(({ issue }) => `#${issue.number}`).join(', '));
   await refillingPool(
     first,
-    CONFIG.concurrency,
+    CONCURRENCY,
     async ({ issue, pull }) => {
       // Admitted with its pull request: a dead letter a person lifted, which is resumed, not begun.
       if (pull) return resumePull({ issue, pull });
