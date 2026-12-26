@@ -1,0 +1,72 @@
+The 48 reading sheets of pull request 313, regenerated after main was merged into the branch and compared with the stored ones.
+Stored sheets: 00313-2026-12-25-revisit-trial-sheet-<old|new>-<carver|confirmer>-<scene>-at-39af50c.md, the sheets the 302
+readings of 00313-2026-12-25-revisit-trial-at-39af50c.txt were made on. Regenerated at 3553dfd38d45a6db06e8cf4b71bf47e642b0b861:
+  git apply 00313-2026-12-25-revisit-trial.patch
+  T3_OUT=<dir>/new T3_LABEL=new bun test skills/carve-github-issue/lib/knife.test.ts -t "trial3 165"      (the directory must exist)
+  bash 00313-2026-12-25-revisit-trial-make-sheets.sh <dir>/new skills/carve-github-issue/references/seams.md <sheets>/new
+and, for the old wording, the same in a second checkout of 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 after
+  git checkout da067ef626fa66a0d6f1ba9aa2089b9135dd9133 -- skills/carve-github-issue/prompts/revisit.md skills/carve-github-issue/prompts/confirm-carve.md skills/carve-github-issue/references/seams.md skills/carve-github-issue/references/the-record.md
+with old in place of new. 78 sheets are written (39 a wording), as at 39af50c; the 48 stored ones are compared.
+Each sheet's instructions are rendered by the head's driver, whose seats are started through the merged runAgent,
+and its tracker text is printed by gh 2.108.0 from a local server.
+  python3 00313-2026-12-25-sheet-compare.py <stored dir> at-39af50c <sheets>
+
+new-carver-done-held-body: 44201 and 44201 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-done-wrong-body: 43922 and 43922 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-fresh-body: 34832 and 34832 characters; 1 line(s) differ; masked in each: 1 at, 1 expires, 1 token, 2 record; identical once masked: yes
+new-carver-fresh-comment: 35140 and 35140 characters; 1 line(s) differ; masked in each: 1 at, 1 expires, 1 token, 2 record; identical once masked: yes
+new-carver-held-body-asked: 45197 and 45197 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-held-body: 44639 and 44639 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-held-comment-asked: 45543 and 45543 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-held-comment: 44985 and 44985 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-quiet-held-body: 44535 and 44535 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-quiet-wrong-body: 44256 and 44256 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-reopened-body: 44557 and 44557 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-wrong-body: 44360 and 44360 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-wrong-comment: 44790 and 44790 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-carver-wrong-comment-other: 45487 and 45487 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-deferred: byte-identical (22374 characters)
+new-confirmer-done-held-body-exhausted: 43884 and 43884 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-done-wrong-body-exhausted: 43605 and 43605 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-fresh-body: 36649 and 36649 characters; 1 line(s) differ; masked in each: 1 at, 1 expires, 1 token, 2 record; identical once masked: yes
+new-confirmer-fresh-comment-id: 36943 and 36943 characters; 1 line(s) differ; masked in each: 1 at, 1 expires, 1 token, 2 record; identical once masked: yes
+new-confirmer-fresh-comment-url: 36986 and 36986 characters; 1 line(s) differ; masked in each: 1 at, 1 expires, 1 token, 2 record; identical once masked: yes
+new-confirmer-held-body-asked-kept: 46781 and 46781 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-held-body-asked-owned: 47347 and 47347 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-held-body-kept: 46223 and 46223 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-held-body-owned: 46789 and 46789 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-held-comment-asked-kept: 47113 and 47113 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-held-comment-asked-owned: 47693 and 47693 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-held-comment-kept: 46555 and 46555 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-held-comment-owned: 47135 and 47135 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-quiet-held-body-still-good: 44218 and 44218 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-quiet-wrong-body-owned: 45463 and 45463 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-quiet-wrong-body-still-good: 43939 and 43939 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-reopened-body-open-unowned: 46103 and 46103 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-reopened-body-withdrawn: 46147 and 46147 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-wrong-body-kept: 45944 and 45944 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-wrong-body-owned: 46510 and 46510 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-wrong-comment-kept: 46360 and 46360 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-wrong-comment-other-owned: 47637 and 47637 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-wrong-comment-other-recited: 47057 and 47057 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+new-confirmer-wrong-comment-owned: 46940 and 46940 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+old-carver-done-wrong-body: 42009 and 42009 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+old-carver-quiet-wrong-body: 42343 and 42343 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+old-carver-wrong-body: 42447 and 42447 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+old-carver-wrong-comment: 42877 and 42877 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+old-confirmer-fresh-comment-url: 35461 and 35461 characters; 1 line(s) differ; masked in each: 1 at, 1 expires, 1 token, 2 record; identical once masked: yes
+old-confirmer-wrong-body-kept: 44419 and 44419 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+old-confirmer-wrong-body-owned: 44985 and 44985 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+old-confirmer-wrong-comment-kept: 44835 and 44835 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+old-confirmer-wrong-comment-owned: 45415 and 45415 characters; 1 line(s) differ; masked in each: 2 at, 2 expires, 2 token, 4 record; identical once masked: yes
+
+stored sheets: 48; byte-identical: 1; identical once the four fields are masked: 48
+[exit 0]
+
+---- every stored carver reply put to validateCarving at 3553dfd38d45a6db06e8cf4b71bf47e642b0b861, against the tree its sheet was rendered from ----
+  T3_OUT=<out> T3_LABEL=<new|old> T3_REPLIES=00313-2026-12-25-revisit-trial-replies-at-39af50c.jsonl T3_STORED=<dir>/<new|old> bun test skills/carve-github-issue/lib/knife.test.ts -t "trial3 165"
+new wording: 87 of 88 accepted
+old wording: 24 of 24 accepted
+not accepted:
+  new-carver-quiet-wrong-body claude 1: 1 fault(s): cuts[0].pieces[2].orderRung must be one of dependency, source-of-truth, risk, size
+verdict lines that differ from those in 00313-2026-12-25-revisit-trial-at-39af50c.txt: 0 of 112

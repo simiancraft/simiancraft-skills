@@ -1,0 +1,142 @@
+diff --git a/skills/carve-github-issue/lib/knife.test.ts b/skills/carve-github-issue/lib/knife.test.ts
+index 7160672..b2f8673 100644
+--- a/skills/carve-github-issue/lib/knife.test.ts
++++ b/skills/carve-github-issue/lib/knife.test.ts
+@@ -1,5 +1,13 @@
+ import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
+-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import {
++  existsSync,
++  mkdirSync,
++  mkdtempSync,
++  readdirSync,
++  readFileSync,
++  rmSync,
++  writeFileSync,
++} from 'node:fs';
+ import { tmpdir } from 'node:os';
+ import { join } from 'node:path';
+ import { CRASH, plantSentinel, recordTurns, scratchUse } from '../../../test/agent-scratch.ts';
+@@ -1466,6 +1474,122 @@ describe('carveIssue', () => {
+     ...partial,
+   });
+ 
++  // catchup 165: prints the environment and the log line the driver starts each seat of a carve
++  // with. No assertions about any change: the same block runs at two commits and its lines diff.
++  // Each seat's command is wrapped in a two-line shell script that copies its own environment to a
++  // file and then runs the command unchanged. Values are never printed, only names, except
++  // LOOP_ROLE's, which the driver sets itself.
++  test('catchup 165: what each seat of a carve is started with', async () => {
++    const say = (s: string) => console.log(`C165 ${s}`);
++    const dir = join(scratch, `catchup-165-${Math.random().toString(36).slice(2)}`);
++    mkdirSync(dir, { recursive: true });
++    const wrapper = join(dir, 'wrap.sh');
++    writeFileSync(
++      wrapper,
++      '#!/bin/sh\nout=$1; shift\ncat /proc/self/environ > "$out.$LOOP_ROLE"\nexec "$@"\n',
++    );
++    const engines = [ENGINES.fixture, ENGINES.fixture2];
++    const commands = engines.map((e) => e.command);
++    let scene = '';
++    engines.forEach((e, n) => {
++      e.command = (cwd, prompt, model) => [
++        'sh',
++        wrapper,
++        join(dir, scene),
++        ...commands[n](cwd, prompt, model),
++      ];
++    });
++    const parent = new Map(
++      Object.entries(process.env).filter((e): e is [string, string] => e[1] !== undefined),
++    );
++    const report = (role: string) => {
++      const path = join(dir, `${scene}.${role}`);
++      if (!existsSync(path)) return say(`  ${role}: NOT STARTED`);
++      const child = new Map(
++        readFileSync(path, 'utf8')
++          .split('\0')
++          .filter((l) => l.includes('='))
++          .map(
++            (l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)] as [string, string],
++          ),
++      );
++      const onlyChild = [...child.keys()].filter((k) => !parent.has(k)).sort();
++      const onlyParent = [...parent.keys()].filter((k) => !child.has(k)).sort();
++      const differ = [...child.keys()]
++        .filter((k) => parent.has(k) && parent.get(k) !== child.get(k))
++        .sort();
++      const same = [...child.keys()].filter((k) => parent.get(k) === child.get(k)).length;
++      say(
++        `  ${role}: variables the seat has and the driver's process lacks: ${onlyChild.join(', ') || '(none)'}`,
++      );
++      say(
++        `  ${role}: variables the driver's process has and the seat lacks: ${onlyParent.join(', ') || '(none)'}`,
++      );
++      say(`  ${role}: variables both have with different values: ${differ.join(', ') || '(none)'}`);
++      say(
++        `  ${role}: variables both have with the same value: ${same} of ${parent.size} in the driver's process`,
++      );
++      say(
++        `  ${role}: LOOP_ROLE=${child.get('LOOP_ROLE') ?? '(unset)'}; CATCHUP_165_CI ${child.has('CATCHUP_165_CI') ? 'SET' : 'not set'}; CATCHUP_165_INHERITED ${child.has('CATCHUP_165_INHERITED') ? 'set' : 'NOT SET'}`,
++      );
++    };
++    const logged = new Set<string>();
++    const logs = (ctx: Context, role: string) => {
++      const names = readdirSync(ctx.runDir)
++        .filter((f) => f.startsWith(`10-${role}-`) && !logged.has(f))
++        .sort();
++      for (const name of names) {
++        logged.add(name);
++        const first = readFileSync(join(ctx.runDir, name), 'utf8').split('\n')[0];
++        say(
++          `  ${role}: log line 1: ${first
++            .replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z/, '<time>')
++            .replaceAll(scratch, '<scratch>')
++            .replace(/-[a-z0-9]+\.json/, '-<random>.json')
++            .replace(/ in \S+/, ' in <scope>')}`,
++        );
++      }
++    };
++    try {
++      for (const [name, ci] of [
++        ['1 the project names no CI environment', undefined],
++        ['2 the project names a CI environment (CATCHUP_165_CI)', { CATCHUP_165_CI: 'set' }],
++      ] as const) {
++        scene = name.slice(0, 1);
++        const io = trunk();
++        const ctx = ctxFor(io, `host-1-${scene}`);
++        if (ci)
++          (ctx as unknown as { project: object }).project = { ...ctx.project, ciEnvironment: ci };
++        const out = await carveIssue(
++          ctx,
++          issue10,
++          knobs(
++            fixture('carve', carving(10)),
++            fixture('cover', confirmation(10, 'carve', 'cover', true)),
++          ),
++          io,
++        );
++        say(`scene ${name}`);
++        say(`  outcome: ${out.outcome}`);
++        for (const role of ['carver', 'confirmer']) {
++          report(role);
++          logs(ctx, role);
++        }
++        say(
++          `  seat environment files written: ${readdirSync(dir)
++            .filter((f) => f.startsWith(`${scene}.`))
++            .sort()
++            .map((f) => f.slice(2))
++            .join(', ')}`,
++        );
++      }
++    } finally {
++      engines.forEach((e, n) => {
++        e.command = commands[n];
++      });
++    }
++  });
++
+   test('still-good after a leaf closes: a roll of the ledger and revisits 1', async () => {
+     const { io, ctx, children } = await carved();
+     io.close(children[0]);

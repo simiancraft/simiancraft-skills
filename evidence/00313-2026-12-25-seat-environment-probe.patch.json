@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/knife.test.ts"
+  ],
+  "capture_commit": "3553dfd38d45a6db06e8cf4b71bf47e642b0b861",
+  "capture_method": "git diff in a scratch checkout of the head",
+  "content_hash": "sha256:a7562b98ea186a6160f3fbc4f0499642d93ec67963c3a61a6d5cc6b3600c9a7d"
+}

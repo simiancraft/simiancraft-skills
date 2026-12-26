@@ -1,0 +1,316 @@
+What the merge of main brought under pull request 313, read from the commits with git alone.
+Old head (the head the stored receipts were captured at): 39af50c096c243edc8e0ccf190e484ecee05ddc7. New head: 3553dfd38d45a6db06e8cf4b71bf47e642b0b861, a merge of
+main (849c3f04cc05543e4790563930cdedb7927914ea) into the old head. Old base: 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299.
+
+Part A is 00313-2026-12-25-catch-up-reach.py (new with this capture):
+  python3 00313-2026-12-25-catch-up-reach.py 39af50c096c243edc8e0ccf190e484ecee05ddc7 3553dfd38d45a6db06e8cf4b71bf47e642b0b861
+Part B is the stored 00313-2026-12-25-catch-up-check.sh, unchanged, run as:
+  bash 00313-2026-12-25-catch-up-check.sh 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299 39af50c096c243edc8e0ccf190e484ecee05ddc7 3553dfd38d45a6db06e8cf4b71bf47e642b0b861
+Part B ends "checks: 71; failed: 7". The script was written for a merge that reached nothing the carve folder
+imports, and it words that expectation as checks, so here each FAIL line is a finding and not a fault of the head:
+  - "imported function runAgent has the same text at both heads": it does not; part A section 3 prints the difference.
+  - "imported function runAgent does not call the changed function runAgentOnce": it does call it.
+  - "imported function runAgent does not call the changed function runAgent": an artifact of the script, which
+    matches the function's own declaration line.
+  - "no file under skills/carve-github-issue names the changed function runAgent (5 lines do)": the import in
+    knife.ts and knife.test.ts and the three calls part A section 4 lists.
+  - "imported function loadProjectConfig has the same text at both heads", "... does not call the changed function
+    ciEnvironmentFault", "no file ... names the changed function loadProjectConfig (2 lines do)": carve.ts (the
+    command's entry file) imports and calls it, and it gained the two lines part A section 3 prints.
+What those two functions do for the carve driver at each head is observed in
+00313-2026-12-25-seat-environment-probe-at-3553dfd.txt and 00313-2026-12-25-config-load-probe-at-3553dfd.txt.
+
+================ part A: 00313-2026-12-25-catch-up-reach.py ================
+old head: 39af50c096c243edc8e0ccf190e484ecee05ddc7
+new head: 3553dfd38d45a6db06e8cf4b71bf47e642b0b861
+
+1. Import closure of every .ts file of the carve folder, tests included: 48 files; 4 differ between the two heads
+   skills/fix-github-issue/lib/agent.ts
+     reached by: a value import
+     top-level functions whose text differs: runAgent, runAgentOnce
+   skills/fix-github-issue/lib/config.ts
+     reached by: a value import
+     top-level functions whose text differs: ciEnvironmentChecks, ciEnvironmentFault, ciEnvironmentNames, loadProjectConfig
+   skills/fix-github-issue/lib/pipeline.ts
+     reached by: type-only imports (nothing of it runs)
+     top-level functions whose text differs: reviewGateEnvironment, runReviewer
+   skills/prove-github-issue/lib/prove.ts
+     reached by: type-only imports (nothing of it runs)
+     top-level functions whose text differs: decidingCommand, gateEnvironmentText, gateRunFault, gateText, runProve
+
+1. Import closure of the carve folder without its test files: 40 files; 4 differ between the two heads
+   skills/fix-github-issue/lib/agent.ts
+     reached by: a value import
+     top-level functions whose text differs: runAgent, runAgentOnce
+   skills/fix-github-issue/lib/config.ts
+     reached by: a value import
+     top-level functions whose text differs: ciEnvironmentChecks, ciEnvironmentFault, ciEnvironmentNames, loadProjectConfig
+   skills/fix-github-issue/lib/pipeline.ts
+     reached by: type-only imports (nothing of it runs)
+     top-level functions whose text differs: reviewGateEnvironment, runReviewer
+   skills/prove-github-issue/lib/prove.ts
+     reached by: type-only imports (nothing of it runs)
+     top-level functions whose text differs: decidingCommand, gateEnvironmentText, gateRunFault, gateText, runProve
+
+2. Incoming files outside that closure (9 of 13):
+   skills/burn-down-github-issues/lib/pressure.test.ts
+   skills/burn-down-github-issues/references/adopting.md
+   skills/fix-github-issue/lib/resume.test.ts
+   skills/fix-github-issue/lib/review-freshness.test.ts
+   skills/fix-github-issue/lib/work-lanes.test.ts
+   skills/fix-github-issue/prompts/review.md
+   skills/fix-github-issue/references/pipeline.md
+   skills/prove-github-issue/SKILL.md
+   skills/prove-github-issue/prompts/prove.md
+
+3. The two changed functions the carve folder calls, old head against new head
+   runAgent in skills/fix-github-issue/lib/agent.ts: 24 lines, then 25
+     +  environment?: Record<string, string>,
+     -    const run = await runAgentOnce(ctx, role, issue, cwd, seat, prompt);
+     +    const run = await runAgentOnce(ctx, role, issue, cwd, seat, prompt, environment);
+   runAgentOnce in skills/fix-github-issue/lib/agent.ts: 163 lines, then 167
+     +  environment: Record<string, string> = {},
+     +  // The turn's own environment goes over what is inherited: where the lane and the CI job differ on
+     +  // a variable, a gate run for CI's sake has CI's value.
+     -  const childEnv = { ...inherited, LOOP_ROLE: role };
+     +  const childEnv = { ...inherited, ...environment, LOOP_ROLE: role };
+     +  const set = Object.keys(environment).sort();
+     -    `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}${scope ? ` in ${scope}` : ''}\n`,
+     +    `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}${scope ? ` in ${scope}` : ''}${set.length > 0 ? ` with the CI environment set (${set.join(', ')})` : ''}\n`,
+   loadProjectConfig in skills/fix-github-issue/lib/config.ts: 175 lines, then 177
+     +  const ciEnvironment = ciEnvironmentFault(project.ciEnvironment);
+     +  if (ciEnvironment) faults.push(ciEnvironment);
+
+4. Every call of runAgent under the carve folder at the new head, with its argument count
+   (the new `environment` parameter is the eighth; a call with fewer leaves it unset)
+  ok    skills/carve-github-issue/lib/knife.test.ts:619 passes 6 arguments
+  ok    skills/carve-github-issue/lib/knife.ts:1283 passes 6 arguments
+  ok    skills/carve-github-issue/lib/knife.ts:1358 passes 6 arguments
+
+5. Files the carried receipts rest on: the same blob at both heads
+  ok    skills/fix-github-issue/lib/engines.ts (abdbabc38fae)
+  ok    skills/fix-github-issue/lib/fixture-runner.ts (d29e902336bc)
+  ok    skills/fix-github-issue/lib/context.ts (c1d422fe9408)
+  ok    skills/carve-github-issue/prompts/revisit.md (352577d49c3a)
+  ok    skills/carve-github-issue/prompts/confirm-carve.md (00a1a500cccd)
+  ok    skills/carve-github-issue/prompts/carve.md (5cd244495ddf)
+  ok    skills/carve-github-issue/references/seams.md (993d624e435b)
+  ok    skills/carve-github-issue/references/the-record.md (b8d74aaca503)
+  ok    skills/carve-github-issue/references/lifecycle.md (2012813af80c)
+  ok    skills/carve-github-issue/lib/record.ts (7691d90e914b)
+  ok    skills/carve-github-issue/lib/knife.ts (0b1fe5b43402)
+  ok    skills/carve-github-issue/lib/carve.ts (921ff2efb7b1)
+  ok    skills/carve-github-issue/lib/knife.test.ts (71606726510d)
+  ok    skills/carve-github-issue/lib/carve.test.ts (67efddc5dba7)
+  ok    skills/carve-github-issue/lib/validate.test.ts (608d25051b66)
+  ok    skills/carve-github-issue/lib/fake-tracker.ts (1dab91ce4cc0)
+  ok    skills/carve-github-issue/lib/tree.ts (f8cebaccaa34)
+  ok    agent.ts function agentCommand has the same text at both heads
+  ok    agent.ts function renderPrompt has the same text at both heads
+  ok    agent.ts function freshScratch has the same text at both heads
+  ok    agent.ts function readResult has the same text at both heads
+  ok    agent.ts function logTail has the same text at both heads
+  ok    the whole skills/carve-github-issue folder is the same tree at both heads (b5ba917e7975)
+  ok    bun.lock (6b1d62dec518)
+  ok    package.json (1bcbed3d52c4)
+  ok    biome.jsonc (bcd479facd14)
+  ok    tsconfig.json (244278b61d45)
+  ok    bunfig.toml (27e47b33bc3f)
+  ok    burn-down-github-issues.config.ts (d76ccc6f9bbe)
+  ok    .github/workflows/ci.yml (cc8c1696fb35)
+
+checks: 33; failed: 0
+[exit 0]
+
+================ part B: 00313-2026-12-25-catch-up-check.sh ================
+old base: 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+old head: 39af50c096c243edc8e0ccf190e484ecee05ddc7
+new head: 3553dfd38d45a6db06e8cf4b71bf47e642b0b861
+
+1. The new head is a merge of main into the old head
+  first parent:  39af50c096c243edc8e0ccf190e484ecee05ddc7
+  second parent: 849c3f04cc05543e4790563930cdedb7927914ea
+  ok    the first parent is the old head
+  ok    the old base is an ancestor of the second parent, so the second parent is a later main
+  commits of main between the old base and the second parent (first parent only):
+    849c3f04cc05543e4790563930cdedb7927914ea Merge pull request #314 from simiancraft/fix/run-gate-in-ci-environment-shape-164
+
+2. What the merge brought in (old head against new head)
+    41	1	skills/burn-down-github-issues/lib/pressure.test.ts
+    2	0	skills/burn-down-github-issues/references/adopting.md
+    11	3	skills/fix-github-issue/lib/agent.ts
+    52	0	skills/fix-github-issue/lib/config.ts
+    24	1	skills/fix-github-issue/lib/pipeline.ts
+    21	0	skills/fix-github-issue/lib/resume.test.ts
+    75	1	skills/fix-github-issue/lib/review-freshness.test.ts
+    208	2	skills/fix-github-issue/lib/work-lanes.test.ts
+    1	1	skills/fix-github-issue/prompts/review.md
+    2	1	skills/fix-github-issue/references/pipeline.md
+    15	3	skills/prove-github-issue/SKILL.md
+    51	12	skills/prove-github-issue/lib/prove.ts
+    3	2	skills/prove-github-issue/prompts/prove.md
+  ok    no incoming file is under skills/carve-github-issue/ (0 are)
+  ok    no incoming file is the lockfile, the manifest, lint or type configuration, or a workflow (0 are)
+  ok    the incoming files are exactly the files main changed between the old base and the second parent
+
+3. The change's own files, before and after the merge
+  files that differ between the second parent and the new head: 11
+  ok    the same file list as old base against old head
+  ok    each of them is the same blob at the old head and at the new head (0 differ)
+  patch id, old base to old head: e11e211eb8154f76cc20f3f22246a08e1da66a1e
+  patch id, new base to new head: e11e211eb8154f76cc20f3f22246a08e1da66a1e
+  ok    the change is the same patch against either base
+  tree of skills/carve-github-issue at the old head: b5ba917e7975198a3b11ea5be40c75b0e51069da
+  tree of skills/carve-github-issue at the new head: b5ba917e7975198a3b11ea5be40c75b0e51069da
+  ok    the whole skills/carve-github-issue folder is the same tree at both heads
+  ok    the whole skills/carve-github-issue folder is the same tree at both bases
+
+4. How the change's files reach the incoming files
+  skills/burn-down-github-issues/lib/pressure.test.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+  skills/burn-down-github-issues/references/adopting.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/fix-github-issue/lib/agent.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      skills/carve-github-issue/lib/knife.test.ts:16:import { runAgent } from '../../fix-github-issue/lib/agent.ts';
+      skills/carve-github-issue/lib/knife.ts:35:} from '../../fix-github-issue/lib/agent.ts';
+    top-level functions whose text differs between the old head and the new head:
+      runAgent (2b00829367018cc7 -> d5005409822b2efd)
+      runAgentOnce (e5dceb6a447a7222 -> 570ad7959be5cbda)
+    top-level functions in the file at the new head: 27; changed: runAgent runAgentOnce
+    names the skills/carve-github-issue folder imports from it: freshScratch logTail readResult renderPrompt runAgent
+  ok    imported function freshScratch has the same text at both heads (13b02c4131f5a693)
+  ok    imported function freshScratch does not call the changed function runAgent
+  ok    imported function freshScratch does not call the changed function runAgentOnce
+  ok    imported function logTail has the same text at both heads (33d994009f3761ae)
+  ok    imported function logTail does not call the changed function runAgent
+  ok    imported function logTail does not call the changed function runAgentOnce
+  ok    imported function readResult has the same text at both heads (2f9b8c0e3838e406)
+  ok    imported function readResult does not call the changed function runAgent
+  ok    imported function readResult does not call the changed function runAgentOnce
+  ok    imported function renderPrompt has the same text at both heads (5bed03d097fdf523)
+  ok    imported function renderPrompt does not call the changed function runAgent
+  ok    imported function renderPrompt does not call the changed function runAgentOnce
+  FAIL  imported function runAgent has the same text at both heads (2b00829367018cc7)
+  FAIL  imported function runAgent does not call the changed function runAgent
+  FAIL  imported function runAgent does not call the changed function runAgentOnce
+  FAIL  no file under skills/carve-github-issue names the changed function runAgent (5 lines do)
+  ok    no file under skills/carve-github-issue names the changed function runAgentOnce (0 lines do)
+  skills/fix-github-issue/lib/config.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      skills/carve-github-issue/carve.ts:42:} from '../fix-github-issue/lib/config.ts';
+      skills/carve-github-issue/lib/knife.test.ts:17:import type { ProjectConfig } from '../../fix-github-issue/lib/config.ts';
+    top-level functions whose text differs between the old head and the new head:
+      ciEnvironmentChecks (e3b0c44298fc1c14 -> 16a7defbdde83c24)
+      ciEnvironmentFault (e3b0c44298fc1c14 -> cc7a479874d5944d)
+      ciEnvironmentNames (e3b0c44298fc1c14 -> 5cc5d353add53aee)
+      loadProjectConfig (c34ed852ca6164d5 -> 25435714c1a746f4)
+    top-level functions in the file at the new head: 10; changed: ciEnvironmentChecks ciEnvironmentFault ciEnvironmentNames loadProjectConfig
+    names the skills/carve-github-issue folder imports from it: invokeRootFrom loadProjectConfig PIPELINE_DEFAULTS PipelineKnobs ProjectConfig repoRootFrom
+  ok    imported function invokeRootFrom has the same text at both heads (03fc04401aefcb88)
+  ok    imported function invokeRootFrom does not call the changed function ciEnvironmentChecks
+  ok    imported function invokeRootFrom does not call the changed function ciEnvironmentFault
+  ok    imported function invokeRootFrom does not call the changed function ciEnvironmentNames
+  ok    imported function invokeRootFrom does not call the changed function loadProjectConfig
+  FAIL  imported function loadProjectConfig has the same text at both heads (c34ed852ca6164d5)
+  ok    imported function loadProjectConfig does not call the changed function ciEnvironmentChecks
+  FAIL  imported function loadProjectConfig does not call the changed function ciEnvironmentFault
+  ok    imported function loadProjectConfig does not call the changed function ciEnvironmentNames
+  ok    imported function loadProjectConfig does not call the changed function loadProjectConfig
+  ok    imported function PIPELINE_DEFAULTS has the same text at both heads (e3b0c44298fc1c14)
+  ok    imported function PIPELINE_DEFAULTS does not call the changed function ciEnvironmentChecks
+  ok    imported function PIPELINE_DEFAULTS does not call the changed function ciEnvironmentFault
+  ok    imported function PIPELINE_DEFAULTS does not call the changed function ciEnvironmentNames
+  ok    imported function PIPELINE_DEFAULTS does not call the changed function loadProjectConfig
+  ok    imported function PipelineKnobs has the same text at both heads (e3b0c44298fc1c14)
+  ok    imported function PipelineKnobs does not call the changed function ciEnvironmentChecks
+  ok    imported function PipelineKnobs does not call the changed function ciEnvironmentFault
+  ok    imported function PipelineKnobs does not call the changed function ciEnvironmentNames
+  ok    imported function PipelineKnobs does not call the changed function loadProjectConfig
+  ok    imported function ProjectConfig has the same text at both heads (e3b0c44298fc1c14)
+  ok    imported function ProjectConfig does not call the changed function ciEnvironmentChecks
+  ok    imported function ProjectConfig does not call the changed function ciEnvironmentFault
+  ok    imported function ProjectConfig does not call the changed function ciEnvironmentNames
+  ok    imported function ProjectConfig does not call the changed function loadProjectConfig
+  ok    imported function repoRootFrom has the same text at both heads (c4e6bb42b2cf7a65)
+  ok    imported function repoRootFrom does not call the changed function ciEnvironmentChecks
+  ok    imported function repoRootFrom does not call the changed function ciEnvironmentFault
+  ok    imported function repoRootFrom does not call the changed function ciEnvironmentNames
+  ok    imported function repoRootFrom does not call the changed function loadProjectConfig
+  ok    no file under skills/carve-github-issue names the changed function ciEnvironmentChecks (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function ciEnvironmentFault (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function ciEnvironmentNames (0 lines do)
+  FAIL  no file under skills/carve-github-issue names the changed function loadProjectConfig (2 lines do)
+  skills/fix-github-issue/lib/pipeline.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      skills/carve-github-issue/carve.ts:46:import type { Issue } from '../fix-github-issue/lib/pipeline.ts';
+      skills/carve-github-issue/lib/fake-tracker.ts:7:import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+      skills/carve-github-issue/lib/knife.ts:56:import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+      skills/carve-github-issue/lib/tree.ts:12:import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+    top-level functions whose text differs between the old head and the new head:
+      reviewGateEnvironment (e3b0c44298fc1c14 -> 04c0d0944ec4c372)
+      runReviewer (c94c0e8aaa64e5d6 -> 0c214ad4261d7416)
+    top-level functions in the file at the new head: 47; changed: reviewGateEnvironment runReviewer
+    names the skills/carve-github-issue folder imports from it: Issue
+  ok    imported function Issue has the same text at both heads (e3b0c44298fc1c14)
+  ok    imported function Issue does not call the changed function reviewGateEnvironment
+  ok    imported function Issue does not call the changed function runReviewer
+  ok    no file under skills/carve-github-issue names the changed function reviewGateEnvironment (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function runReviewer (0 lines do)
+  skills/fix-github-issue/lib/resume.test.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+  skills/fix-github-issue/lib/review-freshness.test.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+  skills/fix-github-issue/lib/work-lanes.test.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+  skills/fix-github-issue/prompts/review.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/fix-github-issue/references/pipeline.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/prove-github-issue/SKILL.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/prove-github-issue/lib/prove.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+      decidingCommand (beac2438e164b143 -> b574276a8b379942)
+      gateEnvironmentText (e3b0c44298fc1c14 -> 475436fac00eaffd)
+      gateRunFault (a6e9922442e88fcc -> 88b04d81a495e8c9)
+      gateText (2ffa0437ad7c320c -> ce7c9c4e27d2305e)
+      runProve (c599c24fedd66f5b -> ca986281c81c8232)
+    top-level functions in the file at the new head: 8; changed: decidingCommand gateEnvironmentText gateRunFault gateText runProve
+    names the skills/carve-github-issue folder imports from it: 
+  ok    no file under skills/carve-github-issue names the changed function decidingCommand (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function gateEnvironmentText (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function gateRunFault (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function gateText (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function runProve (0 lines do)
+  skills/prove-github-issue/prompts/prove.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+
+checks: 71; failed: 7
+[exit 1]

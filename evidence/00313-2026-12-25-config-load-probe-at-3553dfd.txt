@@ -1,0 +1,62 @@
+What the carve command's call of loadProjectConfig returns for this repository's own config, before and after
+main was merged into the branch. Old head: 39af50c096c243edc8e0ccf190e484ecee05ddc7. New head: 3553dfd38d45a6db06e8cf4b71bf47e642b0b861.
+The merge added two lines to loadProjectConfig (a fault for a malformed project.ciEnvironment); the carve command's
+entry file calls it at start. 00313-2026-12-25-config-load-probe.ts repeats that call's arguments against a checkout.
+Command, from the root of a scratch checkout of each commit: bun 00313-2026-12-25-config-load-probe.ts .
+The last line is a control: it shows the two checkouts hold different config.ts files.
+
+================ old head 39af50c096c243edc8e0ccf190e484ecee05ddc7 ================
+top-level keys: ageDays, autoMerge, callbacksDir, carve, checks, checksTimeoutMinutes, idleCheckSuiteApps, maxPoints, maxReviewRounds, maxWorkerAttempts, panel, pointScale, project, requiredChecks, roster, seats, smokeTimeoutMinutes
+  ageDays: ae705b6c2f40c666
+  autoMerge: 8bec91677e2add45
+  callbacksDir: 3366d0cb2bbfd19f
+  carve: 540b5211a3813b2f
+  checks: cf51937bad8b2f69
+  checksTimeoutMinutes: 811786ad1ae74adf
+  idleCheckSuiteApps: 96c4eee242e0fd73
+  maxPoints: 4e07408562bedb8b
+  maxReviewRounds: 4e07408562bedb8b
+  maxWorkerAttempts: 4e07408562bedb8b
+  panel: 012927ac8a5dce8d
+  pointScale: fe699dd10a55e5f6
+  project: f4ae71a53d345f4b
+  requiredChecks: 8a93d7f3854ce779
+  roster: f35a8a09ccf79da8
+  seats: a513ae49fea83dad
+  smokeTimeoutMinutes: 4a44dc15364204a8
+project keys: alwaysInvalidates, baseBranch, checkCommand, conventionDocs, evidenceBranch, installCommand, name, pathAliases, portBase, portSpan, remote, repo, sharedServices, sizingScale, sourceExtensions, touchPaths, worktreeRoot
+project.ciEnvironment: absent
+project.ciCommand: absent
+whole result: ec433da2f1d4cf3e
+exports of config.ts whose name holds "ciEnvironment": (none)
+
+================ new head 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 ================
+top-level keys: ageDays, autoMerge, callbacksDir, carve, checks, checksTimeoutMinutes, idleCheckSuiteApps, maxPoints, maxReviewRounds, maxWorkerAttempts, panel, pointScale, project, requiredChecks, roster, seats, smokeTimeoutMinutes
+  ageDays: ae705b6c2f40c666
+  autoMerge: 8bec91677e2add45
+  callbacksDir: 3366d0cb2bbfd19f
+  carve: 540b5211a3813b2f
+  checks: cf51937bad8b2f69
+  checksTimeoutMinutes: 811786ad1ae74adf
+  idleCheckSuiteApps: 96c4eee242e0fd73
+  maxPoints: 4e07408562bedb8b
+  maxReviewRounds: 4e07408562bedb8b
+  maxWorkerAttempts: 4e07408562bedb8b
+  panel: 012927ac8a5dce8d
+  pointScale: fe699dd10a55e5f6
+  project: f4ae71a53d345f4b
+  requiredChecks: 8a93d7f3854ce779
+  roster: f35a8a09ccf79da8
+  seats: a513ae49fea83dad
+  smokeTimeoutMinutes: 4a44dc15364204a8
+project keys: alwaysInvalidates, baseBranch, checkCommand, conventionDocs, evidenceBranch, installCommand, name, pathAliases, portBase, portSpan, remote, repo, sharedServices, sizingScale, sourceExtensions, touchPaths, worktreeRoot
+project.ciEnvironment: absent
+project.ciCommand: absent
+whole result: ec433da2f1d4cf3e
+exports of config.ts whose name holds "ciEnvironment": ciEnvironmentChecks, ciEnvironmentFault, ciEnvironmentNames
+
+================ diff <old head> <new head> ================
+23c23
+< exports of config.ts whose name holds "ciEnvironment": (none)
+---
+> exports of config.ts whose name holds "ciEnvironment": ciEnvironmentChecks, ciEnvironmentFault, ciEnvironmentNames

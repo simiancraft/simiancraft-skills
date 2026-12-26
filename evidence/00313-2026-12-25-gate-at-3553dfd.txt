@@ -1,0 +1,33 @@
+The command CI decides on, run locally in a clean checkout of 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 (git worktree add --detach <checkout> 3553dfd38d45a6db06e8cf4b71bf47e642b0b861;
+bun install --frozen-lockfile). A local run: nothing of the CI job's environment was set for it. Colour codes
+removed; bun prints no line for a passing test in this shell.
+
+$ git rev-parse HEAD
+3553dfd38d45a6db06e8cf4b71bf47e642b0b861
+$ git status --porcelain | wc -l
+0
+$ bun --version
+1.4.4
+$ bun run gate
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Checked 396 files in 69ms. No fixes applied.
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43410 cases, 255 disabled events, stale Merging entries: 
+reconcile: 1117 world pairs
+
+skills/fix-github-issue/lib/pool.test.ts:
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+
+ 1560 pass
+ 0 fail
+ 51440 expect() calls
+Ran 1560 tests across 71 files. [113.09s]
+exit code: 0

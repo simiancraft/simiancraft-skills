@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/"
+  ],
+  "capture_commit": "3553dfd38d45a6db06e8cf4b71bf47e642b0b861",
+  "capture_method": "written for this capture",
+  "content_hash": "sha256:ce7a38c0239b174e93afdf32e0d7fc39d9c0a10e75548b41b278994d19883e54"
+}

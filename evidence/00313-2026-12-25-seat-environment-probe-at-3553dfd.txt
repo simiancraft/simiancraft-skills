@@ -1,0 +1,118 @@
+What the carve driver starts each of its two seats with, before and after main was merged into the branch.
+Old head: 39af50c096c243edc8e0ccf190e484ecee05ddc7. New head: 3553dfd38d45a6db06e8cf4b71bf47e642b0b861.
+The merge changed runAgent and runAgentOnce in skills/fix-github-issue/lib/agent.ts: a turn may now be given
+environment variables that go over the inherited ones (project.ciEnvironment, for a prover's or a reviewer's
+gate run), and the first line of a seat's log names them. The carve driver starts its carver and its confirmer
+through runAgent. The patch 00313-2026-12-25-seat-environment-probe.patch adds one printing test to
+skills/carve-github-issue/lib/knife.test.ts: a first carving through carveIssue on the file's tracker stand-in,
+with each seat's command wrapped in a shell script that copies its own environment (/proc/self/environ) to a
+file and then runs the command unchanged. The test compares that file with the test process's environment and
+prints variable names only, never values (LOOP_ROLE's excepted, which the driver sets), and the first line of
+each seat's log with the time, the scratch path, and the systemd scope name masked. Scene 2 puts
+ciEnvironment: { CATCHUP_165_CI: 'set' } into the project the driver is given.
+Command, in a scratch checkout of each commit with the patch applied, from one shell:
+  ANTHROPIC_API_KEY=placeholder-not-a-key CATCHUP_165_INHERITED=1 env -u CLAUDECODE -u LOOP_ROLE \
+    bun test skills/carve-github-issue/lib/knife.test.ts -t "catchup 165"
+ANTHROPIC_API_KEY is a placeholder so that the driver's withholding of it is visible; INVOCATION_ID differs because
+each seat runs in its own systemd scope, and PWD because each runs in its own directory. bun 1.4.4.
+"control" is the new head with one line of skills/carve-github-issue/lib/knife.ts edited so that the carver's
+call hands runAgent the project's ciEnvironment; it shows what the probe prints when a seat does receive it.
+
+================ old head 39af50c096c243edc8e0ccf190e484ecee05ddc7 ================
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+C165 scene 1 the project names no CI environment
+C165   outcome: carve
+C165   carver: variables the seat has and the driver's process lacks: LOOP_ROLE
+C165   carver: variables the driver's process has and the seat lacks: ANTHROPIC_API_KEY
+C165   carver: variables both have with different values: INVOCATION_ID, PWD
+C165   carver: variables both have with the same value: 67 of 70 in the driver's process
+C165   carver: LOOP_ROLE=carver; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+C165   carver: log line 1: <time> carver on #10 via fixture:<scratch>/carve-<random>.json in <scope>
+C165   confirmer: variables the seat has and the driver's process lacks: LOOP_ROLE
+C165   confirmer: variables the driver's process has and the seat lacks: ANTHROPIC_API_KEY
+C165   confirmer: variables both have with different values: INVOCATION_ID, PWD
+C165   confirmer: variables both have with the same value: 67 of 70 in the driver's process
+C165   confirmer: LOOP_ROLE=confirmer; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+C165   confirmer: log line 1: <time> confirmer on #10 via fixture2:<scratch>/cover-<random>.json in <scope>
+C165   seat environment files written: carver, confirmer
+C165 scene 2 the project names a CI environment (CATCHUP_165_CI)
+C165   outcome: carve
+C165   carver: variables the seat has and the driver's process lacks: LOOP_ROLE
+C165   carver: variables the driver's process has and the seat lacks: ANTHROPIC_API_KEY
+C165   carver: variables both have with different values: INVOCATION_ID, PWD
+C165   carver: variables both have with the same value: 67 of 70 in the driver's process
+C165   carver: LOOP_ROLE=carver; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+C165   carver: log line 1: <time> carver on #10 via fixture:<scratch>/carve-<random>.json in <scope>
+C165   confirmer: variables the seat has and the driver's process lacks: LOOP_ROLE
+C165   confirmer: variables the driver's process has and the seat lacks: ANTHROPIC_API_KEY
+C165   confirmer: variables both have with different values: INVOCATION_ID, PWD
+C165   confirmer: variables both have with the same value: 67 of 70 in the driver's process
+C165   confirmer: LOOP_ROLE=confirmer; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+C165   confirmer: log line 1: <time> confirmer on #10 via fixture2:<scratch>/cover-<random>.json in <scope>
+C165   seat environment files written: carver, confirmer
+(pass) carveIssue > catchup 165: what each seat of a carve is started with [248.03ms]
+
+ 1 pass
+ 87 filtered out
+ 0 fail
+Ran 1 test across 1 file. [265.00ms]
+
+================ new head 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 ================
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+C165 scene 1 the project names no CI environment
+C165   outcome: carve
+C165   carver: variables the seat has and the driver's process lacks: LOOP_ROLE
+C165   carver: variables the driver's process has and the seat lacks: ANTHROPIC_API_KEY
+C165   carver: variables both have with different values: INVOCATION_ID, PWD
+C165   carver: variables both have with the same value: 67 of 70 in the driver's process
+C165   carver: LOOP_ROLE=carver; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+C165   carver: log line 1: <time> carver on #10 via fixture:<scratch>/carve-<random>.json in <scope>
+C165   confirmer: variables the seat has and the driver's process lacks: LOOP_ROLE
+C165   confirmer: variables the driver's process has and the seat lacks: ANTHROPIC_API_KEY
+C165   confirmer: variables both have with different values: INVOCATION_ID, PWD
+C165   confirmer: variables both have with the same value: 67 of 70 in the driver's process
+C165   confirmer: LOOP_ROLE=confirmer; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+C165   confirmer: log line 1: <time> confirmer on #10 via fixture2:<scratch>/cover-<random>.json in <scope>
+C165   seat environment files written: carver, confirmer
+C165 scene 2 the project names a CI environment (CATCHUP_165_CI)
+C165   outcome: carve
+C165   carver: variables the seat has and the driver's process lacks: LOOP_ROLE
+C165   carver: variables the driver's process has and the seat lacks: ANTHROPIC_API_KEY
+C165   carver: variables both have with different values: INVOCATION_ID, PWD
+C165   carver: variables both have with the same value: 67 of 70 in the driver's process
+C165   carver: LOOP_ROLE=carver; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+C165   carver: log line 1: <time> carver on #10 via fixture:<scratch>/carve-<random>.json in <scope>
+C165   confirmer: variables the seat has and the driver's process lacks: LOOP_ROLE
+C165   confirmer: variables the driver's process has and the seat lacks: ANTHROPIC_API_KEY
+C165   confirmer: variables both have with different values: INVOCATION_ID, PWD
+C165   confirmer: variables both have with the same value: 67 of 70 in the driver's process
+C165   confirmer: LOOP_ROLE=confirmer; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+C165   confirmer: log line 1: <time> confirmer on #10 via fixture2:<scratch>/cover-<random>.json in <scope>
+C165   seat environment files written: carver, confirmer
+(pass) carveIssue > catchup 165: what each seat of a carve is started with [228.87ms]
+
+ 1 pass
+ 87 filtered out
+ 0 fail
+Ran 1 test across 1 file. [243.00ms]
+
+================ diff <old head C165 lines> <new head C165 lines> ================
+lines that differ: 0 of 30
+
+================ control: the new head with the carver's call given the CI environment ================
+the edit: runAgent(k.ctx, 'carver', k.trunk, cwd, k.knobs.seats.carver, turnPrompt)  ->  runAgent(k.ctx, 'carver', k.trunk, cwd, k.knobs.seats.carver, turnPrompt, undefined, k.ctx.project.ciEnvironment)
+diff <new head C165 lines> <control C165 lines>:
+18c18
+< C165   carver: variables the seat has and the driver's process lacks: LOOP_ROLE
+---
+> C165   carver: variables the seat has and the driver's process lacks: CATCHUP_165_CI, LOOP_ROLE
+22,23c22,23
+< C165   carver: LOOP_ROLE=carver; CATCHUP_165_CI not set; CATCHUP_165_INHERITED set
+< C165   carver: log line 1: <time> carver on #10 via fixture:<scratch>/carve-<random>.json in <scope>
+---
+> C165   carver: LOOP_ROLE=carver; CATCHUP_165_CI SET; CATCHUP_165_INHERITED set
+> C165   carver: log line 1: <time> carver on #10 via fixture:<scratch>/carve-<random>.json in <scope> with the CI environment set (CATCHUP_165_CI)

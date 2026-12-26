@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/carve-github-issue/carve.ts",
+    "burn-down-github-issues.config.ts"
+  ],
+  "capture_commit": "3553dfd38d45a6db06e8cf4b71bf47e642b0b861",
+  "capture_method": "bun 00313-2026-12-25-config-load-probe.ts . from the root of a scratch checkout of 39af50c096c243edc8e0ccf190e484ecee05ddc7 and of the head",
+  "content_hash": "sha256:fb8e916b47f149b495a14080ae4834bde217ce14e94babdf1dfd799591f80464"
+}

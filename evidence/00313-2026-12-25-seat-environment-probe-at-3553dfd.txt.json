@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/carve-github-issue/lib/knife.ts"
+  ],
+  "capture_commit": "3553dfd38d45a6db06e8cf4b71bf47e642b0b861",
+  "capture_method": "git apply 00313-2026-12-25-seat-environment-probe.patch; ANTHROPIC_API_KEY=placeholder-not-a-key CATCHUP_165_INHERITED=1 env -u CLAUDECODE -u LOOP_ROLE bun test skills/carve-github-issue/lib/knife.test.ts -t \"catchup 165\", at 39af50c096c243edc8e0ccf190e484ecee05ddc7, at the head, and at the head with one control edit",
+  "content_hash": "sha256:bb060809f60873ce67297a90887cfb184bbbdda05e7abb2889a9528e174ee66b"
+}

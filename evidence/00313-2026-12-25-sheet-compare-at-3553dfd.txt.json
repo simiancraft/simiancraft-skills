@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/references/seams.md",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/lib/record.ts",
+    "skills/carve-github-issue/lib/carve.ts",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "3553dfd38d45a6db06e8cf4b71bf47e642b0b861",
+  "capture_method": "git apply 00313-2026-12-25-revisit-trial.patch; T3_OUT=<dir>/<new|old> T3_LABEL=<new|old> bun test skills/carve-github-issue/lib/knife.test.ts -t \"trial3 165\"; bash 00313-2026-12-25-revisit-trial-make-sheets.sh; python3 00313-2026-12-25-sheet-compare.py <stored dir> at-39af50c <sheets>; the same test with T3_REPLIES and T3_STORED set",
+  "content_hash": "sha256:aebe31a52e950f3359ec7eda4b95dcbb13537bfa408469bc18513a5d1792c5fd"
+}
