@@ -23,7 +23,7 @@ import {
   runProve,
 } from '../../prove-github-issue/lib/prove.ts';
 import { agentCapMs } from './agent.ts';
-import { ciCommandFault, type ProjectConfig } from './config.ts';
+import { ciCommandFault, ciEnvironmentFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
 import { ENGINES } from './engines.ts';
 import {
@@ -2666,6 +2666,209 @@ describe('the deciding command and its gate instructions', () => {
   });
 });
 
+describe("the CI job's environment, for the gate runs on a change already made", () => {
+  const head = 'a'.repeat(40);
+  // Named so no shell that runs this file holds them; the second is given a lane value below.
+  const ciEnvironment = {
+    LOOP_TEST_STAGE_LINK: '{"stage":"test"}',
+    LOOP_TEST_APP_REGION: 'the CI value',
+  };
+  const NAMES = ['LOOP_TEST_APP_REGION', 'LOOP_TEST_STAGE_LINK'];
+  const project = { ...PROJECT, checkCommand: 'bun run check', ciEnvironment };
+
+  it('allows an omitted environment and rejects unusable supplied values', () => {
+    expect(ciEnvironmentFault(undefined)).toBeNull();
+    expect(ciEnvironmentFault(ciEnvironment)).toBeNull();
+    expect(ciEnvironmentFault({ _under: '' })).toBeNull();
+    for (const value of [
+      {},
+      null,
+      'STAGE=test',
+      ['STAGE'],
+      { STAGE: 1 },
+      { STAGE: undefined },
+      { 'NOT-A-NAME': 'x' },
+      { '1ST': 'x' },
+      { '': 'x' },
+      { STAGE: 'test', LOOP_ROLE: 'reviewer' },
+      { ANTHROPIC_API_KEY: 'k' },
+    ])
+      expect(ciEnvironmentFault(value), JSON.stringify(value)).toContain('project.ciEnvironment');
+  });
+
+  it("owes the deciding run at the head the coder gated, whose gate ran in the lane's own environment", () => {
+    expect(decidingCommand({ ...project, ciEnvironment: undefined }, head, head)).toBeNull();
+    expect(decidingCommand(project, head, head)).toBe('bun run check');
+    expect(decidingCommand({ ...project, ciCommand: 'bun run ci' }, head, head)).toBe('bun run ci');
+    const text = gateText(project, head, head);
+    expect(text).toContain('deciding command `bun run check`');
+    expect(text).not.toContain('do not run it again');
+  });
+
+  it('tells the prover which environment its runs are in, and how the record and the receipt say so', () => {
+    const set = gateText(project, head, '');
+    expect(set).toContain(
+      "The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are `LOOP_TEST_APP_REGION`, `LOOP_TEST_STAGE_LINK`.",
+    );
+    expect(set).toContain(
+      'each of which prints nothing and exits 0 only when its variable arrived: `printenv LOOP_TEST_APP_REGION >/dev/null`, `printenv LOOP_TEST_STAGE_LINK >/dev/null`.',
+    );
+    expect(set).not.toContain(`printenv ${NAMES.join(' ')}`);
+    expect(set).toContain('if a check fails, return `needs-human` naming its variable');
+    expect(set).toContain(`Add \`environment\` to \`gateRun\`: \`${JSON.stringify(NAMES)}\``);
+    expect(set).toContain('say it ran with those CI variables set, by name and never by value');
+    // The names reach the prompt; the values stay in the config.
+    for (const value of Object.values(ciEnvironment)) expect(set).not.toContain(value);
+    expect(set).not.toContain('local run');
+
+    const lane = gateText({ ...project, ciEnvironment: undefined }, head, '');
+    expect(lane).toContain("these runs are in this checkout's own environment");
+    expect(lane).toContain("say it was a local run without the CI job's environment");
+    expect(lane).not.toContain('environment` to `gateRun`');
+    expect(lane).not.toContain('printenv');
+  });
+
+  it('gives the prover one check a variable, so a missing second one fails by itself and no value is printed', () => {
+    const text = gateText(project, head, '');
+    const checks = [...text.matchAll(/`(printenv [^`]+)`/g)].map((match) => match[1] ?? '');
+    expect(checks).toEqual(NAMES.map((name) => `printenv ${name} >/dev/null`));
+    /** Each check's exit code and output in a shell holding only the given variables. */
+    const run = (held: Record<string, string>) =>
+      checks.map((check) => {
+        const { exitCode, stdout, stderr } = Bun.spawnSync(['sh', '-c', check], {
+          env: { PATH: process.env.PATH ?? '', ...held },
+        });
+        return { exitCode, output: `${stdout}${stderr}` };
+      });
+    expect(run(ciEnvironment)).toEqual([
+      { exitCode: 0, output: '' },
+      { exitCode: 0, output: '' },
+    ]);
+    expect(run({ LOOP_TEST_APP_REGION: ciEnvironment.LOOP_TEST_APP_REGION })).toEqual([
+      { exitCode: 0, output: '' },
+      { exitCode: 1, output: '' },
+    ]);
+  });
+
+  it('sets the variables over the inherited ones for a prover turn on a change, and for no coder or proof-only turn', async () => {
+    const dir = lane(164);
+    const branch = 'fix/environment-164';
+    const sha = code(dir, branch);
+    const seen = join(scratch, 'environment-164.seen');
+    const answer = answerFile('environment-164', { issue: 164, verdict: 'failed', reason: 'r' });
+    // One printenv a name: Apple's and FreeBSD's read only the first of several.
+    const reads = `{ ${NAMES.map((name) => `printenv ${name}`).join('; ')}; } > '${seen}' || true\n`;
+    for (const role of ['coder', 'prover'])
+      writeFileSync(answer.replace(/\.json$/, `.${role}.sh`), reads);
+    const ctx = context(new FakeTracker(BOT), answer, project);
+    const lines: string[] = [];
+    ctx.log = (line) => lines.push(line);
+    const turn = async (run: () => Promise<unknown>) => {
+      rmSync(seen, { force: true });
+      await run();
+      return readFileSync(seen, 'utf8').trim().split('\n').filter(Boolean);
+    };
+    const logged = () =>
+      readFileSync(/log: ([^)]+)\)/.exec(lines.at(-1) ?? '')?.[1] ?? '', 'utf8').split('\n')[0];
+    process.env.LOOP_TEST_APP_REGION = 'the lane value';
+    try {
+      const coded = { branch, gated: sha };
+      expect(
+        await turn(() => runProve(ctx, issue(164), dir, coded, { kind: 'handoff', text: 'h' })),
+      ).toEqual(['the CI value', '{"stage":"test"}']);
+      expect(logged()).toContain(`with the CI environment set (${NAMES.join(', ')})`);
+      expect(
+        await turn(() => runProve(ctx, issue(164), dir, coded, { kind: 'reproof', text: 'r' })),
+      ).toEqual(['the CI value', '{"stage":"test"}']);
+      expect(
+        await turn(() =>
+          runProve(ctx, issue(164), dir, coded, { kind: 'proof-only', text: 'h', base }),
+        ),
+      ).toEqual(['the lane value']);
+      expect(logged()).not.toContain('CI environment');
+      expect(await turn(() => runCode(ctx, issue(164), dir, 2, { kind: 'first' }))).toEqual([
+        'the lane value',
+      ]);
+      // With none configured, a prover turn has the lane's environment too.
+      const bare = context(new FakeTracker(BOT), answer);
+      expect(
+        await turn(() => runProve(bare, issue(164), dir, coded, { kind: 'handoff', text: 'h' })),
+      ).toEqual(['the lane value']);
+    } finally {
+      delete process.env.LOOP_TEST_APP_REGION;
+    }
+  });
+
+  it('refuses a proved whose record does not name the configured environment, at the head the coder gated', async () => {
+    const dir = lane(165);
+    const branch = 'fix/environment-165';
+    const sha = code(dir, branch);
+    const prove = (gateRun: unknown, over: ProjectConfig = project) =>
+      runProve(
+        context(
+          new FakeTracker(BOT),
+          answerFile('environment-165', {
+            issue: 165,
+            verdict: 'proved',
+            reason: 'proved',
+            pr: 165,
+            sha,
+            gateRun,
+          }),
+          over,
+        ),
+        issue(165),
+        dir,
+        { branch, gated: sha },
+        { kind: 'handoff', text: 'h' },
+      );
+    const passing = { command: project.checkCommand, sha, exitCode: 0 };
+    for (const [what, gateRun] of [
+      ['no record', undefined],
+      ['a record naming no environment', passing],
+      ['an empty environment', { ...passing, environment: [] }],
+      ['one variable of the two', { ...passing, environment: ['LOOP_TEST_STAGE_LINK'] }],
+      ['another variable beside them', { ...passing, environment: [...NAMES, 'CI'] }],
+      ['another variable in place of one', { ...passing, environment: [NAMES[0], 'CI'] }],
+      ['an environment that is not a list', { ...passing, environment: NAMES.join(', ') }],
+      ['the environment on a failing run', { ...passing, exitCode: 1, environment: NAMES }],
+    ] as const) {
+      const result = await prove(gateRun);
+      expect(result.verdict, what).toBe('failed');
+      expect(result.reason, what).toContain(
+        `the deciding command \`bun run check\` at ${sha.slice(0, 12)} in the CI environment (${NAMES.join(', ')})`,
+      );
+    }
+    for (const environment of [NAMES, [...NAMES].reverse()])
+      expect(await prove({ ...passing, environment })).toMatchObject({
+        verdict: 'proved',
+        gateRun: { ...passing, environment },
+      });
+    // With none configured the coder's gate stands here, and a record naming one is not asked for.
+    const bare = { ...project, ciEnvironment: undefined };
+    expect((await prove(undefined, bare)).verdict).toBe('proved');
+    const moved = await runProve(
+      context(
+        new FakeTracker(BOT),
+        answerFile('environment-165', {
+          issue: 165,
+          verdict: 'proved',
+          reason: 'proved',
+          pr: 165,
+          sha,
+          gateRun: passing,
+        }),
+        bare,
+      ),
+      issue(165),
+      dir,
+      { branch, gated: '' },
+      { kind: 'handoff', text: 'h' },
+    );
+    expect(moved).toMatchObject({ verdict: 'proved', gateRun: passing });
+  });
+});
+
 describe("the prover's answer is believed only on the head it was given", () => {
   it('believes a proof pinned to the lane head, naming its pull request', async () => {
     const dir = lane(30);
@@ -2990,8 +3193,11 @@ describe('the lane prompts', () => {
   it('prove.md requires the deciding run record and evidence in addition to it', () => {
     expect(prompts.prove).toContain('{{GATE}}');
     expect(prompts.prove).toContain('{{CI_COVERAGE}}');
-    for (const field of ['"gateRun"', '"command"', '"sha"', '"exitCode"'])
+    for (const field of ['"gateRun"', '"command"', '"sha"', '"exitCode"', '"environment"'])
       expect(prompts.prove).toContain(field);
+    expect(prompts.prove).toContain(
+      'Where the gate section names CI variables the run had set, list their\nnames in `environment`; where it names none, leave `environment` out.',
+    );
     expect(prompts.prove).toContain(
       '`gateRun` is required whenever the gate section names a deciding command',
     );
