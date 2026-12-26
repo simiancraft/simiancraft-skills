@@ -2756,7 +2756,8 @@ describe("the CI job's environment, for the gate runs on a change already made",
     const sha = code(dir, branch);
     const seen = join(scratch, 'environment-164.seen');
     const answer = answerFile('environment-164', { issue: 164, verdict: 'failed', reason: 'r' });
-    const reads = `printenv ${NAMES.join(' ')} > '${seen}' || true\n`;
+    // One printenv a name: Apple's and FreeBSD's read only the first of several.
+    const reads = `{ ${NAMES.map((name) => `printenv ${name}`).join('; ')}; } > '${seen}' || true\n`;
     for (const role of ['coder', 'prover'])
       writeFileSync(answer.replace(/\.json$/, `.${role}.sh`), reads);
     const ctx = context(new FakeTracker(BOT), answer, project);
