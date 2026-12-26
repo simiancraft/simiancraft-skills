@@ -1,0 +1,93 @@
+# Spellings added on 2026-12-26: is each a real load under Bun, and does the walk report it (26 rows)
+# commit:   109267bccd794d77e67b002a2baa39040089af3d
+# command:  bun 00302-2026-12-26-real-load-added.ts
+# captured: 2026-12-26; bun 1.4.4, git version 2.53.0
+# note:     a second run; the first transcript (the same name without -02) gave the same lines under a header that said 27 rows
+#
+row 01  sequence import(('./nowhere.ts', './locales/' + name))
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 02  sequence import(('./nowhere.ts' as string, './locales/' + name))
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 03  sequence require(('./nowhere.ts', './locales/' + name))
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 04  goes-on  import('./locales/'.concat(name))
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 05  goes-on  import(('./locales/') + name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 06  goes-on  import('./locales/' as string<LF>  + name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 07  goes-on  import('./locales/' as string /* then */ + name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 08  goes-on  import('./locales/' satisfies string + name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 09  goes-on  import('./locales/' as<LF>// the type<LF>string + name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 10  goes-on  import(/* a */ ( /* b */ './locales/' /* c */ ) /* d */ + /* e */ name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 11  goes-on  import(name === 'fr' ? './locales/fr.ts' : './locales/' + name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 12  goes-on  import('./locales/' + name, { with: {} })
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 13  literal  import('./locales/fr.ts'!)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = yes  => a real load, reported
+row 14  literal  import('./locales/fr.ts' as string satisfies string)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = yes  => a real load, followed
+row 15  literal  import(('./locales/fr.ts' as string), { with: {} })
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = yes  => a real load, followed
+row 16  before   void import('./locales/' + name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 17  before   typeof import('./locales/' + name)
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 18  before   name?import('./locales/' + name):0
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 19  before   [...'ab', import('./locales/' + name)]
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 20  spread   [...import('./locales/' + name)]
+        run with name = 'fr': the child printed: threw TypeError | the locale module ran
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => A REAL LOAD THE WALK NEITHER REPORTS NOR FOLLOWS
+row 21  spread   Math.max(...import('./locales/' + name))
+        run with name = 'fr': the child printed: threw TypeError | the locale module ran
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => A REAL LOAD THE WALK NEITHER REPORTS NOR FOLLOWS
+row 22  spread   ({ .../* why */import('./locales/' + name) })
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 23  spread   ({ ... import('./locales/' + name) })
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 24  spread   ({ ...(import('./locales/' + name)) })
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 25  spread   (async () => ({ ...(await import('./locales/' + name)) }))()
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 26  spread   (async () => ({ ...await import('./locales/' + name) }))()
+        run with name = 'fr': the child printed: the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+26 rows
+   4  before: a real load, reported
+   9  goes-on: a real load, reported
+   2  literal: a real load, followed
+   1  literal: a real load, reported
+   3  sequence: a real load, reported
+   2  spread: A REAL LOAD THE WALK NEITHER REPORTS NOR FOLLOWS
+   5  spread: a real load, reported
+[exit 0]
