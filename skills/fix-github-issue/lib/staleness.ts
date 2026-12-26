@@ -194,9 +194,13 @@ function past(pattern: RegExp, source: string, from: number): number {
  * whose type is written in names (`('./locales/fr' as string)`): neither changes the value. A
  * literal that goes on (`'./locales/' + name`) is not one, and neither is a literal that holds a
  * backslash or an assertion to a type written any other way; those two cost a reproof and hide
- * nothing.
+ * nothing. A literal is returned with the index of what ended it: the call's closing parenthesis,
+ * or the comma before a further operand.
  */
-function loadOperand(source: string, from: number): { specifier: string } | 'none' | 'computed' {
+function loadOperand(
+  source: string,
+  from: number,
+): { specifier: string; end: number } | 'none' | 'computed' {
   let at = pastGap(source, from);
   if (source[at] === ')') return 'none';
   let open = 0;
@@ -226,7 +230,7 @@ function loadOperand(source: string, from: number): { specifier: string } | 'non
     }
   }
   return open === 0 && (source[at] === ')' || source[at] === ',')
-    ? { specifier: literal[1] ?? literal[2] ?? literal[3] ?? '' }
+    ? { specifier: literal[1] ?? literal[2] ?? literal[3] ?? '', end: at }
     : 'computed';
 }
 
@@ -622,89 +626,206 @@ function pastQuoted(source: string, from: number): number {
   return source.length;
 }
 
+const LINE_END = /[\n\r\u2028\u2029]/g;
+
+/** Whether a comment opens at `at`. */
+const opensComment = (source: string, at: number): boolean =>
+  source[at] === '/' && (source[at + 1] === '*' || source[at + 1] === '/');
+
 /**
- * The index past the template that opens at `from`, a backtick: its interpolations are read past
- * whole, with the strings and the templates nested in them. The source's end where it never closes,
- * which reads too much as SQL and never too little.
+ * The index past the comment that opens at `from`: a line comment ends past its line terminator, a
+ * block comment past its closing mark, and either at the source's end where it never ends.
  */
-function pastTemplate(source: string, from: number): number {
-  let at = from + 1;
-  while (at < source.length) {
-    if (source[at] === '\\') at += 2;
-    else if (source[at] === '`') return at + 1;
-    else if (source[at] === '$' && source[at + 1] === '{') {
-      at += 2;
-      for (let depth = 1; depth > 0 && at < source.length; ) {
-        if (source[at] === '`') at = pastTemplate(source, at);
-        else if (source[at] === "'" || source[at] === '"') at = pastQuoted(source, at);
-        else {
-          if (source[at] === '{') depth += 1;
-          else if (source[at] === '}') depth -= 1;
-          at += 1;
-        }
-      }
-    } else at += 1;
+function pastComment(source: string, from: number): number {
+  if (source[from + 1] === '*') {
+    const close = source.indexOf('*/', from + 2);
+    return close === -1 ? source.length : close + 2;
   }
-  return source.length;
+  LINE_END.lastIndex = from;
+  return LINE_END.test(source) ? LINE_END.lastIndex : source.length;
 }
 
-/** The tag SQL is written under (`sql`, `db.sql`); `raw` and `identifier` are its members. */
-const SQL_TAG = /(?<![\w$])sql(?![\w$])/g;
+const WHITESPACE = /\s*/y;
 
-/** Type arguments between the tag and its template (`sql<number>`). */
-const TAG_TYPE_ARGUMENTS = /<[^`;]*>(?=\s*`)/y;
+/**
+ * The index past any whitespace and comments at `from`. It differs from `pastGap` in one case: a
+ * block comment that never closes is read to the source's end, where `pastGap` stops before it
+ * after searching the whole source for its end. What this reads is therefore what it searched, and
+ * the SQL scan can charge for it.
+ */
+function pastBreak(source: string, from: number): number {
+  let at = from;
+  for (;;) {
+    const next = opensComment(source, at) ? pastComment(source, at) : past(WHITESPACE, source, at);
+    if (next === at) return at;
+    at = next;
+  }
+}
+
+/**
+ * What a span is inside, as `pastSpan` reads it: a template's text, which ends at a backtick, or
+ * code, which ends at the closer that brings its count of open brackets back to zero.
+ */
+type Enclosure = { closer: '`' | '}' | '>'; open: number };
+
+/**
+ * The index past the span that opens at `from`, or -1 where it has not closed before `limit`. The
+ * span is a template (a backtick) or type arguments (`<`).
+ *
+ * A template's text ends at its backtick; a backslash escapes the character after it, and `${`
+ * opens an interpolation, which is code that ends at its matching brace. Type arguments are code
+ * that ends at the matching `>`, where the `>` of an arrow (`=>`) closes nothing. Inside code a
+ * string, a comment, and a nested template are read past whole, so a brace or a backtick inside
+ * one ends nothing. A regular expression literal is not told apart from code: see Known gaps in
+ * the pipeline reference. The reading keeps its own stack, so nesting costs no call depth.
+ */
+function pastSpan(source: string, from: number, limit: number): number {
+  const inside: Enclosure[] = [{ closer: source[from] === '<' ? '>' : '`', open: 1 }];
+  let at = from + 1;
+  const stop = Math.min(limit, source.length);
+  while (at < stop) {
+    const innermost = inside[inside.length - 1];
+    const character = source[at];
+    if (innermost.closer === '`') {
+      if (character === '\\') at += 2;
+      else if (character === '$' && source[at + 1] === '{') {
+        inside.push({ closer: '}', open: 1 });
+        at += 2;
+      } else {
+        if (character === '`') inside.pop();
+        at += 1;
+      }
+    } else if (character === '`') {
+      inside.push({ closer: '`', open: 1 });
+      at += 1;
+    } else if (character === "'" || character === '"') at = pastQuoted(source, at);
+    else if (opensComment(source, at)) at = pastComment(source, at);
+    else if (innermost.closer === '>' && character === '=' && source[at + 1] === '>') at += 2;
+    else {
+      if (character === (innermost.closer === '>' ? '<' : '{')) innermost.open += 1;
+      else if (character === innermost.closer) {
+        innermost.open -= 1;
+        if (innermost.open === 0) inside.pop();
+      }
+      at += 1;
+    }
+    if (inside.length === 0) return at;
+  }
+  return -1;
+}
+
+/**
+ * The tag SQL is written under (`sql`, `db.sql`), with any non-null assertion after it (`sql!`);
+ * `raw` and `identifier` are its members.
+ */
+const SQL_TAG = /(?<![\w$])sql(?![\w$])!*/g;
+
+/** How far past a `<` after the tag its type arguments may run (`sql<{ id: number; label: string }[]>`). */
+export const TYPE_ARGUMENTS_REACH = 4096;
+
+/** What reaches a member of the tag: a dot, or an optional chain. */
+const MEMBER_ACCESS = /\??\./y;
 
 /** A member of the tag that takes SQL text or a relation's name as its operand. */
 const SQL_OPERAND_MEMBER = /(?:raw|identifier)(?![\w$])/y;
 
 /**
- * What a file says in SQL, and whether it builds SQL or a relation's name at run time. A `.sql`
- * file is SQL throughout. Elsewhere SQL is each template tagged `sql`, interpolations included, and
- * each literal handed to `sql.raw` or `sql.identifier`; an operand of those two that is not one
- * literal (read as a load call's operand is) names a relation only the running code knows. The scan
- * reads text, not syntax, so a comment or a string that spells any of these counts as one.
+ * One file's SQL reading may read this many times the file's length, summed over its tags. Each
+ * tag is read by itself, so a template nested in another is read once for each tag around it, and
+ * source written to nest or to never close would otherwise cost the square of its length.
  */
-function sqlIn(file: string, source: string): { text: string; runtime: boolean } {
-  if (file.toLowerCase().endsWith('.sql')) return { text: source, runtime: false };
-  const text: string[] = [];
-  let runtime = false;
-  for (const tag of source.matchAll(SQL_TAG)) {
-    let at = pastGap(source, tag.index + tag[0].length);
-    const typed = past(TAG_TYPE_ARGUMENTS, source, at);
-    if (typed !== -1) at = pastGap(source, typed);
-    if (source[at] === '`') {
-      text.push(source.slice(at, pastTemplate(source, at)));
-      continue;
-    }
-    if (typed !== -1 || source[at] !== '.') continue;
-    const member = past(SQL_OPERAND_MEMBER, source, pastGap(source, at + 1));
-    if (member === -1) continue;
-    const parenthesis = pastGap(source, member);
-    if (source[parenthesis] !== '(') continue;
-    const operand = loadOperand(source, parenthesis + 1);
-    if (operand === 'computed') runtime = true;
-    else if (operand !== 'none') text.push(operand.specifier);
+export const SQL_READ_FACTOR = 16;
+
+/** Why a file counts as naming every table: what it says in SQL is not all in its text. */
+const RUN_TIME_NAME = 'builds a relation name at run time';
+const UNREAD_TYPE_ARGUMENTS = 'holds type arguments on the sql tag that the scan cannot read past';
+const UNREAD_SQL = 'holds SQL that costs more to read than the scan allows';
+
+/**
+ * What follows one `sql` tag, read from just past it: SQL text is added to `text`, and the answer
+ * is the index the reading reached, or, as a string, why the file counts as naming every table.
+ *
+ * The tag may be followed by type arguments and then a template (`sql<Row[]>` and a backtick): the
+ * template is SQL, interpolations included. Type arguments that do not close within
+ * `TYPE_ARGUMENTS_REACH` characters cannot be read past, and what they hide may be a template, so
+ * the file names every table. Or the tag is followed by one of its two members (`sql.raw`,
+ * `sql?.identifier`): called with nothing but literals, each literal is SQL; any other use of the
+ * member (an operand that is not one literal, an optional call, a call with type arguments, the
+ * member passed along uncalled) names a relation only the running code knows.
+ */
+function sqlAfterTag(source: string, from: number, text: string[]): number | string {
+  let at = pastBreak(source, from);
+  if (source[at] === '<') {
+    const typed = pastSpan(source, at, at + TYPE_ARGUMENTS_REACH);
+    if (typed === -1) return UNREAD_TYPE_ARGUMENTS;
+    at = pastBreak(source, typed);
+    if (source[at] !== '`') return at;
   }
-  return { text: text.join('\n'), runtime };
+  if (source[at] === '`') {
+    // A template that never closes runs to the source's end: too much is read as SQL, never too little.
+    const closed = pastSpan(source, at, source.length);
+    const end = closed === -1 ? source.length : closed;
+    text.push(source.slice(at, end));
+    return end;
+  }
+  const access = past(MEMBER_ACCESS, source, at);
+  if (access === -1) return at;
+  at = pastBreak(source, access);
+  const member = past(SQL_OPERAND_MEMBER, source, at);
+  if (member === -1) return at;
+  at = pastBreak(source, member);
+  if (source[at] !== '(') return RUN_TIME_NAME;
+  for (;;) {
+    const operand = loadOperand(source, at + 1);
+    if (operand === 'computed') return RUN_TIME_NAME;
+    // No operand, or none after a trailing comma.
+    if (operand === 'none') return at;
+    text.push(operand.specifier);
+    at = operand.end;
+    if (source[at] === ')') return at;
+  }
 }
 
 /**
- * The tables among `tables` that a file's text names, and whether it names a relation only the
- * running code knows. A table is named by its symbol as a whole word anywhere in the text, or by
- * its SQL name as a whole word inside SQL, in any case, since SQL folds an unquoted name.
+ * What a file says in SQL, and why it counts as naming every table where it does (`anyTable`). A
+ * `.sql` file is SQL throughout. Elsewhere SQL is what follows each `sql` tag, as `sqlAfterTag`
+ * reads it; the first tag that names every table ends the reading, since no text can add to that.
+ * The scan reads text, not syntax, so a comment or a string that spells any of these counts as one.
+ *
+ * The reading is bounded: once the tags have read `SQL_READ_FACTOR` times the file's length between
+ * them, the file counts as naming every table.
+ */
+function sqlIn(file: string, source: string): { text: string; anyTable: string | null } {
+  if (file.toLowerCase().endsWith('.sql')) return { text: source, anyTable: null };
+  const text: string[] = [];
+  let allowance = SQL_READ_FACTOR * source.length;
+  for (const tag of source.matchAll(SQL_TAG)) {
+    const from = tag.index + tag[0].length;
+    const reached = sqlAfterTag(source, from, text);
+    if (typeof reached === 'string') return { text: '', anyTable: reached };
+    allowance -= reached - from;
+    if (allowance < 0) return { text: '', anyTable: UNREAD_SQL };
+  }
+  return { text: text.join('\n'), anyTable: null };
+}
+
+/**
+ * The tables among `tables` that a file's text names, and why it counts as naming every table
+ * where it does. A table is named by its symbol as a whole word anywhere in the text, or by its
+ * SQL name as a whole word inside SQL, in any case, since SQL folds an unquoted name.
  */
 function tablesNamedIn(
   file: string,
   text: string,
   tables: Table[],
-): { named: Table[]; runtime: boolean } {
+): { named: Table[]; anyTable: string | null } {
   const sql = sqlIn(file, text);
   const sqlText = sql.text.toLowerCase();
   return {
     named: tables.filter(
       (table) => holdsWord(text, table.symbol) || holdsWord(sqlText, table.name.toLowerCase()),
     ),
-    runtime: sql.runtime,
+    anyTable: sql.anyTable,
   };
 }
 
@@ -748,7 +869,8 @@ function blobsAt(
  * changed also names. The branch's files are read from the working tree, as the closure is. An
  * incoming file is read on both sides of the base's movement, at the merge base and at `target`: a
  * change that stops naming a table reached it as surely as one that starts. A file that builds a
- * relation's name at run time names every table, on either side.
+ * relation's name at run time, or holds SQL the scan cannot read to its end, names every table, on
+ * either side.
  *
  * The width is the branch's changed files, not their closure: at closure width nearly every server
  * file names nearly every table, and the rule would tell nothing apart. A read that goes through a
@@ -781,7 +903,7 @@ function sharedTableHits(
     if (tables.length === 0) throw new Error('sharedTables derives no table in this tree');
 
     const named = new Set<Table>();
-    let runtime = false;
+    let anyTable = false;
     const held = new Set(tracked);
     for (const file of mine) {
       // A path the branch removed holds no text, though a directory may stand where it was.
@@ -790,26 +912,26 @@ function sharedTableHits(
       if (text === null) continue;
       const naming = tablesNamedIn(file, text, tables);
       for (const table of naming.named) named.add(table);
-      runtime ||= naming.runtime;
+      anyTable ||= naming.anyTable !== null;
     }
-    if (named.size === 0 && !runtime) return hits;
-    const candidates = runtime ? tables : [...named];
+    if (named.size === 0 && !anyTable) return hits;
+    const candidates = anyTable ? tables : [...named];
 
     const since = sh(ctx, ['git', 'merge-base', sinceSha, target], cwd);
     const sides = [blobsAt(ctx, cwd, since, incoming), blobsAt(ctx, cwd, target, incoming)];
     for (const side of sides) for (const blob of side.values()) charge(blob.size);
     for (const file of incoming) {
       const shared = new Set<string>();
-      let computed = false;
+      let anyTable: string | null = null;
       for (const side of sides) {
         const blob = side.get(file);
         if (!blob) continue;
         const text = shUntrimmed(ctx, ['git', 'cat-file', 'blob', blob.sha], cwd);
         const naming = tablesNamedIn(file, text, candidates);
         for (const table of naming.named) shared.add(table.name);
-        computed ||= naming.runtime;
+        anyTable ??= naming.anyTable;
       }
-      if (computed) hits.set(file, 'builds a relation name at run time');
+      if (anyTable !== null) hits.set(file, anyTable);
       else if (shared.size > 0) hits.set(file, `names ${[...shared].join(', ')}`);
     }
     return hits;
