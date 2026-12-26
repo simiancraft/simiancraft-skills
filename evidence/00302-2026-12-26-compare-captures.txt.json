@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "backend"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "109267bccd794d77e67b002a2baa39040089af3d",
+  "capture_method": "python3 00302-2026-12-26-compare-captures.py 2684fc6f2fe49c00ed76bdf85a35583df07ccc37 (reads stored transcripts only)",
+  "content_hash": "sha256:167886e722290c29eedb7c16761671922bf0d1e123a629b84d7fb56aa10395a5"
+}

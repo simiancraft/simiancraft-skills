@@ -1,0 +1,37 @@
+# Stored transcripts compared: the captures of 2026-12-25 and 2026-12-26, and commit against commit
+# commit:   109267bccd794d77e67b002a2baa39040089af3d
+# command:  python3 00302-2026-12-26-compare-captures.py 2684fc6f2fe49c00ed76bdf85a35583df07ccc37
+# captured: 2026-12-26; Python 3.14.4, git version 2.53.0
+#
+evidence commit 2684fc6f2fe49c00ed76bdf85a35583df07ccc37
+
+1. The same probe, captured on 2026-12-25 and on 2026-12-26
+  freshness-scenes-v3    3cda604 (162 lines) against 109267b (162 lines): 0 differing lines
+  freshness-scenes-v3    9b2dd0a (123 lines) against 43e26be (123 lines): 0 differing lines
+  freshness-scenes-v3    751d9d8 (149 lines) against 751d9d8 (149 lines): 0 differing lines
+  catch-up-probe         3cda604 (52 lines) against 109267b (52 lines): 0 differing lines
+  catch-up-probe         9b2dd0a (41 lines) against 43e26be (41 lines): 0 differing lines
+  catch-up-probe         751d9d8 (52 lines) against 751d9d8 (52 lines): 0 differing lines
+  operand-table-v3       3cda604 (333 lines) against 109267b (333 lines): 0 differing lines
+  operand-table-v3       9b2dd0a (325 lines) against 43e26be (325 lines): 0 differing lines
+  operand-table-v3       751d9d8 (333 lines) against 751d9d8 (333 lines): 0 differing lines
+  real-load              3cda604 (122 lines) against 109267b (122 lines): 0 differing lines
+  real-load              751d9d8 (122 lines) against 751d9d8 (122 lines): 0 differing lines
+  escaped-quote-load     3cda604 (16 lines) against 109267b (16 lines): 0 differing lines
+  escaped-quote-load     751d9d8 (16 lines) against 751d9d8 (16 lines): 0 differing lines
+
+2. Between commits, in the capture of 2026-12-26
+  freshness-scenes-v3    43e26be against 109267b: 61 scenes; 41 differ in any line; 39 differ in an answer line
+      any line: 01 02 03 04 10 11 12 15 16 17 18 21 22 23 24 25 26 27 28 29 33 36 37 38 39 40 42 43 44 45 46 47 48 49 50 51 52 53 54 56 59
+      answer line: 01 02 03 04 10 11 12 15 16 17 18 23 24 25 26 27 28 29 33 36 37 38 39 40 42 43 44 45 46 47 48 49 50 51 52 53 54 56 59
+  freshness-scenes-v3    751d9d8 against 109267b: 61 scenes; 14 differ in any line; 14 differ in an answer line
+      any line: 42 43 44 45 46 47 48 49 50 51 52 53 54 56
+  catch-up-probe         43e26be against 109267b: 10 scenes; 5 differ in any line; 5 differ in an answer line
+      any line: 01 02 03 04 09
+  catch-up-probe         751d9d8 against 109267b: 10 scenes; 0 differ in any line; 0 differ in an answer line
+      any line: none
+  operand-table-v3       751d9d8 against 109267b: 162 rows; 30 differ in any line; 30 differ in an answer line
+      any line: 70 99 100 101 124 127 128 129 130 131 132 133 134 135 136 137 138 139 144 145 146 147 149 150 151 152 153 155 156 162
+  real-load              751d9d8 against 109267b: 38 rows; 19 differ in any line; 19 differ in an answer line
+      any line: 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 31 32 38
+[exit 0]
