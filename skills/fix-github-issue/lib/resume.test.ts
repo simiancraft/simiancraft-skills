@@ -443,6 +443,66 @@ describe('findStranded', () => {
     expect(io.view(27)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
   });
 
+  it("keeps the head a stranded lane's proof was captured at, and nothing that is not a recorded head", () => {
+    const GATE = 'bun run gate';
+    const passed = (at: string) => ({ command: GATE, sha: at, exitCode: 0 });
+    const strandedWith = (
+      issue: number,
+      sha: unknown,
+      record: (laneHead: string) => unknown = () => passed(head),
+      moved = false,
+    ) => {
+      const io = new FakeTracker('bot', [fakeIssue(issue)]);
+      const dir = lane(issue);
+      if (moved) {
+        writeFileSync(join(dir, 'b.txt'), 'two\n');
+        git(dir, 'add', 'b.txt');
+        git(dir, 'commit', '-q', '-m', 'on top');
+      }
+      const laneHead = git(dir, 'rev-parse', 'HEAD');
+      writeFileSync(
+        join(dir, 'loop-proof.json'),
+        JSON.stringify({
+          issue,
+          verdict: 'proved',
+          reason: 'ok',
+          pr: 5,
+          branch: 'b',
+          sha,
+          gateRun: record(laneHead),
+        }),
+      );
+      const open = (args: string[]) =>
+        args[0] === 'gh' && args[1] === 'pr'
+          ? {
+              exitCode: 0,
+              stdout: Buffer.from(JSON.stringify({ state: 'OPEN', headRefOid: laneHead })),
+              stderr: Buffer.from(''),
+            }
+          : null;
+      const context = {
+        ...strandedContext(io),
+        project: { ...ctx().project, checkCommand: GATE },
+      } as unknown as Context;
+      const spy = ghOpen(open);
+      try {
+        return findStranded(context, [issueOf(issue)], []).map((s) => s.result);
+      } finally {
+        spy.mockRestore();
+      }
+    };
+    expect(strandedWith(30, head)).toEqual([
+      { issue: 30, verdict: 'fixed', reason: 'ok', pr: 5, branch: 'b', provedSha: head },
+    ]);
+    expect(strandedWith(31, undefined)[0]?.provedSha).toBeUndefined();
+    expect(strandedWith(32, 12)[0]?.provedSha).toBeUndefined();
+    // A dead run's commit on the proved head leaves the record at the head the proof names, and
+    // the resume judges that commit before any review.
+    expect(strandedWith(33, head, () => passed(head), true)[0]?.provedSha).toBe(head);
+    // A record at some other head than the one the proof names is not believed.
+    expect(strandedWith(34, head, (laneHead) => passed(laneHead), true)).toEqual([]);
+  });
+
   it('reads protection again when it comes to resume a lane, and claims nothing for one locked since', async () => {
     const io = new FakeTracker('bot', [fakeIssue(28)]);
     const dir = lane(28);

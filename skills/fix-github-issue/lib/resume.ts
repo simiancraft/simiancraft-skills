@@ -378,7 +378,8 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
  * work; the next attempt places itself from the issue's announcement instead.
  *
  * A `proved` is believed here on the terms `runProve` believes one, since this is the other way a
- * proof reaches review: it must carry a passing record of the deciding command at the lane's head.
+ * proof reaches review: it must carry a passing record of the deciding command at the head it
+ * says it proved. Commits a dead run made on that head are judged before any review.
  * The gated commit is the newest `coded` announcement's; with none, or with a read that fails, it
  * is unknown, which owes a record.
  */
@@ -389,6 +390,7 @@ export function strandedVerdict(ctx: Context, issue: number, dir: string): Worke
     reason: string;
     pr?: number;
     branch?: string;
+    sha?: string;
     gateRun?: unknown;
     touches?: WorkerResult['touches'];
   }>(join(dir, PROOF_FILE));
@@ -404,6 +406,9 @@ export function strandedVerdict(ctx: Context, issue: number, dir: string): Worke
       );
       return null;
     }
+    // The head the prover says it proved. Nobody alive watched that turn, so the resume believes
+    // it only as far as git corroborates it (see caughtUpSinceProof).
+    const provedSha = typeof proof.sha === 'string' ? proof.sha : undefined;
     let gated = '';
     try {
       const step = latestStep(trackerIo(ctx).view(issue)?.comments ?? [], ctx.botLogin);
@@ -411,7 +416,9 @@ export function strandedVerdict(ctx: Context, issue: number, dir: string): Worke
     } catch (error) {
       if (error instanceof RunStopping || isStopping()) throw error;
     }
-    const fault = gateRunFault(ctx.project, head, gated, proof.gateRun);
+    // The record is held to the head the proof names; a dead run's commits since are judged
+    // before any review, and proof that cannot be carried to this head is reacquired.
+    const fault = gateRunFault(ctx.project, provedSha ?? head, gated, proof.gateRun);
     if (fault) {
       ctx.log(`#${issue}  stranded proof is not believed: ${fault}`);
       return null;
@@ -423,6 +430,7 @@ export function strandedVerdict(ctx: Context, issue: number, dir: string): Worke
       pr: proof.pr,
       branch: proof.branch,
       touches: proof.touches,
+      provedSha,
     };
   }
   return parseJsonFile<WorkerResult>(join(dir, VERDICT_FILE));
@@ -515,7 +523,20 @@ export async function resumeStranded(
       try {
         // The dead run's lock is reclaimed here; a lock a person took since discovery is a throw.
         if (!ctx.dryRun) lockLane(ctx, entry.cwd);
-        await reviewAndLand(ctx, issue, entry.cwd, entry.result, maxPoints, say, ceiling);
+        // Resumed, not watched: the commits since the recorded proved head are judged before any
+        // review, and proof that cannot be carried to this head is reacquired first.
+        await reviewAndLand(
+          ctx,
+          issue,
+          entry.cwd,
+          entry.result,
+          maxPoints,
+          say,
+          ceiling,
+          entry.result.provedSha,
+          undefined,
+          true,
+        );
       } catch (error) {
         // A read can throw under a signal nobody has heard yet. Hear it before the throw is
         // judged, so it settles as a stop; swallowed, because a throw out of here would skip

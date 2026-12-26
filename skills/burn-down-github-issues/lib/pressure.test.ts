@@ -1415,8 +1415,196 @@ describe('runtime moves and settlement', () => {
       });
     });
 
-    it('is none for a lane resumed after a crash, whose proved head nobody watched', async () => {
+    it('is none when no proved head came with the work', async () => {
       expect(await run([clean('p', 'm')], [])).toEqual({ handed: [undefined], outcome: 'merged' });
+    });
+
+    /**
+     * reviewAndLand resuming a lane whose proof file records `p`, with the commits since judged as
+     * `since`; `spent` rounds are already on the issue, and the first review answers `decision`.
+     */
+    const resume = async (
+      since: unknown,
+      options: { catchUps?: unknown[]; spent?: number; decision?: string } = {},
+    ) => {
+      const ctx = context(new FakeTracker(bot));
+      ctx.knobs.maxReviewRounds = 3;
+      const catchUps = options.catchUps ?? [];
+      const acts: string[] = [];
+      const handed: unknown[] = [];
+      const briefs: Array<{ adequacy: string; confidence: string; reproof: boolean }> = [];
+      let judged = 0;
+      const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
+        reviewCount: () => options.spent ?? 0,
+        sh: () => 'h',
+        move: (_ctx: unknown, _issue: unknown, lane: string) => acts.push(lane),
+        mutate: noop,
+        MAX_BASE_REFRESHES: 3,
+        caughtUpSinceProof: (_ctx: unknown, _cwd: unknown, recorded: unknown) => {
+          judged += 1;
+          acts.push(`judge ${recorded}`);
+          return since;
+        },
+        catchUp: () => {
+          acts.push('catch-up');
+          return catchUps.shift() ?? null;
+        },
+        review: async (...args: unknown[]) => {
+          acts.push('review');
+          handed.push(args[6]);
+          return {
+            review: { decision: options.decision ?? 'merge', blocking: ['recapture at m'] },
+            reviewedSha: 'h',
+          };
+        },
+        serializePullMaster: (
+          _ctx: unknown,
+          _issue: unknown,
+          _say: unknown,
+          action: () => unknown,
+        ) => action(),
+        land: async () => (options.decision ? 'revise' : 'merged'),
+        recordReview: (_ctx: unknown, _issue: unknown, consumed: number) => {
+          acts.push('round');
+          return consumed + 1;
+        },
+        deadLetter: (_ctx: unknown, _issue: unknown, phase: string) => {
+          acts.push(`dlq ${phase}`);
+          return { outcome: 'dlq' };
+        },
+        runWorker: async (
+          _c: unknown,
+          _i: unknown,
+          _cwd: unknown,
+          _max: unknown,
+          feedback: { adequacy: string; confidence: string },
+          reproof: boolean,
+        ) => {
+          acts.push('prove');
+          briefs.push({ adequacy: feedback.adequacy, confidence: feedback.confidence, reproof });
+          return { verdict: 'fixed', pr: 7, reason: 'proof reacquired', provedSha: 'r' };
+        },
+        settleTerminalVerdict: async () => null,
+      });
+      const result = await api.reviewAndLand(
+        ctx,
+        { number: 1, labels: [] },
+        '/fake',
+        { pr: 7 },
+        2,
+        noop,
+        2,
+        'p',
+        undefined,
+        true,
+      );
+      return { acts, handed, briefs, judged, outcome: result.outcome };
+    };
+
+    it('is the head a resumed lane recorded, when the dead run left only a clean catch-up on it', async () => {
+      const { acts, handed, outcome } = await resume(clean('p', 'm'));
+      expect(handed).toEqual([{ provedAt: 'p', head: 'm' }]);
+      expect(acts).toEqual(['judge p', 'catch-up', 'E1', 'review']);
+      expect(outcome).toBe('merged');
+    });
+
+    it('is still the recorded head when this run catches the resumed lane up cleanly once more', async () => {
+      const { handed } = await resume(clean('p', 'm'), { catchUps: [clean('m', 'n')] });
+      expect(handed).toEqual([{ provedAt: 'p', head: 'n' }]);
+    });
+
+    it('is the current head for a resumed lane that still sits where it was proved', async () => {
+      expect((await resume(null)).handed).toEqual([undefined]);
+      expect((await resume(null, { catchUps: [clean('p', 'm')] })).handed).toEqual([
+        { provedAt: 'p', head: 'm' },
+      ]);
+    });
+
+    it('is reacquired before any review, at no round, when a resumed lane cannot carry its proof', async () => {
+      const { acts, handed, briefs, judged, outcome } = await resume(
+        { reprove: 'its lane records no head the proof was captured at' },
+        { spent: 2 },
+      );
+      // No catch-up of this run's comes first: the prover's seam makes it, on a draft.
+      expect(acts).toEqual(['judge p', 'prove', 'catch-up', 'E1', 'review']);
+      expect(briefs).toEqual([
+        {
+          adequacy: expect.stringContaining(
+            'its proof cannot be shown to describe the head it now holds: its lane records no head the proof was captured at',
+          ),
+          confidence: 'resume',
+          reproof: false,
+        },
+      ]);
+      expect(judged).toBe(1);
+      expect(handed).toEqual([undefined]);
+      expect(outcome).toBe('merged');
+    });
+
+    it('sends a resumed lane on its last round to the reviewer with the proved head, not to the dead-letter queue for a recapture', async () => {
+      const kept = await resume(clean('p', 'm'), { spent: 2 });
+      expect(kept.handed).toEqual([{ provedAt: 'p', head: 'm' }]);
+      expect(kept.acts).not.toContain('dlq review');
+      expect(kept.outcome).toBe('merged');
+    });
+
+    it('goes back to be reacquired as stale when this run catches a resumed lane up into its work', async () => {
+      const { acts, briefs, handed } = await resume(clean('p', 'm'), {
+        catchUps: [{ before: 'm', after: 'n', overlap: ['src/x.ts'], netChangeIntact: true }],
+      });
+      expect(acts.slice(0, 3)).toEqual(['judge p', 'catch-up', 'prove']);
+      expect(briefs).toEqual([
+        {
+          adequacy: expect.stringContaining('moved into the paths'),
+          confidence: 'freshness',
+          reproof: true,
+        },
+      ]);
+      expect(handed).toEqual([undefined]);
+    });
+
+    it('judges a resumed lane once: a later pass trusts only what this run watched', async () => {
+      const { judged, acts } = await resume(clean('p', 'm'), { decision: 'block' });
+      expect(judged).toBe(1);
+      expect(acts.filter((act) => act === 'review')).toHaveLength(3);
+    });
+
+    it('hands a resumed lane to the review pipeline with the head its proof recorded, marked as resumed', async () => {
+      const calls: unknown[][] = [];
+      const api = loadFunctions('../../fix-github-issue/lib/resume.ts', ['resumeStranded'], {
+        pool: async (
+          issues: Array<{ number: number }>,
+          _concurrency: number,
+          work: (issue: { number: number }) => Promise<void>,
+        ) => {
+          for (const issue of issues) await work(issue);
+        },
+        existsSync: () => true,
+        trackerIo: () => ({}),
+        liveGate: () => ({ ok: true }),
+        claim: async () => ({ release: noop }),
+        keepClaimed: () => noop,
+        killAgentsOn: () => 0,
+        inFlight: new Map(),
+        recordThrow: () => ({ keepLane: true }),
+        reviewAndLand: async (...args: unknown[]) => {
+          calls.push(args.slice(7));
+        },
+      });
+      const ctx = { ...context(new FakeTracker(bot)), step: noop };
+      await api.resumeStranded(
+        ctx,
+        [
+          {
+            issue: { number: 1, labels: [] },
+            cwd: '/fake',
+            result: { issue: 1, verdict: 'fixed', reason: 'ok', pr: 7, provedSha: 'p' },
+          },
+        ],
+        1,
+        2,
+      );
+      expect(calls).toEqual([['p', undefined, true]]);
     });
 
     it('is none when the lane moved past what was proved, and is the verified head once a prover proves again', async () => {
