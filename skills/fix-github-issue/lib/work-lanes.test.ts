@@ -3157,6 +3157,32 @@ describe("the prover's answer is believed only on the head it was given", () => 
     expect(result.reason).toContain('is not there');
   });
 
+  it('reports a remote it cannot read as unreadable, with the error, not as a missing branch', async () => {
+    const dir = lane(39);
+    // The branch is on the real remote throughout; only the read fails, as on a network or auth fault.
+    const sha = code(dir, 'fix/thirtynine-39');
+    const answer = answerFile('proved-39', {
+      issue: 39,
+      verdict: 'proved',
+      reason: 'proved',
+      pr: 390,
+      sha,
+    });
+    const result = await runProve(
+      context(new FakeTracker(BOT), answer, { ...PROJECT, remote: 'unreachable' }),
+      issue(39),
+      dir,
+      { branch: 'fix/thirtynine-39', gated: sha },
+      { kind: 'handoff', text: 'h' },
+    );
+    expect(result.verdict).toBe('failed');
+    // Git's own words follow the colon; their wording is git's, so only their presence is pinned.
+    expect(result.reason).toMatch(
+      /could not read unreachable\/fix\/thirtynine-39: \S.*unreachable/,
+    );
+    expect(result.reason).not.toContain('not there');
+  });
+
   it('refuses an unprovable that tells the coder nothing to fix', async () => {
     const dir = lane(32);
     const sha = code(dir, 'fix/thirtytwo-32');
