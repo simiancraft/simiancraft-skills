@@ -253,6 +253,8 @@ A redrive (`REDRIVEN`, from H3, Q3, Q4, or Q5) continues the pull request the wo
 when the lane is behind the base, else to D4 with the objection as the brief, else through
 reconcile when there is no pull request. Reconcile puts an unclaimed pull request in E1 or D3,
 never back in Ready, so a hold a person lifts by removing the label lands where a redrive would.
+`RESUMED` then carries it on: at the start of a run for any such card, and in the work phase's
+refill of a run already going for a dead letter that run saw lifted.
 
 ## Demotions the loop makes
 

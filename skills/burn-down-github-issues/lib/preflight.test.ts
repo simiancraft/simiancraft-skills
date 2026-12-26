@@ -322,7 +322,7 @@ async function dryRunMain(f: ReturnType<typeof fixture>, backlog: unknown[]) {
     LIMIT: 2,
     selectCandidates: () => [],
     pulse: noop,
-    ADMISSION: { start: noop, admit: async () => [] },
+    ADMISSION: { start: noop, see: noop, admit: async () => [] },
   };
   const js = new Bun.Transpiler({ loader: 'ts' }).transformSync(body);
   await new Function(...Object.keys(deps), `${js}\nreturn main();`)(...Object.values(deps));

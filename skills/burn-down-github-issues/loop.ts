@@ -53,6 +53,7 @@ import { createContext } from '../fix-github-issue/lib/context.ts';
 import { type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
 import {
   closeIssue,
+  dlqPhase,
   ensureLabels,
   HOLD_LABELS,
   isHeldBy,
@@ -310,6 +311,7 @@ export const CLI = {
     'only',
     'max-points',
     'appraise-limit',
+    'concurrency',
     'pulse',
     'closure',
     'issue',
@@ -336,6 +338,7 @@ Run it from inside the target repository. With no flags it starts a REAL run on 
   --max-points <n>        the largest size a worker may take on (default: the config's)
   --no-appraise           skip the sizing pass
   --appraise-limit <n>    appraise at most n unsized issues (default: the config's)
+  --concurrency <n>       work at most n issues at once, one worktree each (default: the config's)
   --pulse <minutes>       how often the whole operator board is printed
   --silent                print no operator board
   --closure <file>        print every module the import-closure walk reaches from that file, and exit
@@ -500,6 +503,19 @@ const SCOPE = new RunScope(
 );
 const ONLY = SCOPE.effective;
 const APPRAISE_LIMIT = countOption('appraise-limit', CONFIG.appraiseLimit);
+// Lanes at once, for this run only: a machine shared with another loop or job can take fewer than
+// the durable config says without that config being edited. Appraisers hold no worktree and keep
+// the config's `appraiserConcurrency`.
+const CONCURRENCY = (() => {
+  const raw = opt('concurrency');
+  if (raw === undefined) return CONFIG.concurrency;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    console.error(`--concurrency expects a positive integer, got '${raw}'`);
+    process.exit(1);
+  }
+  return parsed;
+})();
 const CLOSURE_PROBE = opt('closure');
 // A read-only probe of the import-closure walk, for verifying a port's `pathAliases` before any
 // agent runs. A closure of one module (only the entry) means aliases resolve nothing, which is
@@ -1211,7 +1227,8 @@ async function resumePull({
  * machine that died). The stranded path resumes only what still has a local worktree; without
  * this the card would sit in Review forever, since the workers take only Ready. Limited to pull
  * requests the loop itself worked, which its claim markers on the thread show: a person's own
- * branch that happens to name the issue is theirs.
+ * branch that happens to name the issue is theirs. Asked over the whole placement at the start of a
+ * run, and by the refill over only the cards whose dead letter a person lifted while it ran.
  */
 function selectResumable(
   placement: Placement,
@@ -1554,9 +1571,10 @@ async function sizeTheWindow(
 /**
  * The work phase's refill (`lib/admission.ts`): after a lane settles, and once more before the run
  * calls itself idle, the backlog is placed again and what the run itself made eligible joins it.
- * An unsized card is appraised first, under the appraisal lock, on the base just fetched.
+ * An unsized card is appraised first, under the appraisal lock, on the base just fetched. A dead
+ * letter with a pull request that a person lifted meanwhile is resumed too, ahead of anything new.
  */
-const ADMISSION = createAdmission<Issue>({
+const ADMISSION = createAdmission<Issue, { number: number; branch: string }>({
   limit: LIMIT,
   appraiseLimit: APPRAISE_LIMIT,
   canAppraise: () => !DRY_RUN && !SKIP_APPRAISAL && !SKIP_APPRAISAL_THIS_RUN,
@@ -1578,6 +1596,8 @@ const ADMISSION = createAdmission<Issue>({
     }
   },
   select: (placement) => selectCandidates(placement as Placement, { quiet: true }),
+  deadLetter: (issue) => dlqPhase(issue.labels) !== null,
+  resumable: (lifted) => selectResumable(lifted as Placement),
   log,
 });
 
@@ -1693,7 +1713,7 @@ async function main(): Promise<void> {
     );
     for (const entry of stranded)
       place(entry.issue.number, entry.issue.title, 'E1', `resumed PR #${entry.result.pr}`);
-    await resumeStranded(ctx, stranded, CONFIG.concurrency, MAX_POINTS);
+    await resumeStranded(ctx, stranded, CONCURRENCY, MAX_POINTS);
   }
 
   // The sweep: finish what a crash left announced, repair torn claims and pauses, and hand the
@@ -1737,6 +1757,9 @@ async function main(): Promise<void> {
   // Placed again rather than reused: the appraisal above has just changed the labels the
   // placement depends on, and a worker must see them.
   if (!SKIP_APPRAISAL && !SKIP_APPRAISAL_THIS_RUN) placement = await placeBacklog(allIssues());
+  // The dead letters standing now are recorded, so the refill can tell one a person lifts while
+  // the run is going from a pull request that never was one.
+  ADMISSION.see(placement);
   // Finished work first: a pull request waiting for a driver lands before anything new starts,
   // which also moves the base before fresh lanes are cut from it.
   const stranded = DRY_RUN ? [] : selectResumable(placement);
@@ -1754,7 +1777,7 @@ async function main(): Promise<void> {
   if (resumable.length > 0) {
     step(`Resuming ${resumable.length} pull request(s) with no driver`);
     log(resumable.map((r) => `#${r.issue.number} (PR #${r.pull.number})`).join(', '));
-    await pool(resumable, CONFIG.concurrency, resumePull, ({ issue }) => `#${issue.number}`);
+    await pool(resumable, CONCURRENCY, resumePull, ({ issue }) => `#${issue.number}`);
   }
   // Recorded before any lane runs, so the refill neither repeats this batch nor leaves it out of `--limit`.
   ADMISSION.start([
@@ -1764,7 +1787,8 @@ async function main(): Promise<void> {
   // Nothing Ready yet can still mean work this run made: children the knife carved during the sizing
   // above (unsized, so the placement after it left them in the Inbox), or a dependent a resumed merge
   // freed. Ask the refill once before calling the run idle.
-  const first = candidates.length > 0 ? candidates : await ADMISSION.admit();
+  const first: Awaited<ReturnType<typeof ADMISSION.admit>> =
+    candidates.length > 0 ? candidates.map((issue) => ({ issue })) : await ADMISSION.admit();
   if (first.length === 0) {
     if (resumable.length === 0)
       log(
@@ -1775,13 +1799,15 @@ async function main(): Promise<void> {
   }
 
   step(
-    `Working ${first.length} issue(s), ${Math.min(CONFIG.concurrency, first.length)} at a time; more join as lanes settle`,
+    `Working ${first.length} issue(s), ${Math.min(CONCURRENCY, first.length)} at a time; more join as lanes settle`,
   );
-  log(first.map((i) => `#${i.number}`).join(', '));
+  log(first.map(({ issue }) => `#${issue.number}`).join(', '));
   await refillingPool(
     first,
-    CONFIG.concurrency,
-    async (issue) => {
+    CONCURRENCY,
+    async ({ issue, pull }) => {
+      // Admitted with its pull request: a dead letter a person lifted, which is resumed, not begun.
+      if (pull) return resumePull({ issue, pull });
       if (!(await holdForDispatch(`#${issue.number}`))) return;
       // The pipeline places the card at every seam from Coding on; the two ways it can decline to
       // start are placed here, since no lane of its own ever saw the issue.
@@ -1796,7 +1822,7 @@ async function main(): Promise<void> {
         log(`#${issue.number}  card left where the facts put it: ${result.reason}`);
     },
     ADMISSION.admit,
-    (issue) => `#${issue.number}`,
+    ({ issue }) => `#${issue.number}`,
   );
 
   await finish();
