@@ -393,7 +393,8 @@ The verdict is trusted only as far as it can be corroborated: it must name the i
 sits in, the pull request must still be open, and the lane must sit at that pull request's remote
 head, or the resume would review a tree that is not what would merge. A prover's `proved` must also
 carry what `runProve` asks of one: a `gateRun` recording the deciding command passing at the lane's
-head, whenever a command is owed. The gated commit that decides this is the one the newest `coded`
+head, whenever a command is owed, and naming the variables of `project.ciEnvironment` where that is
+configured. The gated commit that decides this is the one the newest `coded`
 announcement on the issue names; with no announcement, or one that cannot be read, it is unknown,
 and a record is owed. A `proved` that fails the check is a lane with no usable verdict. The safety
 labels that gate selection gate resumption too.
@@ -459,4 +460,37 @@ the next run start may resume a `fixed` verdict whose pull request is open at th
 killed because the run lost its lease is settled as `lease-lost`, and nothing is written. The
 asymmetry between the first two is deliberate: a stop interrupts a worker that may have finished,
 while a cap kills one that, by definition, had not.
+
+The processes go the same way in all three, and after an agent's own exit too. Every agent leads a
+process group (`setsid`), and where the user's systemd manager will make one, it also runs in a
+transient scope of its own (`systemd-run --user --scope`), a cgroup named
+`loop-<issue>-<role>-<random>.scope`. A kill signals the scope and the group. When the agent ends,
+however it ends, whatever is still running in either gets SIGTERM, then SIGKILL after ten seconds,
+and the lane waits for that. That starts on the agent's exit, not when its output ends, so a
+process that kept the agent's output open is stopped then and does not hold the lane until the cap.
+A stop of the run waits the same way: it returns once each agent's scope and group are empty, and
+what it reports as having survived SIGKILL counts those too. Whether a scope is empty is read from
+its cgroup, not from the unit's state: a scope systemd is already stopping, because the driver's
+service was told to stop, is no longer active and can still hold a process that ignores SIGTERM,
+which is waited for, killed, and counted like any other. A read that fails says nothing, least of
+all that the scope is empty: when `systemctl --user show` does not answer, the cgroup is read
+without it, and when that cannot be read either the scope is treated as still holding a process.
+It is signalled, asked again until the grace runs out, and sent SIGKILL; if nothing has shown it
+empty by then, the agent's exit logs that what it left could not be checked, and a stop counts it
+among the agents it reports. The scope is what reaches a process
+that left the group: an emulator booted in the background, or a server under a `setsid` of its own.
+Where no scope can be made (no systemd, or no user manager answering), only the group is addressed,
+and a process that detached from it outlives the agent.
+
+A driver run as a systemd service is contained by that service: when the service ends, even by
+SIGKILL, systemd takes down what is left in it. A scope is outside the service, so where the
+driver's service belongs to the user's own manager each agent's scope is bound to it (`BindsTo=`)
+and is stopped when the service ends. Where the service belongs to another manager (a system
+service), the scope cannot be bound, so none is made and only the group is addressed; run the
+driver as a user service to have both.
+
+Two consequences follow. A daemon that lanes share (an adb server, a Gradle daemon) dies with the
+agent that happened to start it, so start it before the run where lanes must share one. A process
+started through a service manager (`systemd-run`, a container runtime) lives in another cgroup and
+is not reached.
 

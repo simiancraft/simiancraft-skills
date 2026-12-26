@@ -94,7 +94,7 @@ write it even when you failed.
   "pr": 1234,
   "branch": "{{BRANCH}}",
   "sha": "the full SHA of the head you proved",
-  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0 },
+  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0, "environment": ["only when the gate section names CI variables: their names"] },
   "brief": "only for unprovable: what the change does not yet do, or what could not be shown and why, written for the coder who fixes it",
   "touches": ["code"]
 }
@@ -102,7 +102,8 @@ write it even when you failed.
 
 `gateRun` is required whenever the gate section names a deciding command. Record its command
 exactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit
-code when that run fails.
+code when that run fails. Where the gate section names CI variables the run had set, list their
+names in `environment`; where it names none, leave `environment` out.
 
 `pr` and `sha` are required for `proved`, and `sha` must be `{{HEAD}}` or the head after the
 driver's catch-up; you pushed nothing, so it is the lane's head. `brief` is required for

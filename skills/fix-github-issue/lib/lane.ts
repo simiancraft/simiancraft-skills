@@ -7,21 +7,26 @@
  */
 
 import {
+  copyFileSync,
   type Dirent,
   existsSync,
   lstatSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   type Stats,
+  statSync,
+  utimesSync,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { deadOnThisHost } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
 import { acquirePidLock } from './pid-lock.ts';
-import { sh } from './shell.ts';
+import { sh, shUntrimmed } from './shell.ts';
 
 /** Porcelain status of a worktree, minus the loop's own control files. */
 export function dirtyPaths(ctx: Context, cwd: string): string[] {
@@ -45,8 +50,12 @@ export function dirtyPaths(ctx: Context, cwd: string): string[] {
  */
 export function resetLane(ctx: Context, issue: number, cwd: string): void {
   // The reset below detaches, cleans ignored files, and deletes the branch: done anywhere but this
-  // issue's own worktree (the main checkout through a symlink, a locked lane), it destroys.
-  const refusal = present(cwd) ? reuseRefusal(ctx, issue, cwd) : 'nothing is there';
+  // issue's own worktree (the main checkout through a symlink, a locked lane), it destroys. The
+  // clean also takes what removal keeps a lane for (`nestedRefusal`): git spares a nested checkout
+  // only where it recognizes one by its `.git`, and a bare repository below the lane has none.
+  const refusal = present(cwd)
+    ? (reuseRefusal(ctx, issue, cwd) ?? nestedRefusal(canonicalPath(cwd)))
+    : 'nothing is there';
   if (refusal) throw new Error(`refusing to reset the lane for #${issue} at ${cwd}: ${refusal}`);
   const remote = ctx.project.remote;
   const base = ctx.project.baseBranch;
@@ -792,6 +801,191 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
     );
     return false;
   }
+}
+
+/**
+ * Removes a lane that holds uncommitted work, by the rule every removal uses (`removeLane`), once
+ * that work is kept under a ref (`keepUncommittedWork`). Returns the ref, or null when the lane
+ * stays. A lane removal would keep anyway is refused before its work is read; one whose work could
+ * not be kept stays, since it is the only copy. Either way the lane's index and files are as they
+ * were.
+ */
+export function removeDirtyLane(ctx: Context, issue: number, dir: string): string | null {
+  const kept = reuseRefusal(ctx, issue, dir) ?? nestedRefusal(canonicalPath(dir));
+  if (kept) {
+    ctx.log(`  leaving ${dir}: ${kept}`);
+    return null;
+  }
+  let ref: string;
+  try {
+    ref = keepUncommittedWork(ctx, issue, dir);
+  } catch (error) {
+    ctx.log(
+      `  leaving ${dir}: its uncommitted work could not be kept under a ref (${(error as Error).message.split('\n').slice(-1)[0]})`,
+    );
+    return null;
+  }
+  return removeLane(ctx, issue, dir) ? ref : null;
+}
+
+/**
+ * Keeps what a lane holds uncommitted under refs/loop/rescued, as two commits shaped as a
+ * `git stash` entry is, and names the ref. The ref's commit holds the working tree: every tracked
+ * file as it stands on disk and every untracked file git does not ignore, which is what
+ * `git status` reports. Its first parent is the lane's HEAD, so the ref holds the lane's own
+ * commits too. Its second parent holds the index, so what was staged and then edited again or
+ * deleted on disk is kept as it was staged. Both trees are written through a copy of the lane's
+ * index: the lane's own index and its files are never written, whether or not the work is kept.
+ * A file git was told not to look at (`update-index --skip-worktree` or `--assume-unchanged`, or a
+ * sparse checkout) is kept as it stands on disk where it is on disk, though `git status` reports
+ * no edit to it; where it is absent it stays as the index holds it, as a sparse checkout leaves
+ * it. The marks themselves are in no commit. Asked again over the same index and the same files on
+ * the same HEAD, it names the ref it wrote the first time. Throws, having written no ref, when
+ * either tree cannot be kept: an index that holds an unresolved merge, since no tree holds its
+ * three versions of a path; a working tree whose staging leaves a path git still reports; or a
+ * file on disk that is neither in the working tree's tree nor ignored, which is one git passes
+ * over without a word, as it does every file in the directory of a submodule that was never
+ * checked out. The disk is read for that (`heldOnDisk`), not git's report of it. It throws as
+ * well for a marked entry whose name does not read as UTF-8 text, which it could not look up.
+ */
+export function keepUncommittedWork(ctx: Context, issue: number, dir: string): string {
+  const index = sh(ctx, ['git', 'rev-parse', '--path-format=absolute', '--git-path', 'index'], dir);
+  if (sh(ctx, ['git', 'ls-files', '--unmerged'], dir))
+    throw new Error('its index holds an unresolved merge, which no commit can hold');
+  const held = heldOnDisk(dir);
+  // Beside the lane's own index, so a copy a killed run leaves behind goes when the lane does.
+  const scratch = mkdtempSync(`${index}.rescue-`);
+  let staged: string;
+  let tree: string;
+  try {
+    const copy = join(scratch, 'index');
+    if (existsSync(index)) {
+      copyFileSync(index, copy);
+      // git believes a file's size and times once they are older than the index. A copy dated now
+      // would have it believe a file edited in the second it was staged; dated as the lane's own
+      // index is, git reads that file as it does in the lane.
+      const { atime, mtime } = statSync(index);
+      utimesSync(copy, atime, mtime);
+    }
+    const inCopy = (...args: string[]) =>
+      shUntrimmed(ctx, ['env', `GIT_INDEX_FILE=${copy}`, 'git', ...args], dir);
+    staged = inCopy('write-tree').trim();
+    // An entry marked skip-worktree (`S`, `s`) or assume-unchanged (a lowercase letter) is passed
+    // over by `git add`, so an edit to its file would be in no commit. The marks come off in the
+    // copy for an entry whose file is on disk; an absent one, which one whose directory is now a
+    // file is too, keeps its mark and its entry.
+    const marks = inCopy('ls-files', '-v', '-z')
+      .split('\0')
+      .filter((entry) => entry && /^[Sa-z]/.test(entry));
+    // A name that is not UTF-8 text is read here with U+FFFD in it, which names no file: the
+    // entry could be neither looked up on disk nor named to git, and its mark would stay.
+    const unnamed = marks.find((entry) => entry.includes('\uFFFD'));
+    if (unnamed)
+      throw new Error(
+        `the marked file ${JSON.stringify(unnamed.slice(2))} has a name that does not read as UTF-8 text, so whether it is on disk cannot be told; take the mark off it`,
+      );
+    const marked = marks.filter((entry) => held.has(entry.slice(2)));
+    // One flag to a call: given both, `git update-index` acts on the first alone.
+    const unmark = (flag: string, entries: string[]) => {
+      for (let at = 0; at < entries.length; at += 500)
+        inCopy('update-index', flag, '--', ...entries.slice(at, at + 500).map((e) => e.slice(2)));
+    };
+    unmark(
+      '--no-assume-unchanged',
+      marked.filter((entry) => entry[0] !== 'S'),
+    );
+    unmark(
+      '--no-skip-worktree',
+      marked.filter((entry) => entry[0].toUpperCase() === 'S'),
+    );
+    // `--sparse`: in a sparse checkout `git add` otherwise passes over a path outside the cone.
+    inCopy('add', '--all', '--sparse');
+    // A path git still reports against the copy is not in the tree as it stands on disk, so the
+    // lane is its only copy.
+    const left = inCopy('status', '--porcelain')
+      .split('\n')
+      .filter((line) => line && line[1] !== ' ');
+    if (left.length > 0)
+      throw new Error(
+        `staging its files left ${left.length} path(s) out, ${left[0].slice(3)} among them`,
+      );
+    tree = inCopy('write-tree').trim();
+    // What git reports is not all a lane holds: a file below a submodule entry's directory is
+    // staged by nothing, reported by nothing, and git will not say whether it ignores it. So each
+    // file on disk is looked up in the tree just written, and one that is neither there nor
+    // listed as ignored is the lane's alone.
+    const kept = new Set(
+      shUntrimmed(ctx, ['git', 'ls-tree', '-r', '-z', '--name-only', tree], dir).split('\0'),
+    );
+    const ignored = new Set(
+      inCopy('ls-files', '--others', '--ignored', '--exclude-standard', '-z').split('\0'),
+    );
+    const missed = [...held].filter((path) => !kept.has(path) && !ignored.has(path)).sort();
+    if (missed.length > 0)
+      throw new Error(
+        `${missed.length} file(s) in it are neither in the commit nor ignored, ${JSON.stringify(missed[0])} among them`,
+      );
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+  const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
+  const refs = `refs/loop/rescued/issue-${issue}/`;
+  const before = sh(ctx, ['git', 'for-each-ref', '--format=%(refname) %(tree) %(parent)', refs])
+    .split('\n')
+    .map((line) => line.split(' '))
+    .find(
+      ([, held, first, second]) =>
+        held === tree &&
+        first === head &&
+        second !== undefined &&
+        sh(ctx, ['git', 'rev-parse', `${second}^{tree}`]) === staged,
+    );
+  if (before) return before[0];
+  const commit = (of: string, what: string, ...parents: string[]) =>
+    sh(
+      ctx,
+      ['git', 'commit-tree', of, ...parents.flatMap((p) => ['-p', p]), '-m', `rescue: ${what}`],
+      dir,
+    );
+  const sha = commit(
+    tree,
+    `uncommitted work in the lane for #${issue}`,
+    head,
+    commit(staged, `the index of the lane for #${issue}`, head),
+  );
+  const ref = `${refs}${sha.slice(0, 12)}`;
+  sh(ctx, ['git', 'update-ref', ref, sha], dir);
+  return ref;
+}
+
+/**
+ * The files a lane holds on disk below its root, the root's own `.git` apart, each as its path
+ * from the root written with `/`: every regular file and every link, which is not followed. A
+ * directory is none, and neither is a named pipe, a socket, or a device node, which holds no bytes
+ * a commit could keep. Throws for a directory that cannot be read, since what it holds cannot be
+ * vouched for.
+ */
+function heldOnDisk(root: string): Set<string> {
+  const files = new Set<string>();
+  const pending = [''];
+  while (pending.length > 0) {
+    const here = pending.pop() as string;
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(join(root, here), { withFileTypes: true });
+    } catch (error) {
+      throw new Error(
+        `its directory ${JSON.stringify(here || '.')} cannot be read (${(error as NodeJS.ErrnoException).code})`,
+      );
+    }
+    for (const entry of entries) {
+      if (here === '' && entry.name === '.git') continue;
+      const path = here ? `${here}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) pending.push(path);
+      else if (entry.isFile() || entry.isSymbolicLink()) files.add(path);
+    }
+  }
+  return files;
 }
 
 /** Why a directory may not be removed for what lies at its root or below it, read from disk, or null. */
