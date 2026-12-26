@@ -114,7 +114,13 @@ severability, balance, independence, size within bounds, child count.
 Every child close is followed by a re-check of the trunk. The ledger classifies every criterion:
 `open`, `completed`, `deferred`, `withdrawn`, `orphaned`. `still-good` is invalid while any
 criterion is orphaned or deferred on a closed spike. `exhausted` requires every criterion
-completed or withdrawn and no open dependency. A better cut found later is a re-carve (`amend`);
+completed or withdrawn and no open dependency. The ledger a revisit starts from is the newest
+record's, never an older record's inventory; a criterion the thread retracted stays in it as
+`withdrawn`, citing the comment or the edit of the body that retracted it, and is not brought back
+unless the thread asks for it again. A withdrawal holds only while what it cites retracts the
+criterion: a recorded withdrawal whose cite never did is a mistake, the thread asked for the
+criterion all along, and an `amend` gives it an owner again with no new request needed. A better
+cut found later is a re-carve (`amend`);
 children with work started survive it as adopted pieces, and a question answered on the thread
 may require a rollback piece for work that landed on the old premise. Generations and revisits are
 capped per epoch; past the cap a person decides.

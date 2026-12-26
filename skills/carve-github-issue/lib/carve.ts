@@ -57,6 +57,7 @@ export type Finding =
   | 'cover'
   | 'gap'
   | 'overreach'
+  | 'size-mismatch'
   | 'partition-intact'
   | 'partition-broken'
   | 'still-good'
@@ -241,6 +242,8 @@ function validateCut(
     maxChildren: number;
     tree: Tree;
     criteriaIds: Set<string>;
+    /** Criteria the ledger carries as withdrawn; they need no owner. */
+    withdrawn: Set<string>;
     chosen: boolean;
   },
 ): Cut | null {
@@ -394,7 +397,7 @@ function validateCut(
   if (oneAdopted) {
     const owned = new Set(parsed[0].criteria);
     for (const id of options.criteriaIds)
-      if (!owned.has(id) && !deferred.some((d) => d.criterion === id))
+      if (!owned.has(id) && !options.withdrawn.has(id) && !deferred.some((d) => d.criterion === id))
         faults.push(`the single adopted child must own every criterion; ${id} is unowned`);
   }
   const authored = parsed.filter((p) => p.kind === 'author').length;
@@ -466,12 +469,20 @@ export function validateCarving(
       if (row.owner !== null && row.owner !== undefined && !Number.isInteger(row.owner))
         faults.push(`ledger ${row.id} owner must be a piece index or null`);
       if (row.status === 'withdrawn' && !nonEmpty(row.cite))
-        faults.push(`ledger ${row.id} is withdrawn without citing a comment`);
+        faults.push(`ledger ${row.id} is withdrawn without citing a comment or the body`);
       if (row.status === 'deferred' && !Number.isInteger(row.waitsOn))
         faults.push(`ledger ${row.id} is deferred without a spike to wait on`);
     }
     for (const id of criteriaIds) if (!seen.has(id)) faults.push(`ledger has no row for ${id}`);
   }
+  // A withdrawal the record carries is the only trace that the thread once asked for the criterion.
+  // Dropped, a later revisit finds the ask in an older record and brings it back.
+  if (options.mode === 'revisit')
+    for (const row of options.tree.record?.ledger ?? [])
+      if (row.status === 'withdrawn' && !criteriaIds.has(row.id))
+        faults.push(
+          `criterion ${row.id} is withdrawn in the record being revisited (${row.cite ?? 'no cite'}) and is missing from the inventory; keep its row, withdrawn with a cite or reopened`,
+        );
 
   const withCut = verdict === 'carve' || verdict === 'amend';
   const isHandOff = verdict in HAND_OFFS;
@@ -482,6 +493,11 @@ export function validateCarving(
       const cuts = raw.cuts as unknown[];
       if (!Number.isInteger(raw.chosen) || !cuts[raw.chosen as number])
         faults.push('chosen must index a cut');
+      const withdrawn = new Set(
+        (Array.isArray(raw.ledger) ? (raw.ledger as Array<{ id?: unknown; status?: unknown }>) : [])
+          .filter((row) => isObject(row) && row.status === 'withdrawn')
+          .map((row) => String(row.id)),
+      );
       cuts.forEach((cut, i) => {
         validateCut(cut, faults, `cuts[${i}]`, {
           ceiling: options.knobs.ceiling,
@@ -489,6 +505,7 @@ export function validateCarving(
           maxChildren: options.knobs.maxChildren,
           tree: options.tree,
           criteriaIds,
+          withdrawn,
           chosen: i === raw.chosen,
         });
       });
@@ -562,6 +579,7 @@ const FINDINGS_BY_MODE: { [mode: string]: Finding[] } = {
     'cover',
     'gap',
     'overreach',
+    'size-mismatch',
     'partition-intact',
     'partition-broken',
     'hand-off-agree',
@@ -571,6 +589,7 @@ const FINDINGS_BY_MODE: { [mode: string]: Finding[] } = {
     'cover',
     'gap',
     'overreach',
+    'size-mismatch',
     'partition-intact',
     'partition-broken',
     'still-good',

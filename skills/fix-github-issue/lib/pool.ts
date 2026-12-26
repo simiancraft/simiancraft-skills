@@ -42,6 +42,11 @@ export async function pool<T>(
  * have settled. A signal that arrived during synchronous reads is not yet heard when they return, so
  * each start and each refill yields to it first. A refill that throws is reported and counts as an
  * empty answer.
+ *
+ * `opening` is a first refill that is not owed to a settle: it is asked once, as soon as the first
+ * items have started, and runs beside them, taking no place among the `size`. Refills still run one
+ * at a time, so while it runs a settle asks for nothing; its answer joins the queue when it arrives,
+ * and one refill follows it if an item settled meanwhile. The pool does not end while it runs.
  */
 export async function refillingPool<T>(
   items: T[],
@@ -49,6 +54,7 @@ export async function refillingPool<T>(
   work: (item: T) => Promise<void>,
   refill: () => Promise<T[]>,
   label: (item: T) => string = (item) => String(item),
+  opening?: () => Promise<T[]>,
 ): Promise<void> {
   const queue = [...items];
   const limit = Math.max(1, size);
@@ -75,19 +81,49 @@ export async function refillingPool<T>(
       return true;
     }
   };
-  const ask = async (): Promise<T[]> => {
+  const ask = async (source = refill, name = 'refill'): Promise<T[]> => {
     if (await stopHeard('ask for more work')) return [];
     try {
-      return await refill();
+      return await source();
     } catch (error) {
       if (!(error instanceof RunStopping))
-        console.error(`\nrefill threw: ${(error as Error).message}`);
+        console.error(`\n${name} threw: ${(error as Error).message}`);
       return [];
     }
   };
+  // The opening while it runs: it settles to its own token, its answer set beside it.
+  const opened = Symbol('opening');
+  let answer: T[] = [];
+  let unasked = opening;
+  let open: Promise<symbol> | null = null;
+  let owed = false;
   for (;;) {
     while (running.size < limit && queue.length > 0 && !(await stopHeard('start the next item')))
       start(queue.shift() as T);
+    if (unasked) {
+      open = ask(unasked, 'opening').then((more) => {
+        answer = more;
+        return opened;
+      });
+      unasked = undefined;
+    }
+    if (open) {
+      const settled = await Promise.race([open, ...running.values()]);
+      if (settled !== opened) {
+        running.delete(settled);
+        owed = true;
+        continue;
+      }
+      open = null;
+      queue.push(...answer);
+      continue;
+    }
+    // Asked once the opening's own answer has started, so that answer does not wait on this one.
+    if (owed) {
+      owed = false;
+      queue.push(...(await ask()));
+      continue;
+    }
     if (running.size > 0) {
       running.delete(await Promise.race(running.values()));
       queue.push(...(await ask()));

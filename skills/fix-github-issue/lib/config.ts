@@ -72,6 +72,16 @@ export type ProjectConfig = {
   /** The command CI decides with, when it differs from checkCommand; the prover always runs it. */
   ciCommand?: string;
   /**
+   * The variables the CI job's environment holds that a lane's does not (a platform's
+   * linked-resource variables, or a documented stub of them), name to value. The driver sets them
+   * for the prover's and the reviewer's turns on a change, so the gate each runs sees what CI's run
+   * will, and the prover's record of the deciding command names them. Set, the prover always owes
+   * that run: the coder's gate ran in the lane's own environment. They reach everything those
+   * turns start, so name only what the gate reads. Optional; without it every gate run is a pass in
+   * the lane's environment, and is reported as one.
+   */
+  ciEnvironment?: Record<string, string>;
+  /**
    * After every confirmed merge, fast-forward the main checkout (the one the driver was invoked
    * from, or that its worktree belongs to) to the remote base branch, so a person watching a dev
    * server there sees each fix as it lands. Only a fast-forward, and only when that checkout has
@@ -123,6 +133,46 @@ export function ciCommandFault(command: unknown): string | null {
   return 'project.ciCommand must be a non-empty string when present';
 }
 
+/** Variables the driver sets or withholds for every agent itself, so a CI environment may not name them. */
+const DRIVER_VARIABLES = ['ANTHROPIC_API_KEY', 'LOOP_ROLE'];
+
+/**
+ * An absent CI environment leaves every gate run in the lane's own; a supplied one must name at
+ * least one variable, since an empty map would call a lane pass a CI-shaped one.
+ */
+export function ciEnvironmentFault(environment: unknown): string | null {
+  if (environment === undefined) return null;
+  const entries =
+    typeof environment === 'object' && environment !== null && !Array.isArray(environment)
+      ? Object.entries(environment)
+      : [];
+  if (
+    entries.length > 0 &&
+    entries.every(
+      ([name, value]) =>
+        /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &&
+        !DRIVER_VARIABLES.includes(name) &&
+        typeof value === 'string',
+    )
+  )
+    return null;
+  return `project.ciEnvironment must be a non-empty map of environment variable names to string values when present, and may not name ${DRIVER_VARIABLES.join(' or ')}`;
+}
+
+/** The variables a configured CI environment sets, by name and in one order; none when it is absent. */
+export function ciEnvironmentNames(project: Pick<ProjectConfig, 'ciEnvironment'>): string[] {
+  return Object.keys(project.ciEnvironment ?? {}).sort();
+}
+
+/**
+ * One presence check per configured variable, each exiting 0 only when its variable is set. They
+ * are separate commands because not every `printenv` reads more than one name, and a failing one
+ * names what is missing; the output is the value, so it is discarded and stays out of a transcript.
+ */
+export function ciEnvironmentChecks(project: Pick<ProjectConfig, 'ciEnvironment'>): string[] {
+  return ciEnvironmentNames(project).map((name) => `printenv ${name} >/dev/null`);
+}
+
 /**
  * Absent platform extensions leave the closure walk as it is; a supplied list must be single
  * extensions with their leading dot, since `'web'` would name `uriweb.ts` and match no file.
@@ -170,6 +220,13 @@ export type PipelineKnobs = {
    * is the adopter's statement that the app runs nothing here; a later first run is not detected.
    */
   idleCheckSuiteApps?: string[];
+  /**
+   * How long a check run may sit `queued`, never started by its provider, before a landing names it
+   * as stuck and goes to `loop/dlq: landing` at once instead of waiting out `checksTimeoutMinutes`.
+   * Counted from the landing's first sight of the check queued. Unset is 30 minutes; set it above
+   * the longest a healthy check waits here for a runner.
+   */
+  stuckCheckMinutes?: number;
   /** How long `project.smokeCommand` may run before the landing goes to `loop/dlq: landing`. */
   smokeTimeoutMinutes: number;
   /** The adopter's point scale, ascending. Every size the appraiser or the knife writes is on it. */
@@ -191,6 +248,9 @@ export type PipelineKnobs = {
     carveConfirmer?: string;
   };
 };
+
+/** `stuckCheckMinutes` when the config leaves it unset. */
+export const DEFAULT_STUCK_CHECK_MINUTES = 30;
 
 export const PIPELINE_DEFAULTS: PipelineKnobs = {
   /**
@@ -430,6 +490,17 @@ export async function loadProjectConfig<K extends Knobs>(options: {
   ) {
     faults.push('idleCheckSuiteApps must be an array of GitHub App slugs');
   }
+  const stuckCheckMinutes = (merged as Knobs).stuckCheckMinutes;
+  if (
+    stuckCheckMinutes !== undefined &&
+    !(
+      typeof stuckCheckMinutes === 'number' &&
+      Number.isFinite(stuckCheckMinutes) &&
+      stuckCheckMinutes > 0
+    )
+  ) {
+    faults.push('stuckCheckMinutes must be a positive number of minutes');
+  }
   const checks = (merged as Knobs).checks;
   if (checks !== undefined && !['required', 'none'].includes(checks as string)) {
     faults.push(`checks must be 'required' or 'none'`);
@@ -449,6 +520,8 @@ export async function loadProjectConfig<K extends Knobs>(options: {
   if (platformFault) faults.push(platformFault);
   const ciFault = ciCommandFault(project.ciCommand);
   if (ciFault) faults.push(ciFault);
+  const ciEnvironment = ciEnvironmentFault(project.ciEnvironment);
+  if (ciEnvironment) faults.push(ciEnvironment);
   if (project.followBase !== undefined && typeof project.followBase !== 'boolean') {
     faults.push('project.followBase must be a boolean when present');
   }

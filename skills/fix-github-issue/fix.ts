@@ -83,8 +83,9 @@ export const USAGE = `fix-github-issue: fix one known issue end to end, headless
                      the worker's maker
   --redrive          lift a park or a dead letter and continue the issue's pull request
   --land             a person's go-ahead past the merge boundary for a pull request it parked: lift only
-                     that park, re-prove and re-review the pull request, and land it with every other
-                     gate in force; refuses a dead letter or any other park (use --redrive)
+                     that park and land it with every other gate in force, on the approval it was
+                     parked with while the head is unchanged and green, else re-proved and
+                     re-reviewed; refuses a dead letter or any other park (use --redrive)
   --resume-pr <pr>   continue that pull request rather than open another
   --help, -h         print this and exit
 
@@ -195,6 +196,7 @@ const ctx = createContext({
     checks: CONFIG.checks,
     requiredChecks: CONFIG.requiredChecks,
     idleCheckSuiteApps: CONFIG.idleCheckSuiteApps,
+    stuckCheckMinutes: CONFIG.stuckCheckMinutes,
     smokeTimeoutMinutes: CONFIG.smokeTimeoutMinutes,
     pointScale: CONFIG.pointScale,
     maxWorkerAttempts: CONFIG.maxWorkerAttempts,
@@ -461,7 +463,8 @@ const OBJECTION = (() => {
 })();
 
 // A landing has no objection to answer: the work was approved and only the boundary stopped it,
-// so the pull request goes to Proving and review, not back to a coder.
+// so the pull request lands on that approval while its head is unchanged, and otherwise goes to
+// Proving and review, not back to a coder.
 const result = RESUME_PR
   ? await redriveIssue(
       ctx,

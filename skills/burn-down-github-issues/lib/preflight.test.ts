@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { topLevelFunction } from '../../../test/source-shape.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
+import { refillingPool } from '../../fix-github-issue/lib/pool.ts';
 import { reportPreflight } from './preflight.ts';
 
 const HEAD = '1111111111111111111111111111111111111111';
@@ -276,7 +277,7 @@ describe('idle check-suite app candidates', () => {
 
 // Exercise the command's actual main body with explicit boundaries, as in pressure.test.ts.
 // Unknown dependencies fail rather than reaching a live tracker or starting a process.
-async function dryRunMain(f: ReturnType<typeof fixture>, backlog: unknown[]) {
+async function dryRunMain(f: ReturnType<typeof fixture>, backlog: Array<{ number: number }>) {
   const source = readFileSync(new URL('../loop.ts', import.meta.url), 'utf8');
   const body = topLevelFunction(source, 'async function main():');
   const noop = () => {};
@@ -317,12 +318,28 @@ async function dryRunMain(f: ReturnType<typeof fixture>, backlog: unknown[]) {
     ensureLabels: noop,
     CARVING: { sweep: noop },
     allIssues: () => backlog,
-    placeBacklog: async (issues: unknown[]) => issues,
+    // A placement, as `main` reads one: a map from the issue number to its card, here unsized.
+    placeBacklog: async (issues: Array<{ number: number }>) =>
+      new Map(
+        issues.map((issue) => [
+          issue.number,
+          { lane: 'A1', why: 'unsized', issue: { ...issue, labels: [] } },
+        ]),
+      ),
     SKIP_APPRAISAL: true,
     LIMIT: 2,
     selectCandidates: () => [],
     pulse: noop,
-    ADMISSION: { start: noop, admit: async () => [] },
+    ADMISSION: {
+      start: noop,
+      see: noop,
+      take: () => ({ taken: [], over: [] }),
+      dispatched: new Set<number>(),
+      admit: async () => [],
+    },
+    CONCURRENCY: 1,
+    refillingPool,
+    isStopping: () => false,
   };
   const js = new Bun.Transpiler({ loader: 'ts' }).transformSync(body);
   await new Function(...Object.keys(deps), `${js}\nreturn main();`)(...Object.values(deps));

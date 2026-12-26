@@ -53,6 +53,10 @@ pipeline.
 Start the driver the same way: `bun run <this-skill-dir>/loop.ts ...` in a terminal of its own,
 or as a harness background task with stdout sent to a file. It does not need `nohup`.
 
+When another loop or job shares the machine's memory, `--concurrency <n>` gives that one run fewer
+worker lanes than the config's `concurrency`, which stays what unattended runs get. It sizes the
+workers only; appraisers hold no worktree and keep `appraiserConcurrency`.
+
 ## The operator board
 
 On by default. Besides the timestamped log, the driver prints one board line per issue the moment
@@ -156,10 +160,35 @@ in the file is read by the next run, so write `go` before restarting.
 
 - **`#N not selected: over this run's limit of 5 (--limit raises it)`**, or `not resumed` for a
   pull request waiting on a driver. The issue is Ready; the run took the first `limit` of them (5 by
-  default). `--limit` raises it for one run, or the next run takes it.
+  default). `--limit` raises it for one run, or the next run takes it. The limit goes first to the
+  cards Ready when the run starts, then to pull requests with no driver, then to what the sizing
+  stage made Ready.
+- **`Working N issue(s) already Ready ... beside the sweep and the sizing stage` before
+  `Sweeping trunks, claims, and pauses`.** Cards an earlier run sized start at once, and the sweep
+  and the sizing stage run beside them, so their lines interleave with the lanes'.
+  `Resuming N pull request(s) with no driver` and `Working N more issue(s) the sweep and the sizing
+  stage left Ready` follow when those are done. A lane that settles meanwhile admits nothing until
+  then.
 - **`#N  admitted mid-run: ...` after a lane settles.** The refill placed the backlog again and
   found a card this run made eligible (its blocker merged, the knife carved it, its trunk released
   it). It counts against `--limit` like any other.
+- **`#N  resumed mid-run: its dead letter was lifted (...)` after a lane settles.** A person removed
+  the `loop/dlq: <phase>` label from an issue with a pull request while the run was going, and the
+  run read the tracker both before and after: once with the label on, then in a refill with it gone.
+  The run resumes that pull request itself and counts the resume against `--limit`. The line comes
+  before the resume's own checks, so it can be followed by a stop: a line when the lane is locked or
+  unreadable, no line when another run's claim stands on the thread.
+- **A dead letter was lifted during a run and the log has no line for it.** One of two things.
+  The run never observed the lift: it reads the tracker at the start and in each refill (when a
+  lane settles or the pool goes idle), so a letter it wrote and a person lifted before the next
+  refill was never read with the label on, and neither was a lift made once `--limit` was spent,
+  since a refill with no room reads nothing. Or the run observed it and the card was not waiting
+  for a driver: it carried another run's `loop/working`, a hold, or a pause, or its pull request had
+  closed, and the selection passes over such a card without a line. In both cases the next start
+  takes it up if it is still waiting then. A lift the run observes and declines for another reason
+  has its line: `not resumed: its dead letter was lifted, but this run's limit of N is spent`, or
+  the selection's own (`not the loop's`, `the loop never worked it`, `not resumed: <reason>`,
+  `could not read its thread`).
 - **`#N  waits on #M, closed without completing; a person decides whether it still applies`.** The
   blocker closed not planned or as a duplicate; nothing moves the dependent out of Blocked by sibling
   by itself, so the run says so once.
@@ -255,7 +284,9 @@ the seat's exit has made the stop flag current, so only a read just after it is 
 The worker pool that refills as lanes settle (`refillingPool`) hears it before it admits each
 worker, whether the issue was queued at the start or returned by a refill, and before each time it
 asks the refill for more, the last idle check included. It then admits and asks for nothing further,
-waits for the workers in flight to settle, and ends quietly.
+waits for the workers in flight to settle, and ends quietly. The sweep and the sizing stage are the
+pool's opening: a stop heard before it is asked for skips it, and one that lands while it runs
+unwinds it like a refill, with nothing it would have returned started.
 No merge begins after the signal, including one that arrives during the reads just before a merge. A
 merge GitHub has already confirmed is the one exception to the stop: its record is finished (the
 issue closed, the driver told, the card moved), so nobody finds a merged pull request against an open
@@ -276,7 +307,11 @@ git worktree list | grep <worktreeRoot>          # expect none but checkouts you
 
 Then decide about anything parked or dead-lettered. A dead letter keeps the reason that put it
 there; removing its `loop/dlq: <phase>` label is the redrive, and `fix.ts --issue <n> --redrive`
-lifts the letter, counts the redrive, and continues the pull request it left.
+lifts the letter, counts the redrive, and continues the pull request it left. A label removed while
+a run is going is resumed by that run only when the run observes the lift (it read the tracker with
+the label on, and a later refill reads it with the label gone), the issue has a pull request
+waiting for a driver, and the run has room under `--limit`; otherwise the next start takes it. A
+run that says nothing about a lifted letter has not resumed it: see "What is not a bug".
 
 ## Landing a parked pull request by hand
 
@@ -323,8 +358,33 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
 
 - A killed run skips it entirely, by design. `reconcile` sorts it out next start, keeping any
   worktree whose issue has an open pull request, and keeping a dirty pull-request-less worktree for
-  inspection while it sends the issue to `loop/dlq: work`. A worktree whose issue another live run
-  claims is left alone entirely; that run owns it.
+  inspection while it sends the issue to `loop/dlq: work`. A closed issue takes no dead letter, so
+  its dirty worktree is not kept: what it holds uncommitted is kept under
+  `refs/loop/rescued/issue-<n>/<sha>`, the worktree is removed, and the log names the ref once. The
+  ref is shaped as a `git stash` entry is. Its commit holds the working tree, untracked files
+  included and ignored ones not; its first parent is the lane's HEAD; its second parent holds the
+  index, so a change that was staged and then edited again or deleted on disk is kept both ways.
+  Every file and every link on disk has its path in that commit or is ignored; the disk is walked
+  to make sure of it, since `git status` does not report every file. An ignored file, an empty
+  directory, and a named pipe or a socket are in no commit and go with the worktree.
+  A file marked `skip-worktree` or `assume-unchanged` is kept as it stood on disk as well, though
+  `git status` reported no edit to it; the mark itself is not kept, and a marked file that was
+  absent, as a sparse checkout leaves one, stays as the index held it. One whose directory has
+  become a file is absent too; the commit holds the file that took the directory's place, and the
+  marked file is in the second parent alone. `git show <ref>:<path>`
+  reads a file as it stood on disk and `git show <ref>^2:<path>` as it was staged. To put both
+  back, in a checkout of `<ref>^1` run `git stash apply --index <ref>` and then
+  `git read-tree <ref>^2`. The first puts the files back; where nothing was staged it also stages
+  each file that was untracked. The second sets the index to what was staged and writes no file,
+  so those come back untracked. When either cannot be kept, the worktree stays with its index and
+  files untouched, and each start says why. That is so when the index holds an unresolved merge,
+  when git still reports a path once all of them are staged, when a marked file's name is not
+  UTF-8 text, and when a file on disk is neither in the commit nor ignored. git passes over such
+  a file without reporting it; the usual one sits in the directory of a submodule that was never
+  checked out, where `git status` and `git add` do not look. The line names one such file and
+  counts them; move them elsewhere in the worktree, or delete them, and the next start keeps the
+  rest and removes the worktree. A worktree whose issue another live run claims is left alone
+  entirely; that run owns it.
 - A lane a run is working carries git's own lock, under the reason `loop <run id>`, from the moment
   the run takes the lane until it retires it or lets it go; `git worktree list --porcelain` shows
   it. Cleanup takes the same lock for as long as it reads, publishes from, or detaches a lane an

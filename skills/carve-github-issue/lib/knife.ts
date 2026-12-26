@@ -91,6 +91,7 @@ import {
   renderChildBody,
   renderRecord,
   sameBody,
+  stampBodyCites,
 } from './record.ts';
 import {
   descendants,
@@ -1304,7 +1305,14 @@ async function runCarver(
         turnPrompt = prompt + repairPrompt(cwd, CARVING_FILE, raw, checked.faults);
         continue;
       }
-      return { ok: true, carving: checked.carving };
+      // A withdrawal by an edit of the body is recorded against the body this answer was read from.
+      return {
+        ok: true,
+        carving: {
+          ...checked.carving,
+          ledger: stampBodyCites(checked.carving.ledger, tree.issue.bodyHash),
+        },
+      };
     }
   } finally {
     rmSync(cwd, { recursive: true, force: true });
@@ -1333,6 +1341,8 @@ async function runConfirmer(
       ISSUE: String(k.trunk),
       TITLE: tree.issue.title,
       MODE: mode,
+      CEILING: String(k.knobs.ceiling),
+      SCALE: k.ctx.knobs.pointScale.join(', '),
       VERDICT: carving.verdict,
       ROUND: String(round),
       MAX_ROUNDS: String(k.knobs.maxCarveRounds),

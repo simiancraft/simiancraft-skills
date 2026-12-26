@@ -138,6 +138,31 @@ manager such as lefthook or husky would fail).
 Never open a PR from the assets branch. For a committed README asset, a normal
 commit on the feature branch is fine; mind the repo's size budget.
 
+## Smoke cases
+
+The two capture methods, the encode above, and `references/gif-optimization.md` are run, not only
+written down. `smoke/` holds this skill's cases for the playwright-harness smoke suite; that
+skill's `references/smoke-suite.md` has the one command and the case contract. The cases need an
+ffmpeg beside playwright: `npm i ffmpeg-static` in the install the run is given, or an `ffmpeg` on
+the PATH. The `optimization` case also needs gifsicle and gifski (`npm i gifsicle gifski` in the
+same install, or both on the PATH) and ImageMagick's `magick` on the PATH.
+
+| Case | What it runs |
+|---|---|
+| `frame-by-frame` | method A on a canvas fixture with a render hook: 32 frames stepped 1/16 s apart over one period, every frame distinct and the motion between them equal, the wrap included; the palette encode, read back for its loop count and frame delays and watched playing in the browser; the whole baseline made a second time and required identical |
+| `record-video` | method B on a CSS animation with no hook: `recordVideo`, the context closed, the WebM decoded and the block found across its track; the palette encode from the recording, read back the same way |
+| `optimization` | `references/gif-optimization.md` on the method A baseline: `gifsicle -O3` (fewer bytes, the same pixels) and `--lossy=80` (fewer again, still the animation), with `--colors` and `--resize-width` read back; a gifski encode and an ImageMagick one of the same frames, ImageMagick's `-layers Optimize` without a fuzz and with the 5% whose trail the read has to refuse; the target-size workflow from 720 px, 4 s, 16 fps, and 256 colours, cut one axis at a time (dimensions, duration, fps, colours, dither) until a 185,000 byte budget is met; the GIF that fits put through `-O3`, decoded, compared frame for frame with its source, and watched playing in the browser; an 8 colour encode of the same frames, refused by the same read |
+
+Each capture case leaves a contact sheet of its GIF's frames in scratch, and `optimization` leaves
+`final-against-source.png`, frames of the GIF that met the budget under the same frames of its
+source; Read them (vision) when a run is offered as proof. The numbers a case gates on do not see
+everything eyes do: faint banding passes them. `smoke/baseline.mjs` regenerates the method A frames
+and the palette GIF in any directory (`makeBaseline`), for a case that needs media to work on, and
+`smoke/frames.mjs` reads media back: decoded frames, a GIF's loop and delay blocks, how far a frame
+is from the frame it was made from, the contact sheet. `smoke/orbit.mjs` finds the fixture's ball
+in an image, `smoke/tools.mjs` finds gifsicle, gifski, and `magick`, and `smoke/budget.mjs` is the
+target-size walk.
+
 ## Scope
 
 - **CAN:** produce a reproducible, tight animated GIF of any web/canvas/WebGL

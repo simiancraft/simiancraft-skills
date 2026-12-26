@@ -22,6 +22,7 @@ import {
   inFlight,
   keepsOut,
   lockLane,
+  removeDirtyLane,
   removeLane,
   unlockLane,
   worktreeEntries,
@@ -107,6 +108,20 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
       }
     })();
     if (dirty) {
+      // A closed issue takes no dead letter (`parkForInspection`), so nothing would ever say its
+      // lane is here, and every start would find it and keep it again. Its uncommitted work is kept
+      // under a ref and the lane goes, said once. A sibling judged through a parent that still
+      // stands is kept beside it, as below.
+      if (judged === dir && isClosed(ctx, Number(issue))) {
+        const ref = removeDirtyLane(ctx, Number(issue), dir);
+        if (ref) {
+          ctx.log(
+            `reconcile: #${issue} is closed; kept the uncommitted work in its lane as ${ref} and removed ${dir}`,
+          );
+          repaired++;
+        }
+        continue;
+      }
       ctx.log(
         `reconcile: #${issue} has uncommitted work and no pull request; leaving it for inspection`,
       );
@@ -133,6 +148,16 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
 
   if (repaired > 0)
     ctx.log(`reconcile: cleared ${repaired} abandoned worktree(s) from an earlier run`);
+}
+
+/** Whether the tracker says the issue is closed. A state that cannot be read is not closed: removing is the irreversible act. */
+function isClosed(ctx: Context, issue: number): boolean {
+  try {
+    return trackerIo(ctx).view(issue)?.state === 'CLOSED';
+  } catch (error) {
+    if (error instanceof RunStopping || isStopping()) throw error;
+    return false;
+  }
 }
 
 /** Who else holds a live claim on an issue, if anyone; read once per issue, and fail closed. */

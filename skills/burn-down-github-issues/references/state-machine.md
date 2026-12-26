@@ -142,7 +142,7 @@ D4 sits left of D1 on the board so a rejection is a visible leftward move.
 
 | Lane | Entry | Leaves on |
 |---|---|---|
-| E1 Ready for review | move card | `REVIEWER_DISPATCHED`: behind the base at all to F2 (no review begins on a stale lane); else E2. `RESUMED` (the loop's own pull request, no hold, no driver): behind the base to F2 and from there to D2; else D2. Nobody objected, so it is never D4 |
+| E1 Ready for review | move card | `REVIEWER_DISPATCHED`: behind the base at all to F2 (no review begins on a stale lane); else E2. `RESUMED` (the loop's own pull request, no hold, no driver): a person's `--land` whose recorded approval still stands on the head (the approved commit, ready, its checks green) to F1, with no draft, no proof, and no review again; else behind the base to F2 and from there to D2; else D2. Nobody objected, so it is never D4 |
 | E2 Evidence under review | run reviewer | `REVIEWED`: merge to F1 (pin the reviewed head); gather-more or block under the round cap to F2 when the lane fell behind during the review (spend a round; the rejection stands through the catch-up, which hands the card on), else gather-more to D2 (spend a round; the prover reacquires proof with the reviewer's words as the brief) and block to D4 (spend a round); past the cap Q4 (spend, clear rounds). `AGENT_FAILED` to Q4; `PR_TO_DRAFT` to D3 |
 
 ### Landing (the pull master; serial)
@@ -253,6 +253,8 @@ A redrive (`REDRIVEN`, from H3, Q3, Q4, or Q5) continues the pull request the wo
 when the lane is behind the base, else to D4 with the objection as the brief, else through
 reconcile when there is no pull request. Reconcile puts an unclaimed pull request in E1 or D3,
 never back in Ready, so a hold a person lifts by removing the label lands where a redrive would.
+`RESUMED` then carries it on: at the start of a run for any such card, and in the work phase's
+refill of a run already going for a dead letter that run saw lifted.
 
 ## Demotions the loop makes
 

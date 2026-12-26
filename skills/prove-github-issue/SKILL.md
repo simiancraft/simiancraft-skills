@@ -58,6 +58,16 @@ It records only the deciding command in `gateRun`, with the exact command, full 
 exit code. A failing run is `unprovable`. Focused evidence comes in addition to that run, never
 instead of it. Like the coder, it never chases the base itself.
 
+A lane's environment can differ from the CI job's, and a change can pass in one and fail in the
+other. Where `project.ciEnvironment` names the variables CI has and a lane lacks, the driver sets
+them for the prover's turn on a change (a proof-only turn runs no gate and keeps the lane's own),
+and the prover always owes the deciding command, since the coder's gate ran in the lane's
+environment. The prompt names the variables, never their values; the prover checks each reached
+its shell before the first run, and returns `needs-human` naming one that did not. It lists the
+names in `gateRun.environment`, and the pull request's receipt for the deciding command says it ran
+with those CI variables set. With no `ciEnvironment`, the receipt says it was a local run, so a
+reader can tell a pass in the lane's environment from one in CI's.
+
 The prover stages outside the lane. `runProve` makes a fresh directory under the run directory for
 each turn, names it in the prompt, and deletes it when the turn ends: receipts and their manifests
 on the way to the evidence branch, copies of CI logs, and captured output go there. An untracked
@@ -71,9 +81,11 @@ verdict, a `proved` that names no pull request or is pinned to a head other than
 `unprovable` that tells the coder nothing to fix. A `proved` that owes a deciding command is also
 refused unless its `gateRun` is a record of exactly that command, at the lane's head, with the
 numeric exit code 0 (`gateRunFault`); an absent record, another command, another SHA, and a
-non-zero or non-numeric exit code are all `failed`, with the command named in the reason. With
-`ciCommand` unset at the head the coder gated, no command is owed and no record is asked for. The
-other verdicts owe no record. A resume reads a dead lane's `loop-proof.json` without running the
+non-zero or non-numeric exit code are all `failed`, with the command named in the reason. Where
+`ciEnvironment` is configured the record must also list exactly its variable names in
+`environment`; a record that names none, or another set, is of a pass in the lane's environment
+and is `failed` the same way. With `ciCommand` and `ciEnvironment` unset at the head the coder
+gated, no command is owed and no record is asked for. The other verdicts owe no record. A resume reads a dead lane's `loop-proof.json` without running the
 seat, and applies the same check there (`strandedVerdict` in `fix-github-issue`). The resume takes
 the gated commit from the issue's announcement, which a `more-evidence` or `reproof` turn is not
 given, so `runProve` removes a `loop-proof.json` it refuses for its record: an answer refused once
