@@ -113,7 +113,7 @@ names diverge.
 | **Draco** | model | mesh geometry compression codec | github.com/google/draco | github.com/google/draco | normally invoked via gltf-transform/gltfpack, not standalone |
 | **toktx** (KTX-Software) | model | KTX2 texture container encode | github.com/KhronosGroup/KTX-Software | github.com/KhronosGroup/KTX-Software | textures usually dominate GLB weight |
 | **basisu** (Basis Universal) | model | Basis Universal / KTX2 supercompression | github.com/BinomialLLC/basis_universal | github.com/BinomialLLC/basis_universal | ETC1S (small) vs UASTC (quality) |
-| **gltf-validator** | model | validate an optimized GLB still loads | github.com/KhronosGroup/glTF-Validator | github.com/KhronosGroup/glTF-Validator | the model validate gate |
+| **gltf-validator** | model | validate a GLB against the glTF spec | github.com/KhronosGroup/glTF-Validator | github.com/KhronosGroup/glTF-Validator | the model validate gate; the release binary is `gltf_validator`; exits non-zero on an error; cannot look inside Draco data, so pair it with a load test |
 
 ## Document: PDF
 

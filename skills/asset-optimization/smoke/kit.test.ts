@@ -669,3 +669,182 @@ ${parts.compare ?? 'echo "0 (0)" >&2'}`,
     expect(row).toContain('**measured** smoke run');
   });
 });
+
+// The registered model case, driven the same way: the cookbook and the table as committed, a copy
+// of the skill directory, and stand-in gltf-transform and gltf_validator on the PATH. The stand-in
+// validator writes the report the real one writes beside each file it is given.
+describe('the model case', () => {
+  const committed = join(import.meta.dir, '..');
+  const skill = join(temp, 'skill-copy-model');
+  cpSync(committed, skill, { recursive: true });
+  const model = join(skill, 'smoke', 'model.case.mjs');
+  const expectations = join(skill, 'executors', 'model', 'expectations.md');
+  const COMMITTED = readFileSync(expectations, 'utf8');
+
+  /**
+   * A directory of stand-in gltf-transform and gltf_validator. `load` runs before the stand-in
+   * load test copies its input; `shipped` and `loaded` change what the validator reports for the
+   * output and for the loaded file (`used`, `width`, `vertices`, `triangles`, `errors`); `bare`
+   * replaces the validator's answer when it is run with no input, which is its version probe.
+   */
+  function standIns(
+    name: string,
+    parts: { load?: string; shipped?: string; loaded?: string; bare?: string } = {},
+  ): string {
+    const bin = join(temp, name);
+    mkdirSync(bin);
+    const report =
+      '{"issues":{"numErrors":%s,"numWarnings":0},"info":{"extensionsUsed":[%s],' +
+      '"resources":[{"mimeType":"application/gltf-buffer"},{"mimeType":"%s","image":{"width":%s,"height":128}}],' +
+      '"totalVertexCount":%s,"totalTriangleCount":%s}}';
+    const tools = {
+      'gltf-transform': `[ "$1" = --version ] && { echo 9.9.9; exit 0; }
+case "$1" in
+  optimize)
+    [ "$4 $5 $6 $7" = "--compress draco --texture-compress webp" ] || { echo "unexpected: $*" >&2; exit 2; }
+    head -c 1000 "$2" > "$3" ;;
+  png)
+    [ "$4 $5" = "--formats webp" ] || { echo "unexpected: $*" >&2; exit 2; }
+    ${parts.load ?? ':'}
+    cp "$2" "$3" ;;
+  *) echo "unexpected: $*" >&2; exit 2 ;;
+esac`,
+      gltf_validator: `[ $# -eq 0 ] && { ${parts.bare ?? 'echo "glTF 2.0 Validator, version 0.0.1"; echo "Usage: gltf_validator [<options>] <input>"'}; exit 1; }
+used=; mime=image/png; width=128; vertices=1261; triangles=2304; errors=0
+case "$1" in
+  *.opt.glb)
+    used='"EXT_texture_webp","KHR_draco_mesh_compression"'; mime=image/webp
+    ${parts.shipped ?? ':'} ;;
+  *.loaded.glb)
+    ${parts.loaded ?? ':'} ;;
+esac
+printf '${report}\\n' "$errors" "$used" "$mime" "$width" "$vertices" "$triangles" > "$1.report.json"
+echo "Errors: $errors, Warnings: 0, Infos: 0, Hints: 0" >&2
+[ "$errors" = 0 ]`,
+    };
+    for (const [tool, body] of Object.entries(tools)) {
+      writeFileSync(join(bin, tool), `#!/bin/sh\n${body}\n`);
+      chmodSync(join(bin, tool), 0o755);
+    }
+    return bin;
+  }
+
+  const drive = (bin: string) =>
+    runCase(model, {
+      skillRoot: skill,
+      scratch: join(temp, `scratch-${bin.split('/').at(-1)}`),
+      record: false,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+
+  it('runs the cookbook recipe, validates, loads, validates the loaded file, and fits the model table', async () => {
+    const result = await drive(standIns('model-tools-pass'));
+    expect(result.reasons).toEqual([]);
+    expect(result.status).toBe('verified');
+    expect(result.notes[0]).toBe('tools: gltf-transform 9.9.9, gltf_validator 0.0.1');
+    // Each command as run, with every quoted scratch path cut down to its file name.
+    expect(
+      result.notes
+        .filter((note) => note.startsWith('$ '))
+        .map((note) => note.slice(2).replace(/'[^']*\/([^'/]+)'/g, '$1')),
+    ).toEqual([
+      'gltf-transform optimize torus-knot.glb torus-knot.opt.glb --compress draco --texture-compress webp',
+      'gltf_validator torus-knot.glb',
+      'gltf_validator torus-knot.opt.glb',
+      'gltf-transform png torus-knot.opt.glb torus-knot.loaded.glb --formats webp',
+      'gltf_validator torus-knot.loaded.glb',
+    ]);
+    expect(result.notes.at(-1)).toMatch(
+      /^\| generated torus knot: .* \| `gltf-transform optimize --compress draco --texture-compress webp` \| 97,396 \| 1,000 \| 99\.0% \| yes: the output validates \(0 errors, 0 warnings\); .* with 1,261 vertices, 2,304 of the source's 2,304 triangles, and the 128x128 texture \| \*\*measured\*\* smoke run \(gltf-transform 9\.9\.9, gltf_validator 0\.0\.1\); .* \|$/,
+    );
+    expect(readFileSync(expectations, 'utf8')).toBe(COMMITTED);
+  });
+
+  it('fails when the validator finds an error in the output', async () => {
+    const result = await drive(standIns('model-tools-invalid', { shipped: 'errors=1' }));
+    expect(result.status).toBe('failed');
+    expect(result.reasons).toEqual([
+      expect.stringMatching(
+        /^decode: `gltf_validator '.*torus-knot\.opt\.glb'` failed \(exit 1\): Errors: 1, /,
+      ),
+    ]);
+  });
+
+  it('fails an output the recipe left without Draco or without WebP', async () => {
+    const plain = await drive(
+      standIns('model-tools-no-draco', { shipped: `used='"EXT_texture_webp"'` }),
+    );
+    expect(plain.status).toBe('failed');
+    expect(plain.reasons).toEqual([
+      "decode: the output does not use KHR_draco_mesh_compression; the recipe's compression was not applied",
+    ]);
+    const neither = await drive(standIns('model-tools-no-compression', { shipped: 'used=' }));
+    expect(neither.reasons).toEqual([
+      "decode: the output does not use KHR_draco_mesh_compression or EXT_texture_webp; the recipe's compression was not applied",
+    ]);
+  });
+
+  // What gltf-transform 4.5.1 answers for a GLB whose Draco payload was overwritten; the validator
+  // had passed that file with 0 errors.
+  it('fails when the load test cannot decode the output', async () => {
+    const error = 'error: [KHR_draco_mesh_compression] Unknown geometry type.';
+    const result = await drive(
+      standIns('model-tools-undecodable', { load: `echo "${error}" >&2; exit 1` }),
+    );
+    expect(result.status).toBe('failed');
+    expect(result.reasons).toEqual([
+      expect.stringMatching(
+        /^decode: `gltf-transform png .*` failed \(exit 1\): error: \[KHR_draco_mesh_compression\] Unknown geometry type\.$/,
+      ),
+    ]);
+  });
+
+  it('fails a loaded file that still needs a decoder', async () => {
+    const result = await drive(
+      standIns('model-tools-still-draco', { loaded: `used='"KHR_draco_mesh_compression"'` }),
+    );
+    expect(result.status).toBe('failed');
+    expect(result.reasons).toEqual([
+      'decode: the loaded GLB still needs KHR_draco_mesh_compression decoded',
+    ]);
+  });
+
+  it('fails an output that decodes to no triangles, or to more than the source has', async () => {
+    const none = await drive(standIns('model-tools-empty', { loaded: 'triangles=0' }));
+    expect(none.status).toBe('failed');
+    expect(none.reasons).toEqual(['decode: the output decoded to 1,261 vertices and 0 triangles']);
+    const more = await drive(standIns('model-tools-more', { loaded: 'triangles=2305' }));
+    expect(more.status).toBe('failed');
+    expect(more.reasons).toEqual([
+      'decode: the output decoded to 2,305 triangles and the source has 2,304',
+    ]);
+  });
+
+  it('fails an output whose texture decodes to another size', async () => {
+    const result = await drive(standIns('model-tools-resized', { loaded: 'width=64' }));
+    expect(result.status).toBe('failed');
+    expect(result.reasons).toEqual([
+      "decode: the output's textures decoded to [image/png 64x128] and the source has [image/png 128x128]",
+    ]);
+  });
+
+  it('is skipped when gltf_validator does not answer with its version', async () => {
+    const result = await drive(
+      standIns('model-tools-no-validator', { bare: 'echo "gltf_validator: not found" >&2' }),
+    );
+    expect(result.status).toBe('skipped');
+    expect(result.reasons).toEqual([
+      expect.stringMatching(
+        /^`sh -c gltf_validator .*` exited 1; install: the `gltf_validator` release binary from github\.com\/KhronosGroup\/glTF-Validator$/,
+      ),
+    ]);
+    expect(result.notes).toEqual(['tools: gltf-transform 9.9.9']);
+  });
+
+  it('has a committed row whose Before is the size of the fixture as committed', () => {
+    const row = COMMITTED.split(/\r?\n/).find((line) => line.includes('fixtures/torus-knot.glb'));
+    const bytes = formatBytes(statSync(join(committed, 'fixtures', 'torus-knot.glb')).size);
+    expect(row?.split('|')[3]?.trim()).toBe(bytes);
+    expect(row).toContain('**measured** smoke run');
+  });
+});
