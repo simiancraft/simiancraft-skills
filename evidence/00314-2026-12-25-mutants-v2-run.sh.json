@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "5cd5f6871bc0e85dd570bbfb95dbf7e624571ead",
+  "capture_method": "written by hand from 00314-2026-12-25-mutants-run.sh; names the second list",
+  "content_hash": "sha256:e99f6cb3a0445d86abae0d883051bad79e885965efcbe91d2febde2b483528d1"
+}

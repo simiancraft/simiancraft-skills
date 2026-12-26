@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "5cd5f6871bc0e85dd570bbfb95dbf7e624571ead",
+  "capture_method": "written by hand from 00314-2026-12-25-focused-tests.sh; adds five repeat runs of the four files",
+  "content_hash": "sha256:7585826e742a7225fd4e3a02a8f03cdefa5cceddd09f243ee09661badfc1cff6"
+}

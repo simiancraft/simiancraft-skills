@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "behaviour",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299",
+  "capture_method": "bash 00314-2026-12-25-ci-environment-e2e-capture.sh <a scratch checkout of the base>; a second capture of 00314-2026-12-25-ci-environment-e2e-at-67ee4e9.txt, to compare with it below the two header lines",
+  "content_hash": "sha256:e40dda9c54e40f79b5f45e73749e00159e7287d00ea4270d2b2006f2b2a957d9"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "5cd5f6871bc0e85dd570bbfb95dbf7e624571ead",
+  "capture_method": "bash 00314-2026-12-25-survivors-under-edit.sh <a scratch checkout of the head>, with the scene script, the stand-in, and 00314-2026-12-25-rendered-prompts-probe.patch beside it",
+  "content_hash": "sha256:375787329ab450487cecdef6e5633a22720e07e8c123d45eb5f70f42d3658f9a"
+}

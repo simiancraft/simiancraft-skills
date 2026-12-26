@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts"
+  ],
+  "capture_commit": "5cd5f6871bc0e85dd570bbfb95dbf7e624571ead",
+  "capture_method": "bash 00314-2026-12-25-leave-sentence-probe.sh <a scratch checkout of the head>",
+  "content_hash": "sha256:986dba4847801af0377708caa6141ca759f203d6f11047e148a6a5ee782c7e74"
+}

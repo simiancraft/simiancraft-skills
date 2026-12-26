@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "5cd5f6871bc0e85dd570bbfb95dbf7e624571ead",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:59f95ac072d67f62e769a40f704a000b7d6976c16db725e11810604ba873bd54"
+}

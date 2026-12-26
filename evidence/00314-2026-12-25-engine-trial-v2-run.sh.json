@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "5cd5f6871bc0e85dd570bbfb95dbf7e624571ead",
+  "capture_method": "written by hand from 00314-2026-12-25-engine-trial-run.sh; also collects each turn's log and answer file",
+  "content_hash": "sha256:a67837aed3a2b85f439f1299d9823004520b0357a9e4850aa6fca768c471e20e"
+}

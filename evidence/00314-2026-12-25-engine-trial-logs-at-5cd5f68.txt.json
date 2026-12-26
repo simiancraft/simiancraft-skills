@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "5cd5f6871bc0e85dd570bbfb95dbf7e624571ead",
+  "capture_method": "written by 00314-2026-12-25-engine-trial-v2-run.sh in the same two runs: each turn's log and answer file, redacted",
+  "content_hash": "sha256:fb618c29c3da9ae5d0a4b4b02fcd269910d7f98fd2cae683ec5e09438e62367c"
+}

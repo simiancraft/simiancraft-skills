@@ -1,0 +1,138 @@
+# 00314-2026-12-25-ci-environment-e2e.sh, scenes I, O, E, and F, at 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+# 2026-12-26T00:20:42Z; bun 1.4.4; git version 2.53.0; the checkout prints as <checkout>, the home directory as <home>
+
+==================================================================
+scene I at 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+
+the config's project entries for the gate:
+    checkCommand: 'sh check.sh',
+    ciCommand: 'sh check.sh',
+    ciEnvironment: { APP_STAGE_LINK: '{"stage":"test"}', APP_REGION: 'ci-region' },
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; the tracker shows the check build failed on <A>
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn at <A>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev)
+      the prover's record: {"command":"sh check.sh","sha":"<A>","exitCode":0}
+    reviewer turn at <A>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev)
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope>
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope>
+
+the driver's lines about the proof, the review, and the landing:
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    | #7  refusing to merge PR #9: checks failed: build (FAILURE)
+    |   send #7 to the landing DLQ
+    | #7  to the landing DLQ: checks failed: build (FAILURE)
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns: prover 1, reviewer 1, coder (revision) 0; calls the stand-in did not know: 0
+
+==================================================================
+scene O at 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+
+the config's project entries for the gate:
+    checkCommand: 'sh check.sh',
+    ciCommand: 'sh check.sh',
+    (no ciEnvironment entry)
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; the tracker shows the check build failed on <A>
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn at <A>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev)
+      the prover's record: {"command":"sh check.sh","sha":"<A>","exitCode":0}
+    reviewer turn at <A>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev)
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope>
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope>
+
+the driver's lines about the proof, the review, and the landing:
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    | #7  refusing to merge PR #9: checks failed: build (FAILURE)
+    |   send #7 to the landing DLQ
+    | #7  to the landing DLQ: checks failed: build (FAILURE)
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns: prover 1, reviewer 1, coder (revision) 0; calls the stand-in did not know: 0
+
+==================================================================
+scene E at 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+
+the config's project entries for the gate:
+    checkCommand: 'sh check.sh',
+    ciCommand: 'sh check.sh',
+    ciEnvironment: { APP_STAGE_LINK: '{"stage":"test"}', APP_REGION: 'ci-region' },
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; the tracker shows the check build failed on <A>
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn at <A>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev)
+      the prover's record: {"command":"sh check.sh","sha":"<A>","exitCode":0}
+    reviewer turn at <A>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev)
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope>
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope>
+
+the driver's lines about the proof, the review, and the landing:
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    | #7  refusing to merge PR #9: checks failed: build (FAILURE)
+    |   send #7 to the landing DLQ
+    | #7  to the landing DLQ: checks failed: build (FAILURE)
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns: prover 1, reviewer 1, coder (revision) 0; calls the stand-in did not know: 0
+
+==================================================================
+scene F at 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+
+variant 1, the config holds:    ciEnvironment: {},
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+    (the driver printed no line about the config or about ciEnvironment)
+  tracker calls made by this start: 51; seat turns started by it: 2
+
+variant 2, the config holds:    ciEnvironment: { APP_STAGE_LINK: 'x', LOOP_ROLE: 'reviewer' },
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+    (the driver printed no line about the config or about ciEnvironment)
+  tracker calls made by this start: 13; seat turns started by it: 0
+
+variant 3, the config holds:    ciEnvironment: { 'APP-STAGE-LINK': 'x' },
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+    (the driver printed no line about the config or about ciEnvironment)
+  tracker calls made by this start: 13; seat turns started by it: 0
+
+variant 4, the config holds:    ciEnvironment: { APP_STAGE_LINK: 1 } as never,
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+    (the driver printed no line about the config or about ciEnvironment)
+  tracker calls made by this start: 13; seat turns started by it: 0
+
+variant 5, the config holds:    ciEnvironment: { ANTHROPIC_API_KEY: 'x' },
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+    (the driver printed no line about the config or about ciEnvironment)
+  tracker calls made by this start: 13; seat turns started by it: 0
+
