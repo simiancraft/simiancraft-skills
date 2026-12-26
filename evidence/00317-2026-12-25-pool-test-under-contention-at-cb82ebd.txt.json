@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2",
+  "capture_method": "bash 00317-2026-12-25-test-file-under-contention.sh 200 <processor> [test file], from the root of a checkout of the commit",
+  "content_hash": "sha256:81e245810ada1b287e7daf949b67058bbd2d5676766ca2936036bc3e1d10a525"
+}

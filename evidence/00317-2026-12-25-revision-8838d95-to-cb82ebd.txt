@@ -1,0 +1,50 @@
+# what the revision cb82ebd changes on top of 8838d95, and what it leaves as it was
+# captured 2026-12-26T03:20:27Z; git version 2.53.0
+
+$ git log --format="%H %P%n  %s" bb74d092008cbaf355eeff6af959fb3620c294d1..cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2
+cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7
+  test(burndown): order the opening cases by held promises, not timers
+8838d956fd53690e4ec7b1165dfb3934cbb8ccf7 bb74d092008cbaf355eeff6af959fb3620c294d1
+  fix(burndown): start Ready lanes beside the startup sweep and sizing
+
+$ git diff --numstat 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7 cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2
+7	0	skills/burn-down-github-issues/lib/admission.test.ts
+90	9	skills/burn-down-github-issues/loop.opening.test.ts
+17	2	skills/fix-github-issue/lib/pool.test.ts
+
+$ git diff --numstat bb74d092008cbaf355eeff6af959fb3620c294d1 cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2
+13	7	skills/burn-down-github-issues/SKILL.md
+68	0	skills/burn-down-github-issues/lib/admission.test.ts
+32	0	skills/burn-down-github-issues/lib/admission.ts
+11	1	skills/burn-down-github-issues/lib/preflight.test.ts
+535	0	skills/burn-down-github-issues/loop.opening.test.ts
+64	8	skills/burn-down-github-issues/loop.source.test.ts
+124	85	skills/burn-down-github-issues/loop.ts
+27	3	skills/burn-down-github-issues/references/architecture.md
+12	2	skills/burn-down-github-issues/references/operating.md
+235	1	skills/fix-github-issue/lib/pool.test.ts
+39	3	skills/fix-github-issue/lib/pool.ts
+
+# blob of each file the change touches, at 8838d95 and at cb82ebd
+same blob  a2018ff807ae a2018ff807ae  skills/burn-down-github-issues/SKILL.md
+DIFFERENT  667568eca5b5 7ffaee49f051  skills/burn-down-github-issues/lib/admission.test.ts
+same blob  7d2e74ed98d7 7d2e74ed98d7  skills/burn-down-github-issues/lib/admission.ts
+same blob  3202e0c2cae4 3202e0c2cae4  skills/burn-down-github-issues/lib/preflight.test.ts
+DIFFERENT  077510d99a37 a9ffb74bad6b  skills/burn-down-github-issues/loop.opening.test.ts
+same blob  5eebc56b78f4 5eebc56b78f4  skills/burn-down-github-issues/loop.source.test.ts
+same blob  6ed4d4a52d67 6ed4d4a52d67  skills/burn-down-github-issues/loop.ts
+same blob  06b001d21b17 06b001d21b17  skills/burn-down-github-issues/references/architecture.md
+same blob  9bc8fd6d7719 9bc8fd6d7719  skills/burn-down-github-issues/references/operating.md
+DIFFERENT  deae1673fe73 a120e0064e80  skills/fix-github-issue/lib/pool.test.ts
+same blob  12430a45af7f 12430a45af7f  skills/fix-github-issue/lib/pool.ts
+
+$ git merge-base --is-ancestor bb74d092008cbaf355eeff6af959fb3620c294d1 cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2; echo $?
+0
+
+# test cases by title, 8838d95 against cb82ebd (lines beginning it( or describe( in the three test files)
+skills/fix-github-issue/lib/pool.test.ts: 17 case(s) at 8838d95, 17 at cb82ebd; titles added:
+skills/burn-down-github-issues/loop.opening.test.ts: 14 case(s) at 8838d95, 17 at cb82ebd; titles added:
+    > it('cuts the first batch to --limit, and names the Ready card the limit left out', async () => {
+    > it('makes the first selection quietly, and the one after the sizing stage aloud', async () => {
+    > it('takes a throw from a stopping sweep as the stop, not as a failure of the sweep', async () => {
+skills/burn-down-github-issues/lib/admission.test.ts: 28 case(s) at 8838d95, 28 at cb82ebd; titles added:

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/fix-github-issue/lib/pool.ts"
+  ],
+  "capture_commit": "cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2",
+  "capture_method": "bash 00317-2026-12-25-repeat-tests.sh 150, from the root of a checkout of the commit",
+  "content_hash": "sha256:851cd4e7ed7cd63ed13ccd0e7240464314191201e0b17204f0301980e00a0f1c"
+}

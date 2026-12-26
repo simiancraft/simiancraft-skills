@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "bb74d092008cbaf355eeff6af959fb3620c294d1",
+  "capture_method": "bash 00317-2026-12-25-stretched-yield.sh bb74d09 5, from the root of a checkout with dependencies installed",
+  "content_hash": "sha256:6c5628151144fec7d5552c45d2d59e31d1af47b2006afef962e13e422442879a"
+}

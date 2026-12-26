@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/lib/carving.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pool.ts"
+  ],
+  "capture_commit": "cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2",
+  "capture_method": "written by hand; 00317-2026-12-25-opening-e2e.sh with two scenes added",
+  "content_hash": "sha256:678d38b72a452a39522d1dde97cf73d2e9238a3a18f499647a6af373932acff4"
+}

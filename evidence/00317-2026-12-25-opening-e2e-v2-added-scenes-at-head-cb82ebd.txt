@@ -1,0 +1,62 @@
+# 00317-2026-12-25-opening-e2e-v2.sh, the two scenes it adds, at cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2
+# captured 2026-12-26T03:18Z; bun 1.4.4; git version 2.53.0; both scenes of both checkouts ran at the same time on one machine
+# <W> is the scene's temporary directory and <skills> the checkout's skills directory; times are seconds since the driver was started and vary from run to run
+
+================ stale-claim
+scene stale-claim at cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 5b8e7727fd0d293d7a35a120fce447c41e9d757c28c83978436eafc27311626b
+
+start: issue 8 is Ready; issue 10 is sized 2 points and carries loop/working with one claim comment of an earlier run, expired on 2026-12-25 at 10:30 UTC and never released; sizing is off
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 3.1 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Working 1 issue(s) already Ready, 1 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+    | Working 1 more issue(s) the sweep and the sizing stage left Ready
+  the driver's lines that name issue 10 before its lane starts:
+    | backlog by lane: B1 1, W3 1
+    |   clear stale loop/working on #10
+    |   unlabel #10 loop/working
+    | backlog by lane: B1 1, W3 1
+    | #10
+  turns:
+       0.6 s  enter coder     issue 8
+       0.8 s  enter coder     issue 10
+       2.6 s  leave coder     issue 8
+       2.8 s  leave coder     issue 10
+  lane turns (coder or prover): 2; most open at one moment: 2
+  labels at the end:
+    issue 8: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 10: size: 2, loop/coded-by: fixture, loop/dlq: work
+  stand-in tracker: 44 read(s), 22 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  5b8e7727fd0d293d7a35a120fce447c41e9d757c28c83978436eafc27311626b (unchanged)
+
+================ held-meanwhile
+scene held-meanwhile at cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 4f92ddf3255782815ce6f4ab823b0198e09ac455e4dd9662222849617f1aa9f5
+
+start: issues 8 and 10 are Ready; sizing is off; loop/skip lands on issue 10 straight after the answer to the run's issue list read number 5
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 2.9 s after it was started
+  issue list reads the driver made: 9
+  the driver's lines about its stages, in the order printed:
+    | Working 2 issue(s) already Ready, 2 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+  every line the driver printed that names issue 10:
+    | #10, #8
+    | #10 a piece of work already Ready (10)
+    | #10  left alone: it carries loop/skip
+    | #10  card left where the facts put it: it carries loop/skip
+  turns:
+       0.6 s  enter coder     issue 8
+       2.6 s  leave coder     issue 8
+       0.3 s  the label loop/skip on issue 10 lands, after the answer to an issue list read
+  lane turns (coder or prover): 1; most open at one moment: 1
+  labels at the end:
+    issue 8: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 10: size: 2, loop/skip
+  comments on issue 10 at the end: 0; lanes left on disk: 0
+  stand-in tracker: 32 read(s), 11 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  4f92ddf3255782815ce6f4ab823b0198e09ac455e4dd9662222849617f1aa9f5 (unchanged)

@@ -1,0 +1,21 @@
+# repeated runs of each focused test file, nothing edited
+# commit checked out: cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2
+# bun 1.4.4; captured 2026-12-26T03:17:46Z
+# 128 processors; load average at the start: 45.34 38.66 32.65
+# the checkout's absolute path is printed as <checkout>
+$ git status --porcelain
+[end of status]
+
+$ bun test skills/burn-down-github-issues/loop.opening.test.ts    (repeated 150 times)
+runs that failed: 0 of 150
+
+$ bun test skills/fix-github-issue/lib/pool.test.ts    (repeated 150 times)
+runs that failed: 0 of 150
+
+$ bun test skills/burn-down-github-issues/lib/admission.test.ts    (repeated 150 times)
+runs that failed: 0 of 150
+
+$ bun test skills/burn-down-github-issues/loop.source.test.ts    (repeated 150 times)
+runs that failed: 0 of 150
+
+# load average at the end: 41.60 38.76 32.95

@@ -1,0 +1,374 @@
+# Mutation pass over the four focused test files
+# commit checked out: cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2
+# bun 1.4.4; captured 2026-12-26T03:16:04Z
+# the checkout's absolute path is printed as <checkout>
+# each edit: its find-and-replace parts, then `bun test <file>` for each of
+#   skills/burn-down-github-issues/loop.opening.test.ts
+#   skills/fix-github-issue/lib/pool.test.ts
+#   skills/burn-down-github-issues/lib/admission.test.ts
+#   skills/burn-down-github-issues/loop.source.test.ts
+# (time limit 60 s a file), then the files restored
+
+p1  pool: the opening is never asked
+    killed
+      loop.opening.test.ts: 4 pass, 13 fail
+          failing: the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane
+          failing: the start of a run > sweeps the backlog it read before any lane started
+          failing: the start of a run > asks for no refill while the sweep and the sizing stage run, then one for the lanes that settled beside them
+          failing: the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver
+          failing: the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          failing: the start of a run > with nothing Ready at the start, sweeps and sizes first, then works what that made Ready
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+          failing: the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out
+          failing: the start of a run > makes the first selection quietly, and the one after the sizing stage aloud
+          failing: the start of a run > says nothing is Ready only when the whole run handed nothing to a worker
+          failing: a sweep that throws beside working lanes > lets the work already handed out finish, admits nothing more, and ends the run on the error
+          failing: a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep
+          failing: a sweep that throws beside working lanes > ends a run that had nothing Ready on the error too, without calling it idle
+      pool.test.ts: 10 pass, 7 fail
+          failing: refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+          failing: refillingPool with an opening > does not end while the opening runs, even with nothing to work
+          failing: refillingPool with an opening > asks for no refill while the opening runs, and for one after it when an item settled meanwhile
+          failing: refillingPool with an opening > starts the opening's answer before the refill a settle is owed
+          failing: refillingPool with an opening > asks only the idle check after an opening no item settled beside
+          failing: refillingPool with an opening > treats an opening that throws as an empty answer, and goes on to the refill
+          failing: refillingPool with an opening > starts nothing the opening returned if the run began stopping while it ran, and asks for nothing after
+
+p2  pool: the opening's answer is not queued
+    killed
+      loop.opening.test.ts: 13 pass, 4 fail
+          failing: the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver
+          failing: the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          failing: the start of a run > with nothing Ready at the start, sweeps and sizes first, then works what that made Ready
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+      pool.test.ts: 13 pass, 4 fail
+          failing: refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+          failing: refillingPool with an opening > does not end while the opening runs, even with nothing to work
+          failing: refillingPool with an opening > starts the opening's answer before the refill a settle is owed
+          failing: refillingPool with an opening > asks only the idle check after an opening no item settled beside
+
+p3  pool: a settle during the opening owes no refill after it
+    killed
+      pool.test.ts: 16 pass, 1 fail
+          failing: refillingPool with an opening > asks for no refill while the opening runs, and for one after it when an item settled meanwhile
+
+p4  pool: the refill owed after the opening is never asked
+    killed
+      pool.test.ts: 16 pass, 1 fail
+          failing: refillingPool with an opening > asks for no refill while the opening runs, and for one after it when an item settled meanwhile
+
+p5  pool: the opening is awaited before the first items start (the order before the change)
+    killed
+      loop.opening.test.ts: 11 pass, 6 fail
+          failing: the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane
+          failing: the start of a run > asks for no refill while the sweep and the sizing stage run, then one for the lanes that settled beside them
+          failing: the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver
+          failing: the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          failing: a sweep that throws beside working lanes > lets the work already handed out finish, admits nothing more, and ends the run on the error
+          failing: a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep
+      pool.test.ts: 13 pass, 4 fail
+          failing: refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+          failing: refillingPool with an opening > asks for no refill while the opening runs, and for one after it when an item settled meanwhile
+          failing: refillingPool with an opening > starts the opening's answer before the refill a settle is owed
+          failing: refillingPool with an opening > starts nothing the opening returned if the run began stopping while it ran, and asks for nothing after
+
+p6  pool: the pool can end while the opening still runs (the opening is waited on only beside a running item)
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: the start of a run > asks for no refill while the sweep and the sizing stage run, then one for the lanes that settled beside them
+          failing: the start of a run > with nothing Ready at the start, sweeps and sizes first, then works what that made Ready
+      pool.test.ts: 11 pass, 6 fail
+          failing: refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+          failing: refillingPool with an opening > does not end while the opening runs, even with nothing to work
+          failing: refillingPool with an opening > asks for no refill while the opening runs, and for one after it when an item settled meanwhile
+          failing: refillingPool with an opening > starts the opening's answer before the refill a settle is owed
+          failing: refillingPool with an opening > asks only the idle check after an opening no item settled beside
+          failing: refillingPool with an opening > starts nothing the opening returned if the run began stopping while it ran, and asks for nothing after
+
+p7  pool: a stop already heard does not keep the opening from being asked
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane
+      pool.test.ts: 16 pass, 1 fail
+          failing: refillingPool with an opening > does not ask a stopping run for its opening
+
+p8  pool: an opening that throws is reported as a refill
+    killed
+      pool.test.ts: 16 pass, 1 fail
+          failing: refillingPool with an opening > treats an opening that throws as an empty answer, and goes on to the refill
+
+p9  pool: a settle during the opening asks a refill at once (two refills at a time)
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: the start of a run > asks for no refill while the sweep and the sizing stage run, then one for the lanes that settled beside them
+      pool.test.ts: 14 pass, 3 fail
+          failing: refillingPool with an opening > asks for no refill while the opening runs, and for one after it when an item settled meanwhile
+          failing: refillingPool with an opening > starts the opening's answer before the refill a settle is owed
+          failing: refillingPool with an opening > starts nothing the opening returned if the run began stopping while it ran, and asks for nothing after
+
+a1  take: work already handed out this run is not skipped
+    killed
+      admission.test.ts: 26 pass, 2 fail
+          failing: the start's second batch, taken beside the lanes the first one started > takes what the first batch did not, in the order offered, and a refill repeats neither batch
+          failing: the start's second batch, taken beside the lanes the first one started > counts both batches against the limit, and returns what only the limit left out
+
+a2  take: a number offered twice in one call is taken twice
+    killed
+      admission.test.ts: 27 pass, 1 fail
+          failing: the start's second batch, taken beside the lanes the first one started > takes an issue once, however often it is offered
+
+a3  take: the limit is not checked
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+          failing: the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out
+      admission.test.ts: 25 pass, 3 fail
+          failing: the start's second batch, taken beside the lanes the first one started > counts both batches against the limit, and returns what only the limit left out
+          failing: the start's second batch, taken beside the lanes the first one started > takes an issue once, however often it is offered
+          failing: the start's second batch, taken beside the lanes the first one started > takes nothing when the first batch spent the limit
+
+a4  take: what is taken is not recorded as handed out
+    killed
+      loop.opening.test.ts: 14 pass, 3 fail
+          failing: the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver
+          failing: the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          failing: the start of a run > with nothing Ready at the start, sweeps and sizes first, then works what that made Ready
+      admission.test.ts: 25 pass, 3 fail
+          failing: the start's second batch, taken beside the lanes the first one started > takes what the first batch did not, in the order offered, and a refill repeats neither batch
+          failing: the start's second batch, taken beside the lanes the first one started > counts both batches against the limit, and returns what only the limit left out
+          failing: the start's second batch, taken beside the lanes the first one started > leaves the limit a later refill has, and counts what it took
+
+a5  take: what is taken does not count against the limit
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+      admission.test.ts: 26 pass, 2 fail
+          failing: the start's second batch, taken beside the lanes the first one started > counts both batches against the limit, and returns what only the limit left out
+          failing: the start's second batch, taken beside the lanes the first one started > leaves the limit a later refill has, and counts what it took
+
+a6  take: what the limit leaves out is not returned in `over`
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+          failing: the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out
+      admission.test.ts: 25 pass, 3 fail
+          failing: the start's second batch, taken beside the lanes the first one started > counts both batches against the limit, and returns what only the limit left out
+          failing: the start's second batch, taken beside the lanes the first one started > takes an issue once, however often it is offered
+          failing: the start's second batch, taken beside the lanes the first one started > takes nothing when the first batch spent the limit
+
+a7  take: the limit admits one more than it says
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+          failing: the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out
+      admission.test.ts: 25 pass, 3 fail
+          failing: the start's second batch, taken beside the lanes the first one started > counts both batches against the limit, and returns what only the limit left out
+          failing: the start's second batch, taken beside the lanes the first one started > takes an issue once, however often it is offered
+          failing: the start's second batch, taken beside the lanes the first one started > takes nothing when the first batch spent the limit
+
+l0  main: the sweep and the sizing stage are awaited before the pool starts (the change undone)
+    killed
+      loop.opening.test.ts: 10 pass, 7 fail
+          failing: the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane
+          failing: the start of a run > asks for no refill while the sweep and the sizing stage run, then one for the lanes that settled beside them
+          failing: the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver
+          failing: the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          failing: a sweep that throws beside working lanes > lets the work already handed out finish, admits nothing more, and ends the run on the error
+          failing: a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep
+          failing: a sweep that throws beside working lanes > ends a run that had nothing Ready on the error too, without calling it idle
+      loop.source.test.ts: 23 pass, 3 fail
+          failing: the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission
+          failing: the start works Ready cards beside the sweep and the sizing stage > runs the sweep, the sizing stage, and the selection after them only as the pool opening
+          failing: --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+l1  main: the first batch is not cut to --limit
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out
+
+l2  main: the first batch is not recorded with ADMISSION.start
+    killed
+      loop.opening.test.ts: 12 pass, 5 fail
+          failing: the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver
+          failing: the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          failing: the start of a run > does not take a card the first batch worked again, though the later placement still shows it Ready
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+          failing: the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out
+      loop.source.test.ts: 25 pass, 1 fail
+          failing: the start works Ready cards beside the sweep and the sizing stage > selects and records the cards already Ready before the sweep is asked for
+
+l3  main: the first selection is not quiet
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: the start of a run > makes the first selection quietly, and the one after the sizing stage aloud
+
+l4  main: the second selection is not given what was handed out
+    killed
+      loop.source.test.ts: 25 pass, 1 fail
+          failing: the start works Ready cards beside the sweep and the sizing stage > passes over what the first batch was handed when it selects again, without a line for each
+
+l5  main: the sweep reads the backlog again instead of the shared read
+    killed
+      loop.source.test.ts: 24 pass, 2 fail
+          failing: --only bounds every pass that can land work > refreshes descendant membership before every backlog consumer reads the shared set
+          failing: the start works Ready cards beside the sweep and the sizing stage > runs the sweep, the sizing stage, and the selection after them only as the pool opening
+
+l6  main: new cards are offered to take ahead of pull requests with no driver
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+
+l7  main: the standing dead letters are not recorded after the sizing stage
+    killed
+      loop.source.test.ts: 24 pass, 2 fail
+          failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+          failing: the start works Ready cards beside the sweep and the sizing stage > runs the sweep, the sizing stage, and the selection after them only as the pool opening
+
+l8  main: an opening that threw is not rethrown after finish()
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: a sweep that throws beside working lanes > lets the work already handed out finish, admits nothing more, and ends the run on the error
+          failing: a sweep that throws beside working lanes > ends a run that had nothing Ready on the error too, without calling it idle
+      loop.source.test.ts: 25 pass, 1 fail
+          failing: the start works Ready cards beside the sweep and the sizing stage > ends on an opening that threw only once the pool and the finish are done
+
+l9  main: the refill still admits after the opening threw
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: a sweep that throws beside working lanes > lets the work already handed out finish, admits nothing more, and ends the run on the error
+          failing: a sweep that throws beside working lanes > ends a run that had nothing Ready on the error too, without calling it idle
+      loop.source.test.ts: 25 pass, 1 fail
+          failing: the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission
+
+l10 main: a stop thrown by the opening is treated as a failure, not passed on
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep
+
+l11 main: the idle line is printed whatever was handed out
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: the start of a run > with nothing Ready at the start, sweeps and sizes first, then works what that made Ready
+          failing: the start of a run > says nothing is Ready only when the whole run handed nothing to a worker
+      loop.source.test.ts: 25 pass, 1 fail
+          failing: the work phase takes on what the run made eligible > calls a run with nothing Ready idle only after the pool, whose last refill works children carved during startup sizing
+
+l12 main: the idle line is printed after an opening that threw
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: a sweep that throws beside working lanes > ends a run that had nothing Ready on the error too, without calling it idle
+      loop.source.test.ts: 25 pass, 1 fail
+          failing: the work phase takes on what the run made eligible > calls a run with nothing Ready idle only after the pool, whose last refill works children carved during startup sizing
+
+l13 main: the idle line is printed on a stop
+    killed
+      loop.source.test.ts: 25 pass, 1 fail
+          failing: the work phase takes on what the run made eligible > calls a run with nothing Ready idle only after the pool, whose last refill works children carved during startup sizing
+
+l14 main: the two over-the-limit lines are swapped
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+          failing: the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out
+
+l15 selectCandidates: an issue in `handed` is not passed over
+    killed
+      loop.opening.test.ts: 15 pass, 2 fail
+          failing: the selection made after the sizing stage > passes over a card this run already handed to a worker, whatever lane it is in now
+          failing: the selection made after the sizing stage > under --only, writes no line for a card the first batch is working or has closed
+      loop.source.test.ts: 25 pass, 1 fail
+          failing: the start works Ready cards beside the sweep and the sizing stage > passes over what the first batch was handed when it selects again, without a line for each
+
+l16 selectCandidates: under --only, a handed issue that is no longer open gets the "is not an open issue" line
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: the selection made after the sizing stage > under --only, writes no line for a card the first batch is working or has closed
+
+l17 main: pull requests with no driver are never selected at the start
+    killed
+      loop.opening.test.ts: 14 pass, 3 fail
+          failing: the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver
+          failing: the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          failing: the start of a run > counts the first batch against --limit before the second, and names what the limit left out
+      loop.source.test.ts: 24 pass, 2 fail
+          failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+          failing: the start works Ready cards beside the sweep and the sizing stage > runs the sweep, the sizing stage, and the selection after them only as the pool opening
+
+p10 pool: the opening is asked before the first items start (asked, not awaited)
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane
+      pool.test.ts: 16 pass, 1 fail
+          failing: refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+
+p11 pool: never more than one item at a time, whatever the size
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+      pool.test.ts: 13 pass, 4 fail
+          failing: refillingPool > never runs more items at once than its size, refills included
+          failing: refillingPool > starts nothing and asks for nothing once the run is stopping, and waits for items in flight
+          failing: refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+          failing: refillingPool with an opening > never runs more items at once than its size, the opening and its answer included
+
+l10amain: a RunStopping thrown by the opening is passed on only when the run is stopping
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep
+
+l10bmain: only a RunStopping thrown by the opening is passed on; any other error during a stop is a failure
+    killed
+      loop.opening.test.ts: 16 pass, 1 fail
+          failing: a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep
+
+l18 main: the placement after the sweep is made from the read taken before it
+    survived
+      loop.opening.test.ts: 17 pass, 0 fail
+      pool.test.ts: 17 pass, 0 fail
+      admission.test.ts: 28 pass, 0 fail
+      loop.source.test.ts: 26 pass, 0 fail
+
+tally: 38 killed, 1 survived, 0 never ended, 0 not applied; not killed: l18
+
+failing cases per killed edit (the first three files run the code; loop.source.test.ts reads the driver's text):
+  p1    cases that run the code: 20; cases that read the source text:  0
+  p2    cases that run the code:  8; cases that read the source text:  0
+  p3    cases that run the code:  1; cases that read the source text:  0
+  p4    cases that run the code:  1; cases that read the source text:  0
+  p5    cases that run the code: 10; cases that read the source text:  0
+  p6    cases that run the code:  8; cases that read the source text:  0
+  p7    cases that run the code:  2; cases that read the source text:  0
+  p8    cases that run the code:  1; cases that read the source text:  0
+  p9    cases that run the code:  4; cases that read the source text:  0
+  a1    cases that run the code:  2; cases that read the source text:  0
+  a2    cases that run the code:  1; cases that read the source text:  0
+  a3    cases that run the code:  5; cases that read the source text:  0
+  a4    cases that run the code:  6; cases that read the source text:  0
+  a5    cases that run the code:  3; cases that read the source text:  0
+  a6    cases that run the code:  5; cases that read the source text:  0
+  a7    cases that run the code:  5; cases that read the source text:  0
+  l0    cases that run the code:  7; cases that read the source text:  3
+  l1    cases that run the code:  1; cases that read the source text:  0
+  l2    cases that run the code:  5; cases that read the source text:  1
+  l3    cases that run the code:  1; cases that read the source text:  0
+  l4    cases that run the code:  0; cases that read the source text:  1   <- caught only by reading the source text
+  l5    cases that run the code:  0; cases that read the source text:  2   <- caught only by reading the source text
+  l6    cases that run the code:  2; cases that read the source text:  0
+  l7    cases that run the code:  0; cases that read the source text:  2   <- caught only by reading the source text
+  l8    cases that run the code:  2; cases that read the source text:  1
+  l9    cases that run the code:  2; cases that read the source text:  1
+  l10   cases that run the code:  1; cases that read the source text:  0
+  l11   cases that run the code:  2; cases that read the source text:  1
+  l12   cases that run the code:  1; cases that read the source text:  1
+  l13   cases that run the code:  0; cases that read the source text:  1   <- caught only by reading the source text
+  l14   cases that run the code:  2; cases that read the source text:  0
+  l15   cases that run the code:  2; cases that read the source text:  1
+  l16   cases that run the code:  1; cases that read the source text:  0
+  l17   cases that run the code:  3; cases that read the source text:  2
+  p10   cases that run the code:  2; cases that read the source text:  0
+  p11   cases that run the code:  5; cases that read the source text:  0
+  l10a  cases that run the code:  1; cases that read the source text:  0
+  l10b  cases that run the code:  1; cases that read the source text:  0
+$ git status --porcelain
+[empty: every file is restored]

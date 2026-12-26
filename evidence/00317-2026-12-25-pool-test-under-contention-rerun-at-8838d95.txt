@@ -1,0 +1,77 @@
+# skills/fix-github-issue/lib/pool.test.ts, repeated 200 times per row, nothing edited
+# commit checked out: 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; git status --porcelain prints 0 line(s)
+# bun 1.4.4; captured 2026-12-26T03:14:32Z; 128 processors; load average at the start: 29.53 31.38 29.44
+
+unpinned
+  runs that failed: 2 of 200
+  failing tests, with the number of runs each failed in:
+        2 (fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+  the expectation that failed in the first failing run:
+    | 181 |     expect(events).toEqual(['start A', 'start B', 'opening asked', 'done A', 'done B']);
+    |                          ^
+    | error: expect(received).toEqual(expected)
+    | 
+    |   [
+    |     "start A",
+    | +   "done A",
+    |     "start B",
+    |     "opening asked",
+    | -   "done A",
+    |     "done B",
+    |   ]
+    | 
+    | - Expected  - 1
+    | + Received  + 1
+    | 
+    |       at <anonymous> (<checkout>/skills/fix-github-issue/lib/pool.test.ts:181:20)
+
+pinned to processor 105
+  runs that failed: 19 of 200
+  failing tests, with the number of runs each failed in:
+       19 (fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+  the expectation that failed in the first failing run:
+    | 181 |     expect(events).toEqual(['start A', 'start B', 'opening asked', 'done A', 'done B']);
+    |                          ^
+    | error: expect(received).toEqual(expected)
+    | 
+    |   [
+    |     "start A",
+    | +   "done A",
+    |     "start B",
+    |     "opening asked",
+    | -   "done A",
+    |     "done B",
+    |   ]
+    | 
+    | - Expected  - 1
+    | + Received  + 1
+    | 
+    |       at <anonymous> (<checkout>/skills/fix-github-issue/lib/pool.test.ts:181:20)
+
+pinned to processor 105 beside 2 spinning shells on it
+  runs that failed: 59 of 200
+  failing tests, with the number of runs each failed in:
+       59 (fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+  the expectation that failed in the first failing run:
+    | 181 |     expect(events).toEqual(['start A', 'start B', 'opening asked', 'done A', 'done B']);
+    |                          ^
+    | error: expect(received).toEqual(expected)
+    | 
+    |   [
+    |     "start A",
+    | +   "done A",
+    |     "start B",
+    |     "opening asked",
+    | -   "done A",
+    |     "done B",
+    |   ]
+    | 
+    | - Expected  - 1
+    | + Received  + 1
+    | 
+    |       at <anonymous> (<checkout>/skills/fix-github-issue/lib/pool.test.ts:181:20)
+
+pinned to processor 105 beside 8 spinning shells on it
+  runs that failed: 0 of 200
+
+# load average at the end: 49.89 37.55 31.86

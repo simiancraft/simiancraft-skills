@@ -1,0 +1,39 @@
+# the pool's yield stretched to N ms, at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7
+# bun 1.4.4; captured 2026-12-26T03:16:35Z; 128 processors; load average at the start: 49.89 37.55 31.86
+# the copy of the tree is printed as <copy>; each file is run 5 time(s) per N
+# lines of yieldToStop that read 'await Bun.sleep(0);' in the commit: 1
+
+N = 0   (yieldToStop now reads: await Bun.sleep(0);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 0 of 5
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 0 of 5
+
+N = 1   (yieldToStop now reads: await Bun.sleep(1);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 5 of 5
+          5 (fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 0 of 5
+
+N = 2   (yieldToStop now reads: await Bun.sleep(2);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 5 of 5
+          5 (fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 5 of 5
+          5 (fail) the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+
+N = 5   (yieldToStop now reads: await Bun.sleep(5);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 5 of 5
+          5 (fail) refillingPool > never runs more items at once than its size, refills included
+          5 (fail) refillingPool with an opening > never runs more items at once than its size, the opening and its answer included
+          5 (fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 5 of 5
+          5 (fail) the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          5 (fail) the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane
+
+N = 20   (yieldToStop now reads: await Bun.sleep(20);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 5 of 5
+          5 (fail) refillingPool > never runs more items at once than its size, refills included
+          5 (fail) refillingPool with an opening > never runs more items at once than its size, the opening and its answer included
+          5 (fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 5 of 5
+          5 (fail) the start of a run > never runs more lanes than the concurrency, whichever batch they came from
+          5 (fail) the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane
+
+# load average at the end: 46.62 37.89 32.15
