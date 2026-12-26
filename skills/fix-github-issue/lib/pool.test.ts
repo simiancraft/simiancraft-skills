@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import { refillingPool } from './pool.ts';
 import { beginStop, resetStop } from './shell.ts';
 
@@ -159,13 +159,16 @@ describe('refillingPool with an opening', () => {
   it('starts the items while the opening runs, and works its answer when it arrives', async () => {
     const events: string[] = [];
     const opening = Promise.withResolvers<string[]>();
+    const asked = Promise.withResolvers<void>();
+    // A and B are held until the opening has been asked, so no timer decides the order.
+    const held = Promise.withResolvers<void>();
     const bothDone = Promise.withResolvers<void>();
     const done = refillingPool(
       ['A', 'B'],
       2,
       async (item) => {
         events.push(`start ${item}`);
-        await tick();
+        await held.promise;
         events.push(`done ${item}`);
         if (item === 'B') bothDone.resolve();
       },
@@ -173,9 +176,12 @@ describe('refillingPool with an opening', () => {
       String,
       () => {
         events.push('opening asked');
+        asked.resolve();
         return opening.promise;
       },
     );
+    await asked.promise;
+    held.resolve();
     await bothDone.promise;
     // Both items ran to the end beside an opening that has not answered, and the pool is still open.
     expect(events).toEqual(['start A', 'start B', 'opening asked', 'done A', 'done B']);
@@ -291,12 +297,16 @@ describe('refillingPool with an opening', () => {
   it('never runs more items at once than its size, the opening and its answer included', async () => {
     let active = 0;
     let most = 0;
+    // The first item waits for a second beside it, so the count reaches the size on any timing.
+    const paired = Promise.withResolvers<void>();
     await refillingPool(
       [1, 2, 3],
       2,
       async () => {
         active++;
         most = Math.max(most, active);
+        if (active === 2) paired.resolve();
+        await paired.promise;
         await tick(3);
         active--;
       },
@@ -313,6 +323,7 @@ describe('refillingPool with an opening', () => {
   it('treats an opening that throws as an empty answer, and goes on to the refill', async () => {
     const worked: number[] = [];
     let handed = false;
+    const said = spyOn(console, 'error').mockImplementation(() => {});
     await refillingPool(
       [1],
       1,
@@ -329,7 +340,11 @@ describe('refillingPool with an opening', () => {
         throw new Error('tracker unreachable');
       },
     );
+    const reported = said.mock.calls.map(([line]) => line);
+    said.mockRestore();
     expect(worked).toEqual([1, 2]);
+    // Reported as the opening's, not as a refill's.
+    expect(reported).toEqual(['\nopening threw: tracker unreachable']);
   });
 
   it('starts nothing the opening returned if the run began stopping while it ran, and asks for nothing after', async () => {

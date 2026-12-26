@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { topLevelFunction } from '../../test/source-shape.ts';
 import { refillingPool } from '../fix-github-issue/lib/pool.ts';
-import { isStopping, RunStopping, resetStop } from '../fix-github-issue/lib/shell.ts';
+import { beginStop, isStopping, RunStopping, resetStop } from '../fix-github-issue/lib/shell.ts';
 import { createAdmission } from './lib/admission.ts';
 
 afterEach(() => resetStop());
@@ -30,6 +30,8 @@ function run(
     /** Resolved by the test to let the sweep finish; without it the sweep finishes at once. */
     sweepHeld?: Promise<void>;
     sweepThrows?: Error;
+    /** Resolved by the test to let the lanes go on; without it a lane goes on at once. */
+    lanesHeld?: Promise<void>;
     /** Leaves a worked card open and Ready, as a lane that settles without closing its issue does. */
     leaveOpen?: boolean;
   } = {},
@@ -46,12 +48,16 @@ function run(
   };
   const startOf = (n: number) => moment(`start ${n}`);
   const settleOf = (n: number) => moment(`settle ${n}`);
+  const sweepBegan = Promise.withResolvers<void>();
+  /** Each selection the run made, in order: `quiet`, or `aloud` when it may name what it left out. */
+  const selections: string[] = [];
   let active = 0;
   let most = 0;
   const lane = async (what: string, n: number) => {
     events.push(`${what} #${n}`);
     startOf(n).resolve();
     most = Math.max(most, ++active);
+    await opts.lanesHeld;
     await new Promise((resolve) => setTimeout(resolve, 2));
     active--;
     if (!opts.leaveOpen) (byNumber.get(n) as Fake).closed = true;
@@ -79,12 +85,14 @@ function run(
   };
   const selectCandidates = (
     placement: Placement,
-    { handed }: { quiet?: boolean; handed?: ReadonlySet<number> } = {},
-  ): Issue[] =>
-    [...placement.values()]
+    { quiet, handed }: { quiet?: boolean; handed?: ReadonlySet<number> } = {},
+  ): Issue[] => {
+    selections.push(quiet ? 'quiet' : 'aloud');
+    return [...placement.values()]
       .filter(({ lane, issue }) => lane === 'B1' && !handed?.has(issue.number))
       .map(({ issue }) => issue)
       .sort((a, b) => a.number - b.number);
+  };
   const selectResumable = (placement: Placement) =>
     [...placement.values()]
       .filter(({ lane, pull }) => lane === 'E1' && pull)
@@ -180,6 +188,7 @@ function run(
     CARVING: {
       sweep: async (all: Issue[]) => {
         events.push(`sweep began over ${all.map((i) => `#${i.number}`).join(' ') || 'nothing'}`);
+        sweepBegan.resolve();
         await opts.sweepHeld;
         if (opts.sweepThrows) throw opts.sweepThrows;
         events.push('sweep ended');
@@ -202,7 +211,17 @@ function run(
   const done: Promise<void> = new Function(...Object.keys(deps), `${js}\nreturn main();`)(
     ...Object.values(deps),
   );
-  return { done, events, lines, startOf, settleOf, most: () => most, ADMISSION };
+  return {
+    done,
+    events,
+    lines,
+    startOf,
+    settleOf,
+    sweepBegan: sweepBegan.promise,
+    selections,
+    most: () => most,
+    ADMISSION,
+  };
 }
 
 const before = (events: string[], first: string, second: string) => {
@@ -214,7 +233,14 @@ const before = (events: string[], first: string, second: string) => {
 describe('the start of a run', () => {
   it('works a card already Ready while the sweep is still running, and to the end of its lane', async () => {
     const sweep = Promise.withResolvers<void>();
-    const r = run([{ number: 1, size: 3 }], { sweepHeld: sweep.promise });
+    const lanes = Promise.withResolvers<void>();
+    const r = run([{ number: 1, size: 3 }], {
+      sweepHeld: sweep.promise,
+      lanesHeld: lanes.promise,
+    });
+    // The lane is held until the sweep has begun, so no timer decides which is recorded first.
+    await r.sweepBegan;
+    lanes.resolve();
     await r.settleOf(1).promise;
     // The lane ran from start to settle beside a sweep that has not finished.
     expect(r.events).toEqual(['worked #1', 'sweep began over #1', 'settled #1']);
@@ -268,6 +294,7 @@ describe('the start of a run', () => {
 
   it('never runs more lanes than the concurrency, whichever batch they came from', async () => {
     const sweep = Promise.withResolvers<void>();
+    const lanes = Promise.withResolvers<void>();
     const r = run(
       [
         { number: 1, size: 3 },
@@ -277,9 +304,11 @@ describe('the start of a run', () => {
         { number: 5 },
         { number: 6, size: 3, pull: 60 },
       ],
-      { sweepHeld: sweep.promise, concurrency: 2 },
+      { sweepHeld: sweep.promise, lanesHeld: lanes.promise, concurrency: 2 },
     );
-    await r.startOf(1).promise;
+    // Two lanes are held open together, so the count reaches the concurrency on any timing.
+    await r.startOf(2).promise;
+    lanes.resolve();
     sweep.resolve();
     await r.done;
     expect(r.events.filter((e) => e.startsWith('settled')).sort()).toEqual(
@@ -336,6 +365,26 @@ describe('the start of a run', () => {
     );
   });
 
+  it('cuts the first batch to --limit, and names the Ready card the limit left out', async () => {
+    const r = run(
+      [
+        { number: 1, size: 3 },
+        { number: 2, size: 3 },
+      ],
+      { limit: 1 },
+    );
+    await r.done;
+    expect(r.events.filter((e) => e.startsWith('worked'))).toEqual(['worked #1']);
+    expect(r.lines).toContain("  #2 not selected: over this run's limit of 1 (--limit raises it)");
+  });
+
+  it('makes the first selection quietly, and the one after the sizing stage aloud', async () => {
+    const r = run([{ number: 1, size: 3 }]);
+    await r.done;
+    // The refills that follow select quietly too; only the first two are the start's.
+    expect(r.selections.slice(0, 2)).toEqual(['quiet', 'aloud']);
+  });
+
   it('says nothing is Ready only when the whole run handed nothing to a worker', async () => {
     const empty = run([]);
     await empty.done;
@@ -378,6 +427,38 @@ describe('a sweep that throws beside working lanes', () => {
       'the sweep and the sizing stage threw: tracker unreachable; the work already handed out finishes, nothing more is admitted, and the run ends on this error',
     );
     expect(r.lines.some((line) => line.startsWith('nothing in Ready'))).toBe(false);
+  });
+
+  it('takes a throw from a stopping sweep as the stop, not as a failure of the sweep', async () => {
+    const said = (lines: string[]) =>
+      lines.some((line) => line.startsWith('the sweep and the sizing stage threw'));
+
+    // The sweep unwound on the stop itself.
+    const unwound = Promise.withResolvers<void>();
+    const stopped = run([{ number: 1, size: 3 }], {
+      sweepHeld: unwound.promise,
+      sweepThrows: new RunStopping('the run is stopping; not begun: the sweep'),
+    });
+    await stopped.settleOf(1).promise;
+    unwound.resolve();
+    await stopped.done;
+    expect(said(stopped.lines)).toBe(false);
+    expect(stopped.events.at(-1)).toBe('loop.lock released');
+
+    // A call the signal killed under the sweep throws its own error; the run is stopping all the same.
+    const quiet = spyOn(console, 'error').mockImplementation(() => {});
+    const killed = Promise.withResolvers<void>();
+    const signalled = run([{ number: 1, size: 3 }], {
+      sweepHeld: killed.promise,
+      sweepThrows: new Error('gh was killed by SIGINT'),
+    });
+    await signalled.sweepBegan;
+    await signalled.settleOf(1).promise;
+    beginStop();
+    killed.resolve();
+    await signalled.done.finally(() => quiet.mockRestore());
+    expect(said(signalled.lines)).toBe(false);
+    expect(signalled.events.at(-1)).toBe('loop.lock released');
   });
 
   it('ends a run that had nothing Ready on the error too, without calling it idle', async () => {

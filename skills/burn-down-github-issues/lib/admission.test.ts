@@ -595,6 +595,13 @@ describe("the start's second batch, taken beside the lanes the first one started
     const { taken, over } = w.admission.take([offer(1, 11), offer(1)]);
     expect(numbers(taken)).toEqual(['#1 PR #11']);
     expect(over).toEqual([]);
+
+    // Offered twice with the limit spent, it is left out once.
+    const spent = world(ready([1, 2]), { limit: 1 });
+    spent.admission.start([1]);
+    const second = spent.admission.take([offer(2, 12), offer(2)]);
+    expect(second.taken).toEqual([]);
+    expect(numbers(second.over)).toEqual(['#2 PR #12']);
   });
 
   it('takes nothing when the first batch spent the limit', () => {
