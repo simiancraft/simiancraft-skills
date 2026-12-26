@@ -10,11 +10,15 @@ import { api, isStopping, mutate, RunStopping } from '../../fix-github-issue/lib
 import {
   type Claim,
   ghIo,
+  ghIoWaiting,
   liveClaim,
   pointsOf,
   readTree,
+  readTreeWaiting,
   type TrackerIo,
   type Tree,
+  type WaitingTrackerIo,
+  waitingIo,
 } from './tree.ts';
 
 export const CLAIM_TTL_MS = 30 * 60 * 1000;
@@ -22,12 +26,26 @@ export const CLAIM_RENEW_MS = 5 * 60 * 1000;
 /** How long a claim waits for the thread to show it; a test sets the wait to zero. */
 export const CLAIM_READBACK = { tries: 3, waitMs: 2_000 };
 
-/** The tracker this context reads: the fake a test supplied, or GitHub. */
-export function trackerIo(ctx: Context): TrackerIo {
+/** The fake a test supplied as this context's tracker, or null when it reads GitHub. */
+function injectedIo(ctx: Context): TrackerIo | null {
   const io = ctx.io as Partial<TrackerIo> | undefined;
   return io && typeof io.view === 'function' && typeof io.search === 'function'
     ? (io as TrackerIo)
-    : ghIo(ctx);
+    : null;
+}
+
+/** The tracker this context reads: the fake a test supplied, or GitHub. */
+export function trackerIo(ctx: Context): TrackerIo {
+  return injectedIo(ctx) ?? ghIo(ctx);
+}
+
+/**
+ * `trackerIo` for a caller that can wait: the same fake, waited on when it refuses for rate, or
+ * GitHub with every command waited on.
+ */
+export function trackerIoWaiting(ctx: Context): WaitingTrackerIo {
+  const injected = injectedIo(ctx);
+  return injected ? waitingIo(ctx, injected) : ghIoWaiting(ctx);
 }
 
 export function claimMarker(
@@ -397,15 +415,38 @@ export function refusal(tree: Tree, ceiling: number): string | null {
  * anything the state table says a worker must not touch. `busy` when another run's claim stands.
  */
 export function liveGate(ctx: Context, io: TrackerIo, issue: number, ceiling: number): Gate {
-  // A lease this process could not keep is no lease: another run may hold the issue by now.
-  if (leaseLost(ctx, issue))
-    return {
-      ok: false,
-      why: 'this run lost its lease on the issue: its renewals failed until the claim ran out',
-      outcome: 'busy',
-      tree: null,
-    };
-  const tree = readTree(ctx, issue, io);
+  return lostLeaseGate(ctx, issue) ?? gateOn(ctx, readTree(ctx, issue, io), ceiling);
+}
+
+/**
+ * `liveGate` for a caller that can wait: the same read, awaited, and the same answer. The lease is
+ * looked at again once the read is in: a wait for GitHub's rate limit can outlast it.
+ */
+export async function liveGateWaiting(
+  ctx: Context,
+  io: WaitingTrackerIo,
+  issue: number,
+  ceiling: number,
+): Promise<Gate> {
+  const lost = lostLeaseGate(ctx, issue);
+  if (lost) return lost;
+  const tree = await readTreeWaiting(ctx, issue, io);
+  return lostLeaseGate(ctx, issue) ?? gateOn(ctx, tree, ceiling);
+}
+
+/** A lease this process could not keep is no lease: another run may hold the issue by now. */
+function lostLeaseGate(ctx: Context, issue: number): Gate | null {
+  if (!leaseLost(ctx, issue)) return null;
+  return {
+    ok: false,
+    why: 'this run lost its lease on the issue: its renewals failed until the claim ran out',
+    outcome: 'busy',
+    tree: null,
+  };
+}
+
+/** What the gate answers for a tree it has read. */
+function gateOn(ctx: Context, tree: Tree, ceiling: number): Gate {
   const why = refusal(tree, ceiling);
   if (why) return { ok: false, why, outcome: 'left-alone', tree };
   const standing = liveClaim(tree, new Date().toISOString(), ctx.runId);

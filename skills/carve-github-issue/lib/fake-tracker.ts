@@ -5,6 +5,7 @@
  */
 
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+import { RateLimited } from '../../fix-github-issue/lib/shell.ts';
 import {
   hashText,
   latestRecord,
@@ -46,6 +47,12 @@ export class FakeTracker implements TrackerIo {
   throwOn: RegExp | null = null;
   /** Called before every write; a test can interleave another runner's writes here. */
   beforeWrite: ((op: TrackerWrite) => void) | null = null;
+  /**
+   * Asked before every read and write with what is being asked (`view 7`, `search <q>`,
+   * `openPullBranches`, `sizedAt 7`, `write <description>`; a create is a write). Answering true
+   * refuses it for rate the way `gh` does, with `RateLimited`: nothing is read and nothing written.
+   */
+  refuseForRate: ((call: string) => boolean) | null = null;
   /** Head branches of open pull requests, as `gh pr list` would report them. */
   openPulls: string[] = [];
   private nextNumber: number;
@@ -63,11 +70,18 @@ export class FakeTracker implements TrackerIo {
     this.nextNumber = Math.max(0, ...issues.map((i) => i.number)) + 1;
   }
 
+  private asked(call: string): void {
+    if (this.refuseForRate?.(call))
+      throw new RateLimited(`fake tracker: ${call}\nGraphQL: was submitted too quickly (fake)`);
+  }
+
   openPullBranches(): string[] {
+    this.asked('openPullBranches');
     return [...this.openPulls];
   }
 
   view(n: number): Node | null {
+    this.asked(`view ${n}`);
     const issue = this.issues.get(n);
     if (!issue) return null;
     const { parentNumber, ...rest } = issue;
@@ -99,6 +113,7 @@ export class FakeTracker implements TrackerIo {
   }
 
   search(q: string): Issue[] {
+    this.asked(`search ${q}`);
     const words = q
       .replace(/\b(is|in|label|state|repo):\S+/g, '')
       .replace(/"/g, '')
@@ -136,6 +151,7 @@ export class FakeTracker implements TrackerIo {
   }
 
   sizedAt(n: number): string | null {
+    this.asked(`sizedAt ${n}`);
     return this.sizedAtByIssue.get(n) ?? null;
   }
 
@@ -160,6 +176,7 @@ export class FakeTracker implements TrackerIo {
 
   /** Interprets the argv a mutation would have run against gh. Unknown shapes throw, so a test sees them. */
   write(op: TrackerWrite): void {
+    this.asked(`write ${op.description}`);
     this.beforeWrite?.(op);
     if (this.throwOn?.test(op.description)) {
       this.throwOn = null;

@@ -6,11 +6,25 @@
 
 import { createHash } from 'node:crypto';
 import { hostname } from 'node:os';
-import { type Blocker, enrichBlockers } from '../../fix-github-issue/lib/blockers.ts';
+import {
+  type Blocker,
+  enrichBlockers,
+  enrichBlockersWaiting,
+} from '../../fix-github-issue/lib/blockers.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { HOLD_LABELS } from '../../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
-import { api, sh, TransportFailure } from '../../fix-github-issue/lib/shell.ts';
+import {
+  api,
+  apiWaiting,
+  ghWaiting,
+  RateLimited,
+  RateLimitWaitExhausted,
+  RunStopping,
+  sh,
+  TransportFailure,
+  throughRateLimit,
+} from '../../fix-github-issue/lib/shell.ts';
 import { parseRecord, type Record } from './record.ts';
 
 export type Comment = {
@@ -127,6 +141,13 @@ export type TrackerIo = {
   sizedAt?: (n: number) => string | null;
 };
 
+type Waiting<F> = F extends (...args: infer A) => infer R ? (...args: A) => Promise<R> : never;
+/**
+ * `TrackerIo` for a caller that can wait: the same calls, each answering a promise. `ghIoWaiting`
+ * in production, which waits out a refusal for rate; `waitingIo` over an injected tracker.
+ */
+export type WaitingTrackerIo = { [K in keyof TrackerIo]: Waiting<TrackerIo[K]> };
+
 export const SIZE_LABEL = /^size:\s*(\d+)$/;
 
 export function pointsOf(labels: Array<{ name: string }>): number | null {
@@ -207,41 +228,97 @@ type RawRestComment = {
   body?: string;
 };
 
+/** The arguments after `gh` of each read the production tracker makes. */
+const viewArgs = (n: number) => ['issue', 'view', String(n), '--json', VIEW_FIELDS];
+const EVERY_PAGE = ['--paginate', '--slurp', '-X', 'GET', '-f', 'per_page=100'];
+const PULL_BRANCH_ARGS = [
+  'pr',
+  'list',
+  '--state',
+  'open',
+  '--limit',
+  '5000',
+  '--json',
+  'headRefName',
+  '--jq',
+  '.[].headRefName',
+];
+const searchArgs = (q: string) => [
+  'issue',
+  'list',
+  '--search',
+  q,
+  '--state',
+  'all',
+  '--limit',
+  '5000',
+  '--json',
+  LIST_FIELDS,
+];
+
+/**
+ * A failure that says nothing about the issue asked for: the tracker could not be reached, it
+ * refused the read for rate (once, or through every wait), or the run began stopping. Each is
+ * thrown as it came, so whatever settles the step can still tell it from a failure of the work.
+ */
+function saysNothing(error: unknown): boolean {
+  return (
+    error instanceof TransportFailure ||
+    error instanceof RateLimited ||
+    error instanceof RateLimitWaitExhausted ||
+    error instanceof RunStopping
+  );
+}
+
+/**
+ * Whether a failed `gh issue view` means the issue does not exist. Never for a failure that says
+ * nothing about the issue: a host that did not resolve is not an issue that does not exist, and
+ * the command line in the message can hold a 404.
+ */
+function missing(error: unknown): boolean {
+  return !saysNothing(error) && /could not resolve|not found|404/i.test((error as Error).message);
+}
+
+type TimelineEvent = { event?: string; created_at?: string; label?: { name?: string } };
+/** When the newest `size:` label in a slurped timeline was applied. */
+function sizedIn(pages: string): string | null {
+  const sized = (JSON.parse(pages) as TimelineEvent[][])
+    .flat()
+    .filter((e) => e.event === 'labeled' && SIZE_LABEL.test(e.label?.name ?? '') && e.created_at);
+  return sized.at(-1)?.created_at ?? null;
+}
+
+/** The number of the issue `gh issue create` made, read from the URL it prints. */
+function createdNumber(url: string): number {
+  const number = Number(/(\d+)\s*$/.exec(url)?.[1]);
+  if (!Number.isInteger(number) || number <= 0)
+    throw new Error(`could not read the new issue number from: ${url}`);
+  return number;
+}
+
 /**
  * The production tracker. A 404 is a deleted issue, not an error; a tracker that could not be
- * reached is neither, and its failure is thrown as it came.
+ * reached or that refused for rate is neither, and its failure is thrown as it came.
  */
 export function ghIo(ctx: Context): TrackerIo {
   return {
     view(n) {
       let raw: RawView;
       try {
-        raw = JSON.parse(
-          sh(ctx, ['gh', 'issue', 'view', String(n), '--json', VIEW_FIELDS]),
-        ) as RawView;
+        raw = JSON.parse(sh(ctx, ['gh', ...viewArgs(n)])) as RawView;
       } catch (error) {
-        // A tracker that did not answer says nothing about the issue: a host that did not resolve
-        // is not an issue that does not exist, and the command line in the message can hold a 404.
-        if (error instanceof TransportFailure) throw error;
-        if (/could not resolve|not found|404/i.test((error as Error).message)) return null;
+        if (missing(error)) return null;
         throw error;
       }
       // Every comment is keyed by its REST id, so a thread read without them has no claims and no
       // records: an issue another run holds would read as free. The read fails instead.
       let rest: RawRestComment[];
       try {
-        const pages = api(ctx, `repos/{repo}/issues/${n}/comments`, [
-          '--paginate',
-          '--slurp',
-          '-X',
-          'GET',
-          '-f',
-          'per_page=100',
-        ]);
+        const pages = api(ctx, `repos/{repo}/issues/${n}/comments`, EVERY_PAGE);
         rest = (JSON.parse(pages) as RawRestComment[][]).flat();
       } catch (error) {
         // Thrown as it came: whatever settles the step must still tell an outage from a failure.
-        if (error instanceof TransportFailure) throw error;
+        if (saysNothing(error)) throw error;
         throw new Error(
           `could not list the comments on #${n} through the REST api, so its claims and records cannot be read: ${(error as Error).message.split('\n')[0]}`,
         );
@@ -249,71 +326,138 @@ export function ghIo(ctx: Context): TrackerIo {
       return enrichBlockers(ctx, [toNode(raw, rest, ctx.botLogin, ctx.log)])[0];
     },
     sizedAt(n) {
-      const pages = JSON.parse(
-        api(ctx, `repos/{repo}/issues/${n}/timeline`, [
-          '--paginate',
-          '--slurp',
-          '-X',
-          'GET',
-          '-f',
-          'per_page=100',
-        ]),
-      ) as Array<Array<{ event?: string; created_at?: string; label?: { name?: string } }>>;
-      const sized = pages
-        .flat()
-        .filter(
-          (e) => e.event === 'labeled' && SIZE_LABEL.test(e.label?.name ?? '') && e.created_at,
-        );
-      return sized.at(-1)?.created_at ?? null;
+      return sizedIn(api(ctx, `repos/{repo}/issues/${n}/timeline`, EVERY_PAGE));
     },
     openPullBranches() {
-      return sh(ctx, [
-        'gh',
-        'pr',
-        'list',
-        '--state',
-        'open',
-        '--limit',
-        '5000',
-        '--json',
-        'headRefName',
-        '--jq',
-        '.[].headRefName',
-      ])
+      return sh(ctx, ['gh', ...PULL_BRANCH_ARGS])
         .split('\n')
         .filter(Boolean);
     },
     search(q) {
-      return enrichBlockers(
-        ctx,
-        JSON.parse(
-          sh(ctx, [
-            'gh',
-            'issue',
-            'list',
-            '--search',
-            q,
-            '--state',
-            'all',
-            '--limit',
-            '5000',
-            '--json',
-            LIST_FIELDS,
-          ]),
-        ) as Issue[],
-      );
+      return enrichBlockers(ctx, JSON.parse(sh(ctx, ['gh', ...searchArgs(q)])) as Issue[]);
     },
     write(op) {
       sh(ctx, op.argv);
     },
     create(op) {
-      const url = sh(ctx, op.argv);
-      const number = Number(/(\d+)\s*$/.exec(url)?.[1]);
-      if (!Number.isInteger(number) || number <= 0)
-        throw new Error(`could not read the new issue number from: ${url}`);
-      return number;
+      return createdNumber(sh(ctx, op.argv));
     },
   };
+}
+
+/** The arguments after `gh` of a tracker write, which is always a `gh` command. */
+function ghArgs(op: TrackerWrite): string[] {
+  if (op.argv[0] !== 'gh') throw new Error(`not a gh command: ${op.argv.join(' ')}`);
+  return op.argv.slice(1);
+}
+
+/**
+ * A `gh issue create` command split at its `--parent`: the creation alone, and the parent it
+ * names (null when it names none). `gh` makes the issue first and resolves and attaches the parent
+ * after, in the same process, and a failure there prints no URL: asked again whole, the command
+ * would make a second issue and the first one's number would be lost. Every flag of a create that
+ * runs unattended takes a value (`--web` and `--editor`, which do not, open a browser or an
+ * editor), so the arguments are read in pairs and a title or a body that reads `--parent` stays
+ * one.
+ */
+function splitParent(args: string[]): { creation: string[]; parent: string | null } {
+  const creation: string[] = [];
+  let parent: string | null = null;
+  for (let at = 0; at < args.length; at++) {
+    const arg = args[at];
+    if (arg.startsWith('--parent=')) parent = arg.slice('--parent='.length);
+    else if (arg === '--parent') parent = args[++at] ?? null;
+    else {
+      creation.push(arg);
+      // Any other flag's value, kept whatever it reads.
+      if (arg.startsWith('-') && !arg.includes('=') && at + 1 < args.length)
+        creation.push(args[++at]);
+    }
+  }
+  return { creation, parent };
+}
+
+/**
+ * The production tracker for a caller that can wait: `ghIo`, with every `gh` and `gh api` command
+ * waited on through a refusal for rate (`ghWaiting`, `apiWaiting`). Only the refused command is
+ * asked again, so a view that was answered is not read twice for its comments, and a write or a
+ * create that GitHub took is never made twice. A create that names a parent is two commands for
+ * that reason (`splitParent`): the creation, then the attachment of the issue it made. A refusal
+ * that outlasts every wait (`RateLimitWaitExhausted`) and a stopping run (`RunStopping`) are
+ * thrown as they came: neither is a missing issue, an unreadable thread, or an unknown blocker.
+ */
+export function ghIoWaiting(ctx: Context): WaitingTrackerIo {
+  return {
+    async view(n) {
+      let raw: RawView;
+      try {
+        raw = JSON.parse(await ghWaiting(ctx, viewArgs(n))) as RawView;
+      } catch (error) {
+        if (missing(error)) return null;
+        throw error;
+      }
+      let rest: RawRestComment[];
+      try {
+        const pages = await apiWaiting(ctx, `repos/{repo}/issues/${n}/comments`, EVERY_PAGE);
+        rest = (JSON.parse(pages) as RawRestComment[][]).flat();
+      } catch (error) {
+        // As in `ghIo`: a thread without its comments is not returned, and what says nothing
+        // about the thread is thrown as it came.
+        if (saysNothing(error)) throw error;
+        throw new Error(
+          `could not list the comments on #${n} through the REST api, so its claims and records cannot be read: ${(error as Error).message.split('\n')[0]}`,
+        );
+      }
+      return (await enrichBlockersWaiting(ctx, [toNode(raw, rest, ctx.botLogin, ctx.log)]))[0];
+    },
+    async sizedAt(n) {
+      return sizedIn(await apiWaiting(ctx, `repos/{repo}/issues/${n}/timeline`, EVERY_PAGE));
+    },
+    async openPullBranches() {
+      return (await ghWaiting(ctx, PULL_BRANCH_ARGS)).split('\n').filter(Boolean);
+    },
+    async search(q) {
+      const listed = JSON.parse(await ghWaiting(ctx, searchArgs(q))) as Issue[];
+      return enrichBlockersWaiting(ctx, listed);
+    },
+    async write(op) {
+      await ghWaiting(ctx, ghArgs(op));
+    },
+    async create(op) {
+      const { creation, parent } = splitParent(ghArgs(op));
+      const created = createdNumber(await ghWaiting(ctx, creation));
+      if (parent === null) return created;
+      // Its own command, so a refusal here asks for the attachment again and never the creation.
+      // The attachment is the last thing `gh issue edit --parent` asks of GitHub, so a refused
+      // command attached nothing.
+      try {
+        await ghWaiting(ctx, ['issue', 'edit', String(created), '--parent', parent]);
+      } catch (error) {
+        // Thrown as it came, with the one fact only this call holds: the issue exists.
+        if (error instanceof Error)
+          error.message += `\n#${created} was created; attaching it under ${parent} did not finish`;
+        throw error;
+      }
+      return created;
+    },
+  };
+}
+
+/**
+ * A synchronous tracker (a fake a test injected) for a caller that can wait. Each call is one ask,
+ * waited on the way a `gh` command is when the tracker throws `RateLimited`, so a test can refuse
+ * a read, a write, or a create for rate and see it made again, exhausted, or stopped.
+ */
+export function waitingIo(ctx: Context, io: TrackerIo): WaitingTrackerIo {
+  const waiting: WaitingTrackerIo = {
+    view: (n) => throughRateLimit(ctx, () => io.view(n)),
+    search: (q) => throughRateLimit(ctx, () => io.search(q)),
+    openPullBranches: () => throughRateLimit(ctx, () => io.openPullBranches()),
+    write: (op) => throughRateLimit(ctx, () => io.write(op)),
+    create: (op) => throughRateLimit(ctx, () => io.create(op)),
+  };
+  if (io.sizedAt) waiting.sizedAt = (n) => throughRateLimit(ctx, () => io.sizedAt?.(n) ?? null);
+  return waiting;
 }
 
 /** Maps one `gh issue view` answer plus its REST comment listing onto a Node. Exported for the recorded-output tests. */
@@ -450,19 +594,39 @@ export function generationLabel(labels: Array<{ name: string }>): number {
   return gen;
 }
 
-export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)): Tree {
-  const issue = io.view(number);
+/**
+ * A read made of views: it yields each issue number to view, is handed the node back (null for an
+ * issue that does not exist), and returns what the views add up to. Who makes the views is the
+ * caller's, so the synchronous read and the one that waits make the same views in the same order.
+ */
+type Views<T> = Generator<number, T, Node | null>;
+
+function viewed<T>(views: Views<T>, io: TrackerIo): T {
+  let step = views.next();
+  while (!step.done) step = views.next(io.view(step.value));
+  return step.value;
+}
+
+async function viewedWaiting<T>(views: Views<T>, io: WaitingTrackerIo): Promise<T> {
+  let step = views.next();
+  while (!step.done) step = views.next(await io.view(step.value));
+  return step.value;
+}
+
+function* treeViews(ctx: Context, number: number): Views<Tree> {
+  const issue = yield number;
   if (!issue) throw new Error(`#${number} does not exist`);
-  const children = issue.subIssues.map((n) => io.view(n) ?? deletedNode(n));
-  const blockers = (issue.blockedBy?.nodes ?? []).map(
-    (b) => io.view(b.number) ?? deletedNode(b.number),
-  );
+  const children: Node[] = [];
+  for (const n of issue.subIssues) children.push((yield n) ?? deletedNode(n));
+  const blockers: Node[] = [];
+  for (const b of issue.blockedBy?.nodes ?? [])
+    blockers.push((yield b.number) ?? deletedNode(b.number));
   const ancestors: Tree['ancestors'] = [];
   const seen = new Set<number>([number]);
   let parent = issue.parent?.number ?? null;
   while (parent !== null && !seen.has(parent)) {
     seen.add(parent);
-    const node = io.view(parent);
+    const node = yield parent;
     if (!node) break;
     ancestors.push({
       number: node.number,
@@ -483,7 +647,7 @@ export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)
       if (recordBlockers.some((b) => b.node.number === target.number)) continue;
       recordBlockers.push({
         via: ancestor.number,
-        node: io.view(target.number) ?? deletedNode(target.number),
+        node: (yield target.number) ?? deletedNode(target.number),
       });
     }
   }
@@ -503,14 +667,30 @@ export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)
   };
 }
 
-/** Every sub-issue under `number`, transitively, through `io.view`. */
-export function descendants(number: number, io: TrackerIo): number[] {
+export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)): Tree {
+  return viewed(treeViews(ctx, number), io);
+}
+
+/**
+ * `readTree` for a caller that can wait: the same views in the same order, each awaited. A view
+ * that throws (a refusal that outlasted every wait, a stopping run) ends the read as it came; only
+ * a view that answered null is a deleted issue.
+ */
+export function readTreeWaiting(
+  ctx: Context,
+  number: number,
+  io: WaitingTrackerIo = ghIoWaiting(ctx),
+): Promise<Tree> {
+  return viewedWaiting(treeViews(ctx, number), io);
+}
+
+function* descendantViews(number: number): Views<number[]> {
   const out: number[] = [];
   const seen = new Set<number>([number]);
   const queue = [number];
   while (queue.length > 0) {
     const n = queue.shift() as number;
-    const node = io.view(n);
+    const node = yield n;
     if (!node) continue;
     for (const child of node.subIssues) {
       if (seen.has(child)) continue;
@@ -520,6 +700,16 @@ export function descendants(number: number, io: TrackerIo): number[] {
     }
   }
   return out;
+}
+
+/** Every sub-issue under `number`, transitively, through `io.view`. */
+export function descendants(number: number, io: TrackerIo): number[] {
+  return viewed(descendantViews(number), io);
+}
+
+/** `descendants` for a caller that can wait: the same views, each awaited. */
+export function descendantsWaiting(number: number, io: WaitingTrackerIo): Promise<number[]> {
+  return viewedWaiting(descendantViews(number), io);
 }
 
 // ---------------------------------------------------------------------------
