@@ -1,0 +1,111 @@
+# The burn-down driver of one checkout, unmodified, against a stand-in tracker with fixture seats:
+# how many seat turns are open at once, per scene and per set of driver arguments.
+# commit checked out: 849c3f04cc05543e4790563930cdedb7927914ea
+# bun 1.4.4; captured 2026-12-26T02:11:27Z; every run started side by side with the others
+# the fixture directory prints as <W> and the checkout's skills folder as <skills>
+
+summary (the fixture config says concurrency 2 and appraiserConcurrency 3 in every run):
+  scene       arguments          exit  most turns open at one moment, per role; what the driver said
+  work        (none)             0     coder 2 (of 5) | Working 5 issue(s), 2 at a time; more join as lanes settle
+  work        --concurrency 1    2     coder 0 (of 0) | unknown flag '--concurrency'
+  driverless  (none)             0     prover 2 (of 4) | Resuming 4 pull request(s) with no driver
+  driverless  --concurrency 1    2     prover 0 (of 0) | unknown flag '--concurrency'
+  sizing      (none)             0     appraiser 3 (of 4); coder 2 (of 4) | Appraising 4 issue(s), 3 at a time ~ Working 4 issue(s), 2 at a time; more join as lanes settle
+  sizing      --concurrency 1    2     appraiser 0 (of 0); coder 0 (of 0) | unknown flag '--concurrency'
+
+---------- 01-work
+scene work at 849c3f04cc05543e4790563930cdedb7927914ea; driver arguments after the scene's own: (none)
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: ae6f3b546e1d431c388cd37290eec1b60eb4f9d07ee5b10deacb72383710bd00
+
+start: issues 8, 10, 12, 14, and 16 are Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0
+    | Working 5 issue(s), 2 at a time; more join as lanes settle
+  coder turns: 5; most open at one moment: 2
+    order of starts (+issue) and ends (-issue): +16 +14 -16 -14 +12 +10 -12 -10 +8 -8
+  stand-in tracker: 83 read(s), 47 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  ae6f3b546e1d431c388cd37290eec1b60eb4f9d07ee5b10deacb72383710bd00 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 02-work
+scene work at 849c3f04cc05543e4790563930cdedb7927914ea; driver arguments after the scene's own: --concurrency 1
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: e571aa59af02bea9f0ea16179c19b1dba331cfb112ec8eff721379a18d789ce2
+
+start: issues 8, 10, 12, 14, and 16 are Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 1   # started in the fixture repository
+  the driver exited with status 2
+    | unknown flag '--concurrency'
+  coder turns: 0; most open at one moment: 0
+  stand-in tracker: 0 read(s), 0 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  e571aa59af02bea9f0ea16179c19b1dba331cfb112ec8eff721379a18d789ce2 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 03-driverless
+scene driverless at 849c3f04cc05543e4790563930cdedb7927914ea; driver arguments after the scene's own: (none)
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: ebe7fd9ba182c2bb004c83eed2a19694f37ad3c0ec2ec289d98962f6d7d2f9ae
+
+start: issues 7, 11, 15, and 19 each have an open pull request of the driver's own that nobody is driving
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0
+    | Resuming 4 pull request(s) with no driver
+  prover turns: 4; most open at one moment: 2
+    order of starts (+issue) and ends (-issue): +19 +15 -19 -15 +11 +7 -11 -7
+  dead-letter labels at the end: 4 of 4 issues
+  stand-in tracker: 77 read(s), 46 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  ebe7fd9ba182c2bb004c83eed2a19694f37ad3c0ec2ec289d98962f6d7d2f9ae (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 04-driverless
+scene driverless at 849c3f04cc05543e4790563930cdedb7927914ea; driver arguments after the scene's own: --concurrency 1
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: 89bab2d40e98bc2af66d8f52392e55b1aa83216172e5ecfff03ebc3e036d31e9
+
+start: issues 7, 11, 15, and 19 each have an open pull request of the driver's own that nobody is driving
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 1   # started in the fixture repository
+  the driver exited with status 2
+    | unknown flag '--concurrency'
+  prover turns: 0; most open at one moment: 0
+  dead-letter labels at the end: 0 of 4 issues
+  stand-in tracker: 0 read(s), 0 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  89bab2d40e98bc2af66d8f52392e55b1aa83216172e5ecfff03ebc3e036d31e9 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 05-sizing
+scene sizing at 849c3f04cc05543e4790563930cdedb7927914ea; driver arguments after the scene's own: (none)
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: 016bdc099b7233900d00bb508e9d2c0cfdfca919f7ee0eff4b4a7a8bbb32a5e2
+
+start: issues 8, 10, 12, and 14 are open with no size label; sizing is on
+$ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0
+    | Appraising 4 issue(s), 3 at a time
+    | Working 4 issue(s), 2 at a time; more join as lanes settle
+  appraiser turns: 4; most open at one moment: 3
+    order of starts (+issue) and ends (-issue): +14 +12 +10 -14 -12 -10 +8 -8
+  coder turns: 4; most open at one moment: 2
+    order of starts (+issue) and ends (-issue): +14 +12 -14 -12 +10 +8 -10 -8
+  size labels at the end: size: 2 size: 2 size: 2 size: 2
+  stand-in tracker: 87 read(s), 47 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  016bdc099b7233900d00bb508e9d2c0cfdfca919f7ee0eff4b4a7a8bbb32a5e2 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 06-sizing
+scene sizing at 849c3f04cc05543e4790563930cdedb7927914ea; driver arguments after the scene's own: --concurrency 1
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: 6234dd8bc546ece2deb8865ea12aba6668696c7cec31369add1ee60f5cc57ef4
+
+start: issues 8, 10, 12, and 14 are open with no size label; sizing is on
+$ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent --concurrency 1   # started in the fixture repository
+  the driver exited with status 2
+    | unknown flag '--concurrency'
+  appraiser turns: 0; most open at one moment: 0
+  coder turns: 0; most open at one moment: 0
+  size labels at the end:    
+  stand-in tracker: 0 read(s), 0 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  6234dd8bc546ece2deb8865ea12aba6668696c7cec31369add1ee60f5cc57ef4 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+stderr of the runs, other than each run's own world path: 0 line(s)

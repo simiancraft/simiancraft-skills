@@ -1,0 +1,58 @@
+# The burn-down driver of one checkout, unmodified, against a stand-in tracker with fixture seats:
+# how many seat turns are open at once, per scene and per set of driver arguments.
+# commit checked out: f93a02712567c8f314f90f3608ee5c4cc2acd77b
+# bun 1.4.4; captured 2026-12-26T02:08:56Z; every run started side by side with the others
+# the fixture directory prints as <W> and the checkout's skills folder as <skills>
+
+summary (the fixture config says concurrency 2 and appraiserConcurrency 3 in every run):
+  scene       arguments          exit  most turns open at one moment, per role; what the driver said
+  work        --concurrency 5    0     coder 5 (of 5) | Working 5 issue(s), 5 at a time; more join as lanes settle
+  work        --concurrency 64   0     coder 5 (of 5) | Working 5 issue(s), 5 at a time; more join as lanes settle
+  work        --concurrency 3 --concurrency 1 0     coder 3 (of 5) | Working 5 issue(s), 3 at a time; more join as lanes settle
+
+---------- 01-work
+scene work at f93a02712567c8f314f90f3608ee5c4cc2acd77b; driver arguments after the scene's own: --concurrency 5
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: 77586d5de8cc81cd6394e2b07f3190aa8645225b6e6e3f306a8507fda7083ab2
+
+start: issues 8, 10, 12, 14, and 16 are Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 5   # started in the fixture repository
+  the driver exited with status 0
+    | Working 5 issue(s), 5 at a time; more join as lanes settle
+  coder turns: 5; most open at one moment: 5
+    order of starts (+issue) and ends (-issue): +16 +14 +12 +10 +8 -16 -14 -12 -10 -8
+  stand-in tracker: 83 read(s), 47 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  77586d5de8cc81cd6394e2b07f3190aa8645225b6e6e3f306a8507fda7083ab2 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 02-work
+scene work at f93a02712567c8f314f90f3608ee5c4cc2acd77b; driver arguments after the scene's own: --concurrency 64
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: fd3d651e28a0f4b916ff43a41aac3d0ee6a10653a865004f50f6c80ba11fa98e
+
+start: issues 8, 10, 12, 14, and 16 are Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 64   # started in the fixture repository
+  the driver exited with status 0
+    | Working 5 issue(s), 5 at a time; more join as lanes settle
+  coder turns: 5; most open at one moment: 5
+    order of starts (+issue) and ends (-issue): +16 +14 +12 +10 +8 -16 -14 -12 -10 -8
+  stand-in tracker: 83 read(s), 47 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  fd3d651e28a0f4b916ff43a41aac3d0ee6a10653a865004f50f6c80ba11fa98e (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 03-work
+scene work at f93a02712567c8f314f90f3608ee5c4cc2acd77b; driver arguments after the scene's own: --concurrency 3 --concurrency 1
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: 73c28bbc94c0098bfa519096baba8b6a6199fc49e8bedd8ea353a50bbb56a1cd
+
+start: issues 8, 10, 12, 14, and 16 are Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 3 --concurrency 1   # started in the fixture repository
+  the driver exited with status 0
+    | Working 5 issue(s), 3 at a time; more join as lanes settle
+  coder turns: 5; most open at one moment: 3
+    order of starts (+issue) and ends (-issue): +16 +14 +12 -16 -14 -12 +10 +8 -10 -8
+  stand-in tracker: 83 read(s), 47 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  73c28bbc94c0098bfa519096baba8b6a6199fc49e8bedd8ea353a50bbb56a1cd (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+stderr of the runs, other than each run's own world path: 0 line(s)

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "f93a02712567c8f314f90f3608ee5c4cc2acd77b",
+  "capture_method": "written by hand for this proof",
+  "content_hash": "sha256:268f4b1c143c168ecccc6b5aea275ba1429b370d0dd37aca01ddbf6291f6861f"
+}

@@ -1,0 +1,15 @@
+# Mutation pass, whole suite, for the edits: t, u
+# commit checked out: f93a02712567c8f314f90f3608ee5c4cc2acd77b
+# bun 1.4.4; captured 2026-12-26T02:07:41Z
+# the checkout's absolute path is printed as <checkout>
+# each edit: one find-and-replace in skills/burn-down-github-issues/loop.ts, then `bun test` (time limit 600 s), then the file restored
+
+t   the value is parsed by its leading digits (1.5 is 1, 3abc is 3)
+    passed: 1559 pass, 0 fail
+
+u   the sign of the value is dropped (-1 is 1)
+    passed: 1559 pass, 0 fail
+
+tally: 0 caught, 2 passed, 0 never ended, 0 not applied; not caught: t, u
+$ git status --porcelain
+[empty: every file is restored]

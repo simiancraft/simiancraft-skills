@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "cli",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "849c3f04cc05543e4790563930cdedb7927914ea",
+  "capture_method": "bash 00316-2026-12-25-concurrency-e2e-capture.sh <checkout at the base> base <out> work,driverless,sizing '|--concurrency 1'",
+  "content_hash": "sha256:1b42e830dc4e02043a44fd2e60031ab42561e14db78de99d133effd850709a64"
+}

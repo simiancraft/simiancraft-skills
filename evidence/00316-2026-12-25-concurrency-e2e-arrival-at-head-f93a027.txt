@@ -1,0 +1,61 @@
+# The burn-down driver of one checkout, unmodified, against a stand-in tracker with fixture seats:
+# how many seat turns are open at once, per scene and per set of driver arguments.
+# commit checked out: f93a02712567c8f314f90f3608ee5c4cc2acd77b
+# bun 1.4.4; captured 2026-12-26T02:09:03Z; every run started side by side with the others
+# the fixture directory prints as <W> and the checkout's skills folder as <skills>
+
+summary (the fixture config says concurrency 2 and appraiserConcurrency 3 in every run):
+  scene       arguments          exit  most turns open at one moment, per role; what the driver said
+  arrival     (none)             0     coder 2 (of 5) | Working 2 issue(s), 2 at a time; more join as lanes settle
+  arrival     --concurrency 1    0     coder 1 (of 5) | Working 2 issue(s), 1 at a time; more join as lanes settle
+  arrival     --concurrency 3    0     coder 3 (of 5) | Working 2 issue(s), 2 at a time; more join as lanes settle
+
+---------- 01-arrival
+scene arrival at f93a02712567c8f314f90f3608ee5c4cc2acd77b; driver arguments after the scene's own: (none)
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: 9afbcf118e3703f59ff454d203c16a6e9c490f9091d00059b66622a0b5ca95bd
+
+start: issues 8 and 10 are Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent   # started in the fixture repository
+(while the first coder turn is open, a person files issues 12, 14, and 16, each sized 2 points)
+  the driver exited with status 0
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+  coder turns: 5; most open at one moment: 2
+    order of starts (+issue) and ends (-issue): +10 +8 -10 -8 +16 +14 -16 -14 +12 -12
+  stand-in tracker: 83 read(s), 47 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  9afbcf118e3703f59ff454d203c16a6e9c490f9091d00059b66622a0b5ca95bd (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 02-arrival
+scene arrival at f93a02712567c8f314f90f3608ee5c4cc2acd77b; driver arguments after the scene's own: --concurrency 1
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: 1da05a72c96af0fafce11e43f3b40824c138ed6b17b52cf8efddc99feb2e2425
+
+start: issues 8 and 10 are Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 1   # started in the fixture repository
+(while the first coder turn is open, a person files issues 12, 14, and 16, each sized 2 points)
+  the driver exited with status 0
+    | Working 2 issue(s), 1 at a time; more join as lanes settle
+  coder turns: 5; most open at one moment: 1
+    order of starts (+issue) and ends (-issue): +10 -10 +8 -8 +16 -16 +14 -14 +12 -12
+  stand-in tracker: 83 read(s), 47 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  1da05a72c96af0fafce11e43f3b40824c138ed6b17b52cf8efddc99feb2e2425 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+---------- 03-arrival
+scene arrival at f93a02712567c8f314f90f3608ee5c4cc2acd77b; driver arguments after the scene's own: --concurrency 3
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: 2082fccba83050adda837afdb4eb95289247f4f5f4b67af189e71c800de06d44
+
+start: issues 8 and 10 are Ready
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 3   # started in the fixture repository
+(while the first coder turn is open, a person files issues 12, 14, and 16, each sized 2 points)
+  the driver exited with status 0
+    | Working 2 issue(s), 2 at a time; more join as lanes settle
+  coder turns: 5; most open at one moment: 3
+    order of starts (+issue) and ends (-issue): +10 +8 -10 -8 +16 +14 +12 -16 -14 -12
+  stand-in tracker: 83 read(s), 47 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  2082fccba83050adda837afdb4eb95289247f4f5f4b67af189e71c800de06d44 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 
+
+stderr of the runs, other than each run's own world path: 0 line(s)

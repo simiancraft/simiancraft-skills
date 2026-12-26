@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "cli",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "849c3f04cc05543e4790563930cdedb7927914ea",
+  "capture_method": "bun 00316-2026-12-25-parse-probe.ts <checkout>",
+  "content_hash": "sha256:f6ea5084d8333f1f47b3a8d165c939b926f728b28d5ffe8864f74681043fe631"
+}

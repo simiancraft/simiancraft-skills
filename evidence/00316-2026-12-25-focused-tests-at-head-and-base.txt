@@ -1,0 +1,99 @@
+# The two test files that hold the option, run at the head, and the head's loop.source.test.ts run over the base's loop.ts
+# bun 1.4.4; captured 2026-12-26T02:10:50Z; the head checkout's absolute path prints as <head>
+# the base run is shown by its (pass) and (fail) lines and its closing tally only: each failing
+# expectation prints the whole text of loop.ts as the value received, about 200 KB in all
+
+## at the head, f93a02712567c8f314f90f3608ee5c4cc2acd77b
+$ bun test skills/burn-down-github-issues/loop.source.test.ts skills/fix-github-issue/lib/cli.drivers.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/loop.source.test.ts:
+(pass) --only bounds every pass that can land work > refreshes descendant membership before every backlog consumer reads the shared set [0.10ms]
+(pass) --only bounds every pass that can land work > restricts startup resumption to the --only issues [0.03ms]
+(pass) a liveness-only floor probe > seats the callback alone, so only its CLI has to be installed [0.03ms]
+(pass) a liveness-only floor probe > still builds the floor without a walker, and hands the knife no seat it never chose [0.01ms]
+(pass) an unreadable thread at startup > costs one issue its pass in the loop, never the run [0.02ms]
+(pass) resume dispatch owns automatic redrive > calls redriveIssue only inside resumePull, which the pool uses [0.56ms]
+(pass) drivers drain the board before moving on or exiting > uses the bounded wait in every stop handler [0.06ms]
+(pass) drivers drain the board before moving on or exiting > waits without a bound before normal lock release and exit [0.09ms]
+(pass) the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission [0.04ms]
+(pass) the work phase takes on what the run made eligible > records the start batch before any lane runs, and reads the same placement and selection [0.09ms]
+(pass) the work phase takes on what the run made eligible > asks the refill before calling a run with nothing Ready idle, so children carved during startup sizing are worked [0.01ms]
+(pass) the work phase takes on what the run made eligible > counts the start-of-run appraisals in the run budget
+(pass) the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses [0.05ms]
+(pass) --concurrency overrides the config for one run > is a known option the usage names [0.01ms]
+(pass) --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer [0.03ms]
+(pass) --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback [0.05ms]
+(pass) --concurrency overrides the config for one run > leaves the appraisers on the config, since they hold no worktree [0.02ms]
+(pass) the starting skill commit > records HERE in the context before the floor copies it [0.01ms]
+(pass) the starting skill commit > logs the recorded commit or one unknown-commit line in the run header [0.03ms]
+(pass) the starting skill commit > leaves standalone drivers without a recorded commit [0.05ms]
+(pass) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch [0.10ms]
+(pass) finish admission stays at each worker item > has no stop mutation or child cancellation in the line policy [0.04ms]
+
+skills/fix-github-issue/lib/cli.drivers.test.ts:
+(pass) every driver guards its arguments before it does anything > burn-down-github-issues/loop.ts: every flag it reads is one it knows, and one its usage names [0.25ms]
+(pass) every driver guards its arguments before it does anything > burn-down-github-issues/loop.ts: the guard runs before any config is loaded [0.04ms]
+(pass) every driver guards its arguments before it does anything > burn-down-github-issues/loop.ts: --help exits 0 with the usage, and a typo exits 2 without running [57.43ms]
+(pass) every driver guards its arguments before it does anything > fix-github-issue/fix.ts: every flag it reads is one it knows, and one its usage names [0.07ms]
+(pass) every driver guards its arguments before it does anything > fix-github-issue/fix.ts: the guard runs before any config is loaded [0.01ms]
+(pass) every driver guards its arguments before it does anything > fix-github-issue/fix.ts: --help exits 0 with the usage, and a typo exits 2 without running [54.67ms]
+(pass) every driver guards its arguments before it does anything > appraise-github-issues/appraise.ts: every flag it reads is one it knows, and one its usage names [0.21ms]
+(pass) every driver guards its arguments before it does anything > appraise-github-issues/appraise.ts: the guard runs before any config is loaded
+(pass) every driver guards its arguments before it does anything > appraise-github-issues/appraise.ts: --help exits 0 with the usage, and a typo exits 2 without running [46.50ms]
+(pass) every driver guards its arguments before it does anything > carve-github-issue/carve.ts: every flag it reads is one it knows, and one its usage names [0.09ms]
+(pass) every driver guards its arguments before it does anything > carve-github-issue/carve.ts: the guard runs before any config is loaded
+(pass) every driver guards its arguments before it does anything > carve-github-issue/carve.ts: --help exits 0 with the usage, and a typo exits 2 without running [54.78ms]
+
+ 34 pass
+ 0 fail
+ 122 expect() calls
+Ran 34 tests across 2 files. [222.00ms]
+[exit 0]
+
+## at the base, 849c3f04cc05543e4790563930cdedb7927914ea, with only skills/burn-down-github-issues/loop.source.test.ts taken from the head
+$ git checkout f93a02712567c8f314f90f3608ee5c4cc2acd77b -- skills/burn-down-github-issues/loop.source.test.ts
+$ git status --porcelain
+M  skills/burn-down-github-issues/loop.source.test.ts
+$ bun test skills/burn-down-github-issues/loop.source.test.ts skills/fix-github-issue/lib/cli.drivers.test.ts
+(pass) --only bounds every pass that can land work > refreshes descendant membership before every backlog consumer reads the shared set [0.12ms]
+(pass) --only bounds every pass that can land work > restricts startup resumption to the --only issues [0.04ms]
+(pass) a liveness-only floor probe > seats the callback alone, so only its CLI has to be installed [0.03ms]
+(pass) a liveness-only floor probe > still builds the floor without a walker, and hands the knife no seat it never chose [0.01ms]
+(pass) an unreadable thread at startup > costs one issue its pass in the loop, never the run [0.02ms]
+(fail) resume dispatch owns automatic redrive > calls redriveIssue only inside resumePull, which the pool uses [1.46ms]
+(pass) drivers drain the board before moving on or exiting > uses the bounded wait in every stop handler [0.08ms]
+(pass) drivers drain the board before moving on or exiting > waits without a bound before normal lock release and exit [0.09ms]
+(fail) the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission [0.73ms]
+(pass) the work phase takes on what the run made eligible > records the start batch before any lane runs, and reads the same placement and selection [0.10ms]
+(pass) the work phase takes on what the run made eligible > asks the refill before calling a run with nothing Ready idle, so children carved during startup sizing are worked [0.02ms]
+(pass) the work phase takes on what the run made eligible > counts the start-of-run appraisals in the run budget
+(pass) the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses [0.05ms]
+(fail) --concurrency overrides the config for one run > is a known option the usage names [0.78ms]
+(fail) --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer [0.03ms]
+(fail) --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback [0.03ms]
+(pass) --concurrency overrides the config for one run > leaves the appraisers on the config, since they hold no worktree [0.02ms]
+(pass) the starting skill commit > records HERE in the context before the floor copies it [0.02ms]
+(pass) the starting skill commit > logs the recorded commit or one unknown-commit line in the run header [0.03ms]
+(pass) the starting skill commit > leaves standalone drivers without a recorded commit [0.06ms]
+(pass) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch [0.12ms]
+(pass) finish admission stays at each worker item > has no stop mutation or child cancellation in the line policy [0.05ms]
+(pass) every driver guards its arguments before it does anything > burn-down-github-issues/loop.ts: every flag it reads is one it knows, and one its usage names [0.20ms]
+(pass) every driver guards its arguments before it does anything > burn-down-github-issues/loop.ts: the guard runs before any config is loaded [0.05ms]
+(pass) every driver guards its arguments before it does anything > burn-down-github-issues/loop.ts: --help exits 0 with the usage, and a typo exits 2 without running [67.44ms]
+(pass) every driver guards its arguments before it does anything > fix-github-issue/fix.ts: every flag it reads is one it knows, and one its usage names [0.08ms]
+(pass) every driver guards its arguments before it does anything > fix-github-issue/fix.ts: the guard runs before any config is loaded [0.01ms]
+(pass) every driver guards its arguments before it does anything > fix-github-issue/fix.ts: --help exits 0 with the usage, and a typo exits 2 without running [58.81ms]
+(pass) every driver guards its arguments before it does anything > appraise-github-issues/appraise.ts: every flag it reads is one it knows, and one its usage names [0.17ms]
+(pass) every driver guards its arguments before it does anything > appraise-github-issues/appraise.ts: the guard runs before any config is loaded
+(pass) every driver guards its arguments before it does anything > appraise-github-issues/appraise.ts: --help exits 0 with the usage, and a typo exits 2 without running [42.40ms]
+(pass) every driver guards its arguments before it does anything > carve-github-issue/carve.ts: every flag it reads is one it knows, and one its usage names [0.09ms]
+(pass) every driver guards its arguments before it does anything > carve-github-issue/carve.ts: the guard runs before any config is loaded
+(pass) every driver guards its arguments before it does anything > carve-github-issue/carve.ts: --help exits 0 with the usage, and a typo exits 2 without running [49.22ms]
+ 29 pass
+ 5 fail
+ 114 expect() calls
+Ran 34 tests across 2 files. [229.00ms]
+[exit 1]
+$ git checkout HEAD -- skills/burn-down-github-issues/loop.source.test.ts && git status --porcelain
+[empty: the base checkout is restored]

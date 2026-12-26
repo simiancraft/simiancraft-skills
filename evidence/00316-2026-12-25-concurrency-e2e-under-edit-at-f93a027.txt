@@ -1,0 +1,79 @@
+# One edit to skills/burn-down-github-issues/loop.ts at a time, then one scene with --concurrency 1, then the file restored
+# commit checked out: f93a02712567c8f314f90f3608ee5c4cc2acd77b
+# bun 1.4.4; captured 2026-12-26T02:11:06Z
+
+unedited, for comparison:
+  work:  coder turns: 5; most open at one moment: 1
+  driverless:  prover turns: 4; most open at one moment: 1
+  sizing:  appraiser turns: 4; most open at one moment: 3
+  sizing:  coder turns: 4; most open at one moment: 1
+  stranded, second run:  reviewer turns: 4; most open at one moment: 1
+  stranded, second run:  prover turns: 0; most open at one moment: 0
+
+edit c: the work on Ready issues is sized by the config, not the flag
+  the text to find occurs 1 time(s)
+  git diff --stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+  $ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 1   # started in the fixture repository
+    the driver exited with status 0
+      | Working 5 issue(s), 1 at a time; more join as lanes settle
+    coder turns: 5; most open at one moment: 2
+      order of starts (+issue) and ends (-issue): +16 +14 -16 -14 +12 +10 -12 -10 +8 -8
+
+edit b: the resume of pull requests with no driver is sized by the config, not the flag
+  the text to find occurs 1 time(s)
+  git diff --stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+  $ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 1   # started in the fixture repository
+    the driver exited with status 0
+      | Resuming 4 pull request(s) with no driver
+    prover turns: 4; most open at one moment: 2
+      order of starts (+issue) and ends (-issue): +19 +15 -19 -15 +11 +7 -11 -7
+
+edit a: the resume of stranded lanes is sized by the config, not the flag
+  the text to find occurs 1 time(s)
+  git diff --stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+  $ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 4   # started in the fixture repository
+    prover turns: 4; most open at one moment: 4
+      order of starts (+issue) and ends (-issue): +19 +15 +11 +7 -19 -15 -11 -7
+    reviewer turns: 4; most open at one moment: 4
+      order of starts (+issue) and ends (-issue): +19 +15 +11 +7 -19 -15 -11 -7
+      | #19  review: merge; the fixture reviewer accepts this head
+      | #19  checks still unfinished: build; waiting
+      | #15  review: merge; the fixture reviewer accepts this head
+      | #15  waiting for the landing line behind #19
+      | #11  review: merge; the fixture reviewer accepts this head
+      | #11  waiting for the landing line behind #19
+      | #7  review: merge; the fixture reviewer accepts this head
+      | #7  waiting for the landing line behind #19
+    the first run exited with status 137
+      | Resuming 4 pull request(s) with no driver
+  $ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 1   # started in the fixture repository
+    the driver exited with status 0
+      | Resuming 4 stranded pull request(s) from an earlier run
+    reviewer turns: 4; most open at one moment: 2
+      order of starts (+issue) and ends (-issue): +11 +15 -11 -15 +19 +7 -19 -7
+    prover turns: 0; most open at one moment: 0
+
+edit g: the appraisers follow the flag too
+  the text to find occurs 1 time(s)
+  git diff --stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+  $ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent --concurrency 1   # started in the fixture repository
+    the driver exited with status 0
+      | Appraising 4 issue(s), 3 at a time
+      | Working 4 issue(s), 1 at a time; more join as lanes settle
+    appraiser turns: 4; most open at one moment: 1
+      order of starts (+issue) and ends (-issue): +14 -14 +12 -12 +10 -10 +8 -8
+    coder turns: 4; most open at one moment: 1
+      order of starts (+issue) and ends (-issue): +14 -14 +12 -12 +10 -10 +8 -8
+
+edit d: the "N at a time" line reports the config, not the flag
+  the text to find occurs 1 time(s)
+  git diff --stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+  $ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent --concurrency 1   # started in the fixture repository
+    the driver exited with status 0
+      | Working 5 issue(s), 2 at a time; more join as lanes settle
+    coder turns: 5; most open at one moment: 1
+      order of starts (+issue) and ends (-issue): +16 -16 +14 -14 +12 -12 +10 -10 +8 -8
+
+$ git status --porcelain   # in the scratch checkout
+
+[empty: the file is restored]

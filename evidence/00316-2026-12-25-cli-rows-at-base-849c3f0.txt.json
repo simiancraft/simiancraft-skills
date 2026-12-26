@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "cli",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "849c3f04cc05543e4790563930cdedb7927914ea",
+  "capture_method": "bash 00316-2026-12-25-concurrency-e2e.sh <checkout> cli",
+  "content_hash": "sha256:44a16d977ba10cd2d2d675519ed5327405328e296487bd322c6ee708f9c1de77"
+}

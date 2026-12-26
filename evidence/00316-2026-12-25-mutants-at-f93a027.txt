@@ -1,0 +1,110 @@
+# Mutation pass over the two focused test files
+# commit checked out: f93a02712567c8f314f90f3608ee5c4cc2acd77b
+# bun 1.4.4; captured 2026-12-26T02:07:28Z
+# the checkout's absolute path is printed as <checkout>
+# each edit: one find-and-replace in skills/burn-down-github-issues/loop.ts, then `bun test skills/burn-down-github-issues/loop.source.test.ts skills/fix-github-issue/lib/cli.drivers.test.ts` (time limit 60 s), then the file restored
+
+a   the resume of stranded lanes is sized by the config, not the flag
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+b   the resume of pull requests with no driver is sized by the config, not the flag
+    caught: 32 pass, 2 fail; failing:
+      resume dispatch owns automatic redrive > calls redriveIssue only inside resumePull, which the pool uses
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+c   the work on Ready issues is sized by the config, not the flag
+    caught: 32 pass, 2 fail; failing:
+      the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+d   the "N at a time" line reports the config, not the flag
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+e   the work on Ready issues takes one more lane than asked
+    caught: 32 pass, 2 fail; failing:
+      the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+f   the "N at a time" line is not capped by the number of issues
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+g   the appraisers follow the flag too
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > leaves the appraisers on the config, since they hold no worktree
+
+h   the parse accepts 0
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+
+i   the parse does not ask for a whole number
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+
+j   the parse asks only for a finite number (1.5 is taken)
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+
+k   a refused value exits 0
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+
+l   a refused value exits 2
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+
+m   a refused value is reported and the run goes on with it
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+
+n   the refusal names no value
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+
+o   the parsed value is dropped (the config is always used)
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+p   the flag can only lower the config, never raise it
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+q   the value is read from another option (--limit)
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+
+r   an absent flag falls back to the constant 2, not the config
+    caught: 32 pass, 2 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+s   an absent flag falls back to the appraiser setting
+    caught: 32 pass, 2 fail; failing:
+      --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer
+      --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback
+
+t   the value is parsed by its leading digits (1.5 is 1, 3abc is 3)
+    passed: 34 pass, 0 fail
+
+u   the sign of the value is dropped (-1 is 1)
+    passed: 34 pass, 0 fail
+
+v   the option is not in the list of known options
+    caught: 32 pass, 2 fail; failing:
+      --concurrency overrides the config for one run > is a known option the usage names
+      every driver guards its arguments before it does anything > burn-down-github-issues/loop.ts: every flag it reads is one it knows, and one its usage names
+
+w   the usage does not name the option
+    caught: 32 pass, 2 fail; failing:
+      --concurrency overrides the config for one run > is a known option the usage names
+      every driver guards its arguments before it does anything > burn-down-github-issues/loop.ts: every flag it reads is one it knows, and one its usage names
+
+x   the usage names the option without its value
+    caught: 33 pass, 1 fail; failing:
+      --concurrency overrides the config for one run > is a known option the usage names
+
+tally: 22 caught, 2 passed, 0 never ended, 0 not applied; not caught: t, u
+$ git status --porcelain
+[empty: every file is restored]

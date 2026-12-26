@@ -1,0 +1,71 @@
+scene cli at 849c3f04cc05543e4790563930cdedb7927914ea; driver arguments after the scene's own: (none)
+the fixture config:  concurrency: 2,  appraiserConcurrency: 3, 
+  sha256 of the config before the run: a08d7956c23c417ff338cfac6a62b1ef999139a15d6b70d90852604d9d593a12
+
+start: issues 8 and 10 are Ready; each row below is one start of the driver, run to its exit (time limit 120 s)
+$ bun <skills>/burn-down-github-issues/loop.ts --help
+  exit 0; stdout 23 line(s), stderr 0 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency --dry-run
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency=3
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency=3'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency 0
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency -1
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency 1.5
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency abc
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency ''
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency 0 --closure src/greeting.ts
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --concurrency 1 --closure src/greeting.ts
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --closure src/greeting.ts
+  exit 0; stdout 2 line(s), stderr 0 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stdout line 2:1 module(s) reachable from src/greeting.ts
+$ bun <skills>/burn-down-github-issues/loop.ts --dry-run --no-appraise --silent --concurrency 1
+  exit 2; stdout 0 line(s), stderr 25 line(s); tracker calls during it: 0 read(s), 0 write(s); a run directory exists: no
+    stderr | unknown flag '--concurrency'
+    stderr | 
+    stderr | burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
+$ bun <skills>/burn-down-github-issues/loop.ts --dry-run --no-appraise --silent
+  exit 0; stdout 46 line(s), stderr 0 line(s); tracker calls during it: 13 read(s), 0 write(s); a run directory exists: yes
+    stdout line 15:Working 2 issue(s), 2 at a time; more join as lanes settle
+  stand-in tracker: 13 read(s), 0 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  a08d7956c23c417ff338cfac6a62b1ef999139a15d6b70d90852604d9d593a12 (unchanged)
+  the config still reads:  concurrency: 2,  appraiserConcurrency: 3, 

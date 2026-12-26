@@ -1,0 +1,111 @@
+# The count parses of loop.ts, cut from its text and executed one raw value at a time
+# commit checked out: f93a02712567c8f314f90f3608ee5c4cc2acd77b
+# bun 1.4.4; captured 2026-12-26T02:10:02Z
+# stand-in config: concurrency 2, maxPoints 5, limit 5
+
+raw (option absent)
+    --concurrency  takes 2
+    --max-points   takes 5
+    --limit        takes 5
+raw "1"
+    --concurrency  takes 1
+    --max-points   takes 1
+    --limit        takes 1
+raw "2"
+    --concurrency  takes 2
+    --max-points   takes 2
+    --limit        takes 2
+raw "3"
+    --concurrency  takes 3
+    --max-points   takes 3
+    --limit        takes 3
+raw "64"
+    --concurrency  takes 64
+    --max-points   takes 64
+    --limit        takes 64
+raw "0"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got '0'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got '0'
+    --limit        takes 0
+raw "-1"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got '-1'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got '-1'
+    --limit        refuses, exit 1: --limit expects a whole number, got '-1'
+raw "1.5"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got '1.5'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got '1.5'
+    --limit        refuses, exit 1: --limit expects a whole number, got '1.5'
+raw "abc"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got 'abc'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got 'abc'
+    --limit        refuses, exit 1: --limit expects a whole number, got 'abc'
+raw ""
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got ''
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got ''
+    --limit        takes 0
+raw " "
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got ' '
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got ' '
+    --limit        takes 0
+raw "2.0"
+    --concurrency  takes 2
+    --max-points   takes 2
+    --limit        takes 2
+raw "1e2"
+    --concurrency  takes 100
+    --max-points   takes 100
+    --limit        takes 100
+raw "0x10"
+    --concurrency  takes 16
+    --max-points   takes 16
+    --limit        takes 16
+raw "0b11"
+    --concurrency  takes 3
+    --max-points   takes 3
+    --limit        takes 3
+raw " 3 "
+    --concurrency  takes 3
+    --max-points   takes 3
+    --limit        takes 3
+raw "+4"
+    --concurrency  takes 4
+    --max-points   takes 4
+    --limit        takes 4
+raw "03"
+    --concurrency  takes 3
+    --max-points   takes 3
+    --limit        takes 3
+raw "1_000"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got '1_000'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got '1_000'
+    --limit        refuses, exit 1: --limit expects a whole number, got '1_000'
+raw "1,5"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got '1,5'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got '1,5'
+    --limit        refuses, exit 1: --limit expects a whole number, got '1,5'
+raw "Infinity"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got 'Infinity'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got 'Infinity'
+    --limit        refuses, exit 1: --limit expects a whole number, got 'Infinity'
+raw "NaN"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got 'NaN'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got 'NaN'
+    --limit        refuses, exit 1: --limit expects a whole number, got 'NaN'
+raw "9007199254740993"
+    --concurrency  takes 9007199254740992
+    --max-points   takes 9007199254740992
+    --limit        takes 9007199254740992
+raw "1e400"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got '1e400'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got '1e400'
+    --limit        refuses, exit 1: --limit expects a whole number, got '1e400'
+raw "true"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got 'true'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got 'true'
+    --limit        refuses, exit 1: --limit expects a whole number, got 'true'
+raw "--dry-run"
+    --concurrency  refuses, exit 1: --concurrency expects a positive integer, got '--dry-run'
+    --max-points   refuses, exit 1: --max-points expects a positive integer, got '--dry-run'
+    --limit        refuses, exit 1: --limit expects a whole number, got '--dry-run'
+
+rows where --concurrency and --max-points give the same answer (the option's name and the config fallback aside): 26 of 26; rows where they differ: 0

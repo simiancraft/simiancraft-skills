@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "f93a02712567c8f314f90f3608ee5c4cc2acd77b",
+  "capture_method": "bun 00316-2026-12-25-mutants.ts <scratch checkout at the head>",
+  "content_hash": "sha256:fde73b679e100467fb262170c6df2aa9fb9c3e3f9eb684af9c6cb045cdae5fba"
+}
