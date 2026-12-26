@@ -1024,7 +1024,8 @@ type Placement = Map<
  * lane differs are written, straight to the board rather than the console, so a large backlog
  * costs one read and a line per move. An issue carrying a claim label is left where it is. The
  * run's first placement is made before the sweep, so a dead claim keeps its card there until the
- * placement after the sweep, which has cleared it.
+ * placement after the sweep, which has cleared it; the lanes started from that first placement
+ * take no card carrying a claim label.
  */
 async function placeBacklog(all: Issue[]): Promise<Placement> {
   const placement: Placement = new Map();
@@ -1736,10 +1737,20 @@ async function main(): Promise<void> {
   // lane reads its issue again through the live gate before it claims, so a close, an edit, or a
   // hold made outside the loop is still seen. This selection is quiet; the one after the sizing
   // stage says what was left out, and why.
-  const first: Awaited<ReturnType<typeof ADMISSION.admit>> = selectCandidates(
-    await placeBacklog(backlog),
-    { quiet: true },
-  )
+  //
+  // A card carrying a claim label is not among them, whatever column it is in. The placement left
+  // it where its board card was, which can be Ready, and a claim a dead run left reads the same
+  // here as a live one. Only the sweep tells them apart, so the card waits for the placement after
+  // it: one with a pull request is resumed from there, not begun again from here.
+  const unclaimed: Placement = new Map(
+    [...(await placeBacklog(backlog))].filter(
+      ([, { issue }]) =>
+        !issue.labels.some(({ name }) => name === 'loop/working' || name === 'loop/carving'),
+    ),
+  );
+  const first: Awaited<ReturnType<typeof ADMISSION.admit>> = selectCandidates(unclaimed, {
+    quiet: true,
+  })
     .slice(0, LIMIT)
     .map((issue) => ({ issue }));
   // Recorded before any lane runs, so the refill neither repeats this batch nor leaves it out of `--limit`.

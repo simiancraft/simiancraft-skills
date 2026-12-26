@@ -320,6 +320,10 @@ would otherwise hold every card an earlier run had already sized. A card in Read
 and each lane reads its issue again through the live gate before it claims, so a close, an edit, or
 a hold made outside the loop is still seen. The sweep works from the backlog as it was read before
 any of those lanes started, so its repair of dead claims does not read the claim labels they take.
+A card carrying `loop/working` or `loop/carving` is not in that first batch, whatever column its
+board card kept: the placement leaves such a card where it is, a dead claim reads the same there as
+a live one, and only the sweep tells them apart. The placement after the sweep puts it where its
+facts say, so a dead claim's card with an open pull request is resumed, not begun again.
 When the opening is done, the run selects again from a new placement: pull requests with no driver
 first, then the Ready cards not already handed to a worker, within what `--limit` has left. They
 join the same pool, so resumes and new lanes together never exceed `concurrency`.

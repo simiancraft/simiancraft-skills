@@ -16,8 +16,18 @@ afterEach(() => resetStop());
  * The tracker is a list of fakes. Placement follows the loop's order: an open pull request is
  * Ready for review (E1), no size is the Inbox (A1), otherwise Ready (B1). A lane that works a card
  * closes it; the sizing stage sizes the Inbox.
+ *
+ * A fake with a `claim` carries that claim label from a run that died. As loop.ts's `placeBacklog`
+ * does for a card with a claim label, the placement leaves it in the column its board card kept,
+ * here Ready, and reads no pull request for it. The sweep clears the claim.
  */
-type Fake = { number: number; size?: number; pull?: number; closed?: boolean };
+type Fake = {
+  number: number;
+  size?: number;
+  pull?: number;
+  closed?: boolean;
+  claim?: 'loop/working' | 'loop/carving';
+};
 type Issue = { number: number; title: string; labels: Array<{ name: string }> };
 type Pull = { number: number; branch: string };
 type Placement = Map<number, { lane: string; why: string; issue: Issue; pull?: Pull }>;
@@ -51,6 +61,8 @@ function run(
   const sweepBegan = Promise.withResolvers<void>();
   /** Each selection the run made, in order: `quiet`, or `aloud` when it may name what it left out. */
   const selections: string[] = [];
+  /** The lane every placement the run made put each card in, in order. */
+  const placements: Array<Record<number, string>> = [];
   let active = 0;
   let most = 0;
   const lane = async (what: string, n: number) => {
@@ -68,11 +80,20 @@ function run(
   const allIssues = (): Issue[] =>
     [...byNumber.values()]
       .filter((f) => !f.closed)
-      .map((f) => ({ number: f.number, title: `issue ${f.number}`, labels: [] }));
+      .map((f) => ({
+        number: f.number,
+        title: `issue ${f.number}`,
+        labels: f.claim ? [{ name: f.claim }] : [],
+      }));
   const placeBacklog = async (all: Issue[]): Promise<Placement> => {
     const placement: Placement = new Map();
     for (const issue of all) {
       const f = byNumber.get(issue.number) as Fake;
+      const claim = issue.labels[0]?.name;
+      if (claim) {
+        placement.set(issue.number, { lane: 'B1', why: `it carries ${claim}`, issue });
+        continue;
+      }
       const lane = f.pull !== undefined ? 'E1' : f.size === undefined ? 'A1' : 'B1';
       placement.set(issue.number, {
         lane,
@@ -81,6 +102,7 @@ function run(
         pull: f.pull === undefined ? undefined : { number: f.pull, branch: `fix/x-${f.number}` },
       });
     }
+    placements.push(Object.fromEntries([...placement].map(([n, { lane }]) => [n, lane])));
     return placement;
   };
   const selectCandidates = (
@@ -191,6 +213,8 @@ function run(
         sweepBegan.resolve();
         await opts.sweepHeld;
         if (opts.sweepThrows) throw opts.sweepThrows;
+        // Every claim in this fixture is a dead run's, and the sweep clears it.
+        for (const f of byNumber.values()) f.claim = undefined;
         events.push('sweep ended');
       },
     },
@@ -219,6 +243,7 @@ function run(
     settleOf,
     sweepBegan: sweepBegan.promise,
     selections,
+    placements,
     most: () => most,
     ADMISSION,
   };
@@ -376,6 +401,76 @@ describe('the start of a run', () => {
     await r.done;
     expect(r.events.filter((e) => e.startsWith('worked'))).toEqual(['worked #1']);
     expect(r.lines).toContain("  #2 not selected: over this run's limit of 1 (--limit raises it)");
+  });
+
+  it('starts no lane on a card carrying a claim label, though its card sits in Ready, and resumes its pull request once the sweep has cleared the claim', async () => {
+    const sweep = Promise.withResolvers<void>();
+    const lanes = Promise.withResolvers<void>();
+    const r = run(
+      [
+        { number: 1, size: 3 },
+        { number: 2, size: 3, pull: 20, claim: 'loop/working' },
+      ],
+      { sweepHeld: sweep.promise, lanesHeld: lanes.promise, concurrency: 2 },
+    );
+    await r.sweepBegan;
+    // The first placement shows both cards in Ready, and the run has room for two lanes.
+    expect(r.placements).toEqual([{ 1: 'B1', 2: 'B1' }]);
+    lanes.resolve();
+    await r.settleOf(1).promise;
+    // Only the card with no claim started beside the sweep; the other took no lane and no hand-off.
+    expect(r.events).toEqual(['worked #1', 'sweep began over #1 #2', 'settled #1']);
+    expect([...r.ADMISSION.dispatched]).toEqual([1]);
+    expect(r.lines).toContain(
+      'Working 1 issue(s) already Ready, 1 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle',
+    );
+    sweep.resolve();
+    await r.done;
+    // The placement after the sweep has the card in Ready for review, and its pull request is
+    // resumed once; the issue is never begun as new work.
+    expect(r.placements[1]).toEqual({ 2: 'E1' });
+    expect(r.events.filter((e) => e.endsWith('#2') && !e.startsWith('sweep'))).toEqual([
+      'resumed #2',
+      'settled #2',
+    ]);
+    expect(r.lines).toContain('Resuming 1 pull request(s) with no driver');
+    expect(r.lines).toContain('#2 (PR #20)');
+  });
+
+  it('spends none of --limit in the first batch on a card carrying a claim label', async () => {
+    // #1 comes first in the selection's order, so a limit cut before the claim was looked at
+    // would leave the first batch empty and the Ready card waiting for the sweep.
+    const sweep = Promise.withResolvers<void>();
+    const r = run(
+      [
+        { number: 1, size: 3, pull: 10, claim: 'loop/working' },
+        { number: 2, size: 3 },
+      ],
+      { sweepHeld: sweep.promise, limit: 1 },
+    );
+    await r.sweepBegan;
+    expect([...r.ADMISSION.dispatched]).toEqual([2]);
+    sweep.resolve();
+    await r.done;
+    expect(r.events.filter((e) => /^(worked|resumed)/.test(e))).toEqual(['worked #2']);
+    expect(r.lines).toContain(
+      "  #1 not resumed: over this run's limit of 1 (PR #10; --limit raises it)",
+    );
+  });
+
+  it('holds a card carrying loop/carving back the same way, and works it once the sweep has cleared the claim', async () => {
+    const sweep = Promise.withResolvers<void>();
+    const r = run([{ number: 1, size: 3, claim: 'loop/carving' }], { sweepHeld: sweep.promise });
+    await r.sweepBegan;
+    expect(r.placements).toEqual([{ 1: 'B1' }]);
+    expect(r.events).toEqual(['sweep began over #1']);
+    expect([...r.ADMISSION.dispatched]).toEqual([]);
+    sweep.resolve();
+    await r.done;
+    before(r.events, 'sweep ended', 'worked #1');
+    expect(r.events.filter((e) => e.startsWith('worked'))).toEqual(['worked #1']);
+    expect(r.lines.some((line) => line.includes('already Ready'))).toBe(false);
+    expect(r.lines).toContain('Working 1 more issue(s) the sweep and the sizing stage left Ready');
   });
 
   it('makes the first selection quietly, and the one after the sizing stage aloud', async () => {
