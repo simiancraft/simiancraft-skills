@@ -151,8 +151,8 @@ function pastGap(source: string, from: number): number {
  * The word that loads a module: `import` or `require`. A longer identifier that begins or ends in
  * either word is not the loader, and neither is a property named `import`; `module.require` is, so
  * a dot may come before `require`. Three dots are a spread and not a property access, so `import`
- * straight after them is the loader (`{ ...import('./locales/' + name) }`). The word is a load call
- * when a parenthesis follows it, behind any whitespace and comments.
+ * straight after them is the loader too. The word is a load call when a parenthesis follows it,
+ * behind any whitespace and comments.
  */
 const LOADER = /(?:(?:(?<![\w$.])|(?<=\.\.\.))import|(?<![\w$])require)(?![\w$])/g;
 
