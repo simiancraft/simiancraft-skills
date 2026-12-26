@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts"
+  ],
+  "capture_commit": "329b8e9b7d55e24575652c7aa5526b31a83a2183",
+  "capture_method": "bash 00314-2026-12-25-fixture-under-printenv.sh <a scratch checkout of 5cd5f6871bc0> <a scratch checkout of the head> <apple printenv.c> <freebsd printenv.c>",
+  "content_hash": "sha256:a4f8b11b960eafe75af8c4674a1555380a44dada85bb9501bc952821e12169d0"
+}

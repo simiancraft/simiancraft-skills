@@ -1,0 +1,36 @@
+# 00314-2026-12-25-leave-sentence-probe.sh at 329b8e9b7d55e24575652c7aa5526b31a83a2183; 2026-12-26T01:11:48Z; bun 1.4.4
+
+$ grep -rn 'Leave the variables' skills --include='*.test.ts' | wc -l
+0
+
+===== the unedited checkout =====
+    $ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "CI job's environment"
+      rc=0;  6 pass; 0 fail;
+    $ bun test skills/fix-github-issue/lib/review-freshness.test.ts -t "environment"
+      rc=0;  5 pass; 0 fail;
+    $ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t "configured CI environment"
+      rc=0;  1 pass; 0 fail;
+
+===== the prover's text: the sentence reversed =====
+skills/prove-github-issue/lib/prove.ts:
+  - Leave the variables as they are; if a check fails, return
+  + Change the variables as you like; if a check fails, return
+    $ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "CI job's environment"
+      rc=0;  6 pass; 0 fail;
+    $ bun test skills/fix-github-issue/lib/review-freshness.test.ts -t "environment"
+      rc=0;  5 pass; 0 fail;
+    $ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t "configured CI environment"
+      rc=0;  1 pass; 0 fail;
+
+===== the reviewer's text: the sentence reversed =====
+skills/fix-github-issue/lib/pipeline.ts:
+  -  Leave the variables as they are. Only if every one arrived
+  +  Change the variables as you like. Only if every one arrived
+    $ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "CI job's environment"
+      rc=0;  6 pass; 0 fail;
+    $ bun test skills/fix-github-issue/lib/review-freshness.test.ts -t "environment"
+      rc=0;  5 pass; 0 fail;
+    $ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t "configured CI environment"
+      rc=0;  1 pass; 0 fail;
+
+the checkout after both: 0 changed or untracked paths

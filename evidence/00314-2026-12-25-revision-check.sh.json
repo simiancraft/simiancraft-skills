@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "329b8e9b7d55e24575652c7aa5526b31a83a2183",
+  "capture_method": "the script that produced 00314-2026-12-25-revision-check-at-329b8e9.txt, stored as run",
+  "content_hash": "sha256:2881c376a6d66afbd6aac64fc08097615293038614c8e22c168f7fb4f7f6d778"
+}

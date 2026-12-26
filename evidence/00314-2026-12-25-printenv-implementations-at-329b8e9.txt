@@ -1,0 +1,113 @@
+# 00314-2026-12-25-printenv-implementations.sh at 329b8e9b7d55e24575652c7aa5526b31a83a2183; 2026-12-26T01:07:51Z; bun 1.4.4; cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0; Linux x86_64
+# Apple source: https://github.com/apple-oss-distributions/shell_cmds/blob/153bc13a66b193982ede082170c127ca0cfbcb3b/printenv/printenv.c
+# FreeBSD source: https://github.com/freebsd/freebsd-src/blob/abdf2a711cabebc107a04fd286e441e2030827f0/usr.bin/printenv/printenv.c
+# shells: sh is /usr/bin/dash; bash 5.3.9(1)-release (x86_64-pc-linux-gnu); busybox sh is the ash of BusyBox v1.37.0
+
+the checks the head renders for a config naming APP_STAGE_LINK and APP_REGION (ciEnvironmentChecks, and the same commands inside the prover's and the reviewer's rendered text):
+    printenv APP_REGION >/dev/null
+    printenv APP_STAGE_LINK >/dev/null
+
+===== printenv: gnu (printenv (GNU coreutils) 9.7) =====
+  shell: /bin/sh
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  shell: /usr/bin/bash
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  shell: busybox-sh
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  for contrast, the joined form of the earlier commit, `printenv APP_REGION APP_STAGE_LINK`, under /bin/sh:
+    both set:                 exit 0, 45 bytes, a value printed
+    second missing:           exit 1, 22 bytes, a value printed
+
+===== printenv: uutils (printenv (uutils coreutils) 0.10.0) =====
+  shell: /bin/sh
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  shell: /usr/bin/bash
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  shell: busybox-sh
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  for contrast, the joined form of the earlier commit, `printenv APP_REGION APP_STAGE_LINK`, under /bin/sh:
+    both set:                 exit 0, 45 bytes, a value printed
+    second missing:           exit 1, 22 bytes, a value printed
+
+===== printenv: apple (compiled from apple/printenv.c, sha256 a40bc3b747ba52a6d4afcf54f404c06705ea824f84b52ac00e0697f268851b55) =====
+  shell: /bin/sh
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  shell: /usr/bin/bash
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  shell: busybox-sh
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  for contrast, the joined form of the earlier commit, `printenv APP_REGION APP_STAGE_LINK`, under /bin/sh:
+    both set:                 exit 0, 22 bytes, a value printed
+    second missing:           exit 0, 22 bytes, a value printed
+
+===== printenv: freebsd (compiled from freebsd/printenv.c, sha256 8298c3e58ec46ca9b3c980235ea37fe7d4041b1e447810c7f8a682d0b6d99bb0) =====
+  shell: /bin/sh
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  shell: /usr/bin/bash
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  shell: busybox-sh
+    both set:                 check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    second missing:           check 1: exit 0, 0 bytes; check 2: exit 1, 0 bytes
+    first missing:            check 1: exit 1, 0 bytes; check 2: exit 0, 0 bytes
+    both missing:             check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+    both set to empty:        check 1: exit 0, 0 bytes; check 2: exit 0, 0 bytes
+    a longer name set only:   check 1: exit 1, 0 bytes; check 2: exit 1, 0 bytes
+  for contrast, the joined form of the earlier commit, `printenv APP_REGION APP_STAGE_LINK`, under /bin/sh:
+    both set:                 exit 1, 22 bytes, a usage message
+    second missing:           exit 1, 22 bytes, a usage message
+

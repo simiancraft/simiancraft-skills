@@ -1,0 +1,134 @@
+# 00314-2026-12-25-fixture-under-printenv.sh; 2026-12-26T01:07:51Z; bun 1.4.4; cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0; Linux x86_64
+# reviewed: 5cd5f6871bc0e85dd570bbfb95dbf7e624571ead (0 changed or untracked paths)
+# head:     329b8e9b7d55e24575652c7aa5526b31a83a2183 (0 changed or untracked paths)
+# the review's build command for the Apple source: compiled
+
+===== the line that builds the fixture seat's script, at each commit =====
+reviewed:
+    2759:    const reads = `printenv ${NAMES.join(' ')} > '${seen}' || true\n`;
+head:
+    2759:    // One printenv a name: Apple's and FreeBSD's read only the first of several.
+    2760:    const reads = `{ ${NAMES.map((name) => `printenv ${name}`).join('; ')}; } > '${seen}' || true\n`;
+
+$ git diff --numstat <reviewed> <head>
+    2	1	skills/fix-github-issue/lib/work-lanes.test.ts
+
+===== each implementation, given two names and then one name at a time =====
+# every run is: env -i PATH=<a directory holding only that printenv> A=1 B=2 /bin/sh -c '<command>'
+--- gnu: printenv (GNU coreutils) 9.7
+    printenv A B  ->  exit 0; stdout: 1 2
+    { printenv A; printenv B; }  ->  exit 0; stdout: 1 2
+    { printenv MISSING; printenv B; }  ->  exit 0; stdout: 2
+--- uutils: printenv (uutils coreutils) 0.10.0
+    printenv A B  ->  exit 0; stdout: 1 2
+    { printenv A; printenv B; }  ->  exit 0; stdout: 1 2
+    { printenv MISSING; printenv B; }  ->  exit 0; stdout: 2
+--- apple: Apple's printenv.c, sha256 a40bc3b747ba52a6d4afcf54f404c06705ea824f84b52ac00e0697f268851b55, built with the shims
+    printenv A B  ->  exit 0; stdout: 1
+    { printenv A; printenv B; }  ->  exit 0; stdout: 1 2
+    { printenv MISSING; printenv B; }  ->  exit 0; stdout: 2
+--- apple-as-reviewed: the same Apple source, built with cc -D__APPLE__ '-D__FBSDID(x)=' apple.c -o bin/printenv
+    printenv A B  ->  exit 0; stdout: 1
+    { printenv A; printenv B; }  ->  exit 0; stdout: 1 2
+    { printenv MISSING; printenv B; }  ->  exit 0; stdout: 2
+--- freebsd: FreeBSD's printenv.c, sha256 8298c3e58ec46ca9b3c980235ea37fe7d4041b1e447810c7f8a682d0b6d99bb0, built with the shims
+    printenv A B  ->  exit 1; stdout: 
+    { printenv A; printenv B; }  ->  exit 0; stdout: 1 2
+    { printenv MISSING; printenv B; }  ->  exit 0; stdout: 2
+
+===== the test, under each implementation, at each commit =====
+# every run is: PATH=<a directory holding only that printenv>:$PATH bun test skills/fix-github-issue/lib/work-lanes.test.ts -t 'sets the variables over the inherited ones'
+--- gnu
+  reviewed (5cd5f6871bc0):
+    rc=0;  1 pass; 0 fail; 7 expect() calls;
+  head (329b8e9b7d55):
+    rc=0;  1 pass; 0 fail; 7 expect() calls;
+--- uutils
+  reviewed (5cd5f6871bc0):
+    rc=0;  1 pass; 0 fail; 7 expect() calls;
+  head (329b8e9b7d55):
+    rc=0;  1 pass; 0 fail; 7 expect() calls;
+--- apple
+  reviewed (5cd5f6871bc0):
+    rc=1;  0 pass; 1 fail; 1 expect() calls;
+      (fail) the CI job's environment, for the gate runs on a change already made > sets the variables over the inherited ones for a prover turn on a change, and for no coder or proof-only turn [89.61ms]
+      at <anonymous> (<reviewed>/skills/fix-github-issue/lib/work-lanes.test.ts:2777:9)
+      | error: expect(received).toEqual(expected)
+      | 
+      |   [
+      |     "the CI value",
+      | -   "{"stage":"test"}",
+      |   ]
+      | 
+      | - Expected  - 1
+      | + Received  + 0
+      | 
+      |       at <anonymous> (<reviewed>/skills/fix-github-issue/lib/work-lanes.test.ts:2777:9)
+  head (329b8e9b7d55):
+    rc=0;  1 pass; 0 fail; 7 expect() calls;
+--- apple-as-reviewed
+  reviewed (5cd5f6871bc0):
+    rc=1;  0 pass; 1 fail; 1 expect() calls;
+      (fail) the CI job's environment, for the gate runs on a change already made > sets the variables over the inherited ones for a prover turn on a change, and for no coder or proof-only turn [93.31ms]
+      at <anonymous> (<reviewed>/skills/fix-github-issue/lib/work-lanes.test.ts:2777:9)
+      | error: expect(received).toEqual(expected)
+      | 
+      |   [
+      |     "the CI value",
+      | -   "{"stage":"test"}",
+      |   ]
+      | 
+      | - Expected  - 1
+      | + Received  + 0
+      | 
+      |       at <anonymous> (<reviewed>/skills/fix-github-issue/lib/work-lanes.test.ts:2777:9)
+  head (329b8e9b7d55):
+    rc=0;  1 pass; 0 fail; 7 expect() calls;
+--- freebsd
+  reviewed (5cd5f6871bc0):
+    rc=1;  0 pass; 1 fail; 1 expect() calls;
+      (fail) the CI job's environment, for the gate runs on a change already made > sets the variables over the inherited ones for a prover turn on a change, and for no coder or proof-only turn [107.03ms]
+      at <anonymous> (<reviewed>/skills/fix-github-issue/lib/work-lanes.test.ts:2777:9)
+      | error: expect(received).toEqual(expected)
+      | 
+      | - [
+      | -   "the CI value",
+      | -   "{"stage":"test"}",
+      | - ]
+      | + []
+      | 
+      | - Expected  - 4
+      | + Received  + 1
+      | 
+      |       at <anonymous> (<reviewed>/skills/fix-github-issue/lib/work-lanes.test.ts:2777:9)
+  head (329b8e9b7d55):
+    rc=0;  1 pass; 0 fail; 7 expect() calls;
+
+===== at the head only: every environment test of the two files, and the two files whole =====
+--- gnu
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts -t environment
+    rc=0;  11 pass; 0 fail; 82 expect() calls;
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts
+    rc=0;  173 pass; 0 fail; 808 expect() calls;
+--- uutils
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts -t environment
+    rc=0;  11 pass; 0 fail; 82 expect() calls;
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts
+    rc=0;  173 pass; 0 fail; 808 expect() calls;
+--- apple
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts -t environment
+    rc=0;  11 pass; 0 fail; 82 expect() calls;
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts
+    rc=0;  173 pass; 0 fail; 808 expect() calls;
+--- apple-as-reviewed
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts -t environment
+    rc=0;  11 pass; 0 fail; 82 expect() calls;
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts
+    rc=0;  173 pass; 0 fail; 808 expect() calls;
+--- freebsd
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts -t environment
+    rc=0;  11 pass; 0 fail; 82 expect() calls;
+  $ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/review-freshness.test.ts
+    rc=0;  173 pass; 0 fail; 808 expect() calls;
+
+the checkouts after the runs: reviewed 0, head 0 changed or untracked paths

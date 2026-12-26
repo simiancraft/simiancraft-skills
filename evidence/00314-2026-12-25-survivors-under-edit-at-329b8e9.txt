@@ -1,0 +1,39 @@
+# 00314-2026-12-25-survivors-under-edit.sh at 329b8e9b7d55e24575652c7aa5526b31a83a2183; 2026-12-26T01:11:45Z; bun 1.4.4
+# the checkout prints as <checkout>, the home directory as <home>
+
+===== edit 16: loadProjectConfig never reports a ciEnvironment fault =====
+skills/fix-github-issue/lib/config.ts:
+  - if (ciEnvironment) faults.push(ciEnvironment);
+  + if (ciEnvironment && faults.length < 0) faults.push(ciEnvironment);
+scene F of 00314-2026-12-25-ci-environment-e2e.sh at the edited checkout:
+    variant 1, the config holds:    ciEnvironment: {},
+      the driver exited with status 0
+        (the driver printed no line about the config or about ciEnvironment)
+      tracker calls made by this start: 51; seat turns started by it: 2
+    variant 2, the config holds:    ciEnvironment: { APP_STAGE_LINK: 'x', LOOP_ROLE: 'reviewer' },
+      the driver exited with status 0
+        (the driver printed no line about the config or about ciEnvironment)
+      tracker calls made by this start: 13; seat turns started by it: 0
+    variant 3, the config holds:    ciEnvironment: { 'APP-STAGE-LINK': 'x' },
+      the driver exited with status 0
+        (the driver printed no line about the config or about ciEnvironment)
+      tracker calls made by this start: 13; seat turns started by it: 0
+    variant 4, the config holds:    ciEnvironment: { APP_STAGE_LINK: 1 } as never,
+      the driver exited with status 0
+        (the driver printed no line about the config or about ciEnvironment)
+      tracker calls made by this start: 13; seat turns started by it: 0
+    variant 5, the config holds:    ciEnvironment: { ANTHROPIC_API_KEY: 'x' },
+      the driver exited with status 0
+        (the driver printed no line about the config or about ciEnvironment)
+      tracker calls made by this start: 13; seat turns started by it: 0
+
+===== edit 46: runProve renders the gate text as if no CI environment were configured =====
+skills/prove-github-issue/lib/prove.ts:
+  -         GATE: gateText(ctx.project, head, coded.gated),
+  +         GATE: gateText({ ...ctx.project, ciEnvironment: undefined }, head, coded.gated),
+the printing test of 00314-2026-12-25-rendered-prompts-probe.patch at the edited checkout, first case only (project.ciEnvironment configured), the prover's gate section:
+    ## The gate
+    
+    The coder ran `bun run check` on `<head>`, the head you are proving. Its gate stands and CI is the second opinion; do not run it again.
+
+the checkout after both: 0 changed or untracked paths

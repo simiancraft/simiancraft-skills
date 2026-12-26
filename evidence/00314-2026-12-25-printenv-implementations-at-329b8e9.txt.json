@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "329b8e9b7d55e24575652c7aa5526b31a83a2183",
+  "capture_method": "bash 00314-2026-12-25-printenv-implementations.sh <a scratch checkout of the head> <apple printenv.c> <freebsd printenv.c>",
+  "content_hash": "sha256:cbdcfeb9c9cd3f2c7c20f43619bc1a197c7e600ab9ab627a3587357e54437bab"
+}

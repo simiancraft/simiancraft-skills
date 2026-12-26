@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "package.json"
+  ],
+  "capture_commit": "329b8e9b7d55e24575652c7aa5526b31a83a2183",
+  "capture_method": "bash 00314-2026-12-25-whole-suite-under-printenv.sh <a scratch checkout of the head> <apple printenv.c> \"Apple's printenv.c\"",
+  "content_hash": "sha256:dd9c94a7a657264f48231d681e3e11138863ca4acdcfba23fec75347886b7a64"
+}

@@ -1,0 +1,71 @@
+# 00314-2026-12-25-revision-check.sh; 2026-12-26T01:12:18Z; git version 2.53.0
+# base 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+# reviewed 5cd5f6871bc0e85dd570bbfb95dbf7e624571ead
+# head 329b8e9b7d55e24575652c7aa5526b31a83a2183
+
+$ git log --format='%H %P | %s' <reviewed>..<head>
+    329b8e9b7d55e24575652c7aa5526b31a83a2183 5cd5f6871bc0e85dd570bbfb95dbf7e624571ead | test(prove): read each CI variable with its own printenv in the turn fixture
+
+$ git log --first-parent --format='%h %s' <base>..<head>
+    329b8e9 test(prove): read each CI variable with its own printenv in the turn fixture
+    5cd5f68 fix(prove): check each CI variable by its own command and report an incomplete environment
+    22fa16f fix(prove): run the prover's and reviewer's gate in the CI job's environment
+
+$ git diff --numstat <reviewed> <head>
+    2	1	skills/fix-github-issue/lib/work-lanes.test.ts
+
+$ git diff -U0 <reviewed> <head>
+    diff --git a/skills/fix-github-issue/lib/work-lanes.test.ts b/skills/fix-github-issue/lib/work-lanes.test.ts
+    index 5be91aa..a562a9f 100644
+    --- a/skills/fix-github-issue/lib/work-lanes.test.ts
+    +++ b/skills/fix-github-issue/lib/work-lanes.test.ts
+    @@ -2759 +2759,2 @@ describe("the CI job's environment, for the gate runs on a change already made",
+    -    const reads = `printenv ${NAMES.join(' ')} > '${seen}' || true\n`;
+    +    // One printenv a name: Apple's and FreeBSD's read only the first of several.
+    +    const reads = `{ ${NAMES.map((name) => `printenv ${name}`).join('; ')}; } > '${seen}' || true\n`;
+
+$ git diff --shortstat <base> <head>
+     13 files changed, 506 insertions(+), 27 deletions(-)
+
+# each file the pull request changes (git diff --name-only <base> <head>): its blob at <reviewed> and at <head>
+    same blob 880711a6922d  skills/burn-down-github-issues/lib/pressure.test.ts
+    same blob f4088ce8423a  skills/burn-down-github-issues/references/adopting.md
+    same blob 1a73d1b627ab  skills/fix-github-issue/lib/agent.ts
+    same blob 3e3f317ef5a0  skills/fix-github-issue/lib/config.ts
+    same blob 7c06f39aee0e  skills/fix-github-issue/lib/pipeline.ts
+    same blob 7e4d4dcfddbf  skills/fix-github-issue/lib/resume.test.ts
+    same blob e96482536303  skills/fix-github-issue/lib/review-freshness.test.ts
+    DIFFERS 5be91aaee803 -> a562a9fc3880  skills/fix-github-issue/lib/work-lanes.test.ts
+    same blob ee0a1fb569b0  skills/fix-github-issue/prompts/review.md
+    same blob 8f76a5d3a9c0  skills/fix-github-issue/references/pipeline.md
+    same blob cd5236542681  skills/prove-github-issue/SKILL.md
+    same blob 43bde150fdfa  skills/prove-github-issue/lib/prove.ts
+    same blob cea3bb3001fe  skills/prove-github-issue/prompts/prove.md
+    12 the same blob, 1 differing
+
+$ git diff --name-only <reviewed> <head> -- . ':!skills/fix-github-issue/lib/work-lanes.test.ts' | wc -l
+    0
+
+# every place under skills/ at <head> that names printenv (git grep -n printenv <head> -- skills)
+    skills/fix-github-issue/lib/config.ts:169: * are separate commands because not every `printenv` reads more than one name, and a failing one
+    skills/fix-github-issue/lib/config.ts:173:  return ciEnvironmentNames(project).map((name) => `printenv ${name} >/dev/null`);
+    skills/fix-github-issue/lib/review-freshness.test.ts:41:    expect(text).not.toContain('printenv');
+    skills/fix-github-issue/lib/review-freshness.test.ts:52:      'each of which prints nothing and exits 0 only when its variable arrived: `printenv APP_REGION >/dev/null`, `printenv STAGE_LINK >/dev/null`.',
+    skills/fix-github-issue/lib/review-freshness.test.ts:54:    expect(text).not.toContain('printenv APP_REGION STAGE_LINK');
+    skills/fix-github-issue/lib/review-freshness.test.ts:77:    const checks = [...text.matchAll(/`(printenv [^`]+)`/g)].map((match) => match[1] ?? '');
+    skills/fix-github-issue/lib/review-freshness.test.ts:78:    expect(checks).toEqual(['printenv APP_REGION >/dev/null', 'printenv STAGE_LINK >/dev/null']);
+    skills/fix-github-issue/lib/work-lanes.test.ts:2714:      'each of which prints nothing and exits 0 only when its variable arrived: `printenv LOOP_TEST_APP_REGION >/dev/null`, `printenv LOOP_TEST_STAGE_LINK >/dev/null`.',
+    skills/fix-github-issue/lib/work-lanes.test.ts:2716:    expect(set).not.toContain(`printenv ${NAMES.join(' ')}`);
+    skills/fix-github-issue/lib/work-lanes.test.ts:2728:    expect(lane).not.toContain('printenv');
+    skills/fix-github-issue/lib/work-lanes.test.ts:2733:    const checks = [...text.matchAll(/`(printenv [^`]+)`/g)].map((match) => match[1] ?? '');
+    skills/fix-github-issue/lib/work-lanes.test.ts:2734:    expect(checks).toEqual(NAMES.map((name) => `printenv ${name} >/dev/null`));
+    skills/fix-github-issue/lib/work-lanes.test.ts:2759:    // One printenv a name: Apple's and FreeBSD's read only the first of several.
+    skills/fix-github-issue/lib/work-lanes.test.ts:2760:    const reads = `{ ${NAMES.map((name) => `printenv ${name}`).join('; ')}; } > '${seen}' || true\n`;
+
+# the assertions of the revised test: lines of the test between its first line and its end that differ between the two commits
+    the test is 47 lines at <reviewed> and 48 at <head>; expect( lines: 7 and 7
+    7c7,8
+    <     const reads = `printenv ${NAMES.join(' ')} > '${seen}' || true\n`;
+    ---
+    >     // One printenv a name: Apple's and FreeBSD's read only the first of several.
+    >     const reads = `{ ${NAMES.map((name) => `printenv ${name}`).join('; ')}; } > '${seen}' || true\n`;

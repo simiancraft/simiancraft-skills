@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "329b8e9b7d55e24575652c7aa5526b31a83a2183",
+  "capture_method": "bash 00314-2026-12-25-revision-check.sh 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299 5cd5f6871bc0e85dd570bbfb95dbf7e624571ead 329b8e9b7d55e24575652c7aa5526b31a83a2183; read-only git calls",
+  "content_hash": "sha256:9fd057b8a6e1484386ce6209599e72271c7bad4cbc6f160cd1bd8fc8cb9ce699"
+}

@@ -1,0 +1,18 @@
+# 00314-2026-12-25-whole-suite-under-printenv.sh, FreeBSD's printenv.c, at 329b8e9b7d55e24575652c7aa5526b31a83a2183; 2026-12-26T01:07:50Z; bun 1.4.4; Linux x86_64
+# tree state: 0 changed or untracked paths
+# printenv source sha256: 8298c3e58ec46ca9b3c980235ea37fe7d4041b1e447810c7f8a682d0b6d99bb0
+# load average at the start: 35.84 38.56 52.74 on 128 processors
+
+$ PATH=<work>/bin:$PATH sh -c 'command -v printenv; A=1 B=2 printenv A B; echo "exit $?"'
+    <work>/bin/printenv
+    usage: printenv [name]
+    exit 1
+
+$ PATH=<work>/bin:$PATH bun test
+     1555 pass
+     0 fail
+     51416 expect() calls
+    Ran 1555 tests across 71 files. [128.32s]
+    rc=0; 128 seconds
+
+# tree state after: 0 changed or untracked paths

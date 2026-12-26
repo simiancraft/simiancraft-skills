@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "package.json"
+  ],
+  "capture_commit": "329b8e9b7d55e24575652c7aa5526b31a83a2183",
+  "capture_method": "bash 00314-2026-12-25-whole-suite-under-printenv.sh <a scratch checkout of the head> <freebsd printenv.c> \"FreeBSD's printenv.c\"",
+  "content_hash": "sha256:dd1d2571d9239d84d7082f25ce169245db6c71b67d41e61da460e537a2910bcf"
+}
