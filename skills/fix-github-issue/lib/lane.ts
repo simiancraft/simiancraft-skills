@@ -7,13 +7,16 @@
  */
 
 import {
+  copyFileSync,
   type Dirent,
   existsSync,
   lstatSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   type Stats,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -801,8 +804,9 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
 /**
  * Removes a lane that holds uncommitted work, by the rule every removal uses (`removeLane`), once
  * that work is kept under a ref (`keepUncommittedWork`). Returns the ref, or null when the lane
- * stays. A lane removal would keep anyway is refused before anything in it is staged; one whose
- * work could not be kept stays, since it is the only copy.
+ * stays. A lane removal would keep anyway is refused before its work is read; one whose work could
+ * not be kept stays, since it is the only copy. Either way the lane's index and files are as they
+ * were.
  */
 export function removeDirtyLane(ctx: Context, issue: number, dir: string): string | null {
   const kept = reuseRefusal(ctx, issue, dir) ?? nestedRefusal(canonicalPath(dir));
@@ -823,34 +827,60 @@ export function removeDirtyLane(ctx: Context, issue: number, dir: string): strin
 }
 
 /**
- * Keeps what a lane holds uncommitted as one commit on its HEAD under refs/loop/rescued, and names
- * the ref: every edit to a tracked file and every untracked file git does not ignore, which is what
- * `git status` reports. The commit's parent is the lane's HEAD, so the ref holds the lane's own
- * commits too. The tree is written through the lane's index: the lane is left with everything
- * staged and its files as they were. Asked again over the same files on the same HEAD, it names the
- * ref it wrote the first time. Throws when the work cannot be kept.
+ * Keeps what a lane holds uncommitted under refs/loop/rescued, as two commits shaped as a
+ * `git stash` entry is, and names the ref. The ref's commit holds the working tree: every tracked
+ * file as it stands on disk and every untracked file git does not ignore, which is what
+ * `git status` reports. Its first parent is the lane's HEAD, so the ref holds the lane's own
+ * commits too. Its second parent holds the index, so what was staged and then edited again or
+ * deleted on disk is kept as it was staged. Both trees are written through a copy of the lane's
+ * index: the lane's own index and its files are never written, whether or not the work is kept.
+ * Asked again over the same index and the same files on the same HEAD, it names the ref it wrote
+ * the first time. Throws, having written no ref, when either tree cannot be kept; an index that
+ * holds an unresolved merge is one such, since no tree holds its three versions of a path.
  */
 export function keepUncommittedWork(ctx: Context, issue: number, dir: string): string {
-  sh(ctx, ['git', 'add', '--all'], dir);
-  const tree = sh(ctx, ['git', 'write-tree'], dir);
+  const index = sh(ctx, ['git', 'rev-parse', '--path-format=absolute', '--git-path', 'index'], dir);
+  if (sh(ctx, ['git', 'ls-files', '--unmerged'], dir))
+    throw new Error('its index holds an unresolved merge, which no commit can hold');
+  // Beside the lane's own index, so a copy a killed run leaves behind goes when the lane does.
+  const scratch = mkdtempSync(`${index}.rescue-`);
+  let staged: string;
+  let tree: string;
+  try {
+    const copy = join(scratch, 'index');
+    if (existsSync(index)) copyFileSync(index, copy);
+    const inCopy = (...args: string[]) =>
+      sh(ctx, ['env', `GIT_INDEX_FILE=${copy}`, 'git', ...args], dir);
+    staged = inCopy('write-tree');
+    inCopy('add', '--all');
+    tree = inCopy('write-tree');
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
   const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
   const refs = `refs/loop/rescued/issue-${issue}/`;
   const before = sh(ctx, ['git', 'for-each-ref', '--format=%(refname) %(tree) %(parent)', refs])
     .split('\n')
-    .find((line) => line.endsWith(` ${tree} ${head}`));
-  if (before) return before.split(' ')[0];
-  const sha = sh(
-    ctx,
-    [
-      'git',
-      'commit-tree',
-      tree,
-      '-p',
-      head,
-      '-m',
-      `rescue: uncommitted work in the lane for #${issue}`,
-    ],
-    dir,
+    .map((line) => line.split(' '))
+    .find(
+      ([, held, first, second]) =>
+        held === tree &&
+        first === head &&
+        second !== undefined &&
+        sh(ctx, ['git', 'rev-parse', `${second}^{tree}`]) === staged,
+    );
+  if (before) return before[0];
+  const commit = (of: string, what: string, ...parents: string[]) =>
+    sh(
+      ctx,
+      ['git', 'commit-tree', of, ...parents.flatMap((p) => ['-p', p]), '-m', `rescue: ${what}`],
+      dir,
+    );
+  const sha = commit(
+    tree,
+    `uncommitted work in the lane for #${issue}`,
+    head,
+    commit(staged, `the index of the lane for #${issue}`, head),
   );
   const ref = `${refs}${sha.slice(0, 12)}`;
   sh(ctx, ['git', 'update-ref', ref, sha], dir);

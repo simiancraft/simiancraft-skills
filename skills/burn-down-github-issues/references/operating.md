@@ -345,10 +345,16 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
 - A killed run skips it entirely, by design. `reconcile` sorts it out next start, keeping any
   worktree whose issue has an open pull request, and keeping a dirty pull-request-less worktree for
   inspection while it sends the issue to `loop/dlq: work`. A closed issue takes no dead letter, so
-  its dirty worktree is not kept: the uncommitted work becomes one commit on the lane's HEAD under
-  `refs/loop/rescued/issue-<n>/<sha>`, the worktree is removed, and the log names the ref once
-  (`git show <ref>` reads it). A worktree whose issue another live run claims is left alone
-  entirely; that run owns it.
+  its dirty worktree is not kept: what it holds uncommitted is kept under
+  `refs/loop/rescued/issue-<n>/<sha>`, the worktree is removed, and the log names the ref once. The
+  ref is shaped as a `git stash` entry is. Its commit holds the working tree, untracked files
+  included and ignored ones not; its first parent is the lane's HEAD; its second parent holds the
+  index, so a change that was staged and then edited again or deleted on disk is kept both ways.
+  `git show <ref>:<path>` reads a file as it stood on disk and `git show <ref>^2:<path>` as it was
+  staged; `git stash apply --index <ref>` in a checkout of `<ref>^1` puts both back. When either
+  cannot be kept, as when the index holds an unresolved merge, the worktree stays with its index
+  and files untouched, and each start says why. A worktree whose issue another live run claims is
+  left alone entirely; that run owns it.
 - A lane a run is working carries git's own lock, under the reason `loop <run id>`, from the moment
   the run takes the lane until it retires it or lets it go; `git worktree list --porcelain` shows
   it. Cleanup takes the same lock for as long as it reads, publishes from, or detaches a lane an
