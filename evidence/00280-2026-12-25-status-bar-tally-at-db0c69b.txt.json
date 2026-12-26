@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "tally-v2.py over the timed reads of the 26 AVDs whose runs reached their end and the readings file",
+  "content_hash": "sha256:38c1a0327bd51a8f6a4ce858696f360017d9d59c8755a3eaaeeb7a83e0f7b8b5"
+}

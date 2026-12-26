@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "s3-dark.sh on the second new API 34 AVD: adb exec-out screencap -p of the Settings app after night no (left) and night yes (right), joined and halved",
+  "content_hash": "sha256:e40e20efc93d57c96c3df61b54df1c7efbefbb219b0df24861d10e28b5d686ea"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "sections.sh then s2-geo.sh on one new AVD per image",
+  "content_hash": "sha256:4df80c8cc7940d862e12dd6e1e7bc6c3a3b46d0b3142446a59e51c018c31e1a5"
+}

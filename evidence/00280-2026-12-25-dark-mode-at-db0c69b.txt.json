@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "sections.sh then s3-dark.sh on one new AVD per image; sections-34-rerun.sh then s3-dark.sh on a second new API 34 AVD",
+  "content_hash": "sha256:a2665f6427ac8ac53fc6f52e79d50ccb9fb46b29c1346261d513f75ec94fedbb"
+}

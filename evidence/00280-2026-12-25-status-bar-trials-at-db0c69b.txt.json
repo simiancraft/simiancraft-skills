@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "sb-trial-v2.sh on newly created AVDs through wave-v3.sh (see the capture scripts file); the wave log and one transcript per AVD",
+  "content_hash": "sha256:8c2d0e2362fb4335bc42826ed3dd2f0aa3f5ca04c0473d29298929d450b2bb08"
+}

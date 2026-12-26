@@ -1,0 +1,190 @@
+ok   demo-1     HTTP 200 expected present     found=True  | sysui_demo_allowed must be 1
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: adb shell settings put global sysui_demo_allowed 1
+ok   demo-2     HTTP 200 expected present     found=True  | the broadcast action
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: adb shell am broadcast -a com.android.systemui.demo -e command enter
+ok   demo-3     HTTP 200 expected present     found=True  | hhmm is four digits
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: Sets the time in hh:mm
+ok   demo-4     HTTP 200 expected present     found=True  | fully true marks the network as fully connected
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: Sets MCS state to fully connected
+ok   demo-5     HTTP 200 expected present     found=True  | battery level and plugged
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: Sets charging state
+ok   demo-6     HTTP 200 expected present     found=True  | notifications visible false
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: to hide the notification icons, any other value to show
+ok   demo-7     HTTP 200 expected present     found=True  | datatype values
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: ```1x```, ```3g```, ```4g```, ```e```, ```g```, ```h```, ```lte```, ```roam```, any other value to hide
+ok   demo-8     HTTP 200 expected present     found=True  | the current table has a satellite row
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: ```satellite```
+ok   demo-9     HTTP 200 expected present     found=True  | the current table has a hotspot row
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: ```hotspot```
+ok   demo-10    HTTP 200 expected absent      found=False | the Android 11 branch's copy lacks the satellite row
+       https://android.googlesource.com/platform/frameworks/base/+/android11-release/packages/SystemUI/docs/demo_mode.md
+       sentence: satellite
+ok   demo-11    HTTP 200 expected absent      found=False | the Android 11 branch's copy lacks the hotspot row
+       https://android.googlesource.com/platform/frameworks/base/+/android11-release/packages/SystemUI/docs/demo_mode.md
+       sentence: hotspot
+ok   demo-12    HTTP 200 expected present     found=True  | adb demo mode commands verified only on Nexus and Pixel
+       https://developer.android.com/studio/debug/dev-options
+       sentence: They're only verified to work on Nexus and Pixel devices.
+ok   geo-1      HTTP 200 expected present     found=True  | geo fix argument order: longitude, then latitude
+       https://developer.android.com/studio/run/emulator-console
+       sentence: geo fix longitude latitude [altitude] [satellites] [velocity]
+ok   geo-2      HTTP 200 expected present     found=True  | satellites 1 to 12, altitude in meters, velocity in knots
+       https://developer.android.com/studio/run/emulator-console
+       sentence: Use a number from 1 to 12 to specify the number of satellites to use to determine the position, and specify altitude in meters and velocity in knots.
+ok   geo-3      HTTP 200 expected present     found=True  | the fix is supplied to apps through their location listeners
+       https://developer.android.com/studio/run/emulator-console
+       sentence: This provider responds to location listeners set by apps and supplies the location to the LocationManager.
+ok   geo-4      HTTP 200 expected present     found=True  | the app holds a location permission
+       https://developer.android.com/develop/sensors-and-location/location/permissions
+       sentence: Your app can receive locations at this level of accuracy when you declare the ACCESS_FINE_LOCATION permission.
+ok   dark-1     HTTP 200 expected present     found=True  | dark theme from Android 10 (API level 29)
+       https://developer.android.com/develop/ui/views/theming/darktheme
+       sentence: Dark theme is available in Android 10 (API level 29) and higher.
+ok   dark-2     HTTP 200 expected present     found=True  | an app follows the mode only when its theme supports dark theme (DayNight)
+       https://developer.android.com/develop/ui/views/theming/darktheme
+       sentence: This ties the app's main theme to the system-controlled night mode flags and gives the app a default dark theme when it is enabled.
+ok   media-1    HTTP 200 expected present     found=True  | dragging a file onto the emulator screen lands it in /sdcard/Download/
+       https://developer.android.com/studio/run/emulator-install-add-files
+       sentence: To add a file to the emulated device, drag the file onto the emulator screen. The file is placed in the /sdcard/Download/ directory.
+ok   media-2    HTTP 200 expected present     found=True  | the scan broadcast is deprecated since API level 29
+       https://developer.android.com/reference/android/content/Intent
+       sentence: ACTION_MEDIA_SCANNER_SCAN_FILE This constant was deprecated in API level 29.
+ok   media-3    HTTP 200 expected raw-present found=True  | the cited anchor exists in the Intent page
+       https://developer.android.com/reference/android/content/Intent
+       sentence: id="ACTION_MEDIA_SCANNER_SCAN_FILE"
+ok   media-4    HTTP 200 expected absent      found=False | the public MediaStore reference does not list scan_file
+       https://developer.android.com/reference/android/provider/MediaStore
+       sentence: scan_file
+ok   media-5    HTTP 200 expected absent      found=False | the public MediaStore reference does not list scan_volume
+       https://developer.android.com/reference/android/provider/MediaStore
+       sentence: scan_volume
+ok   clip-1     HTTP 200 expected present     found=True  | Android 10 and higher restrict clipboard reads to the focused app and the default input method
+       https://developer.android.com/about/versions/10/privacy/changes
+       sentence: Unless your app is the default input method editor (IME) or is the app that currently has focus, your app cannot access clipboard data on Android 10 or higher.
+ok   clip-2     HTTP 200 expected present     found=True  | pasteText neither reads nor writes the system clipboard
+       https://docs.maestro.dev/reference/commands-available/pastetext
+       sentence: It does not read from or write to the system clipboard.
+ok   clip-3     HTTP 200 expected present     found=True  | copyTextFrom uses Maestro's own clipboard
+       https://docs.maestro.dev/reference/commands-available/pastetext
+       sentence: Internal clipboard : Stores text captured by Maestro commands, such as copyTextFrom
+ok   clip-4     HTTP 200 expected present     found=True  | setClipboard uses Maestro's own in-memory clipboard
+       https://docs.maestro.dev/reference/commands-available/setclipboard
+       sentence: The setClipboard command sets a specified text string to Maestro's in-memory clipboard.
+ok   clip-5     HTTP 200 expected present     found=True  | the copyTextFrom page resolves and describes pasting the copied text
+       https://docs.maestro.dev/reference/commands-available/copytextfrom
+       sentence: Use the pasteText command to immediately insert the content into a focused field.
+ok   control-1  HTTP 200 expected present     found=True  | control: a true sentence is found
+       https://developer.android.com/develop/ui/views/theming/darktheme
+       sentence: Dark theme is available in Android 10 (API level 29) and higher.
+ok   control-2  HTTP 200 expected absent      found=False | control: one number changed must not be found
+       https://developer.android.com/develop/ui/views/theming/darktheme
+       sentence: Dark theme is available in Android 10 (API level 28) and higher.
+ok   control-3  HTTP 200 expected absent      found=False | control: a true sentence on the wrong page must not be found
+       https://developer.android.com/studio/run/emulator-console
+       sentence: Dark theme is available in Android 10 (API level 29) and higher.
+ok   tuner11-1  HTTP 200 expected present     found=True  | the current tuner version is 4
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: private static final int CURRENT_TUNER_VERSION = 4;
+ok   tuner11-2  HTTP 200 expected present     found=True  | upgradeTuner runs when the stored tuner version is not the current one
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: if (getValue(TUNER_VERSION, 0) != CURRENT_TUNER_VERSION) { upgradeTuner(getValue(TUNER_VERSION, 0), CURRENT_TUNER_VERSION, mainHandler); }
+ok   tuner11-3  HTTP 200 expected present     found=True  | upgradeTuner schedules clearAllFromUser five seconds later, when the stored version is below 4
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: if (oldVersion < 4) { // Delay this so that we can wait for everything to be registered first. final int user = mCurrentUser; mainHandler.postDelayed( () -> clearAllFromUser(user), 5000); } setValue(TUNER_VERSION, newVersion);
+ok   tuner11-4  HTTP 200 expected present     found=True  | Android 11 branch: it writes null to the demo allow setting
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: Settings.Global.putString(mContentResolver, DemoMode.DEMO_MODE_ALLOWED, null);
+ok   tuner11-5  HTTP 200 expected present     found=True  | Android 11 branch: it broadcasts the demo exit command
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: intent.putExtra(DemoMode.EXTRA_COMMAND, DemoMode.COMMAND_EXIT); mContext.sendBroadcast(intent);
+ok   tuner14-1  HTTP 200 expected present     found=True  | the current tuner version is 4
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: private static final int CURRENT_TUNER_VERSION = 4;
+ok   tuner14-2  HTTP 200 expected present     found=True  | upgradeTuner runs when the stored tuner version is not the current one
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: if (getValue(TUNER_VERSION, 0) != CURRENT_TUNER_VERSION) { upgradeTuner(getValue(TUNER_VERSION, 0), CURRENT_TUNER_VERSION, mainHandler); }
+ok   tuner14-3  HTTP 200 expected present     found=True  | upgradeTuner schedules clearAllFromUser five seconds later, when the stored version is below 4
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: if (oldVersion < 4) { // Delay this so that we can wait for everything to be registered first. final int user = mCurrentUser; mainHandler.postDelayed( () -> clearAllFromUser(user), 5000); } setValue(TUNER_VERSION, newVersion);
+ok   tuner14-4  HTTP 200 expected present     found=True  | Android 14 branch: it calls requestFinishDemoMode and requestSetDemoModeAllowed(false)
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: mDemoModeController.requestFinishDemoMode(); mDemoModeController.requestSetDemoModeAllowed(false);
+ok   tuner16-1  HTTP 200 expected present     found=True  | the current tuner version is 4
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: private static final int CURRENT_TUNER_VERSION = 4;
+ok   tuner16-2  HTTP 200 expected present     found=True  | upgradeTuner runs when the stored tuner version is not the current one
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: if (getValue(TUNER_VERSION, 0) != CURRENT_TUNER_VERSION) { upgradeTuner(getValue(TUNER_VERSION, 0), CURRENT_TUNER_VERSION, mainHandler); }
+ok   tuner16-3  HTTP 200 expected present     found=True  | upgradeTuner schedules clearAllFromUser five seconds later, when the stored version is below 4
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: if (oldVersion < 4) { // Delay this so that we can wait for everything to be registered first. final int user = mCurrentUser; mainHandler.postDelayed( () -> clearAllFromUser(user), 5000); } setValue(TUNER_VERSION, newVersion);
+ok   tuner16-4  HTTP 200 expected present     found=True  | Android 16 branch: as on the Android 14 branch
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: mDemoModeController.requestFinishDemoMode(); mDemoModeController.requestSetDemoModeAllowed(false);
+ok   control-4  HTTP 200 expected absent      found=False | control: the Android 14 call must not be found on the Android 11 branch
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: requestSetDemoModeAllowed(false)
+ok   control-5  HTTP 200 expected absent      found=False | control: a changed delay must not be found
+       https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+       sentence: () -> clearAllFromUser(user), 6000);
+
+46 rows, 0 not as expected, 16 pages fetched
+
+## The cited lines of each TunerServiceImpl.java, as fetched
+
+### android11-release: https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+  59:     private static final int CURRENT_TUNER_VERSION = 4;
+  95:             if (getValue(TUNER_VERSION, 0) != CURRENT_TUNER_VERSION) {
+  96:                 upgradeTuner(getValue(TUNER_VERSION, 0), CURRENT_TUNER_VERSION, mainHandler);
+ 117:     private void upgradeTuner(int oldVersion, int newVersion, Handler mainHandler) {
+ 118:         if (oldVersion < 1) {
+ 132:         if (oldVersion < 2) {
+ 136:         if (oldVersion < 4) {
+ 139:             mainHandler.postDelayed(
+ 140:                     () -> clearAllFromUser(user), 5000);
+ 142:         setValue(TUNER_VERSION, newVersion);
+ 243:         clearAllFromUser(mCurrentUser);
+ 246:     public void clearAllFromUser(int user) {
+ 248:         Settings.Global.putString(mContentResolver, DemoMode.DEMO_MODE_ALLOWED, null);
+ 250:         intent.putExtra(DemoMode.EXTRA_COMMAND, DemoMode.COMMAND_EXIT);
+
+### android14-release: https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+  66:     private static final int CURRENT_TUNER_VERSION = 4;
+ 114:             if (getValue(TUNER_VERSION, 0) != CURRENT_TUNER_VERSION) {
+ 115:                 upgradeTuner(getValue(TUNER_VERSION, 0), CURRENT_TUNER_VERSION, mainHandler);
+ 137:     private void upgradeTuner(int oldVersion, int newVersion, Handler mainHandler) {
+ 138:         if (oldVersion < 1) {
+ 152:         if (oldVersion < 2) {
+ 156:         if (oldVersion < 4) {
+ 159:             mainHandler.postDelayed(
+ 160:                     () -> clearAllFromUser(user), 5000);
+ 162:         setValue(TUNER_VERSION, newVersion);
+ 263:         clearAllFromUser(mCurrentUser);
+ 266:     public void clearAllFromUser(int user) {
+ 268:         mDemoModeController.requestFinishDemoMode();
+ 269:         mDemoModeController.requestSetDemoModeAllowed(false);
+
+### android16-release: https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+  71:     private static final int CURRENT_TUNER_VERSION = 4;
+ 121:             if (getValue(TUNER_VERSION, 0) != CURRENT_TUNER_VERSION) {
+ 122:                 upgradeTuner(getValue(TUNER_VERSION, 0), CURRENT_TUNER_VERSION, mainHandler);
+ 144:     private void upgradeTuner(int oldVersion, int newVersion, Handler mainHandler) {
+ 145:         if (oldVersion < 1) {
+ 159:         if (oldVersion < 2) {
+ 163:         if (oldVersion < 4) {
+ 166:             mainHandler.postDelayed(
+ 167:                     () -> clearAllFromUser(user), 5000);
+ 169:         setValue(TUNER_VERSION, newVersion);
+ 270:         clearAllFromUser(mCurrentUser);
+ 273:     public void clearAllFromUser(int user) {
+ 275:         mDemoModeController.requestFinishDemoMode();
+ 276:         mDemoModeController.requestSetDemoModeAllowed(false);

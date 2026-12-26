@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "the screenshot strips the trial and follow-up scripts took: AVD, API, boot, seconds, tag, file",
+  "content_hash": "sha256:3c86508e417d3493d3ae97da88efe3601af2f5097a603a43a49aa29cdb68bf27"
+}

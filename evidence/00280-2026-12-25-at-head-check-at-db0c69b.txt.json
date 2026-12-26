@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "python3 -I 00280-2026-12-25-at-head-check-at-db0c69b.py db0c69b3dd733831b05f47ee6db4d135da82faba <capture scripts file> <source check script>",
+  "content_hash": "sha256:1ac4bb39ad58e853761cf28a81c5d6c18a91fadd47d29e704d9629049919bf5a"
+}

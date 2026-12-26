@@ -1,0 +1,319 @@
+# Captured against db0c69b3dd733831b05f47ee6db4d135da82faba (skills/android-emulator-harness/references/device-state.md, blob 20d3a025cd941ed2cb8fb7e32546904b8babd892), 2026-12-25.
+# Host: Linux x86_64 with KVM, zone America/Chicago (UTC-6). Android emulator 37.3.10.0 (build 16970787),
+# platform-tools 37.0.3, system images google_apis API 30 (x86), API 34 (x86_64), and API 36 (x86_64), device pixel_6.
+# Every AVD was created for its run in a private AVD home, booted with
+#   -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on
+# and deleted afterwards. <scratch> stands for the scratch directory the run wrote to.
+# $ADB, $EMU, $AVDMGR, and $MAESTRO are the variables from references/prerequisites.md.
+#
+# Dark mode: one new AVD per image. The first API 34 walk lost its emulator during step 8 (killed at the memory limit of the control group the runs were started in; see the wave log in the status bar trials file), so step 8 of that walk shows nothing; the whole walk was run again on a second new API 34 AVD (s34b).
+
+## Dark mode: API 30, emulator-5610, google/sdk_gphone_x86/generic_x86_arm:11/RSR1.240422.006/12134477:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5610' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. The image's own help (lines that name the night command)
+$ $ADB shell cmd uimode help | grep -i -A1 night
+  night [yes|no|auto|custom]
+    Set or read night mode.
+  time [start|end] <ISO time>
+    Set custom start/end schedule time (night mode must be set to custom to apply).
+
+# 2. State on the booted image, before anything is set
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+null
+
+# 3. cmd uimode night yes
+$ $ADB shell cmd uimode night yes
+Night mode: yes
+$ $ADB shell cmd uimode night
+Night mode: yes
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+night
+$ $ADB shell settings get secure ui_night_mode
+2
+
+# 4. cmd uimode night no
+$ $ADB shell cmd uimode night no
+Night mode: no
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+1
+
+# 5. cmd uimode night auto, then back to no
+$ $ADB shell cmd uimode night auto
+Night mode: auto
+$ $ADB shell cmd uimode night
+Night mode: auto
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+0
+$ $ADB shell cmd uimode night no
+Night mode: no
+
+# 6. A word the image does not accept
+$ $ADB shell cmd uimode night bogus
+Error: mode must be 'yes', 'no', or 'auto', or 'custom'
+[exit status 255]
+
+# 7. The settings route, written while the mode is 'no'
+$ $ADB shell settings put secure ui_night_mode 2
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+2
+
+# 8. Reboot, then read the state again
+$ $ADB reboot
+$ $ADB shell getprop sys.boot_completed
+1
+$ $ADB shell cmd uimode night
+Night mode: yes
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+night
+$ $ADB shell settings get secure ui_night_mode
+2
+
+## Dark mode: API 34, emulator-5612, google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5612' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. The image's own help (lines that name the night command)
+$ $ADB shell cmd uimode help | grep -i -A1 night
+  night [yes|no|auto|custom_schedule|custom_bedtime]
+    Set or read night mode.
+  car [yes|no]
+--
+    Set custom start/end schedule time (night mode must be set to custom to apply).
+
+# 2. State on the booted image, before anything is set
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+null
+
+# 3. cmd uimode night yes
+$ $ADB shell cmd uimode night yes
+Night mode: yes
+$ $ADB shell cmd uimode night
+Night mode: yes
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+night
+$ $ADB shell settings get secure ui_night_mode
+2
+# screenshot of the Settings app taken (night yes)
+
+# 4. cmd uimode night no
+$ $ADB shell cmd uimode night no
+Night mode: no
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+1
+# screenshot of the Settings app taken (night no)
+
+# 5. cmd uimode night auto, then back to no
+$ $ADB shell cmd uimode night auto
+Night mode: auto
+$ $ADB shell cmd uimode night
+Night mode: auto
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+0
+$ $ADB shell cmd uimode night no
+Night mode: no
+
+# 6. A word the image does not accept
+$ $ADB shell cmd uimode night bogus
+Error: mode must be 'yes', 'no', or 'auto', or 'custom_schedule', or 'custom_bedtime'
+[exit status 255]
+
+# 7. The settings route, written while the mode is 'no'
+$ $ADB shell settings put secure ui_night_mode 2
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+2
+
+# 8. Reboot, then read the state again
+$ $ADB reboot
+$ $ADB shell getprop sys.boot_completed
+1
+$ $ADB shell cmd uimode night
+adb: device 'emulator-5612' not found
+[exit status 1]
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+adb: device 'emulator-5612' not found
+[exit status 1]
+$ $ADB shell settings get secure ui_night_mode
+adb: device 'emulator-5612' not found
+[exit status 1]
+
+## Dark mode: API 34, emulator-5610, google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5610' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. The image's own help (lines that name the night command)
+$ $ADB shell cmd uimode help | grep -i -A1 night
+  night [yes|no|auto|custom_schedule|custom_bedtime]
+    Set or read night mode.
+  car [yes|no]
+--
+    Set custom start/end schedule time (night mode must be set to custom to apply).
+
+# 2. State on the booted image, before anything is set
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+null
+
+# 3. cmd uimode night yes
+$ $ADB shell cmd uimode night yes
+Night mode: yes
+$ $ADB shell cmd uimode night
+Night mode: yes
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+night
+$ $ADB shell settings get secure ui_night_mode
+2
+# screenshot of the Settings app taken (night yes)
+
+# 4. cmd uimode night no
+$ $ADB shell cmd uimode night no
+Night mode: no
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+1
+# screenshot of the Settings app taken (night no)
+
+# 5. cmd uimode night auto, then back to no
+$ $ADB shell cmd uimode night auto
+Night mode: auto
+$ $ADB shell cmd uimode night
+Night mode: auto
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+0
+$ $ADB shell cmd uimode night no
+Night mode: no
+
+# 6. A word the image does not accept
+$ $ADB shell cmd uimode night bogus
+Error: mode must be 'yes', 'no', or 'auto', or 'custom_schedule', or 'custom_bedtime'
+[exit status 255]
+
+# 7. The settings route, written while the mode is 'no'
+$ $ADB shell settings put secure ui_night_mode 2
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+2
+
+# 8. Reboot, then read the state again
+$ $ADB reboot
+$ $ADB shell getprop sys.boot_completed
+1
+$ $ADB shell cmd uimode night
+Night mode: yes
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+night
+$ $ADB shell settings get secure ui_night_mode
+2
+
+## Dark mode: API 36, emulator-5614, google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5614' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. The image's own help (lines that name the night command)
+$ $ADB shell cmd uimode help | grep -i -A1 night
+  night [yes|no|auto|custom_schedule|custom_bedtime]
+    Set or read night mode.
+  car [yes|no]
+--
+    Set custom start/end schedule time (night mode must be set to custom to apply).
+
+# 2. State on the booted image, before anything is set
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+1
+
+# 3. cmd uimode night yes
+$ $ADB shell cmd uimode night yes
+Night mode: yes
+$ $ADB shell cmd uimode night
+Night mode: yes
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+night
+$ $ADB shell settings get secure ui_night_mode
+2
+
+# 4. cmd uimode night no
+$ $ADB shell cmd uimode night no
+Night mode: no
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+1
+
+# 5. cmd uimode night auto, then back to no
+$ $ADB shell cmd uimode night auto
+Night mode: auto
+$ $ADB shell cmd uimode night
+Night mode: auto
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+0
+$ $ADB shell cmd uimode night no
+Night mode: no
+
+# 6. A word the image does not accept
+$ $ADB shell cmd uimode night bogus
+Error: mode must be 'yes', 'no', or 'auto', or 'custom_schedule', or 'custom_bedtime'
+[exit status 255]
+
+# 7. The settings route, written while the mode is 'no'
+$ $ADB shell settings put secure ui_night_mode 2
+$ $ADB shell cmd uimode night
+Night mode: no
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+notnight
+$ $ADB shell settings get secure ui_night_mode
+2
+
+# 8. Reboot, then read the state again
+$ $ADB reboot
+$ $ADB shell getprop sys.boot_completed
+1
+$ $ADB shell cmd uimode night
+Night mode: yes
+$ $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+night
+$ $ADB shell settings get secure ui_night_mode
+2

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "sb-extras.sh runs G, D, and T on newly created AVDs through wave-v3.sh (see the capture scripts file)",
+  "content_hash": "sha256:265930d2f174561bef8021567120ed72e33445c6b972e5f197b89792044e3651"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "what each strip shows, read by eye from the sheet images, not by a program; readings.py expands the short form",
+  "content_hash": "sha256:bf06ca166b2ab1aeffe7e7cce823b30281bd8dcc2d5e1a8469834b2f9d0dc71a"
+}

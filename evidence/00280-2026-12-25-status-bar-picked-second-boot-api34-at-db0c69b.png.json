@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "montage-sel.sh: chosen strips (the top 140 px of adb exec-out screencap -p, at full size) stacked under captions naming AVD, API, boot, seconds, and tag; the selections are in pack.sh",
+  "content_hash": "sha256:f22274dc9c33e6181d91f5d8bf37f5807a9f936c20fe6870c87fbe6d938e989b"
+}

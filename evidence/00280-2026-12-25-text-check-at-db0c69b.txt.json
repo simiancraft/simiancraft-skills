@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "bash 00280-2026-12-25-text-check-at-db0c69b.sh 247cbfeb85ce82591aa8fe7acbe04a24c13a8aff 3d155409c8513fe2682343bf98aaa848b63756fe db0c69b3dd733831b05f47ee6db4d135da82faba 0063b7ffed8908f914539d837c64c797d04a711f",
+  "content_hash": "sha256:5dcd9a86aa506233b82c5935b9e9c76dd55007f9bc19344e4cd8dd12dedd8fbd"
+}

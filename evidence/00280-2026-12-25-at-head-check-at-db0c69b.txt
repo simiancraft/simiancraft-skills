@@ -1,0 +1,67 @@
+$ python3 -I 00280-2026-12-25-at-head-check-at-db0c69b.py db0c69b3dd733831b05f47ee6db4d135da82faba 00280-2026-12-25-capture-scripts-at-db0c69b.txt 00280-2026-12-20-source-check-at-3d15540.py
+commit        db0c69b3dd733831b05f47ee6db4d135da82faba
+blob of skills/android-emulator-harness/references/device-state.md  20d3a025cd941ed2cb8fb7e32546904b8babd892
+
+## 20 command lines in the fenced bash blocks at this commit
+ok   line  48: $ADB shell settings put global sysui_demo_allowed 1
+       as written
+ok   line  49: demo() { $ADB shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+       as written
+ok   line  50: demo enter
+       as written
+ok   line  51: demo clock -e hhmm 0941
+       as written
+ok   line  52: demo battery -e level 100 -e plugged false
+       as written
+ok   line  53: demo network -e wifi show -e level 4 -e fully true
+       as written
+ok   line  54: demo network -e mobile show -e datatype lte -e level 4
+       as written
+ok   line  55: demo notifications -e visible false
+       as written
+ok   line  57: demo exit
+       as written
+ok   line 134: $ADB emu geo fix 2.2945 48.8584 35
+       as written
+ok   line 155: $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+       as written
+ok   line 174: $ADB shell cmd uimode night yes
+       as written
+ok   line 183: $ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'
+       as written
+ok   line 206: $ADB push photo.jpg /sdcard/Pictures/photo.jpg
+       as written
+ok   line 207: $ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Pictures/photo.jpg
+       as written
+ok   line 219: $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width
+       as written
+ok   line 258: $ADB shell input text 'seed-text'
+       as written
+ok   line 259: $ADB shell input keycombination CTRL_LEFT A
+       as written
+ok   line 260: $ADB shell input keyevent KEYCODE_COPY
+       as written
+ok   line 261: $ADB shell input keyevent KEYCODE_PASTE
+       as written
+
+20 command lines, 0 not found in the scripts
+
+## URLs: 15 cited in the frontmatter at this commit, 16 fetched by the source check
+ok   https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+ok   https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+ok   https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+ok   https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+ok   https://developer.android.com/about/versions/10/privacy/changes
+ok   https://developer.android.com/develop/sensors-and-location/location/permissions
+ok   https://developer.android.com/develop/ui/views/theming/darktheme
+ok   https://developer.android.com/reference/android/content/Intent
+ok   https://developer.android.com/reference/android/provider/MediaStore
+ok   https://developer.android.com/studio/debug/dev-options
+ok   https://developer.android.com/studio/run/emulator-console
+ok   https://developer.android.com/studio/run/emulator-install-add-files
+ok   https://docs.maestro.dev/reference/commands-available/copytextfrom
+ok   https://docs.maestro.dev/reference/commands-available/pastetext
+ok   https://docs.maestro.dev/reference/commands-available/setclipboard
+also fetched, not cited: https://android.googlesource.com/platform/frameworks/base/+/android11-release/packages/SystemUI/docs/demo_mode.md
+0 cited URLs the source check does not fetch
+exit status 0
