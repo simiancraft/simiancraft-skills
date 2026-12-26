@@ -78,7 +78,9 @@ path left in the lane reads to the review as work nobody committed, and dead-let
 `lib/prove.ts` exports `runProve(ctx, issue, cwd, coded, brief)`. It runs the seat and returns its
 answer, or `failed` when the answer cannot be believed: a crash, a kill at the cap, an unknown
 verdict, a `proved` that names no pull request or is pinned to a head other than the lane's, or an
-`unprovable` that tells the coder nothing to fix. A `proved` that owes a deciding command is also
+`unprovable` that tells the coder nothing to fix. The remote must hold the proved head, read with
+`git ls-remote`; a read that exits non-zero is `failed` as `could not read <remote>/<branch>` with
+git's error, never as a branch that is not there. A `proved` that owes a deciding command is also
 refused unless its `gateRun` is a record of exactly that command, at the lane's head, with the
 numeric exit code 0 (`gateRunFault`); an absent record, another command, another SHA, and a
 non-zero or non-numeric exit code are all `failed`, with the command named in the reason. Where
