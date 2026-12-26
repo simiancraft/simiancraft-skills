@@ -17,7 +17,7 @@ export type Ledger = Array<{
   /** Piece index into the record's children; null when unowned. */
   owner: number | null;
   status: CriterionStatus;
-  /** The comment id a withdrawal cites. */
+  /** What a withdrawal cites: a comment id, or `body#<hash>` for an edit of the trunk's body. */
   cite?: string;
   /** For a deferred criterion, the spike piece it waits on. */
   waitsOn?: number;
@@ -293,11 +293,27 @@ export function carryIds(
   return criteria.map((fresh, i) => ({ id: assigned.get(i) ?? nextId(taken), text: fresh.text }));
 }
 
+/** What a withdrawal made by an edit of the trunk's body cites, before the `#` and the body's hash. */
+const BODY_CITE = 'body';
+
+/**
+ * Pins every withdrawal that cites the body to the body it was judged against, as `body#<hash>`.
+ * The carver writes `body`; the hash is the driver's to add, so a later edit of the body is seen.
+ */
+export function stampBodyCites(ledger: Ledger, bodyHash: string): Ledger {
+  return ledger.map((row) =>
+    row.status === 'withdrawn' && row.cite?.split('#')[0].trim() === BODY_CITE
+      ? { ...row, cite: `${BODY_CITE}#${bodyHash}` }
+      : row,
+  );
+}
+
 /**
  * The ledger for the criteria as they stand now, carrying owners and statuses from the previous
  * ledger and re-judging each owner's state from the tree: closed COMPLETED completes, closed
  * NOT_PLANNED or deleted orphans, reopened returns to open, a spike closed makes its deferred
- * criteria open and unowned, and a withdrawal stands only while its cited comment is unchanged.
+ * criteria open and unowned, and a withdrawal stands only while what it cites does: its comment
+ * still on the thread, or the trunk's body unchanged since the edit it names.
  */
 export function buildLedger(
   previous: Ledger | null,
@@ -321,9 +337,8 @@ export function buildLedger(
     if (!prior) return { id, text, owner: null, status: 'open' as const };
     const row: Ledger[number] = { ...prior, id, text };
     if (prior.status === 'withdrawn') {
-      const cite = prior.cite ?? '';
-      const citedId = cite.split('#')[0];
-      const live = commentHashes.has(citedId);
+      const [cited, hash] = (prior.cite ?? '').split('#');
+      const live = cited === BODY_CITE ? hash === tree.issue.bodyHash : commentHashes.has(cited);
       return live ? row : { ...row, status: 'open', cite: undefined };
     }
     const owner = childOf(prior.owner);

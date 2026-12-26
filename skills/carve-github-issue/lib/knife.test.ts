@@ -1505,6 +1505,59 @@ describe('carveIssue', () => {
     ).toBe(true);
   });
 
+  test('a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again', async () => {
+    const { io, ctx } = await carved();
+    const hashNow = () => readTree(ctx, 10, io).issue.bodyHash;
+    const withdrawn = (cite: string) =>
+      carving(10).ledger.map((r) =>
+        r.id === 'A3' ? { ...r, owner: null, status: 'withdrawn' as const, cite } : r,
+      );
+    const engine = ENGINES.fixture;
+    const original = engine.command;
+    const prompts: string[] = [];
+    engine.command = (cwd, prompt, model) => {
+      prompts.push(prompt);
+      return original(cwd, prompt, model);
+    };
+    const visit = (ledger: Carving['ledger']) =>
+      carveIssue(
+        ctx,
+        issue10,
+        knobs(
+          fixture('sg', revisit(10, 'still-good', { ledger })),
+          fixture('yes', confirmation(10, 'revisit', 'still-good', true)),
+        ),
+        io,
+      );
+    const carried = () => {
+      const block = /The previous ledger[^`]*```json\n([\s\S]*?)\n```/.exec(prompts.at(-1) ?? '');
+      return (JSON.parse(block?.[1] ?? '[]') as Carving['ledger']).find((r) => r.id === 'A3');
+    };
+    try {
+      // A person rewrites the trunk, and the rewrite answers A3 itself.
+      io.issues.get(10)!.body = 'Criteria: A1 A2. The authors table already exists.';
+      const rewritten = hashNow();
+      expect((await visit(withdrawn('body'))).outcome).toBe('still-good');
+      expect(carried()).toMatchObject({ status: 'open', owner: 1 });
+      const recorded = (readTree(ctx, 10, io).record as Record).ledger[2];
+      expect(recorded).toMatchObject({ status: 'withdrawn', cite: `body#${rewritten}` });
+
+      // The next revisit is handed the withdrawal, from the record just written.
+      expect((await visit(withdrawn(`body#${rewritten}`))).outcome).toBe('still-good');
+      expect(carried()).toEqual(recorded);
+      expect((readTree(ctx, 10, io).record as Record).ledger[2]).toEqual(recorded);
+
+      // Edited again: the withdrawal no longer cites the body as it stands, so it is ruled on anew.
+      io.issues.get(10)!.body = 'Criteria: A1 A2 A3';
+      expect((await visit(withdrawn('body'))).outcome).toBe('still-good');
+      expect(carried()).toMatchObject({ id: 'A3', status: 'open' });
+      expect(carried()?.cite).toBeUndefined();
+      expect((readTree(ctx, 10, io).record as Record).ledger[2].cite).toBe(`body#${hashNow()}`);
+    } finally {
+      engine.command = original;
+    }
+  });
+
   test('a question pauses exactly the owner of the affected criterion; removing the hold redrives into a new epoch', async () => {
     const { io, ctx, children } = await carved();
     const out = await carveIssue(

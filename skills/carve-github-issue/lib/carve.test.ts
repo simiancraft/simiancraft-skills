@@ -12,6 +12,7 @@ import {
   pauseSet,
   type Record,
   renderRecord,
+  stampBodyCites,
 } from './record.ts';
 import {
   type Comment,
@@ -181,9 +182,10 @@ describe('buildLedger', () => {
   function treeWith(
     children: Array<Parameters<typeof fakeIssue>[1]>,
     trunkComments: Comment[] = [],
+    trunkBody = '',
   ): Tree {
     const io = new FakeTracker(BOT, [
-      fakeIssue(10, { subIssues: [11, 12], comments: trunkComments }),
+      fakeIssue(10, { subIssues: [11, 12], comments: trunkComments, body: trunkBody }),
       fakeIssue(11, { parentNumber: 10, ...children[0] }),
       fakeIssue(12, { parentNumber: 10, ...children[1] }),
     ]);
@@ -229,6 +231,37 @@ describe('buildLedger', () => {
       'withdrawn',
     );
     expect(buildLedger(rec.ledger, crit, rec, treeWith([{}, {}], []))[2].status).toBe('open');
+  });
+  test('a withdrawal by an edit of the body stands while the body is as that edit left it, and reopens when the body is edited again', () => {
+    const rewritten = treeWith([{}, {}], [], 'posts and a cache; the old ask is answered here');
+    const ledger = stampBodyCites(
+      [rec.ledger[0], rec.ledger[1], { ...rec.ledger[2], cite: 'body' }],
+      rewritten.issue.bodyHash,
+    );
+    expect(ledger[2].cite).toBe(`body#${rewritten.issue.bodyHash}`);
+    expect(buildLedger(ledger, crit, rec, rewritten)[2]).toEqual(ledger[2]);
+    const editedAgain = treeWith([{}, {}], [], 'posts, a cache, and the old ask after all');
+    expect(buildLedger(ledger, crit, rec, editedAgain)[2]).toEqual({
+      id: 'A3',
+      text: 'old ask',
+      owner: null,
+      status: 'open',
+      cite: undefined,
+    });
+  });
+  test('a body cite the carver wrote is pinned to the body it was read from; every other row is left as it is', () => {
+    const ledger: Ledger = [
+      { id: 'A1', text: 'posts', owner: 0, status: 'open', cite: 'body' },
+      { id: 'A2', text: 'by a comment', owner: null, status: 'withdrawn', cite: 'IC_5' },
+      { id: 'A3', text: 'by the body', owner: null, status: 'withdrawn', cite: 'body' },
+      { id: 'A4', text: 'by an older body', owner: null, status: 'withdrawn', cite: 'body#old' },
+    ];
+    expect(stampBodyCites(ledger, 'h1').map((row) => row.cite)).toEqual([
+      'body',
+      'IC_5',
+      'body#h1',
+      'body#h1',
+    ]);
   });
   test('a criterion with no prior row is open and unowned', () => {
     expect(buildLedger(null, crit, null, treeWith([{}, {}]))[0]).toEqual({

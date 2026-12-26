@@ -363,6 +363,17 @@ describe('validateCarving', () => {
       { pieces: [piece({ kind: 'child', number: 11, criteria: ['A1'] })] },
     );
     expect(faultsOf(partial, tree).join()).toMatch(/A2 is unowned/);
+    // A withdrawn criterion asks for nothing, so the one child need not own it.
+    const withdrawn = carving(
+      {
+        ledger: [
+          { id: 'A1', text: 'one', owner: 0, status: 'open' },
+          { id: 'A2', text: 'two', owner: null, status: 'withdrawn', cite: 'body' },
+        ],
+      },
+      { pieces: [piece({ kind: 'child', number: 11, criteria: ['A1'] })] },
+    );
+    expect(faultsOf(withdrawn, tree)).toEqual([]);
   });
   test('a partial cut needs a spike; deferred criteria wait on it; a width cut is shards', () => {
     const spiked = carving(
@@ -431,6 +442,67 @@ describe('validateCarving', () => {
         'revisit',
       ).join(),
     ).toMatch(/not a child of the latest record/);
+  });
+  test('a revisit may not drop a criterion the record it revisits carries as withdrawn', () => {
+    const withdrawn = { id: 'A3', text: 'old ask', owner: null, status: 'withdrawn' as const };
+    const revisited = {
+      ...tree,
+      record: { children: [], ledger: [{ ...withdrawn, cite: 'body#h1' }] } as unknown as Record,
+    };
+    const stillGood = (partial: Partial<Carving> = {}) =>
+      carving({
+        mode: 'revisit',
+        verdict: 'still-good',
+        cuts: undefined,
+        chosen: undefined,
+        ...partial,
+      });
+    expect(faultsOf(stillGood(), revisited, 'revisit')).toEqual([
+      'criterion A3 is withdrawn in the record being revisited (body#h1) and is missing from the inventory; keep its row, withdrawn with a cite or reopened',
+    ]);
+    const kept = stillGood();
+    expect(
+      faultsOf(
+        stillGood({
+          criteria: [...kept.criteria, { id: 'A3', text: 'old ask' }],
+          ledger: [...kept.ledger, { ...withdrawn, cite: 'body' }],
+        }),
+        revisited,
+        'revisit',
+      ),
+    ).toEqual([]);
+    expect(
+      faultsOf(
+        stillGood({
+          criteria: [...kept.criteria, { id: 'A3', text: 'old ask' }],
+          ledger: [...kept.ledger, withdrawn],
+        }),
+        revisited,
+        'revisit',
+      ),
+    ).toEqual(['ledger A3 is withdrawn without citing a comment or the body']);
+    // A first carving has no record to keep faith with.
+    expect(faultsOf(carving(), revisited)).toEqual([]);
+  });
+  test('an amend may leave a withdrawn criterion without an owner, and no criterion that is still asked for', () => {
+    const amend = (a3: Carving['ledger'][number]) =>
+      carving({
+        mode: 'revisit',
+        verdict: 'amend',
+        criteria: [...carving().criteria, { id: 'A3', text: 'old ask' }],
+        ledger: [...carving().ledger, a3],
+      });
+    const a3 = { id: 'A3', text: 'old ask', owner: null };
+    expect(faultsOf(amend({ ...a3, status: 'withdrawn', cite: 'body' }), tree, 'revisit')).toEqual(
+      [],
+    );
+    expect(faultsOf(amend({ ...a3, status: 'withdrawn', cite: 'IC_5' }), tree, 'revisit')).toEqual(
+      [],
+    );
+    for (const status of ['open', 'orphaned', 'completed'] as const)
+      expect(faultsOf(amend({ ...a3, status }), tree, 'revisit')).toEqual([
+        'criterion A3 is owned by no piece of the chosen cut',
+      ]);
   });
   test('depthOf is the ancestor count', () => {
     expect(depthOf(tree)).toBe(0);
