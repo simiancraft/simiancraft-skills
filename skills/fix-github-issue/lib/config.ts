@@ -134,7 +134,7 @@ export function ciCommandFault(command: unknown): string | null {
 }
 
 /** Variables the driver sets or withholds for every agent itself, so a CI environment may not name them. */
-const DRIVER_VARIABLES = ['ANTHROPIC_API_KEY', 'LOOP_ROLE'];
+const DRIVER_VARIABLES = ['ANTHROPIC_API_KEY', 'LOOP_ROLE', 'TMPDIR'];
 
 /**
  * An absent CI environment leaves every gate run in the lane's own; a supplied one must name at

@@ -9,13 +9,21 @@ This is review round {{ROUND}} of at most {{MAX_ROUNDS}} this issue will ever ge
 round one, the earlier verdicts are already on the pull request thread: read them, check whether
 their blocking items were actually addressed, and do not re-derive what they already established.
 
-Your working directory is a throwaway git worktree. **Stay inside it.** Re-checking a claim often
-means reverting a file or checking out an earlier commit; do that here, never in the main checkout,
-which holds someone else's branch and uncommitted work. If you need a second checkout, create it as
-a sibling of this directory rather than in `/tmp`, and `git worktree remove --force` it before you
-finish. Before you stop, restore this worktree to how you found it: undo every revert and checkout
-you performed, so HEAD and the working files are exactly the commit you started on. A revision
-worker inherits this tree after you, and a moved HEAD reads downstream as a branch nobody reviewed.
+Your working directory is a throwaway git worktree. **Stay inside it**, your scratch folder below
+excepted. Re-checking a claim often means reverting a file or checking out an earlier commit; do
+that here, never in the main checkout, which holds someone else's branch and uncommitted work. If
+you need a second checkout, create it as a sibling of this directory rather than in `/tmp`, and
+`git worktree remove --force` it before you finish. Before you stop, restore this worktree to how
+you found it: undo every revert and checkout you performed, so HEAD and the working files are
+exactly the commit you started on. A revision worker inherits this tree after you, and a moved HEAD
+reads downstream as a branch nobody reviewed.
+
+Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path. The driver set `$TMPDIR` to a
+folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a temporary
+directory land there. That folder is outside this worktree, and you may make, change, and delete
+files in it. A probe script, a copy of a file, or captured output goes there, in a directory of
+your own, and never in this worktree; a second checkout alone stays a sibling of this directory, as
+above. Where a skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place.
 
 Other agents are working other issues against this same repository and machine at the same time, so
 re-checking has limits you must respect. This worktree has its own `node_modules`; install into it

@@ -31,6 +31,7 @@ import {
 } from './control-files.ts';
 import { ENGINES, isFixture, type Seat, seatLabel } from './engines.ts';
 import { assertNotMainCheckout, inFlight } from './lane.ts';
+import { makeIssueScratch } from './scratch.ts';
 import { beginStop, isStopping, RunStopping, stoppableSleep, yieldToStop } from './shell.ts';
 
 export {
@@ -670,8 +671,17 @@ export async function runAgentOnce(
   // LOOP_ROLE tells a fixture which control file the seat writes; a real engine ignores it.
   // The turn's own environment goes over what is inherited: where the lane and the CI job differ on
   // a variable, a gate run for CI's sake has CI's value.
+  // TMPDIR is the issue's scratch folder, made here so the first `mktemp` in it finds it there. A
+  // turn on no issue keeps the temporary directory it inherits, and so does one whose folder is
+  // refused (a link where the folder belongs).
   const { ANTHROPIC_API_KEY: _inheritedKey, ...inherited } = process.env;
-  const childEnv = { ...inherited, ...environment, LOOP_ROLE: role };
+  const scratch = makeIssueScratch(ctx, issue);
+  const childEnv = {
+    ...inherited,
+    ...environment,
+    ...(scratch ? { TMPDIR: scratch } : {}),
+    LOOP_ROLE: role,
+  };
   const set = Object.keys(environment).sort();
 
   const argv = agentCommand(seat, cwd, prompt);
