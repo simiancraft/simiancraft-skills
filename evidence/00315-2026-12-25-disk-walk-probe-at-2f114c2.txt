@@ -1,0 +1,92 @@
+# checkout HEAD: 2f114c2d1e06788ff8aa6112fcef5c432736ab87; lane.ts blob fdfc77ba6435d4fa39fbce420f67d5ee89be1134
+# git 2.53.0, bun 1.4.4
+
+## 1. an untracked file named odd\377.txt at the root (not UTF-8 text), nothing marked
+status before: ?? "odd\377.txt"
+keepUncommittedWork returned refs/loop/rescued/issue-9901/<sha> in 24 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, "odd\377.txt"
+the file in the ref against the file on disk: same
+status after: as before; index entries and marks: as before
+
+## 2. two untracked files, p\377.txt and p\376.txt, whose names read as the same text
+status before: ?? "p\376.txt" | ?? "p\377.txt"
+keepUncommittedWork returned refs/loop/rescued/issue-9902/<sha> in 28 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, "p\376.txt", "p\377.txt"
+in the ref against disk: p\377.txt same, p\376.txt same
+status after: as before; index entries and marks: as before
+
+## 3. a file named odd\377.txt in the directory of a submodule entry, and an untracked file at the root
+status before: ?? notes.txt
+keepUncommittedWork returned refs/loop/rescued/issue-9903/<sha> in 23 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, notes.txt, sub
+status after: as before; index entries and marks: as before
+
+## 4. a committed odd\377.txt marked skip-worktree and edited, and an untracked file
+status before: ?? notes.txt
+keepUncommittedWork returned refs/loop/rescued/issue-9904/<sha> in 17 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, notes.txt, "odd\377.txt"
+the marked file in the ref against the file on disk: DIFFERENT-OR-ABSENT
+status after: as before; index entries and marks: as before
+
+## 5. an untracked file in a directory named git~1
+status before: ?? git~1/
+keepUncommittedWork THREW fatal: adding files failed (12 ms)
+refs under refs/loop/rescued: 0
+status after: as before; index entries and marks: as before
+
+## 6. an untracked link named .gitmodules, and an untracked file
+status before: ?? .gitmodules | ?? notes.txt
+keepUncommittedWork THREW fatal: adding files failed (12 ms)
+refs under refs/loop/rescued: 0
+status after: as before; index entries and marks: as before
+
+## 7. the tracked a.txt replaced by a named pipe, and an untracked file
+status before: M a.txt | ?? notes.txt
+keepUncommittedWork THREW fatal: updating files failed (10 ms)
+refs under refs/loop/rescued: 0
+status after: as before; index entries and marks: as before
+
+(120000 ignored files written in 410 ms; the ignored list git prints for them is 4592000 bytes)
+
+## 8.1 a lane with 120000 ignored files under node_modules/ and one untracked file, call 1
+status before: ?? notes.txt
+keepUncommittedWork returned refs/loop/rescued/issue-9908/<sha> in 27 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, notes.txt
+status after: as before; index entries and marks: as before
+
+## 8.2 a lane with 120000 ignored files under node_modules/ and one untracked file, call 2
+status before: ?? notes.txt
+keepUncommittedWork returned refs/loop/rescued/issue-9908/<sha> in 24 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, notes.txt
+status after: as before; index entries and marks: as before
+
+## 8.3 a lane with 120000 ignored files under node_modules/ and one untracked file, call 3
+status before: ?? notes.txt
+keepUncommittedWork returned refs/loop/rescued/issue-9908/<sha> in 21 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, notes.txt
+status after: as before; index entries and marks: as before
+
+## 9. the directory of the submodule entry replaced by a regular file named sub, and an untracked file
+status before: T sub | ?? notes.txt
+keepUncommittedWork returned refs/loop/rescued/issue-9909/<sha> in 23 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, notes.txt, sub
+sub in the ref: 100644 blob; against the file on disk: same
+status after: as before; index entries and marks: as before
+
+## 10. the directory of the submodule entry replaced by a link named sub (to a.txt), and an untracked file
+status before: (clean)
+keepUncommittedWork returned refs/loop/rescued/issue-9910/<sha> in 20 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, notes.txt, sub
+sub in the ref: 120000 blob; its text in the ref: "a.txt"
+status after: as before; index entries and marks: as before
+
+## 11. a committed file whose name is valid UTF-8 holding U+FFFD, marked skip-worktree and edited, and an untracked file
+status before: ?? notes.txt
+keepUncommittedWork returned refs/loop/rescued/issue-9911/<sha> in 25 ms
+tree of the ref (git ls-tree -r, names quoted by git): .gitignore, a.txt, notes.txt, "real-\357\277\275.txt"
+the marked file's text in the ref: "edited under the mark\n"
+status after: as before; index entries and marks: as before
+
+# scratch left under <tmp>
+# real scratch directory name: proof-149-walk-c7jK9P
+rc=0

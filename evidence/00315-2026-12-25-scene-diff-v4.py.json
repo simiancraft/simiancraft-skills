@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "c3e4c7d4483d20f3d2ca8eb3d86b39d1ebdae292",
+  "capture_method": "written for this proof",
+  "content_hash": "sha256:5b6b559cea86edeb08150e566f23fdb574a39614f2b1475b48780431698923b0"
+}

@@ -1,0 +1,230 @@
+scenes: 71 at 2f114c2, 71 at c3e4c7d; same lines in 63; different in 8: S46 S54 S61 S64 S65 S66 S70 S71
+
+## S46 closed; a file marked skip-worktree whose directory was replaced on disk by a file
+  2f114c2  | before  issue-9046: status [??.deep]; 3 file(s) in the work tree; on fix/work-9046; marks [S "deep/x.txt" (not on disk)]
+  2f114c2  | start 1 log (1 line(s)):
+  2f114c2  | leaving <repo>/wt/issue-9046: its uncommitted work could not be kept under a ref (ENOTDIR: not a directory, lstat '<repo>/wt/issue-9046/deep/x.txt')
+  2f114c2  | after 1  issue-9046: stands; status [??.deep]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+  2f114c2  | after 1  rescue refs for #9046: 0
+  2f114c2  | start 2 log (1 line(s)):
+  2f114c2  | leaving <repo>/wt/issue-9046: its uncommitted work could not be kept under a ref (ENOTDIR: not a directory, lstat '<repo>/wt/issue-9046/deep/x.txt')
+  2f114c2  | after 2  issue-9046: stands; status [??.deep]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+  2f114c2  | after 2  rescue refs for #9046: 0
+  c3e4c7d  | before  issue-9046: status [??.deep]; 3 file(s) in the work tree; on fix/work-9046; marks [S "deep/x.txt" (not on disk)]
+  c3e4c7d  | start 1 log (2 line(s)):
+  c3e4c7d  | reconcile: #9046 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9046/<sha> and removed <repo>/wt/issue-9046
+  c3e4c7d  | after 1  issue-9046: gone
+  c3e4c7d  | after 1  rescue refs for #9046: 1
+  c3e4c7d  | tree: a.txt (100644), deep (100644), work-9046.txt (100644)
+  c3e4c7d  | work tree of issue-9046 as it stood before start 1: 3 of 3 file(s) held byte for byte
+  c3e4c7d  | index of issue-9046 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  c3e4c7d  | recovery to issue-9046 as it stood before start 1: stash apply --index exit 0, status then [A..deep | D..deep/x.txt]; read-tree exit 0; status [.D.deep/x.txt | ??.deep], was [??.deep]; index entries as they were; 3 of 3 file(s) back byte for byte
+  c3e4c7d  | start 2 log (0 line(s)):
+  c3e4c7d  | after 2  issue-9046: gone
+  c3e4c7d  | after 2  rescue refs for #9046: 1
+  c3e4c7d  | tree: a.txt (100644), deep (100644), work-9046.txt (100644)
+  c3e4c7d  | work tree of issue-9046 as it stood before start 1: 3 of 3 file(s) held byte for byte
+  c3e4c7d  | index of issue-9046 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  c3e4c7d  | recovery to issue-9046 as it stood before start 1: stash apply --index exit 0, status then [A..deep | D..deep/x.txt]; read-tree exit 0; status [.D.deep/x.txt | ??.deep], was [??.deep]; index entries as they were; 3 of 3 file(s) back byte for byte
+
+## S54 closed; a committed submodule entry whose directory holds plain files and no checkout, and an untracked file beside it
+  2f114c2  | before  issue-9054: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9054
+  2f114c2  | start 1 log (2 line(s)):
+  2f114c2  | reconcile: #9054 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9054/<sha> and removed <repo>/wt/issue-9054
+  2f114c2  | after 1  issue-9054: gone
+  2f114c2  | after 1  rescue refs for #9054: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), sub (160000), work-9054.txt (100644)
+  2f114c2  | work tree of issue-9054 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/inside.txt: absent
+  2f114c2  | index of issue-9054 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9054 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/inside.txt: absent)
+  2f114c2  | start 2 log (0 line(s)):
+  2f114c2  | after 2  issue-9054: gone
+  2f114c2  | after 2  rescue refs for #9054: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), sub (160000), work-9054.txt (100644)
+  2f114c2  | work tree of issue-9054 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/inside.txt: absent
+  2f114c2  | index of issue-9054 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9054 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/inside.txt: absent)
+  c3e4c7d  | before  issue-9054: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9054
+  c3e4c7d  | start 1 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9054: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/inside.txt" among them)
+  c3e4c7d  | after 1  issue-9054: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 1  rescue refs for #9054: 0
+  c3e4c7d  | start 2 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9054: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/inside.txt" among them)
+  c3e4c7d  | after 2  issue-9054: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 2  rescue refs for #9054: 0
+
+## S61 closed; the submodule entry of S54; its directory holds one file whose name a committed .gitignore pattern (*.log) matches; an untracked file beside it
+  2f114c2  | before  issue-9061: status [??.notes.txt]; 6 file(s) in the work tree; on fix/work-9061
+  2f114c2  | start 1 log (2 line(s)):
+  2f114c2  | reconcile: #9061 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9061/<sha> and removed <repo>/wt/issue-9061
+  2f114c2  | after 1  issue-9061: gone
+  2f114c2  | after 1  rescue refs for #9061: 1
+  2f114c2  | tree: .gitignore (100644), a.txt (100644), notes.txt (100644), sub (160000), work-9061.txt (100644)
+  2f114c2  | work tree of issue-9061 as it stood before start 1: 4 of 6 file(s) held byte for byte; not held: root.log: absent; sub/build.log: absent
+  2f114c2  | index of issue-9061 as it stood before start 1: 4 of 4 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9061 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 6 file(s) back byte for byte (root.log: absent; sub/build.log: absent)
+  2f114c2  | start 2 log (0 line(s)):
+  2f114c2  | after 2  issue-9061: gone
+  2f114c2  | after 2  rescue refs for #9061: 1
+  2f114c2  | tree: .gitignore (100644), a.txt (100644), notes.txt (100644), sub (160000), work-9061.txt (100644)
+  2f114c2  | work tree of issue-9061 as it stood before start 1: 4 of 6 file(s) held byte for byte; not held: root.log: absent; sub/build.log: absent
+  2f114c2  | index of issue-9061 as it stood before start 1: 4 of 4 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9061 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 6 file(s) back byte for byte (root.log: absent; sub/build.log: absent)
+  c3e4c7d  | before  issue-9061: status [??.notes.txt]; 6 file(s) in the work tree; on fix/work-9061
+  c3e4c7d  | start 1 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9061: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/build.log" among them)
+  c3e4c7d  | after 1  issue-9061: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 1  rescue refs for #9061: 0
+  c3e4c7d  | start 2 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9061: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/build.log" among them)
+  c3e4c7d  | after 2  issue-9061: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 2  rescue refs for #9061: 0
+
+## S64 closed; S54 at two starts; before the second the file in the submodule directory is moved to the root of the lane, as operating.md says to
+  2f114c2  | before  issue-9064: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9064
+  2f114c2  | start 1 log (2 line(s)):
+  2f114c2  | reconcile: #9064 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9064/<sha> and removed <repo>/wt/issue-9064
+  2f114c2  | after 1  issue-9064: gone
+  2f114c2  | after 1  rescue refs for #9064: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), sub (160000), work-9064.txt (100644)
+  2f114c2  | work tree of issue-9064 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/inside.txt: absent
+  2f114c2  | index of issue-9064 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9064 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/inside.txt: absent)
+  2f114c2  | start 2 log (0 line(s)):
+  2f114c2  | after 2  issue-9064: gone
+  2f114c2  | after 2  rescue refs for #9064: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), sub (160000), work-9064.txt (100644)
+  2f114c2  | work tree of issue-9064 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/inside.txt: absent
+  2f114c2  | index of issue-9064 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9064 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/inside.txt: absent)
+  c3e4c7d  | before  issue-9064: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9064
+  c3e4c7d  | start 1 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9064: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/inside.txt" among them)
+  c3e4c7d  | after 1  issue-9064: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 1  rescue refs for #9064: 0
+  c3e4c7d  | between starts 1 and 2: status [??.moved-inside.txt | ??.notes.txt]
+  c3e4c7d  | start 2 log (2 line(s)):
+  c3e4c7d  | reconcile: #9064 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9064/<sha> and removed <repo>/wt/issue-9064
+  c3e4c7d  | after 2  issue-9064: gone
+  c3e4c7d  | after 2  rescue refs for #9064: 1
+  c3e4c7d  | tree: a.txt (100644), moved-inside.txt (100644), notes.txt (100644), sub (160000), work-9064.txt (100644)
+  c3e4c7d  | work tree of issue-9064 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/inside.txt: absent
+  c3e4c7d  | work tree of issue-9064 after the edit made before start 2: 4 of 4 file(s) held byte for byte
+  c3e4c7d  | index of issue-9064 as it stood before start 2: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  c3e4c7d  | recovery to issue-9064 as it stood before start 2: stash apply --index exit 0, status then [A..moved-inside.txt | A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte
+
+## S65 closed; the submodule entry of S54; its directory holds a link to a path that does not exist; an untracked file beside it
+  2f114c2  | before  issue-9065: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9065
+  2f114c2  | start 1 log (2 line(s)):
+  2f114c2  | reconcile: #9065 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9065/<sha> and removed <repo>/wt/issue-9065
+  2f114c2  | after 1  issue-9065: gone
+  2f114c2  | after 1  rescue refs for #9065: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), sub (160000), work-9065.txt (100644)
+  2f114c2  | work tree of issue-9065 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/link: absent
+  2f114c2  | index of issue-9065 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9065 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/link: absent)
+  2f114c2  | start 2 log (0 line(s)):
+  2f114c2  | after 2  issue-9065: gone
+  2f114c2  | after 2  rescue refs for #9065: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), sub (160000), work-9065.txt (100644)
+  2f114c2  | work tree of issue-9065 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/link: absent
+  2f114c2  | index of issue-9065 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9065 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/link: absent)
+  c3e4c7d  | before  issue-9065: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9065
+  c3e4c7d  | start 1 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9065: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/link" among them)
+  c3e4c7d  | after 1  issue-9065: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 1  rescue refs for #9065: 0
+  c3e4c7d  | start 2 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9065: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/link" among them)
+  c3e4c7d  | after 2  issue-9065: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 2  rescue refs for #9065: 0
+
+## S66 closed; a file marked skip-worktree replaced on disk by an empty directory, and an untracked file
+  2f114c2  | before  issue-9066: status [??.notes.txt]; 1 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+  2f114c2  | start 1 log (2 line(s)):
+  2f114c2  | reconcile: #9066 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9066/<sha> and removed <repo>/wt/issue-9066
+  2f114c2  | after 1  issue-9066: gone
+  2f114c2  | after 1  rescue refs for #9066: 1
+  2f114c2  | tree: notes.txt (100644)
+  2f114c2  | work tree of issue-9066 as it stood before start 1: 1 of 1 file(s) held byte for byte
+  2f114c2  | index of issue-9066 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9066 as it stood before start 1: stash apply --index exit 0, status then [.D.a.txt | A..notes.txt]; read-tree exit 0; status [.D.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 1 of 1 file(s) back byte for byte
+  2f114c2  | start 2 log (0 line(s)):
+  2f114c2  | after 2  issue-9066: gone
+  2f114c2  | after 2  rescue refs for #9066: 1
+  2f114c2  | tree: notes.txt (100644)
+  2f114c2  | work tree of issue-9066 as it stood before start 1: 1 of 1 file(s) held byte for byte
+  2f114c2  | index of issue-9066 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9066 as it stood before start 1: stash apply --index exit 0, status then [.D.a.txt | A..notes.txt]; read-tree exit 0; status [.D.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 1 of 1 file(s) back byte for byte
+  c3e4c7d  | before  issue-9066: status [??.notes.txt]; 1 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+  c3e4c7d  | start 1 log (2 line(s)):
+  c3e4c7d  | reconcile: #9066 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9066/<sha> and removed <repo>/wt/issue-9066
+  c3e4c7d  | after 1  issue-9066: gone
+  c3e4c7d  | after 1  rescue refs for #9066: 1
+  c3e4c7d  | tree: a.txt (100644), notes.txt (100644)
+  c3e4c7d  | work tree of issue-9066 as it stood before start 1: 1 of 1 file(s) held byte for byte
+  c3e4c7d  | index of issue-9066 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+  c3e4c7d  | recovery to issue-9066 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte; extra: a.txt
+  c3e4c7d  | start 2 log (0 line(s)):
+  c3e4c7d  | after 2  issue-9066: gone
+  c3e4c7d  | after 2  rescue refs for #9066: 1
+  c3e4c7d  | tree: a.txt (100644), notes.txt (100644)
+  c3e4c7d  | work tree of issue-9066 as it stood before start 1: 1 of 1 file(s) held byte for byte
+  c3e4c7d  | index of issue-9066 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+  c3e4c7d  | recovery to issue-9066 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte; extra: a.txt
+
+## S70 closed; the submodule entry of S54; its directory holds a file whose name carries a quote, a tab, and a line break; an untracked file beside it
+  2f114c2  | before  issue-9070: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9070
+  2f114c2  | start 1 log (2 line(s)):
+  2f114c2  | reconcile: #9070 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9070/<sha> and removed <repo>/wt/issue-9070
+  2f114c2  | after 1  issue-9070: gone
+  2f114c2  | after 1  rescue refs for #9070: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), sub (160000), work-9070.txt (100644)
+  2f114c2  | work tree of issue-9070 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/odd "name"\tand\nbreak.txt: absent
+  2f114c2  | index of issue-9070 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9070 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/odd "name"\tand\nbreak.txt: absent)
+  2f114c2  | start 2 log (0 line(s)):
+  2f114c2  | after 2  issue-9070: gone
+  2f114c2  | after 2  rescue refs for #9070: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), sub (160000), work-9070.txt (100644)
+  2f114c2  | work tree of issue-9070 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/odd "name"\tand\nbreak.txt: absent
+  2f114c2  | index of issue-9070 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9070 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/odd "name"\tand\nbreak.txt: absent)
+  c3e4c7d  | before  issue-9070: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9070
+  c3e4c7d  | start 1 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9070: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/odd \"name\"\tand\nbreak.txt" among them)
+  c3e4c7d  | after 1  issue-9070: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 1  rescue refs for #9070: 0
+  c3e4c7d  | start 2 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9070: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "sub/odd \"name\"\tand\nbreak.txt" among them)
+  c3e4c7d  | after 2  issue-9070: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+  c3e4c7d  | after 2  rescue refs for #9070: 0
+
+## S71 closed; a submodule entry two directories down (vendor/lib) holding a file three levels below it, a file marked skip-worktree and edited, a staged file, and an untracked file
+  2f114c2  | before  issue-9071: status [A..staged.txt | ??.notes.txt]; 5 file(s) in the work tree; on fix/work-9071; marks [S "a.txt"]
+  2f114c2  | start 1 log (2 line(s)):
+  2f114c2  | reconcile: #9071 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9071/<sha> and removed <repo>/wt/issue-9071
+  2f114c2  | after 1  issue-9071: gone
+  2f114c2  | after 1  rescue refs for #9071: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), staged.txt (100644), vendor/lib (160000), work-9071.txt (100644)
+  2f114c2  | work tree of issue-9071 as it stood before start 1: 4 of 5 file(s) held byte for byte; not held: vendor/lib/a/b/c/deep.txt: absent
+  2f114c2  | index of issue-9071 as it stood before start 1: 4 of 4 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9071 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..staged.txt | ??.notes.txt]; read-tree exit 0; status [.M.a.txt | A..staged.txt | ??.notes.txt], was [A..staged.txt | ??.notes.txt]; index entries as they were; 4 of 5 file(s) back byte for byte (vendor/lib/a/b/c/deep.txt: absent)
+  2f114c2  | start 2 log (0 line(s)):
+  2f114c2  | after 2  issue-9071: gone
+  2f114c2  | after 2  rescue refs for #9071: 1
+  2f114c2  | tree: a.txt (100644), notes.txt (100644), staged.txt (100644), vendor/lib (160000), work-9071.txt (100644)
+  2f114c2  | work tree of issue-9071 as it stood before start 1: 4 of 5 file(s) held byte for byte; not held: vendor/lib/a/b/c/deep.txt: absent
+  2f114c2  | index of issue-9071 as it stood before start 1: 4 of 4 entr(ies) in the second parent's tree, which holds 0 other(s)
+  2f114c2  | recovery to issue-9071 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..staged.txt | ??.notes.txt]; read-tree exit 0; status [.M.a.txt | A..staged.txt | ??.notes.txt], was [A..staged.txt | ??.notes.txt]; index entries as they were; 4 of 5 file(s) back byte for byte (vendor/lib/a/b/c/deep.txt: absent)
+  c3e4c7d  | before  issue-9071: status [A..staged.txt | ??.notes.txt]; 5 file(s) in the work tree; on fix/work-9071; marks [S "a.txt"]
+  c3e4c7d  | start 1 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9071: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "vendor/lib/a/b/c/deep.txt" among them)
+  c3e4c7d  | after 1  issue-9071: stands; status [A..staged.txt | ??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+  c3e4c7d  | after 1  rescue refs for #9071: 0
+  c3e4c7d  | start 2 log (1 line(s)):
+  c3e4c7d  | leaving <repo>/wt/issue-9071: its uncommitted work could not be kept under a ref (1 file(s) in it are neither in the commit nor ignored, "vendor/lib/a/b/c/deep.txt" among them)
+  c3e4c7d  | after 2  issue-9071: stands; status [A..staged.txt | ??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+  c3e4c7d  | after 2  rescue refs for #9071: 0

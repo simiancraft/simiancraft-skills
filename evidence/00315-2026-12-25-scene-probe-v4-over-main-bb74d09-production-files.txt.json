@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts",
+    "skills/burn-down-github-issues/references/operating.md"
+  ],
+  "capture_commit": "bb74d092008cbaf355eeff6af959fb3620c294d1",
+  "capture_method": "scene-probe.sh <checkout at bb74d09> scene-probe-v4.ts.part b0739f2 <out>  (the test file of b0739f2, which imports nothing the change adds)",
+  "content_hash": "sha256:88dfae8796602fca415b22d3f2cffd4e73fa6bf7693d8ac604f2bcdf2ebd976e"
+}

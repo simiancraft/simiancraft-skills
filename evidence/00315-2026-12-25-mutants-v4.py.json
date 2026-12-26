@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "c3e4c7d4483d20f3d2ca8eb3d86b39d1ebdae292",
+  "capture_method": "written for this proof: mutants-v3.py with L24 and L30 found by their new text and L43 to L61 added",
+  "content_hash": "sha256:6393bf6f732d8651990b3fa63d4051f6fbf12d3dea523b4b6ca80a3fe226b4a9"
+}

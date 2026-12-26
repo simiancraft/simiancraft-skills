@@ -1,0 +1,115 @@
+# checkout HEAD: 2f114c2d1e06788ff8aa6112fcef5c432736ab87; lane.ts blob fdfc77ba6435d4fa39fbce420f67d5ee89be1134; test file blob c3a43f8c76df07a808562c327344877c6f7223c9
+# git 2.53.0, bun 1.4.4, Linux 7.0.0-48-generic
+# the test file is the head's (c3e4c7d4483d20f3d2ca8eb3d86b39d1ebdae292); lane.ts and every other file are this checkout's
+$ cd skills/fix-github-issue && bun test lib/lane-work.test.ts -t 'reconcile at a loop start'
+bun test v1.4.4 (38afee6c8)
+
+lib/lane-work.test.ts:
+(pass) reconcile at a loop start > leaves a lane alone while another live run claims its issue, as a hand-run fix does [7.51ms]
+(pass) reconcile at a loop start > reads the issue's open pull request before inspecting its lane at all [5.64ms]
+(pass) reconcile at a loop start > retires a clean lane nobody claims [37.80ms]
+(pass) reconcile at a loop start > neither pushes from nor removes a primary lane git has locked [15.99ms]
+(pass) reconcile at a loop start > touches no lane whose name is not issue-<n> written canonically, directly under the root [8.66ms]
+(pass) reconcile at a loop start > does not judge a scratch sibling through a parent lane git has locked [22.57ms]
+(pass) reconcile at a loop start > counts every lane it clears, a primary and the scratch sibling retiring it takes along [54.03ms]
+(pass) reconcile at a loop start > does not count a scratch sibling git refused to remove as cleared [16.84ms]
+(pass) reconcile at a loop start > never takes the main checkout for a lane, even named like one under a worktree root of .. [4.28ms]
+(pass) reconcile at a loop start > leaves a scratch sibling git has locked, or one git cannot vouch is this repository's worktree [32.22ms]
+(pass) reconcile at a loop start > keeps a locked scratch sibling, and a bare repository put at a registered scratch path, rather than deleting what git would not remove [18.74ms]
+(pass) reconcile at a loop start > retires no lane through a registration whose path a person moved and left a link at [9.81ms]
+(pass) reconcile at a loop start > retires no lane moved by hand and linked from its old path when git stores relative paths, which it lists resolved [9.77ms]
+(pass) reconcile at a loop start > retires no such lane under a worktree root reached through a link, either [11.80ms]
+(pass) reconcile at a loop start > retires an issue's primary lane without sweeping a lane reconcile does not take for the issue's [46.26ms]
+(pass) reconcile at a loop start > keeps every lane it cannot inspect, and finishes the pass, when the worktree root cannot be read [7.61ms]
+(pass) reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once [91.17ms]
+(pass) reconcile at a loop start > still leaves an open issue's dirty lane for inspection, with nothing staged and no ref [17.27ms]
+(pass) reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it [48.57ms]
+(pass) reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove [1311.30ms]
+(pass) reconcile at a loop start > keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane [15.60ms]
+(pass) reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref [81.41ms]
+(pass) reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref [77.33ms]
+(pass) reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept [58.49ms]
+(pass) reconcile at a loop start > keeps a closed issue's lane stopped on a merge conflict, its index as the merge left it [50.35ms]
+(pass) reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref [99.63ms]
+(pass) reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold [92.07ms]
+(pass) reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows [1130.64ms]
+(pass) reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit [48.67ms]
+1069 |       Bun.spawnSync(['git', 'check-ignore', 'sub/below/inside.txt'], { cwd: dir }).exitCode,
+1070 |     ).toBe(128);
+1071 |     const refused = (run: number, what: string) => {
+1072 |       const logs: string[] = [];
+1073 |       reconcile(logging(io, `${hostname()}-${process.pid}-${run}`, logs), new Set());
+1074 |       expect(logs.filter((l) => l.includes('issue-154'))).toEqual([
+                                                                 ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "  leaving /tmp/lane-work-7aFv0Z/repo/wt/issue-154: its uncommitted work could not be kept under a ref (2 file(s) in it are neither in the commit nor ignored, "sub/below/inside.txt" among them)",
++   "reconcile: #154 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-154/67b5fddbcaa0 and removed /tmp/lane-work-7aFv0Z/repo/wt/issue-154",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at refused (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:1074:59)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:1085:9)
+(fail) reconcile at a loop start > keeps a closed issue's lane while a file sits in the directory of a submodule that was never checked out, which git neither reports nor stages [82.98ms]
+1135 |     writeFileSync(join(dir, 'deep'), 'a file where the directory was\n');
+1136 |     expect(git(dir, 'status', '--porcelain')).toBe('?? deep');
+1137 |     const logs: string[] = [];
+1138 |     try {
+1139 |       reconcile(logging(io, `${hostname()}-${process.pid}-40`, logs), new Set());
+1140 |       expect(existsSync(dir)).toBe(false);
+                                     ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:1140:31)
+(fail) reconcile at a loop start > keeps the file that stands where the directory of a file marked skip-worktree was, and removes the lane [46.28ms]
+(pass) reconcile at a loop start > keeps an edit to each of 501 files marked skip-worktree, one more than one call takes the mark off [111.42ms]
+1202 |     const before = state();
+1203 |     expect(before[0]).toBe('?? notes-157.txt');
+1204 |     try {
+1205 |       const logs: string[] = [];
+1206 |       reconcile(logging(io, `${hostname()}-${process.pid}-42`, logs), new Set());
+1207 |       expect(logs.join('\n')).toContain(
+                                     ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "leaving /tmp/lane-work-7aFv0Z/repo/wt/issue-157: its uncommitted work could not be kept under a ref (the marked file \"odd�.txt\" has a name that does not read as UTF-8 text, so whether it is on disk cannot be told; take the mark off it)"
+Received: "reconcile: #157 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-157/87ddafd0d2b0 and removed /tmp/lane-work-7aFv0Z/repo/wt/issue-157\nreconcile: #81 is claimed by an unreadable claim (#81 does not exist); leaving its worktree in place\nreconcile: #83 is claimed by an unreadable claim (#83 does not exist); leaving its worktree in place\nreconcile: #84 is claimed by an unreadable claim (#84 does not exist); leaving its worktree in place\nreconcile: #86 is claimed by an unreadable claim (#86 does not exist); leaving its worktree in place\nreconcile: #88 is claimed by an unreadable claim (#88 does not exist); leaving its worktree in place\nreconcile: #94 is claimed by an unreadable claim (#94 does not exist); leaving its worktree in place\nreconcile: #94 is claimed by an unreadable claim (#94 does not exist); leaving its worktree in place\nreconcile: #96 is claimed by an unreadable claim (#96 does not exist); leaving its worktree in place\nreconcile: #98 is claimed by an unreadable claim (#98 does not exist); leaving its worktree in place\nreconcile: cleared 1 abandoned worktree(s) from an earlier run"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:1207:31)
+(fail) reconcile at a loop start > keeps a closed issue's lane while a marked file's name does not read as UTF-8 text, and the edit under that name once the mark is off [70.82ms]
+1231 |     writeFileSync(join(dir, 'shut', 'unseen.txt'), 'in a directory nobody can read\n');
+1232 |     const refs = () => git(repo, 'for-each-ref', 'refs/loop/rescued/issue-158/');
+1233 |     try {
+1234 |       chmodSync(join(dir, 'shut'), 0o000);
+1235 |       try {
+1236 |         expect(() => keepUncommittedWork(ctxFor([]), 158, dir)).toThrow(
+                                                                       ^
+error: expect(received).toThrow(expected)
+
+Expected substring: "its directory \"shut\" cannot be read (EACCES)"
+
+Received function did not throw
+Received value: "refs/loop/rescued/issue-158/861980cd17be"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:1236:65)
+(fail) reconcile at a loop start > does not keep work, asked directly, from a lane with a directory it cannot read or a file named .git below its root [28.64ms]
+
+4 tests failed:
+(fail) reconcile at a loop start > keeps a closed issue's lane while a file sits in the directory of a submodule that was never checked out, which git neither reports nor stages [82.98ms]
+(fail) reconcile at a loop start > keeps the file that stands where the directory of a file marked skip-worktree was, and removes the lane [46.28ms]
+(fail) reconcile at a loop start > keeps a closed issue's lane while a marked file's name does not read as UTF-8 text, and the edit under that name once the mark is off [70.82ms]
+(fail) reconcile at a loop start > does not keep work, asked directly, from a lane with a directory it cannot read or a file named .git below its root [28.64ms]
+
+ 30 pass
+ 16 filtered out
+ 4 fail
+ 141 expect() calls
+Ran 34 tests across 1 file. [3.81s]
+[exit 1]
+# test file put back: 0 path(s) differ from the commit

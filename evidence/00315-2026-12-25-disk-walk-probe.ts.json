@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "c3e4c7d4483d20f3d2ca8eb3d86b39d1ebdae292",
+  "capture_method": "written for this proof",
+  "content_hash": "sha256:a1cca0ca425af1dda0fb5242ec6be3c1dd4c0da2d19cc422d27f2980f74bab2b"
+}

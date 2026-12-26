@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "2f114c2d1e06788ff8aa6112fcef5c432736ab87",
+  "capture_method": "bun disk-walk-probe.ts, from the root of a checkout of 2f114c2",
+  "content_hash": "sha256:8f50c4dcd0b7ef64e8a0eef84f06739360a196b4e345c925a4561d4f3d54d5fb"
+}
