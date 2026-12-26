@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/scratch.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/labels.ts"
+  ],
+  "capture_commit": "480abe7b073e2e6708313f9716918a8ae12c8286",
+  "capture_method": "bun 00320-2026-12-26-seat-and-close-probe.ts <checkout of 480abe7>; the control for the run at the head",
+  "content_hash": "sha256:371f070f817eac172bd1c3489a143688171a14f447e04822b00304ddd6e8ecd1"
+}

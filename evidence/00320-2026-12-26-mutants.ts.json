@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/scratch.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/labels.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/code-github-issue/prompts/code.md",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/fix-github-issue/lib/scratch.test.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:ea359c1dfb07f848b952e0745cd50782e01fc52b4b61e135bbc220e5ed74a402"
+}

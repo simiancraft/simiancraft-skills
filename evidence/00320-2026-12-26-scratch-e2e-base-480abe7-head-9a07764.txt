@@ -1,0 +1,392 @@
+================================================================================
+scene M at 480abe7b073e2e6708313f9716918a8ae12c8286
+
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; `sh check.sh` passes at <A>; the tracker shows the check build passed on <A>
+  the issue's scratch folder <W>/lanes/tmp/issue-7 before the driver starts: not there
+$ TMPDIR=<W>/driver-tmp bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn on <A> in issue-7:
+        $TMPDIR is the driver's own temporary directory <W>/driver-tmp; it existed when the turn started: yes
+        mktemp -d made a directory inside the driver's own temporary directory
+        bun's os.tmpdir() is the driver's own temporary directory <W>/driver-tmp
+        python3's tempfile.gettempdir() is the driver's own temporary directory <W>/driver-tmp
+        files earlier turns left in $TMPDIR: none
+        APP_REGION is lane-region
+    reviewer turn on <A> in issue-7:
+        $TMPDIR is the driver's own temporary directory <W>/driver-tmp; it existed when the turn started: yes
+        mktemp -d made a directory inside the driver's own temporary directory
+        bun's os.tmpdir() is the driver's own temporary directory <W>/driver-tmp
+        python3's tempfile.gettempdir() is the driver's own temporary directory <W>/driver-tmp
+        files earlier turns left in $TMPDIR: left-by-prover-1 
+        APP_REGION is lane-region
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope>
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope>
+
+the driver's lines about the proof, the review, the landing, and the close:
+    | scratch-fixture burn-down-github-issues
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    |   merge PR #9
+    |   close #7
+
+the issue's scratch folder as each tracker write was made (and the first read after a close), from the last seat turn on:
+    absent   gh pr merge 9 --merge 
+    absent   gh issue comment 7 --body 
+    absent   gh issue close 7 --reason 
+    absent   gh issue view 7 --json 
+    absent   gh issue comment 7 --body 
+    absent   gh issue edit 7 --remove-label 
+
+end:
+  issue 7: CLOSED, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: MERGED, draft false, head (branch deleted)
+  main on the remote: Merge pull request #9, 1 merge commit(s)
+  seat turns: prover 1, reviewer 1, coder (revision) 0; calls the stand-in did not know: 0
+  the issue's lane <W>/lanes/issue-7: not there
+  the issue's scratch folder <W>/lanes/tmp/issue-7: not there
+  <W>/lanes/tmp: not there
+  the driver's own temporary directory <W>/driver-tmp: there, holding: left-by-prover-1 left-by-reviewer-1 tmp.<random> tmp.<random> 
+
+================================================================================
+scene M at 9a07764dd10e90cf5de189f256136ff100682e9b
+
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; `sh check.sh` passes at <A>; the tracker shows the check build passed on <A>
+  the issue's scratch folder <W>/lanes/tmp/issue-7 before the driver starts: not there
+$ TMPDIR=<W>/driver-tmp bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn on <A> in issue-7:
+        $TMPDIR is the issue's folder <W>/lanes/tmp/issue-7; it existed when the turn started: yes
+        mktemp -d made a directory inside the issue's folder
+        bun's os.tmpdir() is the issue's folder <W>/lanes/tmp/issue-7
+        python3's tempfile.gettempdir() is the issue's folder <W>/lanes/tmp/issue-7
+        files earlier turns left in $TMPDIR: none
+        APP_REGION is lane-region
+    reviewer turn on <A> in issue-7:
+        $TMPDIR is the issue's folder <W>/lanes/tmp/issue-7; it existed when the turn started: yes
+        mktemp -d made a directory inside the issue's folder
+        bun's os.tmpdir() is the issue's folder <W>/lanes/tmp/issue-7
+        python3's tempfile.gettempdir() is the issue's folder <W>/lanes/tmp/issue-7
+        files earlier turns left in $TMPDIR: left-by-prover-1 
+        APP_REGION is lane-region
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope>
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope>
+
+the driver's lines about the proof, the review, the landing, and the close:
+    | scratch-fixture burn-down-github-issues
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    |   merge PR #9
+    |   close #7
+
+the issue's scratch folder as each tracker write was made (and the first read after a close), from the last seat turn on:
+    present  gh pr merge 9 --merge 
+    present  gh issue comment 7 --body 
+    present  gh issue close 7 --reason 
+    absent   gh issue view 7 --json 
+    absent   gh issue comment 7 --body 
+    absent   gh issue edit 7 --remove-label 
+
+end:
+  issue 7: CLOSED, labels ["size: 2","loop/coded-by: fixture"]
+  pull request 9: MERGED, draft false, head (branch deleted)
+  main on the remote: Merge pull request #9, 1 merge commit(s)
+  seat turns: prover 1, reviewer 1, coder (revision) 0; calls the stand-in did not know: 0
+  the issue's lane <W>/lanes/issue-7: not there
+  the issue's scratch folder <W>/lanes/tmp/issue-7: not there
+  <W>/lanes/tmp: there, holding: nothing
+  the driver's own temporary directory <W>/driver-tmp: there, holding: nothing
+
+================================================================================
+scene D at 480abe7b073e2e6708313f9716918a8ae12c8286
+
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; `sh check.sh` passes at <A>; the tracker shows the check build failed on <A>
+  the issue's scratch folder <W>/lanes/tmp/issue-7 before the driver starts: not there
+$ TMPDIR=<W>/driver-tmp bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn on <A> in issue-7:
+        $TMPDIR is the driver's own temporary directory <W>/driver-tmp; it existed when the turn started: yes
+        mktemp -d made a directory inside the driver's own temporary directory
+        bun's os.tmpdir() is the driver's own temporary directory <W>/driver-tmp
+        python3's tempfile.gettempdir() is the driver's own temporary directory <W>/driver-tmp
+        files earlier turns left in $TMPDIR: none
+        APP_REGION is lane-region
+    reviewer turn on <A> in issue-7:
+        $TMPDIR is the driver's own temporary directory <W>/driver-tmp; it existed when the turn started: yes
+        mktemp -d made a directory inside the driver's own temporary directory
+        bun's os.tmpdir() is the driver's own temporary directory <W>/driver-tmp
+        python3's tempfile.gettempdir() is the driver's own temporary directory <W>/driver-tmp
+        files earlier turns left in $TMPDIR: left-by-prover-1 
+        APP_REGION is lane-region
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope>
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope>
+
+the driver's lines about the proof, the review, the landing, and the close:
+    | scratch-fixture burn-down-github-issues
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    | #7  refusing to merge PR #9: checks failed: build (FAILURE)
+    |   send #7 to the landing DLQ
+    | #7  to the landing DLQ: checks failed: build (FAILURE)
+
+the issue's scratch folder as each tracker write was made (and the first read after a close), from the last seat turn on:
+    absent   gh issue comment 7 --body 
+    absent   gh issue edit 7 --add-label 
+    absent   gh pr edit 9 --add-label 
+    absent   gh issue comment 7 --body 
+    absent   gh issue edit 7 --remove-label 
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns: prover 1, reviewer 1, coder (revision) 0; calls the stand-in did not know: 0
+  the issue's lane <W>/lanes/issue-7: not there
+  the issue's scratch folder <W>/lanes/tmp/issue-7: not there
+  <W>/lanes/tmp: not there
+  the driver's own temporary directory <W>/driver-tmp: there, holding: left-by-prover-1 left-by-reviewer-1 tmp.<random> tmp.<random> 
+
+================================================================================
+scene D at 9a07764dd10e90cf5de189f256136ff100682e9b
+
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; `sh check.sh` passes at <A>; the tracker shows the check build failed on <A>
+  the issue's scratch folder <W>/lanes/tmp/issue-7 before the driver starts: not there
+$ TMPDIR=<W>/driver-tmp bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn on <A> in issue-7:
+        $TMPDIR is the issue's folder <W>/lanes/tmp/issue-7; it existed when the turn started: yes
+        mktemp -d made a directory inside the issue's folder
+        bun's os.tmpdir() is the issue's folder <W>/lanes/tmp/issue-7
+        python3's tempfile.gettempdir() is the issue's folder <W>/lanes/tmp/issue-7
+        files earlier turns left in $TMPDIR: none
+        APP_REGION is lane-region
+    reviewer turn on <A> in issue-7:
+        $TMPDIR is the issue's folder <W>/lanes/tmp/issue-7; it existed when the turn started: yes
+        mktemp -d made a directory inside the issue's folder
+        bun's os.tmpdir() is the issue's folder <W>/lanes/tmp/issue-7
+        python3's tempfile.gettempdir() is the issue's folder <W>/lanes/tmp/issue-7
+        files earlier turns left in $TMPDIR: left-by-prover-1 
+        APP_REGION is lane-region
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope>
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope>
+
+the driver's lines about the proof, the review, the landing, and the close:
+    | scratch-fixture burn-down-github-issues
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    | #7  refusing to merge PR #9: checks failed: build (FAILURE)
+    |   send #7 to the landing DLQ
+    | #7  to the landing DLQ: checks failed: build (FAILURE)
+
+the issue's scratch folder as each tracker write was made (and the first read after a close), from the last seat turn on:
+    present  gh issue comment 7 --body 
+    present  gh issue edit 7 --add-label 
+    present  gh pr edit 9 --add-label 
+    present  gh issue comment 7 --body 
+    present  gh issue edit 7 --remove-label 
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns: prover 1, reviewer 1, coder (revision) 0; calls the stand-in did not know: 0
+  the issue's lane <W>/lanes/issue-7: not there
+  the issue's scratch folder <W>/lanes/tmp/issue-7: there, holding: left-by-prover-1 left-by-reviewer-1 tmp.<random> tmp.<random> 
+  <W>/lanes/tmp: there, holding: issue-7 
+  the driver's own temporary directory <W>/driver-tmp: there, holding: nothing
+
+================================================================================
+scene R at 480abe7b073e2e6708313f9716918a8ae12c8286
+
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; `sh check.sh` fails at <A>; the tracker shows the check build failed on <A>; the config holds ciEnvironment: { APP_REGION: 'ci-region' }
+  the issue's scratch folder <W>/lanes/tmp/issue-7 before the driver starts: not there
+$ TMPDIR=<W>/driver-tmp bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn on <A> in issue-7:
+        $TMPDIR is the driver's own temporary directory <W>/driver-tmp; it existed when the turn started: yes
+        mktemp -d made a directory inside the driver's own temporary directory
+        bun's os.tmpdir() is the driver's own temporary directory <W>/driver-tmp
+        python3's tempfile.gettempdir() is the driver's own temporary directory <W>/driver-tmp
+        files earlier turns left in $TMPDIR: none
+        APP_REGION is ci-region
+    coder turn on <A> in issue-7:
+        $TMPDIR is the driver's own temporary directory <W>/driver-tmp; it existed when the turn started: yes
+        mktemp -d made a directory inside the driver's own temporary directory
+        bun's os.tmpdir() is the driver's own temporary directory <W>/driver-tmp
+        python3's tempfile.gettempdir() is the driver's own temporary directory <W>/driver-tmp
+        files earlier turns left in $TMPDIR: left-by-prover-1 
+        APP_REGION is lane-region
+    prover turn on <B> in issue-7:
+        $TMPDIR is the driver's own temporary directory <W>/driver-tmp; it existed when the turn started: yes
+        mktemp -d made a directory inside the driver's own temporary directory
+        bun's os.tmpdir() is the driver's own temporary directory <W>/driver-tmp
+        python3's tempfile.gettempdir() is the driver's own temporary directory <W>/driver-tmp
+        files earlier turns left in $TMPDIR: left-by-coder-1 left-by-prover-1 
+        APP_REGION is ci-region
+    reviewer turn on <B> in issue-7:
+        $TMPDIR is the driver's own temporary directory <W>/driver-tmp; it existed when the turn started: yes
+        mktemp -d made a directory inside the driver's own temporary directory
+        bun's os.tmpdir() is the driver's own temporary directory <W>/driver-tmp
+        python3's tempfile.gettempdir() is the driver's own temporary directory <W>/driver-tmp
+        files earlier turns left in $TMPDIR: left-by-coder-1 left-by-prover-1 left-by-prover-2 
+        APP_REGION is ci-region
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION)
+    coder-revise on #7 via fixture:<W>/answers/verdict.json in <scope>
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION)
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope> with the CI environment set (APP_REGION)
+
+the driver's lines about the proof, the review, the landing, and the close:
+    | scratch-fixture burn-down-github-issues
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    | #7  proof refused (attempt 1 of 2); back to coding
+    |   announce #7 not proved at <A>
+    |   running coder-revise on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-coder-revise-<n>.log)
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    |   merge PR #9
+    |   close #7
+
+the issue's scratch folder as each tracker write was made (and the first read after a close), from the last seat turn on:
+    absent   gh pr merge 9 --merge 
+    absent   gh issue comment 7 --body 
+    absent   gh issue close 7 --reason 
+    absent   gh issue view 7 --json 
+    absent   gh issue comment 7 --body 
+    absent   gh issue edit 7 --remove-label 
+
+end:
+  issue 7: CLOSED, labels ["size: 2","loop/coded-by: fixture","loop/attempts: 1"]
+  pull request 9: MERGED, draft false, head (branch deleted)
+  main on the remote: Merge pull request #9, 1 merge commit(s)
+  seat turns: prover 2, reviewer 1, coder (revision) 1; calls the stand-in did not know: 0
+  the issue's lane <W>/lanes/issue-7: not there
+  the issue's scratch folder <W>/lanes/tmp/issue-7: not there
+  <W>/lanes/tmp: not there
+  the driver's own temporary directory <W>/driver-tmp: there, holding: left-by-coder-1 left-by-prover-1 left-by-prover-2 left-by-reviewer-1 tmp.<random> tmp.<random> tmp.<random> tmp.<random> 
+
+================================================================================
+scene R at 9a07764dd10e90cf5de189f256136ff100682e9b
+
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; `sh check.sh` fails at <A>; the tracker shows the check build failed on <A>; the config holds ciEnvironment: { APP_REGION: 'ci-region' }
+  the issue's scratch folder <W>/lanes/tmp/issue-7 before the driver starts: not there
+$ TMPDIR=<W>/driver-tmp bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn on <A> in issue-7:
+        $TMPDIR is the issue's folder <W>/lanes/tmp/issue-7; it existed when the turn started: yes
+        mktemp -d made a directory inside the issue's folder
+        bun's os.tmpdir() is the issue's folder <W>/lanes/tmp/issue-7
+        python3's tempfile.gettempdir() is the issue's folder <W>/lanes/tmp/issue-7
+        files earlier turns left in $TMPDIR: none
+        APP_REGION is ci-region
+    coder turn on <A> in issue-7:
+        $TMPDIR is the issue's folder <W>/lanes/tmp/issue-7; it existed when the turn started: yes
+        mktemp -d made a directory inside the issue's folder
+        bun's os.tmpdir() is the issue's folder <W>/lanes/tmp/issue-7
+        python3's tempfile.gettempdir() is the issue's folder <W>/lanes/tmp/issue-7
+        files earlier turns left in $TMPDIR: left-by-prover-1 
+        APP_REGION is lane-region
+    prover turn on <B> in issue-7:
+        $TMPDIR is the issue's folder <W>/lanes/tmp/issue-7; it existed when the turn started: yes
+        mktemp -d made a directory inside the issue's folder
+        bun's os.tmpdir() is the issue's folder <W>/lanes/tmp/issue-7
+        python3's tempfile.gettempdir() is the issue's folder <W>/lanes/tmp/issue-7
+        files earlier turns left in $TMPDIR: left-by-coder-1 left-by-prover-1 
+        APP_REGION is ci-region
+    reviewer turn on <B> in issue-7:
+        $TMPDIR is the issue's folder <W>/lanes/tmp/issue-7; it existed when the turn started: yes
+        mktemp -d made a directory inside the issue's folder
+        bun's os.tmpdir() is the issue's folder <W>/lanes/tmp/issue-7
+        python3's tempfile.gettempdir() is the issue's folder <W>/lanes/tmp/issue-7
+        files earlier turns left in $TMPDIR: left-by-coder-1 left-by-prover-1 left-by-prover-2 
+        APP_REGION is ci-region
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION)
+    coder-revise on #7 via fixture:<W>/answers/verdict.json in <scope>
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION)
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope> with the CI environment set (APP_REGION)
+
+the driver's lines about the proof, the review, the landing, and the close:
+    | scratch-fixture burn-down-github-issues
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    | #7  proof refused (attempt 1 of 2); back to coding
+    |   announce #7 not proved at <A>
+    |   running coder-revise on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-coder-revise-<n>.log)
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    |   merge PR #9
+    |   close #7
+
+the issue's scratch folder as each tracker write was made (and the first read after a close), from the last seat turn on:
+    present  gh pr merge 9 --merge 
+    present  gh issue comment 7 --body 
+    present  gh issue close 7 --reason 
+    absent   gh issue view 7 --json 
+    absent   gh issue comment 7 --body 
+    absent   gh issue edit 7 --remove-label 
+
+end:
+  issue 7: CLOSED, labels ["size: 2","loop/coded-by: fixture","loop/attempts: 1"]
+  pull request 9: MERGED, draft false, head (branch deleted)
+  main on the remote: Merge pull request #9, 1 merge commit(s)
+  seat turns: prover 2, reviewer 1, coder (revision) 1; calls the stand-in did not know: 0
+  the issue's lane <W>/lanes/issue-7: not there
+  the issue's scratch folder <W>/lanes/tmp/issue-7: not there
+  <W>/lanes/tmp: there, holding: nothing
+  the driver's own temporary directory <W>/driver-tmp: there, holding: nothing
+
+================================================================================
+scene F at 480abe7b073e2e6708313f9716918a8ae12c8286
+
+the config holds:    ciEnvironment: { APP_REGION: 'ci-region', TMPDIR: '<W>/elsewhere' },
+$ TMPDIR=<W>/driver-tmp bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository
+  the driver exited with status 0
+    (the driver printed no line about the config or about ciEnvironment)
+  tracker calls made by this start: 46; seat turns started by it: 1
+
+what each seat turn found in its own shell, in order:
+    prover turn on <A> in issue-7:
+        $TMPDIR is another place: <W>/elsewhere; it existed when the turn started: no
+        mktemp -d made a directory (unset)
+        bun's os.tmpdir() is another place: <W>/elsewhere
+        python3's tempfile.gettempdir() is another place: /tmp
+        files earlier turns left in $TMPDIR: none
+        APP_REGION is ci-region
+
+================================================================================
+scene F at 9a07764dd10e90cf5de189f256136ff100682e9b
+
+the config holds:    ciEnvironment: { APP_REGION: 'ci-region', TMPDIR: '<W>/elsewhere' },
+$ TMPDIR=<W>/driver-tmp bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository
+  the driver exited with status 1
+    | config <W>/seed/burn-down-github-issues.config.ts is invalid:
+    |   - project.ciEnvironment must be a non-empty map of environment variable names to string values when present, and may not name ANTHROPIC_API_KEY or LOOP_ROLE or TMPDIR
+  tracker calls made by this start: 0; seat turns started by it: 0
+

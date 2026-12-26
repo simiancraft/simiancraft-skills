@@ -1,0 +1,54 @@
+commit: 9a07764dd10e90cf5de189f256136ff100682e9b
+
+$ bun test skills/fix-github-issue/lib/scratch.test.ts -t "."
+skills/fix-github-issue/lib/scratch.test.ts:
+(pass) an issue's scratch folder > is on disk under the worktree root, one folder to an issue
+(pass) an issue's scratch folder > is nothing for a turn on no issue, or for a number that is not an issue
+(pass) an issue's scratch folder > is never a folder the main checkout sits in, which a removal would take with it
+(pass) a seat started on an issue > has TMPDIR set to the folder, made before the launch, so mktemp -d and os.tmpdir() land there
+(pass) a seat started on an issue > shares the folder with every other seat on the issue, and with no other issue
+(pass) a seat started on an issue > keeps the folder over a temporary directory the driver itself inherited
+(pass) a seat started on an issue > on no issue keeps the temporary directory it inherits, and no folder is made for it
+(pass) a seat started on an issue > makes no folder in a dry run, where no seat is started
+(pass) a close > removes the finished issue's folder, however the issue finished, and no other issue's
+(pass) a close > that a dry run only describes removes nothing
+(pass) a close > that never happened removes nothing: a dead-lettered or parked issue keeps its folder
+(pass) a close > whose issue never had a folder still closes
+(pass) a close > still closes, and says so, when the folder cannot be removed
+ 13 pass
+ 0 fail
+ 49 expect() calls
+Ran 13 tests across 1 file.
+exit status: 0
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "told to put scratch work"
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the lane prompts > every seat that works in a lane is told to put scratch work under $TMPDIR, never under a literal /tmp path
+ 1 pass
+ 161 filtered out
+ 0 fail
+ 16 expect() calls
+Ran 1 test across 1 file.
+exit status: 0
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "scratch folder, over a whole run"
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > the issue's scratch folder, over a whole run of the pipeline > is the TMPDIR of every seat on the issue, and is gone once the issue is closed
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > the issue's scratch folder, over a whole run of the pipeline > is kept for an issue the run leaves open: dead-lettered, returned to Ready, or held for a person
+ 2 pass
+ 160 filtered out
+ 0 fail
+ 27 expect() calls
+Ran 2 tests across 1 file.
+exit status: 0
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "rejects unusable supplied values"
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the deciding command and its gate instructions > allows an omitted command and rejects unusable supplied values
+(pass) the CI job's environment, for the gate runs on a change already made > allows an omitted environment and rejects unusable supplied values
+ 2 pass
+ 160 filtered out
+ 0 fail
+ 24 expect() calls
+Ran 2 tests across 1 file.
+exit status: 0

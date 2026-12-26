@@ -1,0 +1,29 @@
+commit: 9a07764dd10e90cf5de189f256136ff100682e9b
+$ TMPDIR=<empty directory> bun test     # every test file
+    exit 0;  1765 pass, 0 fail
+    left in <TMPDIR> after the run (11 entries):
+      <TMPDIR>/wt
+      <TMPDIR>/wt/tmp
+      <TMPDIR>/wt/tmp/issue-10
+      <TMPDIR>/wt/tmp/issue-30
+      <TMPDIR>/wt/tmp/issue-31
+      <TMPDIR>/wt/tmp/issue-32
+      <TMPDIR>/wt/tmp/issue-33
+      <TMPDIR>/wt/tmp/issue-34
+      <TMPDIR>/wt/tmp/issue-35
+      <TMPDIR>/wt/tmp/issue-36
+      <TMPDIR>/wt/tmp/issue-37
+$ TMPDIR=<empty directory> bun test skills/carve-github-issue/lib/knife.test.ts
+    exit 0;  87 pass, 0 fail
+    left in <TMPDIR> after the run (11 entries):
+      <TMPDIR>/wt
+      <TMPDIR>/wt/tmp
+      <TMPDIR>/wt/tmp/issue-10
+      <TMPDIR>/wt/tmp/issue-30
+      <TMPDIR>/wt/tmp/issue-31
+      <TMPDIR>/wt/tmp/issue-32
+      <TMPDIR>/wt/tmp/issue-33
+      <TMPDIR>/wt/tmp/issue-34
+      <TMPDIR>/wt/tmp/issue-35
+      <TMPDIR>/wt/tmp/issue-36
+      <TMPDIR>/wt/tmp/issue-37

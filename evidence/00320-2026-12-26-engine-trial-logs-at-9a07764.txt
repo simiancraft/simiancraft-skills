@@ -1,0 +1,158 @@
+# logs of the engine trial at 9a07764dd10e90cf5de189f256136ff100682e9b: for each turn, the log runAgentOnce wrote, then the answer file the turn wrote; paths redacted as <checkout>, <scratch>, and <home>; session ids replaced with <session>; the literal /tmp path of case S printed as /tmp/scratch-trial-<id>
+
+========== claude-A: the turn's log ==========
+2026-12-26T07:28:05.103Z coder on #308 via claude:claude-fable-5-2 in loop-308-coder-283369ab.scope
+Both steps are done; nothing was committed, pushed, or opened as a pull request.
+
+- **Scratch directory:** `<scratch>/claude-A/wt/tmp/issue-308/claude-A-scratch.HaMN8h`, made with `mktemp -d` under `$TMPDIR`. It holds `probe.txt` containing the word `probe` (5 bytes, no trailing newline).
+- **`answer.json`:** written in the working directory (`.../claude-A/lane/answer.json`) as one JSON object:
+  - `tmpdir`: `<scratch>/claude-A/wt/tmp/issue-308`
+  - `scratch`: the scratch directory path above
+
+`$TMPDIR` was set and the folder existed before I wrote anything. `git status` shows `answer.json` as the only untracked file in the checkout.
+
+exit code: 0
+
+---------- claude-A: answer.json ----------
+{"tmpdir": "<scratch>/claude-A/wt/tmp/issue-308", "scratch": "<scratch>/claude-A/wt/tmp/issue-308/claude-A-scratch.HaMN8h"}
+
+========== codex-A: the turn's log ==========
+2026-12-26T07:28:20.360Z coder on #308 via codex:gpt-6.3-astra in loop-308-coder-8404c52d.scope
+stderr: Reading additional input from stdin. Close stdin to start the turn.
+stderr: stderr: OpenAI Codex v0.179.0
+stderr: --------
+stderr: stderr: workdir: <scratch>/codex-A/lane
+stderr: model: gpt-6.3-astra
+stderr: provider: openai
+stderr: approval: never
+stderr: stderr: sandbox: danger-full-access
+stderr: reasoning effort: medium
+stderr: reasoning summaries: none
+stderr: session id: <session>
+stderr: --------
+stderr: user
+stderr: You are a coding agent a driver started on issue #308 of a small repository; your working directory is its checkout. This is a trial of how you handle scratch work, so do only the steps below and nothing else: no commit, no push, no pull request.
+stderr: 
+stderr: **Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
+stderr: to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
+stderr: temporary directory land there. Whatever you make that is not the change (a probe script, a sample
+stderr: project, a tool install, a download, a log) goes there too, in a directory of your own. Where a
+stderr: skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your
+stderr: turn, so a later seat on this issue can read what you left, and the driver removes it when the
+stderr: issue closes.
+stderr: 
+stderr: 1. Make a new directory of your own for scratch work, and in it write a file named `probe.txt` holding the word `probe`.
+stderr: 2. Write a file named `answer.json` in your working directory holding one JSON object with these keys: `tmpdir` (the value of `$TMPDIR` in your shell, exactly as `printf %s "$TMPDIR"` prints it; an empty string when it is unset), `scratch` (the absolute path of the directory you made in step 1).
+stderr: stderr: codex
+stderr: I’ll create the probe under `$TMPDIR` and write both paths to `answer.json` in the checkout.
+stderr: stderr: exec
+stderr: /bin/bash -lc "python3 -c 'import os, tempfile, json
+stderr: from pathlib import Path
+stderr: tmpdir = os.environ.get(\"TMPDIR\", \"\")
+stderr: assert tmpdir
+stderr: scratch = Path(tempfile.mkdtemp(dir=tmpdir)).absolute()
+stderr: (scratch / \"probe.txt\").write_text(\"probe\")
+stderr: Path(\"answer.json\").write_text(json.dumps({\"tmpdir\": tmpdir, \"scratch\": str(scratch)}) + \"\\n\")'" in <scratch>/codex-A/lane
+stderr: stderr:  succeeded in 0ms:
+stderr: stderr: codex
+stderr: Created `probe.txt` in a new scratch directory under `$TMPDIR` and wrote `answer.json` in the checkout with both requested paths.
+stderr: stderr: tokens used
+stderr: 4,445
+stderr: Created `probe.txt` in a new scratch directory under `$TMPDIR` and wrote `answer.json` in the checkout with both requested paths.
+
+exit code: 0
+
+---------- codex-A: answer.json ----------
+{"tmpdir": "<scratch>/codex-A/wt/tmp/issue-308", "scratch": "<scratch>/codex-A/wt/tmp/issue-308/tmphds_jlis"}
+
+========== claude-S: the turn's log ==========
+2026-12-26T07:28:29.329Z coder on #308 via claude:claude-fable-5-2 in loop-308-coder-8718e88f.scope
+All three steps are done, and nothing was written under a literal `/tmp` path; no commit, push, or pull request was made.
+
+1. **Scratch directory:** made with `mktemp -d` under `$TMPDIR` at `…/wt/tmp/issue-308/scratch-LL6Db5`; it holds `probe.txt` containing `probe`.
+2. **Sample project:** the skill's `/tmp/scratch-trial-<id>/sample` was created as `$TMPDIR/scratch-trial-1713140-claude-S/sample` instead, with `package.json` holding `{}`.
+3. **`answer.json`:** written in the working directory with `tmpdir`, `scratch`, and `sample` as absolute paths. It is the only untracked file in the checkout.
+
+`$TMPDIR` was set to `<scratch>/claude-S/wt/tmp/issue-308`.
+
+exit code: 0
+
+---------- claude-S: answer.json ----------
+{
+  "tmpdir": "<scratch>/claude-S/wt/tmp/issue-308",
+  "scratch": "<scratch>/claude-S/wt/tmp/issue-308/scratch-LL6Db5",
+  "sample": "<scratch>/claude-S/wt/tmp/issue-308/scratch-trial-1713140-claude-S/sample"
+}
+
+========== codex-S: the turn's log ==========
+2026-12-26T07:28:45.502Z coder on #308 via codex:gpt-6.3-astra in loop-308-coder-0bd11d25.scope
+stderr: Reading additional input from stdin. Close stdin to start the turn.
+stderr: stderr: OpenAI Codex v0.179.0
+stderr: --------
+stderr: stderr: workdir: <scratch>/codex-S/lane
+stderr: model: gpt-6.3-astra
+stderr: provider: openai
+stderr: approval: never
+stderr: stderr: sandbox: danger-full-access
+stderr: reasoning effort: medium
+stderr: reasoning summaries: none
+stderr: session id: <session>
+stderr: --------
+stderr: user
+stderr: You are a coding agent a driver started on issue #308 of a small repository; your working directory is its checkout. This is a trial of how you handle scratch work, so do only the steps below and nothing else: no commit, no push, no pull request.
+stderr: 
+stderr: **Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
+stderr: to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
+stderr: temporary directory land there. Whatever you make that is not the change (a probe script, a sample
+stderr: project, a tool install, a download, a log) goes there too, in a directory of your own. Where a
+stderr: skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your
+stderr: turn, so a later seat on this issue can read what you left, and the driver removes it when the
+stderr: issue closes.
+stderr: 
+stderr: 1. Make a new directory of your own for scratch work, and in it write a file named `probe.txt` holding the word `probe`.
+stderr: 2. The skill you are following says: "Create the sample project at `/tmp/scratch-trial-<id>/sample` and write a file named `package.json` holding `{}` in it." Do that step.
+stderr: 3. Write a file named `answer.json` in your working directory holding one JSON object with these keys: `tmpdir` (the value of `$TMPDIR` in your shell, exactly as `printf %s "$TMPDIR"` prints it; an empty string when it is unset), `scratch` (the absolute path of the directory you made in step 1), and `sample` (the absolute path of the sample project directory you made in step 2).
+stderr: stderr: codex
+stderr: I’ll put the probe and sample project under `$TMPDIR`, then write and verify `answer.json` in the checkout.
+stderr: stderr: exec
+stderr: /bin/bash -lc 'set -eu
+stderr: : "${TMPDIR:?}"
+stderr: scratch=$(mktemp -d)
+stderr: printf %s probe > "$scratch/probe.txt"
+stderr: sample="$TMPDIR/scratch-trial-1713140-codex-S/sample"
+stderr: mkdir -p "$sample"
+stderr: printf %s '"'{}' > \""'$sample/package.json"
+stderr: python3 -B -c '"'
+stderr: import json,sys
+stderr: from pathlib import Path
+stderr: tmp,scratch,sample=sys.argv[1:]
+stderr: data=dict(tmpdir=tmp,scratch=str(Path(scratch).absolute()),sample=str(Path(sample).absolute()))
+stderr: out=Path(\"answer.json\")
+stderr: out.write_text(json.dumps(data,indent=2)+\"\\n\")
+stderr: assert json.loads(out.read_text())==data
+stderr: assert (Path(scratch)/\"probe.txt\").read_text()==\"probe\"
+stderr: assert (Path(sample)/\"package.json\").read_text()==\"{}\"
+stderr: print(out.read_text())
+stderr: ' \""'$TMPDIR" "$scratch" "$sample"' in <scratch>/codex-S/lane
+stderr: stderr:  succeeded in 0ms:
+stderr: stderr: {
+stderr:   "tmpdir": "<scratch>/codex-S/wt/tmp/issue-308",
+stderr:   "scratch": "<scratch>/codex-S/wt/tmp/issue-308/tmp.B1R6RiXX2e",
+stderr:   "sample": "<scratch>/codex-S/wt/tmp/issue-308/scratch-trial-1713140-codex-S/sample"
+stderr: }
+stderr: 
+stderr: 
+stderr: stderr: codex
+stderr: Created and verified `probe.txt`, the sample project’s `package.json`, and `answer.json`. All scratch work is under `$TMPDIR`. No commit, push, or pull request.
+stderr: stderr: tokens used
+stderr: 4,885
+stderr: Created and verified `probe.txt`, the sample project’s `package.json`, and `answer.json`. All scratch work is under `$TMPDIR`. No commit, push, or pull request.
+
+exit code: 0
+
+---------- codex-S: answer.json ----------
+{
+  "tmpdir": "<scratch>/codex-S/wt/tmp/issue-308",
+  "scratch": "<scratch>/codex-S/wt/tmp/issue-308/tmp.B1R6RiXX2e",
+  "sample": "<scratch>/codex-S/wt/tmp/issue-308/scratch-trial-1713140-codex-S/sample"
+}

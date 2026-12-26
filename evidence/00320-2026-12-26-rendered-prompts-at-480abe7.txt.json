@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/code-github-issue/prompts/code.md",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/prompts/review.md"
+  ],
+  "capture_commit": "480abe7b073e2e6708313f9716918a8ae12c8286",
+  "capture_method": "bun 00320-2026-12-26-rendered-prompts-probe.ts <checkout of 480abe7>; the control for the run at the head",
+  "content_hash": "sha256:dd6be34cdb409f99804c94e996daea794f3715fc1a4976dcb6cb57798357b275"
+}

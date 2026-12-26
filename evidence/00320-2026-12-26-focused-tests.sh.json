@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/scratch.test.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:b38eda0cb5b566cd5f52853db25a066621dc7c8522ea244fc9c2b019592e4376"
+}

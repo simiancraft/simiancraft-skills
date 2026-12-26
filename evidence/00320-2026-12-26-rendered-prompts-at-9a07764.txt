@@ -1,0 +1,52 @@
+rendered prompts at 9a07764dd10e90cf5de189f256136ff100682e9b
+
+  appraise-github-issues/prompts/appraise.md                 names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  appraise-github-issues/prompts/confirm-close.md            names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  burn-down-github-issues/prompts/diagnose.md                names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  burn-down-github-issues/prompts/walk.md                    names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  carve-github-issue/prompts/carve.md                        names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  carve-github-issue/prompts/confirm-carve.md                names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  carve-github-issue/prompts/revisit.md                      names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  code-github-issue/prompts/code.md                          names $TMPDIR for scratch work: yes   literal /tmp paths in the brief: `/tmp`
+  fix-github-issue/prompts/confirm-answer.md                 names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/confirm-proof.md                  names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/panel-framer.md                   names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/panel-judge.md                    names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/panelist.md                       names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/review.md                         names $TMPDIR for scratch work: yes   literal /tmp paths in the brief: `/tmp`
+  prove-github-issue/prompts/prove-only.md                   names $TMPDIR for scratch work: yes   literal /tmp paths in the brief: `/tmp`
+  prove-github-issue/prompts/prove.md                        names $TMPDIR for scratch work: yes   literal /tmp paths in the brief: `/tmp`
+
+----- code-github-issue/prompts/code.md, the rendered paragraph -----
+**Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
+to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
+temporary directory land there. Whatever you make that is not the change (a probe script, a sample
+project, a tool install, a download, a log) goes there too, in a directory of your own. Where a
+skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your
+turn, so a later seat on this issue can read what you left, and the driver removes it when the
+issue closes.
+
+----- fix-github-issue/prompts/review.md, the rendered paragraph -----
+Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path. The driver set `$TMPDIR` to a
+folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a temporary
+directory land there; a probe script, a copy of a file, or captured output goes there too, in a
+directory of your own. Where a skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its
+place.
+
+----- prove-github-issue/prompts/prove-only.md, the rendered paragraph -----
+**Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
+to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
+temporary directory land there. Work too large to stage, or worth keeping for a later turn on this
+issue without being evidence (a copy of the tree, a tool install, a sample project, a script a
+second proof would run again), goes there too, in a directory of your own. Where a skill's
+instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your turn, and
+the driver removes it when the issue closes.
+
+----- prove-github-issue/prompts/prove.md, the rendered paragraph -----
+**Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
+to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
+temporary directory land there. Work too large to stage, or worth keeping for a later turn on this
+issue without being evidence (a copy of the tree, a tool install, a sample project, a script a
+second proof would run again), goes there too, in a directory of your own. Where a skill's
+instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your turn, and
+the driver removes it when the issue closes.

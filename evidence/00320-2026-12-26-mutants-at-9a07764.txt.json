@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/scratch.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/labels.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/code-github-issue/prompts/code.md",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/fix-github-issue/lib/scratch.test.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "bun 00320-2026-12-26-mutants.ts, from the root of a scratch checkout of 9a07764",
+  "content_hash": "sha256:e67564cbd4320d1afdca8af5e204aca9115cbad1731cb7f0324c6e33b0a7a09e"
+}

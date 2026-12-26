@@ -1,0 +1,65 @@
+probe of proof-308-head at 9a07764dd10e90cf5de189f256136ff100682e9b
+the driver's own TMPDIR is <root>/inherited; systemd scopes are in use where the manager allows
+
+SEATS, launched as the driver does on this host:
+  the folder of issue 308 before any turn: gone
+  RESULT coder          on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT coder-revise   on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT coder-conflict on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT prover         on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT reviewer       on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT appraiser      on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT confirmer      on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT carver         on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT callback       on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT panel-framer   on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT panelist       on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT panel-judge    on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT reprove        on #308 (in a systemd scope): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT reviewer with a CI environment (STAGE, APP_REGION) on #308: $TMPDIR the folder of issue 308; STAGE is test
+  RESULT coder on #309: $TMPDIR the folder of issue 309; mktemp -d inside the folder of issue 309
+  RESULT walker on no issue (0): $TMPDIR the driver's own temporary directory; mktemp -d inside the driver's own temporary directory; a folder issue-0: gone
+  <root>/repo/wt/tmp after the turns holds: issue-308, issue-309
+
+SEATS, launched with systemd scopes switched off:
+  the folder of issue 308 before any turn: gone
+  RESULT coder          on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT coder-revise   on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT coder-conflict on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT prover         on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT reviewer       on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT appraiser      on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT confirmer      on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT carver         on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT callback       on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT panel-framer   on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT panelist       on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT panel-judge    on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT reprove        on #308 (in setsid alone): exit 0; $TMPDIR the folder of issue 308, there at the start yes; mktemp -d inside the folder of issue 308; bun the folder of issue 308; python3 the folder of issue 308
+  RESULT reviewer with a CI environment (STAGE, APP_REGION) on #308: $TMPDIR the folder of issue 308; STAGE is test
+  RESULT coder on #309: $TMPDIR the folder of issue 309; mktemp -d inside the folder of issue 309
+  RESULT walker on no issue (0): $TMPDIR the driver's own temporary directory; mktemp -d inside the driver's own temporary directory; a folder issue-0: gone
+  <root>/repo/wt/tmp after the turns holds: issue-308, issue-309
+
+RESULT a dry run of a real engine on #315: started no; the folder of issue 315: gone
+
+CLOSES (each issue is given a folder holding one file first):
+  RESULT #21 merged: issue CLOSED; its folder gone; when onClosed was called it was gone
+  RESULT #22 closed as already fixed: issue CLOSED; its folder gone; when onClosed was called it was gone
+  RESULT #23 closed as obsolete by the appraiser: issue CLOSED; its folder gone; when onClosed was called it was gone
+  RESULT #24 answered: issue CLOSED; its folder gone; when onClosed was called it was gone
+  RESULT #25, open and untouched through those four closes: its folder there, holding 1 entry
+  RESULT #27 dead-lettered: issue OPEN, labels ["loop/dlq: work"]; its folder there, holding 1 entry
+  RESULT #28 parked for a person: issue OPEN; its folder there, holding 1 entry
+  RESULT #31 whose close write fails: closeIssue threw yes ("fake tracker: injected failure on "close #31""); issue OPEN; its folder there, holding 1 entry
+  RESULT #26 closed in a dry run: its folder there, holding 1 entry
+  RESULT #32 which never had a folder: issue CLOSED
+
+WHAT A REMOVAL TAKES:
+  RESULT #41, folder holding a link to a directory outside it: folder gone; the file outside intact
+  RESULT #42, whose folder path is itself a link to a directory outside: the path gone; the file outside intact
+  RESULT #43, folder holding a directory that cannot be written (mode 555): issue CLOSED; onClosed called yes; folder there, holding 2 entries; the driver logged: could not remove the scratch folder of #43: EACCES: permission denied, rm '<root>/repo/wt/tmp/issue-43'
+  RESULT #44, a worktree root that puts the main checkout inside <root>/above/tmp/issue-44: issue CLOSED; the checkout's file intact
+
+A LARGE FOLDER:
+  RESULT #51, folder of 163000 files in 400 directories (made in 1.8 s): closed; folder gone; closeIssue took 1.02 s, in which a 10 ms timer in the same process fired 0 times

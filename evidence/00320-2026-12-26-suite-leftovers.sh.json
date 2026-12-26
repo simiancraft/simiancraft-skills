@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/scratch.ts",
+    "skills/carve-github-issue/lib/knife.test.ts"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:4170aebc30221e9d1adea1eb855ccd16f83befd84a5a464c03896caf0ae41df7"
+}

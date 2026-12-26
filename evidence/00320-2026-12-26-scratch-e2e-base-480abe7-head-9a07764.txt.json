@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "cli",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/scratch.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/labels.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "bash 00320-2026-12-26-scratch-e2e-capture.sh <checkout of 480abe7> <checkout of 9a07764>; each scene runs at the base first, as the control",
+  "content_hash": "sha256:51d638a369de742358b3568baf11416c4a7cd1e33524a62919b480c09a506420"
+}

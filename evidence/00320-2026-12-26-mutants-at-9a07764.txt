@@ -1,0 +1,66 @@
+break-it controls at 9a07764dd10e90cf5de189f256136ff100682e9b
+each edit against: bun test skills/fix-github-issue/lib/scratch.test.ts skills/fix-github-issue/lib/work-lanes.test.ts
+unedited: exit 0; 175 pass, 0 fail
+
+a1   launch: TMPDIR is not set in the agent's environment
+       killed (5 failed; first: a seat started on an issue > has TMPDIR set to the folder, made before the launch, so mktemp -d and os.tmpdir() land there)
+a2   launch: the folder is not made before the launch
+       killed (3 failed; first: a seat started on an issue > has TMPDIR set to the folder, made before the launch, so mktemp -d and os.tmpdir() land there)
+a3   launch: a TMPDIR the driver inherited goes over the folder
+       killed (5 failed; first: a seat started on an issue > has TMPDIR set to the folder, made before the launch, so mktemp -d and os.tmpdir() land there)
+a4   launch: a TMPDIR in the turn's CI environment goes over the folder
+       survived
+a5   launch: the folder is made in a dry run of a real engine too
+       killed (1 failed; first: a seat started on an issue > makes no folder in a dry run, where no seat is started)
+a6   launch: every issue is given the folder of issue 1
+       killed (5 failed; first: a seat started on an issue > has TMPDIR set to the folder, made before the launch, so mktemp -d and os.tmpdir() land there)
+l1   close: the folder is never removed
+       killed (3 failed; first: a close > removes the finished issue's folder, however the issue finished, and no other issue's)
+l2   close: the folder is removed in a dry run too
+       killed (1 failed; first: a close > that a dry run only describes removes nothing)
+l3   close: the folder is removed before the close write, so a close that fails loses it
+       survived
+l4   close: the folder is removed only after onClosed has returned
+       survived
+l5   dead letter: the folder is removed when an issue is dead-lettered
+       killed (2 failed; first: a close > that never happened removes nothing: a dead-lettered or parked issue keeps its folder)
+l6   park: the folder is removed when an issue is held for a person
+       killed (1 failed; first: a close > that never happened removes nothing: a dead-lettered or parked issue keeps its folder)
+l7   close: only a merged issue loses its folder
+       killed (3 failed; first: a close > removes the finished issue's folder, however the issue finished, and no other issue's)
+l8   close: an answered issue keeps its folder
+       killed (1 failed; first: a close > removes the finished issue's folder, however the issue finished, and no other issue's)
+s1   folder: a turn on no issue (0) is given a folder
+       killed (2 failed; first: an issue's scratch folder > is nothing for a turn on no issue, or for a number that is not an issue)
+s2   folder: the main checkout may sit inside it
+       killed (1 failed; first: an issue's scratch folder > is never a folder the main checkout sits in, which a removal would take with it)
+s3   folder: it may be the main checkout itself
+       survived
+s4   folder: it is the lane's own path, <worktreeRoot>/issue-<n>
+       killed (9 failed; first: an issue's scratch folder > is on disk under the worktree root, one folder to an issue)
+s5   folder: it is resolved from where the driver was started, not from the main checkout
+       killed (1 failed; first: an issue's scratch folder > is never a folder the main checkout sits in, which a removal would take with it)
+s6   folder: it is /tmp/issue-<n>, off the worktree root
+       killed (9 failed; first: an issue's scratch folder > is on disk under the worktree root, one folder to an issue)
+s7   removal: a failure to remove is thrown, not logged
+       killed (1 failed; first: a close > still closes, and says so, when the folder cannot be removed)
+s8   removal: a failure to remove is swallowed without a log line
+       killed (1 failed; first: a close > still closes, and says so, when the folder cannot be removed)
+s9   removal: only an empty folder is removed
+       killed (2 failed; first: a close > removes the finished issue's folder, however the issue finished, and no other issue's)
+s10  removal: the whole <worktreeRoot>/tmp directory is removed
+       killed (2 failed; first: a close > removes the finished issue's folder, however the issue finished, and no other issue's)
+c1   config: project.ciEnvironment may name TMPDIR
+       killed (1 failed; first: the CI job's environment, for the gate runs on a change already made > allows an omitted environment and rejects unusable supplied values)
+p1   prompt: code.md does not name $TMPDIR as the place for scratch work
+       killed (1 failed; first: the lane prompts > every seat that works in a lane is told to put scratch work under $TMPDIR, never under a literal /tmp path)
+p2   prompt: prove.md does not name $TMPDIR as the place for scratch work
+       killed (1 failed; first: the lane prompts > every seat that works in a lane is told to put scratch work under $TMPDIR, never under a literal /tmp path)
+p3   prompt: prove-only.md does not name $TMPDIR as the place for scratch work
+       killed (1 failed; first: the lane prompts > every seat that works in a lane is told to put scratch work under $TMPDIR, never under a literal /tmp path)
+p4   prompt: review.md does not name $TMPDIR as the place for scratch work
+       killed (1 failed; first: the lane prompts > every seat that works in a lane is told to put scratch work under $TMPDIR, never under a literal /tmp path)
+
+25 killed, 4 survived
+git status --porcelain after the pass: (empty)
+exit of the pass: 0

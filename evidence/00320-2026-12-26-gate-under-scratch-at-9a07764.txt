@@ -1,0 +1,47 @@
+commit: 9a07764dd10e90cf5de189f256136ff100682e9b; tree clean: yes
+TMPDIR: a directory on disk under the worktree root, 79 bytes long (filesystem type: xfs); /tmp is tmpfs
+entries in it before the run: 0
+$ TMPDIR=<that directory> bun run gate
+) [0.18ms]
+  ('./shared') [0.19ms]
+  // the shared chunk (lazy)
+  './shared'
+)) [0.19ms]
+
+skills/fix-github-issue/lib/stop.test.ts:
+
+skills/fix-github-issue/lib/stopping.test.ts:
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+
+skills/playwright-camera-mask-testing/smoke/kit.test.ts:
+
+skills/playwright-gif-capture/smoke/budget.test.ts:
+
+skills/playwright-gif-capture/smoke/frames.test.ts:
+
+skills/playwright-gif-capture/smoke/orbit.test.ts:
+
+skills/playwright-gif-capture/smoke/tools.test.ts:
+
+skills/playwright-harness/smoke/flow-site.test.ts:
+
+skills/playwright-harness/smoke/interactions.test.ts:
+
+skills/playwright-harness/smoke/kit.test.ts:
+
+skills/playwright-harness/smoke/webgl.test.ts:
+
+skills/burn-down-github-issues/lib/floor/config.test.ts:
+
+skills/burn-down-github-issues/lib/floor/deploy-signal.test.ts:
+
+skills/burn-down-github-issues/lib/floor/floor.test.ts:
+
+ 1765 pass
+ 0 fail
+ 51944 expect() calls
+Ran 1765 tests across 73 files. [119.41s]
+exit status of the gate: 0
+entries left in the directory after the run: 11 (1 at its top level)
+tree clean after the run: yes

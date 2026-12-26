@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "cli"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/scratch.ts",
+    "skills/code-github-issue/prompts/code.md"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "bun 00320-2026-12-26-engine-trial.ts <checkout of 9a07764> <scratch> claude-A codex-A claude-S codex-S; four real engine turns",
+  "content_hash": "sha256:8dfee59991978be02f777a55fc57f2dcc9e36fd8582158353bdfaa48bad23af7"
+}

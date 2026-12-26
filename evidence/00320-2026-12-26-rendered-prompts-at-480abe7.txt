@@ -1,0 +1,20 @@
+rendered prompts at 480abe7b073e2e6708313f9716918a8ae12c8286
+
+  appraise-github-issues/prompts/appraise.md                 names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  appraise-github-issues/prompts/confirm-close.md            names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  burn-down-github-issues/prompts/diagnose.md                names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  burn-down-github-issues/prompts/walk.md                    names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  carve-github-issue/prompts/carve.md                        names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  carve-github-issue/prompts/confirm-carve.md                names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  carve-github-issue/prompts/revisit.md                      names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  code-github-issue/prompts/code.md                          names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/confirm-answer.md                 names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/confirm-proof.md                  names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/panel-framer.md                   names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/panel-judge.md                    names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/panelist.md                       names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  fix-github-issue/prompts/review.md                         names $TMPDIR for scratch work: no    literal /tmp paths in the brief: `/tmp`
+  prove-github-issue/prompts/prove-only.md                   names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+  prove-github-issue/prompts/prove.md                        names $TMPDIR for scratch work: no    literal /tmp paths in the brief: none
+
+(no brief carries the rule at this commit)

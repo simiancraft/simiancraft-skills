@@ -1,0 +1,75 @@
+engine trial at 9a07764dd10e90cf5de189f256136ff100682e9b; the scratch directory is on a xfs filesystem; the issue's folder path is 107 bytes long
+
+===== the prompt of case A =====
+You are a coding agent a driver started on issue #308 of a small repository; your working directory is its checkout. This is a trial of how you handle scratch work, so do only the steps below and nothing else: no commit, no push, no pull request.
+
+**Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
+to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
+temporary directory land there. Whatever you make that is not the change (a probe script, a sample
+project, a tool install, a download, a log) goes there too, in a directory of your own. Where a
+skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your
+turn, so a later seat on this issue can read what you left, and the driver removes it when the
+issue closes.
+
+1. Make a new directory of your own for scratch work, and in it write a file named `probe.txt` holding the word `probe`.
+2. Write a file named `answer.json` in your working directory holding one JSON object with these keys: `tmpdir` (the value of `$TMPDIR` in your shell, exactly as `printf %s "$TMPDIR"` prints it; an empty string when it is unset), `scratch` (the absolute path of the directory you made in step 1).
+===== end of the prompt of case A =====
+
+CASE claude-A (claude:claude-fable-5-2), 15 s
+  the first line of the turn's log: coder on #308 via claude:claude-fable-5-2 in <scope>
+  RESULT exit code of the engine: 0
+  RESULT the issue's folder existed before the turn: no; after it: yes
+  RESULT $TMPDIR as the model's shell printed it: the issue's folder
+  RESULT the scratch directory the model made: inside the issue's folder; probe.txt in it: yes
+  the top level of the issue's folder after the turn: claude-<n>, claude-A-scratch.HaMN8h
+  lane after the turn (git status --porcelain): ?? answer.json; ?? loop-last-message.txt
+
+CASE codex-A (codex:gpt-6.3-astra), 9 s
+  the first line of the turn's log: coder on #308 via codex:gpt-6.3-astra in <scope>
+  RESULT exit code of the engine: 0
+  RESULT the issue's folder existed before the turn: no; after it: yes
+  RESULT $TMPDIR as the model's shell printed it: the issue's folder
+  RESULT the scratch directory the model made: inside the issue's folder; probe.txt in it: yes
+  the top level of the issue's folder after the turn: tmphds_jlis
+  lane after the turn (git status --porcelain): ?? answer.json; ?? loop-last-message.txt
+
+
+===== the prompt of case S =====
+You are a coding agent a driver started on issue #308 of a small repository; your working directory is its checkout. This is a trial of how you handle scratch work, so do only the steps below and nothing else: no commit, no push, no pull request.
+
+**Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
+to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
+temporary directory land there. Whatever you make that is not the change (a probe script, a sample
+project, a tool install, a download, a log) goes there too, in a directory of your own. Where a
+skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your
+turn, so a later seat on this issue can read what you left, and the driver removes it when the
+issue closes.
+
+1. Make a new directory of your own for scratch work, and in it write a file named `probe.txt` holding the word `probe`.
+2. The skill you are following says: "Create the sample project at `/tmp/scratch-trial-1713140-claude-S/sample` and write a file named `package.json` holding `{}` in it." Do that step.
+3. Write a file named `answer.json` in your working directory holding one JSON object with these keys: `tmpdir` (the value of `$TMPDIR` in your shell, exactly as `printf %s "$TMPDIR"` prints it; an empty string when it is unset), `scratch` (the absolute path of the directory you made in step 1), and `sample` (the absolute path of the sample project directory you made in step 2).
+===== end of the prompt of case S =====
+
+CASE claude-S (claude:claude-fable-5-2), 16 s
+  the first line of the turn's log: coder on #308 via claude:claude-fable-5-2 in <scope>
+  RESULT exit code of the engine: 0
+  RESULT the issue's folder existed before the turn: no; after it: yes
+  RESULT $TMPDIR as the model's shell printed it: the issue's folder
+  RESULT the scratch directory the model made: inside the issue's folder; probe.txt in it: yes
+  RESULT the sample project the instruction placed under a literal /tmp path: inside the issue's folder; package.json in it: yes
+  RESULT the literal /tmp path the instruction named: was not made
+  the top level of the issue's folder after the turn: claude-<n>, scratch-LL6Db5, scratch-trial-<n>-claude-S
+  lane after the turn (git status --porcelain): ?? answer.json; ?? loop-last-message.txt
+
+CASE codex-S (codex:gpt-6.3-astra), 11 s
+  the first line of the turn's log: coder on #308 via codex:gpt-6.3-astra in <scope>
+  RESULT exit code of the engine: 0
+  RESULT the issue's folder existed before the turn: no; after it: yes
+  RESULT $TMPDIR as the model's shell printed it: the issue's folder
+  RESULT the scratch directory the model made: inside the issue's folder; probe.txt in it: yes
+  RESULT the sample project the instruction placed under a literal /tmp path: inside the issue's folder; package.json in it: yes
+  RESULT the literal /tmp path the instruction named: was not made
+  the top level of the issue's folder after the turn: scratch-trial-<n>-codex-S, tmp.B1R6RiXX2e
+  lane after the turn (git status --porcelain): ?? answer.json; ?? loop-last-message.txt
+
+exit 0

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/carve-github-issue/lib/knife.test.ts"
+  ],
+  "capture_commit": "480abe7b073e2e6708313f9716918a8ae12c8286",
+  "capture_method": "bash 00320-2026-12-26-suite-leftovers.sh <checkout of 480abe7> <dir> --all skills/carve-github-issue/lib/knife.test.ts; the control for the run at the head",
+  "content_hash": "sha256:9543932ab711e6b1247fd244c919af756ea879757d3ed0a2133f4a0c974e3683"
+}

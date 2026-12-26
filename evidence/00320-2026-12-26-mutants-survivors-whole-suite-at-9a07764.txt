@@ -1,0 +1,16 @@
+break-it controls at 9a07764dd10e90cf5de189f256136ff100682e9b
+each named edit against the whole suite (bun test)
+unedited: exit 0; 1765 pass, 0 fail
+
+a4   launch: a TMPDIR in the turn's CI environment goes over the folder
+       survived
+l3   close: the folder is removed before the close write, so a close that fails loses it
+       survived
+l4   close: the folder is removed only after onClosed has returned
+       survived
+s3   folder: it may be the main checkout itself
+       survived
+
+4 survived
+git status --porcelain after the pass: (empty)
+exit of the pass: 0

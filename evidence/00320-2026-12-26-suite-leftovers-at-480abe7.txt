@@ -1,0 +1,7 @@
+commit: 480abe7b073e2e6708313f9716918a8ae12c8286
+$ TMPDIR=<empty directory> bun test     # every test file
+    exit 0;  1749 pass, 0 fail
+    left in <TMPDIR> after the run: nothing
+$ TMPDIR=<empty directory> bun test skills/carve-github-issue/lib/knife.test.ts
+    exit 0;  87 pass, 0 fail
+    left in <TMPDIR> after the run: nothing

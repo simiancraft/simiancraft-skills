@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "package.json",
+    ".github/workflows/ci.yml",
+    "skills/fix-github-issue/lib/scratch.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/labels.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "bash 00320-2026-12-26-gate-under-scratch.sh <clean checkout of 9a07764> <a 79-byte directory on disk under the worktree root>",
+  "content_hash": "sha256:4fd8c081b5f9652e9877d05b790540372d93dbeda80e067a3caacc018b0bf72c"
+}

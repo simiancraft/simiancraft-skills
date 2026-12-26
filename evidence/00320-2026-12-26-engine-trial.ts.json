@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/scratch.ts",
+    "skills/code-github-issue/prompts/code.md"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:29e2aeb2216efd49e04a799a6f78dafa967b05c39a4e31421f6f2fb43c965619"
+}

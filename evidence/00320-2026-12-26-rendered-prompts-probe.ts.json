@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/code-github-issue/prompts/code.md",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "9a07764dd10e90cf5de189f256136ff100682e9b",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:5f83eedb44ac340e23f6c5c94ae769eed3d8e168de2ca4d8c8fde6be13651382"
+}
