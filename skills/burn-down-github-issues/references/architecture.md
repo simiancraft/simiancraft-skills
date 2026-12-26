@@ -312,6 +312,28 @@ newly admitted numbers. Repeating the same facts returns none. Every backlog rea
 shared effective set before scope readers use it. Without `--only`, membership stays unrestricted
 and refresh returns no incremental admissions.
 
+The work phase starts before the sweep and the sizing stage have run. Once the stranded pull
+requests are resumed, the run places the backlog and hands the cards that placement shows Ready to
+the work pool, up to `--limit`. The sweep and the sizing stage then run beside those lanes as the
+pool's opening (`refillingPool`'s `opening`), since a carve and its confirmation take minutes and
+would otherwise hold every card an earlier run had already sized. A card in Ready has been judged,
+and each lane reads its issue again through the live gate before it claims, so a close, an edit, or
+a hold made outside the loop is still seen. The sweep works from the backlog as it was read before
+any of those lanes started, so its repair of dead claims does not read the claim labels they take.
+When the opening is done, the run selects again from a new placement: pull requests with no driver
+first, then the Ready cards not already handed to a worker, within what `--limit` has left. They
+join the same pool, so resumes and new lanes together never exceed `concurrency`.
+
+Three things follow from that order:
+
+- `--limit` is spent first on the cards Ready at the start, then on pull requests with no driver,
+  then on what the sizing stage made Ready. The run names each piece of work the limit left out.
+- While the opening runs, a lane that settles asks for no refill; one refill follows the opening
+  when a lane settled beside it. A card a merge freed during the opening is admitted then.
+- An opening that throws cannot end the run while lanes are working. The work already handed out
+  finishes, the run admits nothing more, and it exits on the error once the floor is walked. A
+  stop during the opening ends it as a stop ends any refill.
+
 The work phase is not a fixed list. `lib/admission.ts` is its refill, and `refillingPool`
 (`fix-github-issue/lib/pool.ts`) asks it after each lane settles and once more before the run calls
 itself idle: the base is fetched, the backlog placed again (which refreshes the scope, so children
@@ -325,8 +347,9 @@ run. A stopping run admits nothing. Changes made outside the run (a person's clo
 another run's claim released) are seen by the next refill only if this run is still working.
 
 The one hand-off a run repeats is a dead letter a person lifts while it is going. The run records
-every issue it reads carrying a `loop/dlq: <phase>` label: in the placement the start selects from,
-and in every placement a refill reads, the ones before and between its rounds of sizing included.
+every issue it reads carrying a `loop/dlq: <phase>` label: in the placement the start selects from
+once the sizing stage is done, and in every placement a refill reads, the ones before and between
+its rounds of sizing included.
 When a later placement of a refill shows a recorded issue without the label, a person removed it,
 which is the redrive the dead-letter note promises: the refill puts that card, and no other, as its
 newest placement has it, to the selection the start uses for pull requests with no driver
@@ -389,7 +412,8 @@ that answers `exhausted` releases the trunk (`loop/released`), and the loop runs
 appraisal under its own claim: the appraiser sizes the remainder with the closed children in view,
 a small remainder becomes a leaf, an oversized one is carved again in process.
 
-At the start of every run, after stranded pull requests are resumed, the sweep reads the open
+At the start of every run, after stranded pull requests are resumed and beside the lanes of the
+cards already Ready ("Placement is the queue" above), the sweep reads the open
 backlog three times: first every issue carrying a trunk, claim, or pause label (finish an
 unfinished announcement, clear a claim whose run died, remove a torn pause, redrive a trunk whose
 hold a person removed, revisit a trunk whose fingerprint moved); second every unlabelled issue that

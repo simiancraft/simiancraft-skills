@@ -6,6 +6,10 @@
  * what is newly Ready joins the run. Placement, holds, claims, blockers, and the size ceiling decide
  * exactly as they do at the start; this module only decides what is new and what the budgets allow.
  *
+ * The start hands work out twice: the cards already Ready, as soon as the run has placed them, and
+ * then what the sweep and the sizing stage left eligible, which they finish beside those lanes
+ * (`take`). Both count here, so a refill repeats neither.
+ *
  * One kind of work comes back rather than arriving new: a dead letter with a pull request, once a
  * person lifts it. Removing the label is the redrive its note promises, so the refill resumes that
  * pull request in the run that is going, not at the next start. Only a lift this run watched
@@ -72,6 +76,16 @@ export type Admission<I extends PlacedIssue, P = never> = {
   readonly appraised: Set<number>;
   /** Records the start-of-run batch, so the refill neither repeats it nor forgets it in the budget. */
   start: (issues: Iterable<number>) => void;
+  /**
+   * The start's second batch: what the sweep and the sizing stage left eligible, chosen beside the
+   * lanes the first batch started. Of `eligible`, in its order, the work not yet handed to a worker
+   * this run is `taken` and recorded while the limit has room; `over` is what only the limit left
+   * out, for the caller to say.
+   */
+  take: (eligible: Array<Admitted<I, P>>) => {
+    taken: Array<Admitted<I, P>>;
+    over: Array<Admitted<I, P>>;
+  };
   /** Records the dead letters a placement shows, so a later lift is told from a card that never was one. */
   see: (placement: AdmissionPlacement<I>) => void;
   /**
@@ -136,6 +150,24 @@ export function createAdmission<I extends PlacedIssue, P = never>(
         dispatched.add(n);
         handed += 1;
       }
+    },
+    take: (eligible) => {
+      const taken: Array<Admitted<I, P>> = [];
+      const over: Array<Admitted<I, P>> = [];
+      const offered = new Set<number>();
+      for (const item of eligible) {
+        const { number } = item.issue;
+        if (dispatched.has(number) || offered.has(number)) continue;
+        offered.add(number);
+        if (handed >= deps.limit) {
+          over.push(item);
+          continue;
+        }
+        dispatched.add(number);
+        handed += 1;
+        taken.push(item);
+      }
+      return { taken, over };
     },
     see: (placement) => {
       for (const { issue } of placement.values())

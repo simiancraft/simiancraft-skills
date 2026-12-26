@@ -545,3 +545,64 @@ describe('a dead letter a person lifts during the run', () => {
     );
   });
 });
+
+describe("the start's second batch, taken beside the lanes the first one started", () => {
+  const ready = (numbers: number[]): Fake[] =>
+    numbers.map((number) => ({ number, size: 3, blockers: [] }));
+  const offer = (number: number, pull?: number): Admitted<Issue, { number: number }> => ({
+    issue: { number, blockedBy: { nodes: [] } },
+    ...(pull === undefined ? {} : { pull: { number: pull } }),
+  });
+  const numbers = (items: Array<Admitted<Issue, { number: number }>>) =>
+    items.map(({ issue, pull }) =>
+      pull ? `#${issue.number} PR #${pull.number}` : `#${issue.number}`,
+    );
+
+  it('takes what the first batch did not, in the order offered, and a refill repeats neither batch', async () => {
+    const w = world(ready([1, 2, 3]));
+    w.admission.start([1]);
+    const { taken, over } = w.admission.take([offer(3, 13), offer(1), offer(2)]);
+    expect(numbers(taken)).toEqual(['#3 PR #13', '#2']);
+    expect(over).toEqual([]);
+    expect([...w.admission.dispatched]).toEqual([1, 3, 2]);
+    // All three are still Ready on the tracker; none is new to this run.
+    expect(await w.admission.admit()).toEqual([]);
+  });
+
+  it('counts both batches against the limit, and returns what only the limit left out', async () => {
+    const w = world(ready([1, 2, 3, 4, 5, 6]), { limit: 3 });
+    w.admission.start([1, 2]);
+    const { taken, over } = w.admission.take([offer(5, 15), offer(6, 16), offer(1), offer(3)]);
+    expect(numbers(taken)).toEqual(['#5 PR #15']);
+    // #1 was handed out by the first batch, so the limit is not what kept it out.
+    expect(numbers(over)).toEqual(['#6 PR #16', '#3']);
+    expect([...w.admission.dispatched]).toEqual([1, 2, 5]);
+    // The limit is spent: the refill does not read the tracker, and #4 waits with the rest.
+    expect(await w.admission.admit()).toEqual([]);
+  });
+
+  it('leaves the limit a later refill has, and counts what it took', async () => {
+    const w = world(ready([1, 2, 3, 4]), { limit: 3 });
+    w.admission.start([1]);
+    expect(numbers(w.admission.take([offer(2)]).taken)).toEqual(['#2']);
+    // Room for one more: the refill admits #3 and leaves #4.
+    expect((await w.admission.admit()).map(({ issue }) => issue.number)).toEqual([3]);
+    expect(await w.admission.admit()).toEqual([]);
+  });
+
+  it('takes an issue once, however often it is offered', () => {
+    const w = world(ready([1]));
+    const { taken, over } = w.admission.take([offer(1, 11), offer(1)]);
+    expect(numbers(taken)).toEqual(['#1 PR #11']);
+    expect(over).toEqual([]);
+  });
+
+  it('takes nothing when the first batch spent the limit', () => {
+    const w = world(ready([1, 2, 3]), { limit: 2 });
+    w.admission.start([1, 2]);
+    const { taken, over } = w.admission.take([offer(3)]);
+    expect(taken).toEqual([]);
+    expect(numbers(over)).toEqual(['#3']);
+    expect([...w.admission.dispatched]).toEqual([1, 2]);
+  });
+});

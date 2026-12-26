@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { topLevelFunction } from '../../../test/source-shape.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
+import { refillingPool } from '../../fix-github-issue/lib/pool.ts';
 import { reportPreflight } from './preflight.ts';
 
 const HEAD = '1111111111111111111111111111111111111111';
@@ -322,7 +323,16 @@ async function dryRunMain(f: ReturnType<typeof fixture>, backlog: unknown[]) {
     LIMIT: 2,
     selectCandidates: () => [],
     pulse: noop,
-    ADMISSION: { start: noop, see: noop, admit: async () => [] },
+    ADMISSION: {
+      start: noop,
+      see: noop,
+      take: () => ({ taken: [], over: [] }),
+      dispatched: new Set<number>(),
+      admit: async () => [],
+    },
+    CONCURRENCY: 1,
+    refillingPool,
+    isStopping: () => false,
   };
   const js = new Bun.Transpiler({ loader: 'ts' }).transformSync(body);
   await new Function(...Object.keys(deps), `${js}\nreturn main();`)(...Object.values(deps));
