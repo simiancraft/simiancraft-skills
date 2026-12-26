@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/fake-tracker.ts",
+    "skills/fix-github-issue/lib/blockers.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "9427b79ad29d494ed441f0e49bde667f705e2dec",
+  "capture_method": "bash <evidence>/00324-2026-12-26-under-edits.sh <checkout of the head> I2,I3,I6,R2,R5,B5,F2,F3,F4",
+  "content_hash": "sha256:e5b9f72bae093648c1bb4badb752385ea1eaa78de1bc4c2f97e5aaa5b3ae7b6e"
+}

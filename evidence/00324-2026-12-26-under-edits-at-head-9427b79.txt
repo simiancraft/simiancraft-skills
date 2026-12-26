@@ -1,0 +1,159 @@
+$ bash <evidence>/00324-2026-12-26-under-edits.sh <checkout of the head> I2,I3,I6,R2,R5,B5,F2,F3,F4
+
+commit: 9427b79ad29d494ed441f0e49bde667f705e2dec
+gh: gh version 2.108.0 (2026-12-16)
+bun: 1.4.4
+the unedited run: 86 scenes; probe exit: 0
+
+== under the edit: I2 a wrapped tracker does not wait on a search
+F2a. search("issue"), refused once
+    unedited: returned [{"number":7,"title":"issue 7","createdAt":"2026-09-01T00:00:00Z","labels":[],"p... (counted clock: 60 s)
+    edited:   THREW RateLimited: fake tracker: search issue | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+F2b. search("issue"), refused through every wait
+    unedited: THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: search issue | still refused for rate after 2 waits (180s) (counted clock: 180 s)
+    edited:   THREW RateLimited: fake tracker: search issue | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+F2c. search("issue"), refused, a stop 30 s into the wait
+    unedited: THREW RunStopping: the run is stopping; no longer waiting (counted clock: 30 s)
+    edited:   THREW RateLimited: fake tracker: search issue | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+scenes that differ: 3 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 5 of 6; exhaustion 5 of 6; stop 5 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+== under the edit: I3 a wrapped tracker does not wait on the pull request listing
+F3a. openPullBranches(), refused once
+    unedited: returned ["fix/one-7"] (counted clock: 60 s)
+    edited:   THREW RateLimited: fake tracker: openPullBranches | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+F3b. openPullBranches(), refused through every wait
+    unedited: THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: openPullBranches | still refused for rate after 2 waits (180s) (counted clock: 180 s)
+    edited:   THREW RateLimited: fake tracker: openPullBranches | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+F3c. openPullBranches(), refused, a stop 30 s into the wait
+    unedited: THREW RunStopping: the run is stopping; no longer waiting (counted clock: 30 s)
+    edited:   THREW RateLimited: fake tracker: openPullBranches | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+scenes that differ: 3 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 5 of 6; exhaustion 5 of 6; stop 5 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+== under the edit: I6 a wrapped tracker does not wait on the timeline read
+F4a. sizedAt(7), refused once
+    unedited: returned "2026-09-02T00:00:00Z" (counted clock: 60 s)
+    edited:   THREW RateLimited: fake tracker: sizedAt 7 | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+F4b. sizedAt(7), refused through every wait
+    unedited: THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: sizedAt 7 | still refused for rate after 2 waits (180s) (counted clock: 180 s)
+    edited:   THREW RateLimited: fake tracker: sizedAt 7 | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+F4c. sizedAt(7), refused, a stop 30 s into the wait
+    unedited: THREW RunStopping: the run is stopping; no longer waiting (counted clock: 30 s)
+    edited:   THREW RateLimited: fake tracker: sizedAt 7 | GraphQL: was submitted too quickly (fake) (counted clock: 0 s)
+scenes that differ: 3 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 5 of 6; exhaustion 5 of 6; stop 5 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+== under the edit: R2 the timeline answers the oldest size label, not the newest
+S16. sizedAt(30), an issue sized twice
+    unedited: returned "2026-09-03T00:00:00Z" (counted clock: 0 s)
+    edited:   returned "2026-09-02T00:00:00Z" (counted clock: 0 s)
+W20. sizedAt(30), an issue sized twice
+    unedited: returned "2026-09-03T00:00:00Z" (counted clock: 0 s)
+    edited:   returned "2026-09-02T00:00:00Z" (counted clock: 0 s)
+scenes that differ: 2 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 6 of 6; exhaustion 6 of 6; stop 6 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+== under the edit: R5 blockers are read in one batch of any size, not batches of a hundred
+S3. search("is:open")
+    unedited: returned 9 issues [1, 7, 8, 9, 10, 404, 20, 30, 40]; blockers of 7: [9 reason=COMPLETED] (counted clock: 0 s)
+    edited:   returned 9 issues [1, 7, 8, 9, 10, 404, 20, 30, 40]; blockers of 7: [9 reason=COMPLETED] (counted clock: 0 s)
+    edited requests (3): search-types search blockers(151)
+S17. view(40), an issue blocked by 150 issues
+    unedited: returned node 40; 150 blockers (counted clock: 0 s)
+    edited:   returned node 40; 150 blockers (counted clock: 0 s)
+    edited requests (3): view-40 comments-40-p1 blockers(150)
+W4. search("is:open"), refused once
+    unedited: returned 9 issues [1, 7, 8, 9, 10, 404, 20, 30, 40]; blockers of 7: [9 reason=COMPLETED] (counted clock: 60 s)
+    edited:   returned 9 issues [1, 7, 8, 9, 10, 404, 20, 30, 40]; blockers of 7: [9 reason=COMPLETED] (counted clock: 60 s)
+    edited requests (3): search!secondary search blockers(151)
+W21. view(40), an issue blocked by 150 issues, the first batch of the blocker read refused twice
+    unedited: returned node 40; 150 blockers (counted clock: 180 s)
+    edited:   returned node 40; 150 blockers (counted clock: 180 s)
+    edited requests (5): view-40 comments-40-p1 blockers!primary blockers!primary blockers(150)
+scenes that differ: 4 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 6 of 6; exhaustion 6 of 6; stop 6 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+== under the edit: B5 the synchronous enrichment throws a failed read: no longer best effort
+S12. view(7), the blocker read refused for rate
+    unedited: returned node 7; comments by REST id [10, 20]; unreconciled 0; blocked by [9 CLOSED reason=not read] (counted clock: 0 s)
+    edited:   THREW RateLimited: gh api graphql -f query=query($owner: String!, $name: String... | gh: API rate limit exceeded for user ID 1. (HTTP 403) (counted clock: 0 s)
+scenes that differ: 1 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 6 of 6; exhaustion 6 of 6; stop 6 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+== under the edit: F2 the fake does not ask before a search
+F2a. search("issue"), refused once
+    unedited: returned [{"number":7,"title":"issue 7","createdAt":"2026-09-01T00:00:00Z","labels":[],"p... (counted clock: 60 s)
+    edited:   returned [{"number":7,"title":"issue 7","createdAt":"2026-09-01T00:00:00Z","labels":[],"p... (counted clock: 0 s)
+F2b. search("issue"), refused through every wait
+    unedited: THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: search issue | still refused for rate after 2 waits (180s) (counted clock: 180 s)
+    edited:   returned [{"number":7,"title":"issue 7","createdAt":"2026-09-01T00:00:00Z","labels":[],"p... (counted clock: 0 s)
+F2c. search("issue"), refused, a stop 30 s into the wait
+    unedited: THREW RunStopping: the run is stopping; no longer waiting (counted clock: 30 s)
+    edited:   returned [{"number":7,"title":"issue 7","createdAt":"2026-09-01T00:00:00Z","labels":[],"p... (counted clock: 0 s)
+scenes that differ: 3 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 5 of 6; exhaustion 5 of 6; stop 5 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+== under the edit: F3 the fake does not ask before the pull request listing
+F3a. openPullBranches(), refused once
+    unedited: returned ["fix/one-7"] (counted clock: 60 s)
+    edited:   returned ["fix/one-7"] (counted clock: 0 s)
+F3b. openPullBranches(), refused through every wait
+    unedited: THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: openPullBranches | still refused for rate after 2 waits (180s) (counted clock: 180 s)
+    edited:   returned ["fix/one-7"] (counted clock: 0 s)
+F3c. openPullBranches(), refused, a stop 30 s into the wait
+    unedited: THREW RunStopping: the run is stopping; no longer waiting (counted clock: 30 s)
+    edited:   returned ["fix/one-7"] (counted clock: 0 s)
+scenes that differ: 3 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 5 of 6; exhaustion 5 of 6; stop 5 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+== under the edit: F4 the fake does not ask before the timeline read
+F4a. sizedAt(7), refused once
+    unedited: returned "2026-09-02T00:00:00Z" (counted clock: 60 s)
+    edited:   returned "2026-09-02T00:00:00Z" (counted clock: 0 s)
+F4b. sizedAt(7), refused through every wait
+    unedited: THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: sizedAt 7 | still refused for rate after 2 waits (180s) (counted clock: 180 s)
+    edited:   returned "2026-09-02T00:00:00Z" (counted clock: 0 s)
+F4c. sizedAt(7), refused, a stop 30 s into the wait
+    unedited: THREW RunStopping: the run is stopping; no longer waiting (counted clock: 30 s)
+    edited:   returned "2026-09-02T00:00:00Z" (counted clock: 0 s)
+scenes that differ: 3 of 86
+edited: scenes: 86
+edited: fake scenes that held: refused once then answered after 60 s 5 of 6; exhaustion 5 of 6; stop 5 of 6
+edited: exhaustion scenes that held: 15 of 15
+edited: stop scenes that held: 15 of 15
+edited: probe exit: 0
+
+git status --porcelain: ""

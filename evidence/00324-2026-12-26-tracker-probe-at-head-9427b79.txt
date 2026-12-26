@@ -1,0 +1,582 @@
+$ bash <evidence>/00324-2026-12-26-tracker-run.sh <checkout of the head> <evidence>/00324-2026-12-26-tracker-probe.ts
+
+commit: 9427b79ad29d494ed441f0e49bde667f705e2dec
+modified or untracked files under skills/ in the checkout: 0
+gh: gh version 2.108.0 (2026-12-16)
+bun: 1.4.4
+
+== S. the synchronous tracker (ghIo) over the real gh ==
+S1. readTree(7)
+    refused: nothing
+    returned tree of 7: children [8], blockers [9 CLOSED], blocked by [9 reason=COMPLETED], ancestors [1 with a record], record blockers [10 via 1], claims 1, comments [10, 20], depth 1; sha256 of its JSON c3d29420c835c84f
+    counted clock: 0 s; lines logged: 0
+    requests (12): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10 comments-10-p1
+    taken by the server: nothing
+S2. descendants(1)
+    refused: nothing
+    returned [10,7,8]
+    counted clock: 0 s; lines logged: 0
+    requests (10): view-1 comments-1-p1 view-10 comments-10-p1 view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1
+    taken by the server: nothing
+S3. search("is:open")
+    refused: nothing
+    returned 9 issues [1, 7, 8, 9, 10, 404, 20, 30, 40]; blockers of 7: [9 reason=COMPLETED]
+    counted clock: 0 s; lines logged: 0
+    requests (4): search-types search blockers(100) blockers(51)
+S4. sizedAt(7)
+    refused: nothing
+    returned "2026-09-02T00:00:00Z"
+    counted clock: 0 s; lines logged: 0
+    requests (2): timeline-7-p1 timeline-7-p2
+S5. openPullBranches()
+    refused: nothing
+    returned [fix/one-7, fix/two-8]
+    counted clock: 0 s; lines logged: 0
+    requests (1): pulls
+S6. write(gh issue comment 7)
+    refused: nothing
+    returned nothing
+    counted clock: 0 s; lines logged: 0
+    requests (2): lookup-7 comment
+    taken by the server: comment "noted"
+S7. create(gh issue create)
+    refused: nothing
+    returned 42
+    counted clock: 0 s; lines logged: 0
+    requests (2): repo create
+    taken by the server: create "a child" as 42
+S8. view(77), a number that is no issue
+    refused: nothing
+    returned null (no such issue)
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-77(no such issue)
+S9. view(404), an issue that exists, refused for rate
+    refused: view-404 1 secondary
+    THREW RateLimited: gh issue view 404 --json number,title,author,assignees,body,... | HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If y...
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-404!secondary
+S10. view(7), refused for rate
+    refused: view-7 1 secondary
+    THREW RateLimited: gh issue view 7 --json number,title,author,assignees,body,st... | HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If y...
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-7!secondary
+S11. view(7), the second page of its comment listing refused for rate
+    refused: comments-7-p2 1 secondary
+    THREW RateLimited: gh api repos/o/r/issues/7/comments --paginate --slurp -X GET... | gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you rea...
+    counted clock: 0 s; lines logged: 0
+    requests (3): view-7 comments-7-p1 comments-7-p2!secondary
+    taken by the server: nothing
+S12. view(7), the blocker read refused for rate
+    refused: blockers 1 primary
+    returned node 7; comments by REST id [10, 20]; unreconciled 0; blocked by [9 CLOSED reason=not read]
+    counted clock: 0 s; lines logged: 1 (first: could not read blocker state reasons for #9: gh api graphql -f query=query($owner: String!, $name: String!) { repository...)
+    requests (4): view-7 comments-7-p1 comments-7-p2 blockers!primary
+    taken by the server: nothing
+S13. readTree(77), a number that is no issue
+    refused: nothing
+    THREW Error: #77 does not exist
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-77(no such issue)
+S14. readTree(20), whose only child is no issue
+    refused: nothing
+    returned tree of 20: children [21 (deleted)], blockers [], blocked by [], ancestors [], record blockers [], claims 0, comments [], depth 0; sha256 of its JSON 3722152336caddce
+    counted clock: 0 s; lines logged: 0
+    requests (3): view-20 comments-20-p1 view-21(no such issue)
+    taken by the server: nothing
+S15. liveGate(7, ceiling 5) over trackerIo(ctx)
+    refused: nothing
+    returned a refusal (left-alone): it is a trunk: it has open children or an unreleased carving record
+    counted clock: 0 s; lines logged: 0
+    requests (12): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10 comments-10-p1
+    taken by the server: nothing
+S16. sizedAt(30), an issue sized twice
+    refused: nothing
+    returned "2026-09-03T00:00:00Z"
+    counted clock: 0 s; lines logged: 0
+    requests (3): timeline-30-p1 timeline-30-p2 timeline-30-p3
+S17. view(40), an issue blocked by 150 issues
+    refused: nothing
+    returned node 40; 150 blockers
+    counted clock: 0 s; lines logged: 0
+    requests (4): view-40 comments-40-p1 blockers(100) blockers(50)
+    taken by the server: nothing
+
+gh processes in part S: 55; sha256 of their arguments, in order: fb6fd0b8ed309931
+the arguments of the gh processes of S1 (readTree(7)), S3 to S7, and S16:
+    S1: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/7/comments --paginate --slurp -X GET -f per_page=100
+    S1: gh api graphql -f query=<query> -f owner=o -f name=r
+    S1: gh issue view 8 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/8/comments --paginate --slurp -X GET -f per_page=100
+    S1: gh issue view 9 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/9/comments --paginate --slurp -X GET -f per_page=100
+    S1: gh issue view 1 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/1/comments --paginate --slurp -X GET -f per_page=100
+    S1: gh issue view 10 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/10/comments --paginate --slurp -X GET -f per_page=100
+    S3: gh issue list --search is:open --state all --limit 5000 --json number,title,createdAt,labels,parent,subIssuesSummary,blockedBy -R o/r
+    S3: gh api graphql -f query=<query> -f owner=o -f name=r
+    S3: gh api graphql -f query=<query> -f owner=o -f name=r
+    S4: gh api repos/o/r/issues/7/timeline --paginate --slurp -X GET -f per_page=100
+    S5: gh pr list --state open --limit 5000 --json headRefName --jq .[].headRefName -R o/r
+    S6: gh issue comment 7 --body noted -R o/r
+    S7: gh issue create --title a child --body b -R o/r
+    S16: gh api repos/o/r/issues/30/timeline --paginate --slurp -X GET -f per_page=100
+
+== W. the tracker for a caller that can wait (ghIoWaiting) over the real gh ==
+W1. readTreeWaiting(7), nothing refused
+    refused: nothing
+    returned tree of 7: children [8], blockers [9 CLOSED], blocked by [9 reason=COMPLETED], ancestors [1 with a record], record blockers [10 via 1], claims 1, comments [10, 20], depth 1; sha256 of its JSON c3d29420c835c84f
+    counted clock: 0 s; lines logged: 0
+    requests (12): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10 comments-10-p1
+    taken by the server: nothing
+    same answer as S1: true
+    same requests in the same order as S1: true
+    same gh arguments, process for process, as S1: true (11 processes)
+W2. readTreeWaiting(7): the second page of the comment listing refused once, the blocker read twice
+    refused: comments-7-p2 1 secondary; blockers 2 primary
+    returned tree of 7: children [8], blockers [9 CLOSED], blocked by [9 reason=COMPLETED], ancestors [1 with a record], record blockers [10 via 1], claims 1, comments [10, 20], depth 1; sha256 of its JSON c3d29420c835c84f
+    counted clock: 240 s; lines logged: 3 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (16): view-7 comments-7-p1 comments-7-p2!secondary comments-7-p1 comments-7-p2 blockers!primary blockers!primary blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10 comments-10-p1
+    taken by the server: nothing
+    same answer as S1: true
+    answered once each: views view-7=1 view-8=1 view-9=1 view-1=1 view-10=1; blockers=1; comment listings of 7 answered whole: 1 (page one read 2 times)
+W3. descendantsWaiting(1), the view of 8 refused once
+    refused: view-8 1 secondary
+    returned [10,7,8]
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (11): view-1 comments-1-p1 view-10 comments-10-p1 view-7 comments-7-p1 comments-7-p2 blockers(1) view-8!secondary view-8 comments-8-p1
+    taken by the server: nothing
+    same answer as S2: true
+W4. search("is:open"), refused once
+    refused: search 1 secondary
+    returned 9 issues [1, 7, 8, 9, 10, 404, 20, 30, 40]; blockers of 7: [9 reason=COMPLETED]
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (4): search!secondary search blockers(100) blockers(51)
+    same answer as S3: true
+W5. sizedAt(7), the first page of the timeline refused once
+    refused: timeline-7-p1 1 primary
+    returned "2026-09-02T00:00:00Z"
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (gh: API rate limit exceeded for user ID 1. (HTTP 403)); asking again in 60s)
+    requests (3): timeline-7-p1!primary timeline-7-p1 timeline-7-p2
+    same answer as S4: true
+W6. openPullBranches(), refused once
+    refused: pulls 1 secondary
+    returned [fix/one-7, fix/two-8]
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (2): pulls!secondary pulls
+    same answer as S5: true
+W7. write(gh issue comment 7) refused twice, then a second write
+    refused: comment 2 secondary
+    returned nothing; the server had taken 1 comment when the second write began
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (non-200 OK status code: 403 Forbidden body: "{\"message\":\"You have exceeded a secondary rate ...)
+    requests (8): lookup-7 comment!secondary lookup-7 comment!secondary lookup-7 comment lookup-7 comment
+    taken by the server: comment "noted"; comment "noted again"
+W8. write(gh issue comment 7) refused once as submitted too quickly
+    refused: comment 1 quickly
+    returned nothing
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 60s)
+    requests (4): lookup-7 comment!quickly lookup-7 comment
+    taken by the server: comment "noted"
+W9. create(gh issue create) refused once
+    refused: create 1 secondary
+    returned 43
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (4): repo create!secondary repo create
+    taken by the server: create "a child" as 43
+W10. create(gh issue create): the repository read before the create refused once
+    refused: repo 1 secondary
+    returned 44
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (3): repo!secondary repo create
+    taken by the server: create "a child" as 44
+W11. view(77), a number that is no issue
+    refused: nothing
+    returned null (no such issue)
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-77(no such issue)
+W12. readTreeWaiting(77), a number that is no issue
+    refused: nothing
+    THREW Error: #77 does not exist
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-77(no such issue)
+    same answer as S13: true
+W13. readTreeWaiting(20), whose only child is no issue
+    refused: nothing
+    returned tree of 20: children [21 (deleted)], blockers [], blocked by [], ancestors [], record blockers [], claims 0, comments [], depth 0; sha256 of its JSON 3722152336caddce
+    counted clock: 0 s; lines logged: 0
+    requests (3): view-20 comments-20-p1 view-21(no such issue)
+    taken by the server: nothing
+    same answer as S14: true
+W14. view(404), an issue that exists, refused once
+    refused: view-404 1 secondary
+    returned node 404; comments by REST id []; unreconciled 0; blocked by []
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (3): view-404!secondary view-404 comments-404-p1
+    taken by the server: nothing
+W15. view(404), refused through every wait
+    refused: view-404 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue view 404 --json number,title,author,assignees,body,... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (3): view-404!secondary view-404!secondary view-404!secondary
+W16. view(7): the blocker read answers 502, which is no refusal for rate
+    refused: blockers 1 502
+    returned node 7; comments by REST id [10, 20]; unreconciled 0; blocked by [9 CLOSED reason=not read]
+    counted clock: 0 s; lines logged: 1 (first: could not read blocker state reasons for #9: gh api graphql -f query=query($owner: String!, $name: String!) { repository...)
+    requests (4): view-7 comments-7-p1 comments-7-p2 blockers!502
+    taken by the server: nothing
+W17. view(7): the comment listing answers 502, which is no refusal for rate
+    refused: comments-7-p1 1 502
+    THREW TransportFailure: gh api repos/o/r/issues/7/comments --paginate --slurp -X GET... | gh: Server Error (HTTP 502)
+    counted clock: 0 s; lines logged: 0
+    requests (2): view-7 comments-7-p1!502
+    taken by the server: nothing
+W18. write of a command that is not gh
+    refused: nothing
+    THREW Error: not a gh command: git status
+    counted clock: 0 s; lines logged: 0
+    requests (0): 
+W19. liveGateWaiting(7, ceiling 5) over trackerIoWaiting(ctx), the view of 7 refused once
+    refused: view-7 1 secondary
+    returned a refusal (left-alone): it is a trunk: it has open children or an unreleased carving record
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (13): view-7!secondary view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10 comments-10-p1
+    taken by the server: nothing
+    same answer as S15: true
+W20. sizedAt(30), an issue sized twice
+    refused: nothing
+    returned "2026-09-03T00:00:00Z"
+    counted clock: 0 s; lines logged: 0
+    requests (3): timeline-30-p1 timeline-30-p2 timeline-30-p3
+    same answer as S16: true
+W21. view(40), an issue blocked by 150 issues, the first batch of the blocker read refused twice
+    refused: blockers 2 primary
+    returned node 40; 150 blockers
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (gh: API rate limit exceeded for user ID 1. (HTTP 403)); asking again in 60s)
+    requests (6): view-40 comments-40-p1 blockers!primary blockers!primary blockers(100) blockers(50)
+    taken by the server: nothing
+    same answer as S17: true
+    W4 ran the gh arguments of S3: true
+    W5 ran the gh arguments of S4: true
+    W6 ran the gh arguments of S5: true
+    W20 ran the gh arguments of S16: true
+
+-- a refusal that outlasts both waits --
+X1. view(7): its view
+    refused: view-7 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue view 7 --json number,title,author,assignees,body,st... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (3): view-7!secondary view-7!secondary view-7!secondary
+    RateLimitWaitExhausted after 3 asks of view-7 and 180 s, nothing taken: true
+X2. view(7): its comment listing
+    refused: comments-7-p1 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh api repos/o/r/issues/7/comments --paginate --slurp -X GET... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (4): view-7 comments-7-p1!secondary comments-7-p1!secondary comments-7-p1!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of comments-7-p1 and 180 s, nothing taken: true
+X3. view(7): its blocker read
+    refused: blockers 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh api graphql -f query=query($owner: String!, $name: String... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (6): view-7 comments-7-p1 comments-7-p2 blockers!secondary blockers!secondary blockers!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of blockers and 180 s, nothing taken: true
+X4. readTreeWaiting(7): the view of the child
+    refused: view-8 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue view 8 --json number,title,author,assignees,body,st... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (7): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8!secondary view-8!secondary view-8!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of view-8 and 180 s, nothing taken: true
+X5. readTreeWaiting(7): the view of the blocker
+    refused: view-9 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue view 9 --json number,title,author,assignees,body,st... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (9): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9!secondary view-9!secondary view-9!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of view-9 and 180 s, nothing taken: true
+X6. readTreeWaiting(7): the view of the ancestor
+    refused: view-1 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue view 1 --json number,title,author,assignees,body,st... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (11): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1!secondary view-1!secondary view-1!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of view-1 and 180 s, nothing taken: true
+X7. readTreeWaiting(7): the view of the blocker a record commands
+    refused: view-10 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue view 10 --json number,title,author,assignees,body,s... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (13): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10!secondary view-10!secondary view-10!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of view-10 and 180 s, nothing taken: true
+X8. descendantsWaiting(1): a view
+    refused: view-10 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue view 10 --json number,title,author,assignees,body,s... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (5): view-1 comments-1-p1 view-10!secondary view-10!secondary view-10!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of view-10 and 180 s, nothing taken: true
+X9. search("is:open"): the listing
+    refused: search 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue list --search is:open --state all --limit 5000 --js... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (3): search!secondary search!secondary search!secondary
+    RateLimitWaitExhausted after 3 asks of search and 180 s, nothing taken: true
+X10. search("is:open"): its blocker read
+    refused: blockers 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh api graphql -f query=query($owner: String!, $name: String... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (4): search blockers!secondary blockers!secondary blockers!secondary
+    RateLimitWaitExhausted after 3 asks of blockers and 180 s, nothing taken: true
+X11. sizedAt(7): the second page of the timeline
+    refused: timeline-7-p2 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh api repos/o/r/issues/7/timeline --paginate --slurp -X GET... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (6): timeline-7-p1 timeline-7-p2!secondary timeline-7-p1 timeline-7-p2!secondary timeline-7-p1 timeline-7-p2!secondary
+    RateLimitWaitExhausted after 3 asks of timeline-7-p2 and 180 s, nothing taken: true
+X12. openPullBranches()
+    refused: pulls 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh pr list --state open --limit 5000 --json headRefName --jq... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (3): pulls!secondary pulls!secondary pulls!secondary
+    RateLimitWaitExhausted after 3 asks of pulls and 180 s, nothing taken: true
+X13. write(gh issue comment 7)
+    refused: comment 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue comment 7 --body noted | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (non-200 OK status code: 403 Forbidden body: "{\"message\":\"You have exceeded a secondary rate ...)
+    requests (6): lookup-7 comment!secondary lookup-7 comment!secondary lookup-7 comment!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of comment and 180 s, nothing taken: true
+X14. create(gh issue create)
+    refused: create 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue create --title a child --body b | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (6): repo create!secondary repo create!secondary repo create!secondary
+    taken by the server: nothing
+    RateLimitWaitExhausted after 3 asks of create and 180 s, nothing taken: true
+X15. liveGateWaiting(7)
+    refused: view-7 99 secondary
+    THREW RateLimitWaitExhausted (cause RateLimited): gh issue view 7 --json number,title,author,assignees,body,st... | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (3): view-7!secondary view-7!secondary view-7!secondary
+    RateLimitWaitExhausted after 3 asks of view-7 and 180 s, nothing taken: true
+
+-- a stop begun 30 s into the first wait --
+Y1. view(7): its view
+    refused: view-7 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (1): view-7!secondary
+    RunStopping after 1 ask of view-7, nothing taken: true
+Y2. view(7): its comment listing
+    refused: comments-7-p1 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (2): view-7 comments-7-p1!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of comments-7-p1, nothing taken: true
+Y3. view(7): its blocker read
+    refused: blockers 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (4): view-7 comments-7-p1 comments-7-p2 blockers!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of blockers, nothing taken: true
+Y4. readTreeWaiting(7): the view of the child
+    refused: view-8 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (5): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of view-8, nothing taken: true
+Y5. readTreeWaiting(7): the view of the blocker
+    refused: view-9 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (7): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of view-9, nothing taken: true
+Y6. readTreeWaiting(7): the view of the ancestor
+    refused: view-1 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (9): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of view-1, nothing taken: true
+Y7. readTreeWaiting(7): the view of the blocker a record commands
+    refused: view-10 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (11): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of view-10, nothing taken: true
+Y8. descendantsWaiting(1): a view
+    refused: view-10 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (3): view-1 comments-1-p1 view-10!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of view-10, nothing taken: true
+Y9. search("is:open"): the listing
+    refused: search 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (1): search!secondary
+    RunStopping after 1 ask of search, nothing taken: true
+Y10. search("is:open"): its blocker read
+    refused: blockers 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (2): search blockers!secondary
+    RunStopping after 1 ask of blockers, nothing taken: true
+Y11. sizedAt(7): the second page of the timeline
+    refused: timeline-7-p2 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. I...)
+    requests (2): timeline-7-p1 timeline-7-p2!secondary
+    RunStopping after 1 ask of timeline-7-p2, nothing taken: true
+Y12. openPullBranches()
+    refused: pulls 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (1): pulls!secondary
+    RunStopping after 1 ask of pulls, nothing taken: true
+Y13. write(gh issue comment 7)
+    refused: comment 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (non-200 OK status code: 403 Forbidden body: "{\"message\":\"You have exceeded a secondary rate ...)
+    requests (2): lookup-7 comment!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of comment, nothing taken: true
+Y14. create(gh issue create)
+    refused: create 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (2): repo create!secondary
+    taken by the server: nothing
+    RunStopping after 1 ask of create, nothing taken: true
+Y15. liveGateWaiting(7)
+    refused: view-7 99 secondary; a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try ag...)
+    requests (1): view-7!secondary
+    RunStopping after 1 ask of view-7, nothing taken: true
+
+== F. an injected tracker (FakeTracker) for a caller that can wait ==
+F1a. view(7), refused once
+    refused: view 7 1 (the fake's refuseForRate)
+    returned {"number":7,"title":"issue 7","createdAt":"2026-09-01T00:00:00Z","labels":[],"au...
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 7": 2
+F1b. view(7), refused through every wait
+    refused: view 7 99 (the fake's refuseForRate)
+    THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: view 7 | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 7": 3
+F1c. view(7), refused, a stop 30 s into the wait
+    refused: view 7 99 (the fake's refuseForRate); a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 7": 1
+F2a. search("issue"), refused once
+    refused: search issue 1 (the fake's refuseForRate)
+    returned [{"number":7,"title":"issue 7","createdAt":"2026-09-01T00:00:00Z","labels":[],"p...
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "search issue": 2
+F2b. search("issue"), refused through every wait
+    refused: search issue 99 (the fake's refuseForRate)
+    THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: search issue | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "search issue": 3
+F2c. search("issue"), refused, a stop 30 s into the wait
+    refused: search issue 99 (the fake's refuseForRate); a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "search issue": 1
+F3a. openPullBranches(), refused once
+    refused: openPullBranches 1 (the fake's refuseForRate)
+    returned ["fix/one-7"]
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "openPullBranches": 2
+F3b. openPullBranches(), refused through every wait
+    refused: openPullBranches 99 (the fake's refuseForRate)
+    THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: openPullBranches | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "openPullBranches": 3
+F3c. openPullBranches(), refused, a stop 30 s into the wait
+    refused: openPullBranches 99 (the fake's refuseForRate); a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "openPullBranches": 1
+F4a. sizedAt(7), refused once
+    refused: sizedAt 7 1 (the fake's refuseForRate)
+    returned "2026-09-02T00:00:00Z"
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "sizedAt 7": 2
+F4b. sizedAt(7), refused through every wait
+    refused: sizedAt 7 99 (the fake's refuseForRate)
+    THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: sizedAt 7 | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "sizedAt 7": 3
+F4c. sizedAt(7), refused, a stop 30 s into the wait
+    refused: sizedAt 7 99 (the fake's refuseForRate); a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "sizedAt 7": 1
+F5a. readTreeWaiting(7): the view of the child, refused once
+    refused: view 8 1 (the fake's refuseForRate)
+    returned {"issue":{"number":7,"title":"issue 7","createdAt":"2026-09-01T00:00:00Z","label...
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 8": 2
+F5b. readTreeWaiting(7): the view of the child, refused through every wait
+    refused: view 8 99 (the fake's refuseForRate)
+    THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: view 8 | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 8": 3
+F5c. readTreeWaiting(7): the view of the child, refused, a stop 30 s into the wait
+    refused: view 8 99 (the fake's refuseForRate); a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 8": 1
+F6a. descendantsWaiting(7): the view of the child, refused once
+    refused: view 8 1 (the fake's refuseForRate)
+    returned [8]
+    counted clock: 60 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 8": 2
+F6b. descendantsWaiting(7): the view of the child, refused through every wait
+    refused: view 8 99 (the fake's refuseForRate)
+    THREW RateLimitWaitExhausted (cause RateLimited): fake tracker: view 8 | still refused for rate after 2 waits (180s)
+    counted clock: 180 s; lines logged: 2 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 8": 3
+F6c. descendantsWaiting(7): the view of the child, refused, a stop 30 s into the wait
+    refused: view 8 99 (the fake's refuseForRate); a stop begins 30 s into the wait
+    THREW RunStopping: the run is stopping; no longer waiting
+    counted clock: 30 s; lines logged: 1 (first: GitHub refused for rate (GraphQL: was submitted too quickly (fake)); asking again in 60s)
+    requests (0): 
+    asks of "view 8": 1
+
+scenes: 86
+fake scenes that held: refused once then answered after 60 s 6 of 6; exhaustion 6 of 6; stop 6 of 6
+exhaustion scenes that held: 15 of 15
+stop scenes that held: 15 of 15
+
+probe exit: 0
+requests the server could not name: 0

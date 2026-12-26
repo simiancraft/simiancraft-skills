@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live",
+    "read-only"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/fix-github-issue/lib/blockers.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "9427b79ad29d494ed441f0e49bde667f705e2dec",
+  "capture_method": "bash <evidence>/00324-2026-12-26-live-read.sh <checkout of the head> simiancraft/simiancraft-skills 211 213",
+  "content_hash": "sha256:e957be745f0f1ef62c54cd9b0acad7431a9eeb3f34a3353f18e974f3fdf7f840"
+}

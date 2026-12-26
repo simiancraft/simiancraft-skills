@@ -1,0 +1,80 @@
+$ bash <evidence>/00324-2026-12-26-static-checks.sh 480abe7b073e2e6708313f9716918a8ae12c8286 9427b79ad29d494ed441f0e49bde667f705e2dec
+
+base: 480abe7b073e2e6708313f9716918a8ae12c8286
+head: 9427b79ad29d494ed441f0e49bde667f705e2dec
+
+== 1. files changed (git diff --numstat base head) ==
+45	0	skills/carve-github-issue/lib/claims.test.ts
+53	12	skills/carve-github-issue/lib/claims.ts
+17	0	skills/carve-github-issue/lib/fake-tracker.ts
+703	0	skills/carve-github-issue/lib/tree.rate-limit.test.ts
+231	82	skills/carve-github-issue/lib/tree.ts
+68	37	skills/fix-github-issue/lib/blockers.ts
+1	1	skills/fix-github-issue/lib/shell.ts
+
+== 2. export lines of the touched production files: at the base and gone or changed at the head ==
+-- skills/carve-github-issue/lib/tree.ts: 32 export lines at the base, 37 at the head
+   added: export function descendantsWaiting(number: number, io: WaitingTrackerIo): Promise<number[]>
+   added: export function ghIoWaiting(ctx: Context): WaitingTrackerIo
+   added: export function readTreeWaiting(
+   added: export function waitingIo(ctx: Context, io: TrackerIo): WaitingTrackerIo
+   added: export type WaitingTrackerIo = { [K in keyof TrackerIo]: Waiting<TrackerIo[K]> };
+-- skills/carve-github-issue/lib/claims.ts: 20 export lines at the base, 22 at the head
+   added: export async function liveGateWaiting(
+   added: export function trackerIoWaiting(ctx: Context): WaitingTrackerIo
+-- skills/carve-github-issue/lib/fake-tracker.ts: 3 export lines at the base, 3 at the head
+-- skills/fix-github-issue/lib/blockers.ts: 2 export lines at the base, 3 at the head
+   gone or changed: export function enrichBlockers<T extends { blockedBy?: { nodes: Blocker[] } | Blocker[] }>(
+   added: export async function enrichBlockersWaiting<T extends Blocked>(
+   added: export function enrichBlockers<T extends Blocked>(ctx: Context, issues: T[]): T[]
+-- skills/fix-github-issue/lib/shell.ts: 29 export lines at the base, 30 at the head
+   added: export async function throughRateLimit<T>(ctx: Context, ask: () => T): Promise<T>
+export lines gone or changed: 1
+
+== 3. the synchronous entry points, at the base and at the head (the line that declares each) ==
+   480abe7b skills/carve-github-issue/lib/tree.ts: export function ghIo(ctx: Context): TrackerIo {
+   480abe7b skills/carve-github-issue/lib/tree.ts: export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)): Tree {
+   480abe7b skills/carve-github-issue/lib/tree.ts: export function descendants(number: number, io: TrackerIo): number[] {
+   9427b79a skills/carve-github-issue/lib/tree.ts: export function ghIo(ctx: Context): TrackerIo {
+   9427b79a skills/carve-github-issue/lib/tree.ts: export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)): Tree {
+   9427b79a skills/carve-github-issue/lib/tree.ts: export function descendants(number: number, io: TrackerIo): number[] {
+   480abe7b skills/carve-github-issue/lib/claims.ts: export function trackerIo(ctx: Context): TrackerIo {
+   480abe7b skills/carve-github-issue/lib/claims.ts: export function liveGate(ctx: Context, io: TrackerIo, issue: number, ceiling: number): Gate {
+   9427b79a skills/carve-github-issue/lib/claims.ts: export function trackerIo(ctx: Context): TrackerIo {
+   9427b79a skills/carve-github-issue/lib/claims.ts: export function liveGate(ctx: Context, io: TrackerIo, issue: number, ceiling: number): Gate {
+   480abe7b skills/fix-github-issue/lib/blockers.ts: export function enrichBlockers<T extends { blockedBy?: { nodes: Blocker[] } | Blocker[] }>(
+   9427b79a skills/fix-github-issue/lib/blockers.ts: export function enrichBlockers<T extends Blocked>(ctx: Context, issues: T[]): T[] {
+
+== 4. files at the head that name a new export ==
+   skills/carve-github-issue/lib/claims.test.ts
+   skills/carve-github-issue/lib/claims.ts
+   skills/carve-github-issue/lib/tree.rate-limit.test.ts
+   skills/carve-github-issue/lib/tree.ts
+   skills/fix-github-issue/lib/blockers.ts
+-- of those, files that are not tests and do not define them:
+   (count: 0)
+-- files that are not tests and call the synchronous ghIo(, readTree(, liveGate(, or enrichBlockers(: 13
+
+== 5. where a tracker write or create is handed to a tracker, outside tests, at the head ==
+   skills/carve-github-issue/lib/knife.ts:198:    k.io.write({ description, argv });
+   skills/carve-github-issue/lib/knife.ts:212:  const number = k.io.create({ description, argv });
+   skills/carve-github-issue/lib/tree.ts:415:    write: (op) => throughRateLimit(ctx, () => io.write(op)),
+   skills/carve-github-issue/lib/tree.ts:416:    create: (op) => throughRateLimit(ctx, () => io.create(op)),
+   skills/fix-github-issue/lib/shell.ts:370:  if (io) return () => io.write({ description, argv: cmd });
+-- in skills/carve-github-issue/lib/knife.ts: calls of its own write( and create( helpers, and the line that starts each argument list
+   243: write(
+   247: ['gh', 'issue', 'edit', String(issue), '--add-label', label],
+   260: write(
+   264: ['gh', 'issue', 'edit', String(issue), '--remove-label', label],
+   276: write(k, step, description, ['gh', 'issue', 'comment', String(issue), '--body', body], issue);
+   509: 'gh',
+   520: child.number = create(k, `create child "${piece.title}" of #${k.trunk}`, argv, child.piece);
+   550: write(
+   554: ['gh', 'issue', 'edit', String(k.trunk), '--add-blocked-by', String(child.number)],
+   561: write(
+   565: ['gh', 'issue', 'edit', String(child.number), '--parent', String(k.trunk)],
+   584: write(
+   588: ['gh', 'issue', 'edit', String(child.number), '--add-blocked-by', String(target)],
+   604: write(
+   608: ['gh', 'issue', 'edit', String(old.number), '--remove-blocked-by', String(target)],
+-- calls: 8   argument lists starting with 'gh': 8

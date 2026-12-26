@@ -1,0 +1,116 @@
+$ bash <evidence>/00324-2026-12-26-tests.sh <head> <base>
+
+head: 9427b79ad29d494ed441f0e49bde667f705e2dec
+base: 480abe7b073e2e6708313f9716918a8ae12c8286
+bun 1.4.4
+
+== 1. at the head ==
+$ bun test skills/carve-github-issue/lib/tree.rate-limit.test.ts skills/carve-github-issue/lib/claims.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/claims.test.ts:
+(pass) refusal and isTrunk > passes an oversized issue the knife judged one piece [1.00ms]
+(pass) refusal and isTrunk > refuses closed, held, paused-by-ancestor, trunk, oversized, blocked; passes a clean leaf [0.30ms]
+(pass) refusal and isTrunk > an edge in an ancestor record holds even after the tracker edge was removed [0.63ms]
+(pass) refusal and isTrunk > a released trunk with only closed children and a small size is a leaf [0.18ms]
+(pass) claim > posts the comment then the label, wins alone, releases with the label off [1.02ms]
+(pass) claim > the later claimant loses to an earlier live claim and posts its own unclaim; the label stays [0.24ms]
+(pass) claim > a claim that raced in between the comment and the re-read is settled by comment order [0.10ms]
+(pass) claim > two claims posted before either re-reads: the earlier comment wins and the later backs off [0.14ms]
+(pass) claim > liveGate answers busy under a foreign claim and left-alone for a refusal [0.21ms]
+(pass) claim > liveGateWaiting answers what liveGate answers: ok, busy under a foreign claim, left-alone for a refusal [0.46ms]
+(pass) claim > a run that claims, releases, and claims again holds a real lock the second time [0.29ms]
+(pass) claim > a dry run takes no claim [0.04ms]
+(pass) claim > a read that trails the release cannot pass the first claim off as the second [0.31ms]
+(pass) keepClaimed > a renewal that succeeds keeps the lease and schedules the next one a full interval out [0.15ms]
+(pass) keepClaimed > a renewal that fails far from expiry is retried in a minute, and the lease stands [0.06ms]
+(pass) keepClaimed > a renewal that fails inside the loss margin loses the lease once and schedules nothing more [0.03ms]
+(pass) keepClaimed > stop cancels the pending tick, even mid-retry, and a tick that slips through does nothing [0.04ms]
+(pass) keepClaimed > the live gate refuses an issue whose lease was lost, without reading the tracker [0.09ms]
+(pass) keepClaimed > the waiting live gate refuses a lost lease without reading the tracker, and one lost while its read waited [0.17ms]
+
+skills/carve-github-issue/lib/tree.rate-limit.test.ts:
+(pass) the production tracker, waiting out a refusal for rate > reads a whole tree through a refused comment listing and a refused blocker read, asking only those again [1.85ms]
+(pass) the production tracker, waiting out a refusal for rate > makes a write refused twice once GitHub takes it, and never again [0.17ms]
+(pass) the production tracker, waiting out a refusal for rate > answers the number of an issue whose create was refused once, from the URL gh prints, and creates it once [0.14ms]
+(pass) the production tracker, waiting out a refusal for rate > waits on a search, the timeline read, and the pull request listing the same way [0.43ms]
+(pass) the production tracker, waiting out a refusal for rate > answers as the synchronous tracker does when nothing is refused: no wait, the same commands [0.74ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the view of an issue [0.23ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the view of an issue [0.13ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the comment listing [0.12ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the comment listing [0.06ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the blocker read of a view [0.10ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the blocker read of a view [0.05ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the view of a child [0.09ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the view of a child [0.07ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the view of a blocker [0.10ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the view of a blocker [0.09ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the view of an ancestor [0.17ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the view of an ancestor [0.09ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the view of a blocker a record commands [0.18ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the view of a blocker a record commands [0.11ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: a view under descendants [0.11ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: a view under descendants [0.10ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: a search [0.05ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: a search [0.02ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the blocker read of a search [0.07ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the blocker read of a search [0.05ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the timeline read [0.05ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the timeline read [0.01ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: the pull request listing [0.03ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: the pull request listing [0.01ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: a write [0.03ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: a write [0.02ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a refusal that outlasts every wait as exhaustion: a create [0.03ms]
+(pass) the production tracker, waiting out a refusal for rate > hands back a stop signalled during the wait as a stop, and asks nothing more: a create [0.02ms]
+(pass) the production tracker, waiting out a refusal for rate > reads exhaustion as exhaustion for an issue whose number is 404, never as an issue that does not exist [0.17ms]
+(pass) the production tracker, waiting out a refusal for rate > answers null for an issue that does not exist, at once, and a deleted node for one under a tree [0.52ms]
+(pass) the production tracker, waiting out a refusal for rate > keeps the blocker read best effort for any other failure, and the comment listing a failure of the read [0.21ms]
+(pass) the production tracker, waiting out a refusal for rate > refuses a write that is not a gh command, before running anything [0.05ms]
+(pass) the synchronous tracker, for a caller that has not migrated > throws a refusal for rate as one on the first refusal: never a missing issue, never an unreadable thread [0.08ms]
+(pass) the synchronous tracker, for a caller that has not migrated > still answers null for an issue that does not exist, and still returns values, not promises [0.27ms]
+(pass) an injected tracker, for a caller that can wait > reads the same trees and descendants the synchronous calls read from the same fake [0.45ms]
+(pass) an injected tracker, for a caller that can wait > waits on a fake that refuses a read for rate, then reads the tree it holds [0.16ms]
+(pass) an injected tracker, for a caller that can wait > tells exhaustion, a stop, and an issue that does not exist apart [0.20ms]
+(pass) an injected tracker, for a caller that can wait > makes a refused write and a refused create once each, and answers the created number [0.17ms]
+(pass) an injected tracker, for a caller that can wait > leaves a synchronous caller of the same fake with values, and a refusal thrown at once [0.06ms]
+(pass) an injected tracker, for a caller that can wait > wraps any synchronous tracker, with or without a timeline read [0.08ms]
+(pass) the tracker a context reads, for a caller that can wait > is GitHub, waited on, when no tracker was injected [0.11ms]
+(pass) the tracker a context reads, for a caller that can wait > is GitHub when the injected tracker only takes writes [0.08ms]
+
+ 66 pass
+ 0 fail
+ 282 expect() calls
+Ran 66 tests across 2 files. [24.00ms]
+exit code: 0
+
+== 2. the tracker suites at the base and at the head ==
+-- base: $ bun test skills/carve-github-issue skills/fix-github-issue/lib/blockers skills/fix-github-issue/lib/shell
+(pass) a read made through an outage, by the retrying shell > reads again after a dial that found no way to the host, and returns the answer once there is one [0.38ms]
+(pass) a read made through an outage, by the retrying shell > throws a refusal that quotes an outage at once: one read, no wait [0.08ms]
+
+ 193 pass
+ 0 fail
+ 841 expect() calls
+Ran 193 tests across 6 files. [5.79s]
+exit code: 0
+-- head: $ bun test skills/carve-github-issue skills/fix-github-issue/lib/blockers skills/fix-github-issue/lib/shell
+(pass) a read made through an outage, by the retrying shell > reads again after a dial that found no way to the host, and returns the answer once there is one [0.31ms]
+(pass) a read made through an outage, by the retrying shell > throws a refusal that quotes an outage at once: one read, no wait [0.07ms]
+
+ 242 pass
+ 0 fail
+ 1062 expect() calls
+Ran 242 tests across 7 files. [5.64s]
+exit code: 0
+
+-- test files that differ between the base and the head (git diff --stat):
+ skills/carve-github-issue/lib/claims.test.ts       |  45 ++
+ .../carve-github-issue/lib/tree.rate-limit.test.ts | 703 +++++++++++++++++++++
+ 2 files changed, 748 insertions(+)
+
+-- passing test lines at the base: 193   at the head: 242
+-- failing test lines at the base: 0   at the head: 0
+-- tests passing at the base and not passing at the head: 0
+-- tests passing at the head and not at the base:
+49

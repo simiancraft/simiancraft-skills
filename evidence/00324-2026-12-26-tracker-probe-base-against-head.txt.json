@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "before-and-after"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/fake-tracker.ts",
+    "skills/fix-github-issue/lib/blockers.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "9427b79ad29d494ed441f0e49bde667f705e2dec",
+  "capture_method": "bun <evidence>/00324-2026-12-26-scene-diff.ts <evidence>/00324-2026-12-26-tracker-probe-at-base-480abe7.txt <evidence>/00324-2026-12-26-tracker-probe-at-head-9427b79.txt \"base 480abe7\" \"head 9427b79\"",
+  "content_hash": "sha256:3dab15a0c27202f57728cfe9e26cd962ab19e267d24fa6bc52621008d7ff94fc"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/fake-tracker.ts",
+    "skills/fix-github-issue/lib/blockers.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "9427b79ad29d494ed441f0e49bde667f705e2dec",
+  "capture_method": "written for this proof: the stand-in API endpoint the real gh is pointed at",
+  "content_hash": "sha256:5185eafa83a481acc660b2f1b8731b1546735ae0829c8abe6dbd23bb244fd5ae"
+}

@@ -1,0 +1,11 @@
+commit: 9427b79ad29d494ed441f0e49bde667f705e2dec
+bun 1.4.4
+$ ONLY=R2,R5,B5,C6 WHOLE_SUITE=1 bun <evidence>/00324-2026-12-26-mutants.ts
+
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail; whole suite 1798 pass, 0 fail) R2 the timeline answers the oldest size label, not the newest
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail; whole suite 1798 pass, 0 fail) R5 blockers are read in one batch of any size, not batches of a hundred
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail; whole suite 1798 pass, 0 fail) B5 the synchronous enrichment throws a failed read: no longer best effort
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail; whole suite 1798 pass, 0 fail) C6 the synchronous gate reads the tracker before it looks at the lease
+
+0 killed by the two test files, 0 more by the wider suites, 0 more by the whole suite, 4 survived, of 4 edits
+git status --porcelain: ""
