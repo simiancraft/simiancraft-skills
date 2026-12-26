@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "f93a02712567c8f314f90f3608ee5c4cc2acd77b",
+  "capture_method": "gh run view <run> --log, cut to the gate step's closing lines",
+  "content_hash": "sha256:175b097a3dbdba6492ea7838be0218012b7671639977bbf2dd63836658b5b018"
+}

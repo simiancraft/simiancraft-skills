@@ -1,0 +1,26 @@
+# Run 51882679007 of the CI workflow, job 'Lint, Typecheck, Test' (160405500101), started when the pull request was marked ready
+# https://github.com/simiancraft/simiancraft-skills/actions/runs/51882679007
+# Cut from `gh run view 51882679007 --log`: the checkout line, the head of the gate step, every line naming the new describe block, and the closing tally
+# checked out: merge commit 92945b4cb2c01e358602260cd1657787d3b9e245, parents 849c3f04cc05543e4790563930cdedb7927914ea (main) and f93a02712567c8f314f90f3608ee5c4cc2acd77b (the head)
+# tree of that merge commit: a6c14899093b79e1bc7fa07e3882acfeb8fb0402; tree of the head: a6c14899093b79e1bc7fa07e3882acfeb8fb0402
+
+Lint, Typecheck, Test	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-26T02:16:09.8511968Z HEAD is now at 92945b4 Merge f93a02712567c8f314f90f3608ee5c4cc2acd77b into 849c3f04cc05543e4790563930cdedb7927914ea
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:12.1634228Z ##[group]Run bun run gate
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:12.1634477Z ^[[36;1mbun run gate^[[0m
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:12.1664936Z shell: /usr/bin/bash -e {0}
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:12.1665168Z ##[endgroup]
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:12.1728664Z $ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:12.7028279Z Checked 396 files in 322ms. No fixes applied.
+...
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:13.2041008Z (pass) --concurrency overrides the config for one run > is a known option the usage names [0.02ms]
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:13.2042220Z (pass) --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer [0.06ms]
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:13.2043447Z (pass) --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback [0.10ms]
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:16:13.2044916Z (pass) --concurrency overrides the config for one run > leaves the appraisers on the config, since they hold no worktree [0.03ms]
+...
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:18:13.4316001Z ##[endgroup]
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:18:13.4316101Z 
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:18:13.4316172Z  1559 pass
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:18:13.4316332Z  0 fail
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:18:13.4316502Z  51427 expect() calls
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T02:18:13.4316700Z Ran 1559 tests across 71 files. [120.28s]
+Lint, Typecheck, Test	Post Setup Bun	﻿2026-12-26T02:18:13.4522564Z Post job cleanup.
