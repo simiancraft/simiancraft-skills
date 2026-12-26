@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/fix-github-issue/lib/pool.ts"
+  ],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "GH_REPO=simiancraft/simiancraft-skills bash 00317-2026-12-25-ci-run-check.sh 51894042903 4b4c8fe 00317-2026-12-25-focused-tests-at-4b4c8fe.txt, from a clone that holds 4b4c8fe",
+  "content_hash": "sha256:3fc9ae6b9c07be7063e9e40ec0a7910b1d51f5a19fb8373023ed831588b8fc6c"
+}
