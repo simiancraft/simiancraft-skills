@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "log",
+    "test-output",
+    "repeat",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "bb74d092008cbaf355eeff6af959fb3620c294d1",
+  "capture_method": "bash 00317-2026-12-25-test-file-under-contention.sh 200 53, from the root of a checkout of the commit",
+  "content_hash": "sha256:d1a7ba571ec41a76367256a003c50e9ce7ee30e9d8ec670d7e8e1a4a305d39ba"
+}

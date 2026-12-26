@@ -1,0 +1,295 @@
+# 00317-2026-12-25-opening-e2e.sh, every scene, at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7
+# captured 2026-12-26T02:57:31Z; bun 1.4.4; git version 2.53.0; all scenes of both checkouts ran at the same time on one machine
+# <W> is the scene's temporary directory and <skills> the checkout's skills directory; times are seconds since the driver was started and vary from run to run
+
+================ sizing
+scene sizing at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 20b5cc70aa5dd05c2fb1b1e95fc6818d50c3d317549c35ac7ff5fe85dad3ffe2
+
+start: issues 8 and 10 are Ready (sized 2 points); issue 12 is open with no size label; sizing is on
+$ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 9.9 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Working 2 issue(s) already Ready, 2 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+    | Appraising 1 issue(s), 3 at a time
+    | Working 1 more issue(s) the sweep and the sizing stage left Ready
+  turns:
+       1.1 s  enter coder     issue 10
+       1.2 s  enter coder     issue 8
+       1.2 s  enter appraiser issue 12
+       3.1 s  leave coder     issue 10
+       3.2 s  leave coder     issue 8
+       7.2 s  leave appraiser issue 12
+       7.6 s  enter coder     issue 12
+       9.6 s  leave coder     issue 12
+  lane turns (coder or prover) begun before the first appraiser turn ended: 2 of 3; ended before it: 2
+  lane turns (coder or prover): 3; most open at one moment: 2
+  labels at the end:
+    issue 8: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 10: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 12: size: 2, loop/coded-by: fixture, loop/dlq: work
+  stand-in tracker: 60 read(s), 32 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  20b5cc70aa5dd05c2fb1b1e95fc6818d50c3d317549c35ac7ff5fe85dad3ffe2 (unchanged)
+
+================ carve
+scene carve at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 0f898af20d91b1379e8713fb976aaa6201746bdfd54cc9869ba423c157bfe1c3
+
+start: issues 8 and 10 are Ready (sized 2 points); issue 12 has no size label, and its appraiser will size it 8 points, over the ceiling of 5
+$ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 14.0 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Working 2 issue(s) already Ready, 2 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+    | Appraising 1 issue(s), 3 at a time
+  the seats of the carve the size callback started, from its own log: carver fixture:<W>/answers/verdict.json (fixture) | confirmer fixture2:<W>/answers2/review.json (fixture2)
+  the carve's own lines:
+    | issue #12 | ceiling 5 | scale 1, 2, 3, 5, 8, 13, 21, 34 | depth up to 3 | up to 8 children | 5 rounds | config burn-down-github-issues.config.ts
+    |   claim #12 (carving)
+    |   label #12 loop/carving
+    | #12  pre-carve guard (shadow, first-carving dispatch, stamp 0s old): fresh; would carve as is: paths: none; the appraisal said the work changes no repository paths, so the thread alone decides
+    |   running carver on #12 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/12-carver-1798253842680.log)
+    |   #12  carver exited 1; its answer is not trusted
+    |   mark #12 at loop/carves: 1
+    | #12  carve attempt 1 of 3 failed: carver exited 1
+    |   unclaim #12 (carving)
+    |   unlabel #12 loop/carving
+  turns:
+       1.1 s  enter coder     issue 10
+       1.2 s  enter coder     issue 8
+       1.2 s  enter appraiser issue 12
+       3.1 s  leave coder     issue 10
+       3.2 s  leave coder     issue 8
+       7.2 s  leave appraiser issue 12
+       7.6 s  enter carver    issue 12
+      13.7 s  leave carver    issue 12
+  lane turns (coder or prover) begun before the first carver turn ended: 2 of 2; ended before it: 2
+  lane turns (coder or prover): 2; most open at one moment: 2
+  labels at the end:
+    issue 8: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 10: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 12: size: 8, loop/carves: 1
+  stand-in tracker: 62 read(s), 29 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  0f898af20d91b1379e8713fb976aaa6201746bdfd54cc9869ba423c157bfe1c3 (unchanged)
+
+================ limit
+scene limit at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 34f95454eccf9bdb3d83d2712ff05c2fdc82698893ff0f8db148e0340b7d9b2b
+
+start: issue 8 is Ready; issue 7 has an open pull request of the driver's own that nobody is driving; the run is limited to one issue
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 1 --silent   # started in the fixture repository
+  the driver exited with status 0, 3.1 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Working 1 issue(s) already Ready, 1 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+    |   #7 not resumed: over this run's limit of 1 (PR #9; --limit raises it)
+  turns:
+       0.8 s  enter coder     issue 8
+       2.8 s  leave coder     issue 8
+  lane turns (coder or prover): 1; most open at one moment: 1
+  stand-in tracker: 26 read(s), 11 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  34f95454eccf9bdb3d83d2712ff05c2fdc82698893ff0f8db148e0340b7d9b2b (unchanged)
+
+================ limit-ready
+scene limit-ready at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: b94372f4683e6e3859034b0d1da6ebab398c93e57b8378167c99de91bb1ad061
+
+start: issues 8, 10, and 14 are Ready; the run is limited to one issue
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 1 --silent   # started in the fixture repository
+  the driver exited with status 0, 3.0 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Working 1 issue(s) already Ready, 1 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+    |   #10 not selected: over this run's limit of 1 (--limit raises it)
+    |   #8 not selected: over this run's limit of 1 (--limit raises it)
+  turns:
+       0.8 s  enter coder     issue 14
+       2.8 s  leave coder     issue 14
+  lane turns (coder or prover): 1; most open at one moment: 1
+  stand-in tracker: 24 read(s), 11 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  b94372f4683e6e3859034b0d1da6ebab398c93e57b8378167c99de91bb1ad061 (unchanged)
+
+================ shared
+scene shared at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 554888cf38224003ced57ac9c41e0641cbbde37e6280d7acbfa6a81cc64aa8b5
+
+start: issues 8 and 10 are Ready; issues 7 and 11 each have an open pull request of the driver's own that nobody is driving
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 6.7 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Working 2 issue(s) already Ready, 2 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | Sweeping trunks, claims, and pauses
+    | Resuming 2 pull request(s) with no driver
+  turns:
+       1.1 s  enter coder     issue 10
+       1.1 s  enter coder     issue 8
+       3.1 s  leave coder     issue 10
+       3.1 s  leave coder     issue 8
+       4.1 s  enter prover    issue 11
+       4.2 s  enter prover    issue 7
+       6.1 s  leave prover    issue 11
+       6.2 s  leave prover    issue 7
+  lane turns (coder or prover): 4; most open at one moment: 2
+  stand-in tracker: 78 read(s), 42 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  554888cf38224003ced57ac9c41e0641cbbde37e6280d7acbfa6a81cc64aa8b5 (unchanged)
+
+================ idle
+scene idle at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 4b099c58fac6b120977a262c1100b3f8a95411a44a11d165bf730f18c2b2dcb3
+
+start: nothing is Ready; issue 12 is open with no size label; sizing is on
+$ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 9.4 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Sweeping trunks, claims, and pauses
+    | Appraising 1 issue(s), 3 at a time
+    | Working 1 more issue(s) the sweep and the sizing stage left Ready
+  turns:
+       0.7 s  enter appraiser issue 12
+       6.7 s  leave appraiser issue 12
+       7.0 s  enter coder     issue 12
+       9.0 s  leave coder     issue 12
+  lane turns (coder or prover): 1; most open at one moment: 1
+  stand-in tracker: 34 read(s), 14 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  4b099c58fac6b120977a262c1100b3f8a95411a44a11d165bf730f18c2b2dcb3 (unchanged)
+
+================ empty
+scene empty at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 1e67f954861b4adcd289e232a30f96256af2de869b8c7fc4caab0073a6a20b5a
+
+start: no open issue at all; sizing is on
+$ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 0, 0.6 s after it was started
+  the driver's lines about its stages, in the order printed:
+    | Sweeping trunks, claims, and pauses
+    | nothing in Ready; the backlog by lane above says where the window is (widen CONFIG.ageDays, raise --max-points, or clear a hold)
+  turns: 0 line(s)
+  stand-in tracker: 16 read(s), 0 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  1e67f954861b4adcd289e232a30f96256af2de869b8c7fc4caab0073a6a20b5a (unchanged)
+
+================ stop
+scene stop at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 86130a47b0e66839bdd5c213c9ae6a0e2b5f6d18592cc1d07cdb1e00895fd7df
+
+start: issues 8 and 10 are Ready; issue 12 has no size label; sizing is on; SIGINT goes to the driver half a second after the appraiser's turn opens
+$ bun <skills>/burn-down-github-issues/loop.ts --limit 9 --silent   # started in the fixture repository
+$ kill -INT <the driver>   # the process this script started
+  the driver exited with status 130, 2.2 s after it was started
+  turns:
+       1.1 s  enter coder     issue 10
+       1.2 s  enter coder     issue 8
+       1.2 s  enter appraiser issue 12
+       1.8 s  SIGINT sent to the driver
+  lane turns (coder or prover): 2; most open at one moment: 2
+  everything the driver printed after the signal:
+    | received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+    |   #10  coder was stopped with the run (exit 143); nothing is settled from it
+    |   #8  coder was stopped with the run (exit 143); nothing is settled from it
+    | #10  stopped with the run; nothing is written on the issue, the lane is kept, and anything already pushed survives
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+    |   #12  appraiser was stopped with the run (exit 143); nothing is settled from it
+    | #12  could not record the failed appraisal: the run is stopping; not counted: the appraisal threw: the run is stopping; appraiser on #12 was stopped, not answered
+    | backlog by lane: A1 1, B1 1, W3 1
+    | #8  stopped with the run; nothing is written on the issue, the lane is kept, and anything already pushed survives
+    |   unclaim #8 (working)
+    |   unlabel #8 loop/working
+    | done
+  labels at the end:
+    issue 8: size: 2, loop/coded-by: fixture
+    issue 10: size: 2, loop/coded-by: fixture
+    issue 12: 
+  the run's lock file is still there: no; lanes left on disk: 2
+  stand-in tracker: 36 read(s), 11 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  86130a47b0e66839bdd5c213c9ae6a0e2b5f6d18592cc1d07cdb1e00895fd7df (unchanged)
+
+================ refused
+scene refused at 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7; driver arguments after the scene's own: (none)
+the fixture config:  maxPoints: 5,  concurrency: 2,  appraiserConcurrency: 3, ; a coder or prover turn holds 2 s, a sizing or carving turn 6 s
+  sha256 of the config before the run: 6781675ed06deb33257ae10771d2b553c862fc2ed384198b56f6f94039655dd7
+
+start: issues 8 and 10 are Ready; sizing is off; the tracker refuses the run's issue list read number 6 and every one after it
+$ bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 9 --silent   # started in the fixture repository
+  the driver exited with status 1, 3.6 s after it was started
+  issue list reads the driver made: 6, refused: 1
+  turns:
+       1.1 s  enter coder     issue 10
+       1.1 s  enter coder     issue 8
+       3.1 s  leave coder     issue 10
+       3.1 s  leave coder     issue 8
+       0.9 s  the tracker refused an issue list read
+  lane turns (coder or prover): 2; most open at one moment: 2
+  everything the driver printed:
+    | concurrency-fixture burn-down-github-issues
+    | run pid <pid> started 2026-12-26T02:57:15.435Z
+    | skill commit 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7 | checkout <checkout>
+    | base main | last 30 days | up to 5 points | merge: code-only
+    | seats: appraiser fixture:<W>/answers/verdict.json (fixture) | worker fixture:<W>/answers/verdict.json (fixture) | carver fixture:<W>/answers/verdict.json (fixture) | callback fixture:<W>/answers/verdict.json (fixture) | confirmer fixture2:<
+    | backlog by lane: B1 2
+    | Working 2 issue(s) already Ready, 2 at a time, beside the sweep and the sizing stage; more join as those and the lanes settle
+    | #10, #8
+    | #10 a piece of work already Ready (10)
+    |   claim #10 (working)
+    |   label #10 loop/working
+    |   ensure label loop/coded-by: fixture exists
+    |   mark #10 loop/coded-by: fixture
+    | #8 a piece of work already Ready (8)
+    |   claim #8 (working)
+    |   label #8 loop/working
+    |   mark #8 loop/coded-by: fixture
+    |   running coder on #10 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/10-coder-1798253835968.log)
+    | Sweeping trunks, claims, and pauses
+    | the sweep and the sizing stage threw: gh issue list --state open --limit 5000 --json number,title,createdAt,labels,parent,subIssuesSummary,blockedBy; the work already handed out finishes, nothing more is admitted, and the run ends on this e
+    |   running coder on #8 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/8-coder-1798253835996.log)
+    |   #10  coder exited 1; its answer is not trusted
+    | #10  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 10) | stderr: 
+    | #10  worker failed; leaving it untouched
+    |   ensure label loop/attempts: 1 exists
+    |   mark #10 at loop/attempts: 1
+    | #10  attempt 1 of 1 failed
+    |   comment on #10
+    |   send #10 to the work DLQ
+    |   clear loop/attempts: 1 on #10
+    | #10  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json
+    |   unclaim #10 (working)
+    |   unlabel #10 loop/working
+    |   #8  coder exited 1; its answer is not trusted
+    | #8  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json -> loop-code.json | stderr: fixture coder: this turn fails (issue 8) | stderr: | 
+    | #8  worker failed; leaving it untouched
+    |   mark #8 at loop/attempts: 1
+    | #8  attempt 1 of 1 failed
+    |   comment on #8
+    |   send #8 to the work DLQ
+    |   clear loop/attempts: 1 on #8
+    | #8  to the work DLQ: The worker failed 1 times on this issue and the loop stops trying. Last failure: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: fixture coder: <W>/answers/verdict.json 
+    |   unclaim #8 (working)
+    |   unlabel #8 loop/working
+    | done
+    | 170 |   }
+    | 171 |   const message = `${cmd.join(' ')}\n${lastError}`;
+    | 172 |   // Judged on what gh printed alone: the command line can carry a comment body that quotes one.
+    | 173 |   if (cmd[0] === 'gh' && rateLimitedIn(lastError)) throw new RateLimited(message);
+    | 174 |   if (cmd[0] === 'gh' && transportFailureIn(lastError)) throw new TransportFailure(message);
+    | 175 |   throw new Error(message);
+    |                   ^
+    | error: gh issue list --state open --limit 5000 --json number,title,createdAt,labels,parent,subIssuesSummary,blockedBy
+    | stand-in gh: this issue list read is refused (staged failure)
+    |       at shUntrimmed (<skills>/fix-github-issue/lib/shell.ts:175:13)
+    |       at sh (<skills>/fix-github-issue/lib/shell.ts:140:10)
+    |       at allOpenIssues (<skills>/appraise-github-issues/lib/appraise.ts:190:7)
+    |       at allIssues (<skills>/burn-down-github-issues/loop.ts:869:15)
+    |       at <skills>/burn-down-github-issues/loop.ts:1765:40
+  labels at the end:
+    issue 8: size: 2, loop/coded-by: fixture, loop/dlq: work
+    issue 10: size: 2, loop/coded-by: fixture, loop/dlq: work
+  stand-in tracker: 34 read(s), 20 write(s), 0 call(s) it did not know
+  sha256 of the config after the run:  6781675ed06deb33257ae10771d2b553c862fc2ed384198b56f6f94039655dd7 (unchanged)

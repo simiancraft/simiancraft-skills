@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "8838d956fd53690e4ec7b1165dfb3934cbb8ccf7",
+  "capture_method": "written by hand for this proof",
+  "content_hash": "sha256:4578468c896e22b1f5810193dff0379ff0f621e01f23b3695c6e7494734f53e1"
+}

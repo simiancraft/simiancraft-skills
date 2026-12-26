@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "log",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "8838d956fd53690e4ec7b1165dfb3934cbb8ccf7",
+  "capture_method": "bun 00317-2026-12-25-mutants.ts, from the root of a scratch checkout of the commit",
+  "content_hash": "sha256:54aa6aa74e00ae8bd9cd8d017d6ebd4f417d50b181f4c74f2749f5845899bb00"
+}

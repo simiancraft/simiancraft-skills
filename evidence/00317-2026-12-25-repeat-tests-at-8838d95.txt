@@ -1,0 +1,79 @@
+# repeated runs of each focused test file, nothing edited
+# commit checked out: 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7
+# bun 1.4.4; captured 2026-12-26T02:53:09Z
+# 128 processors; load average at the start: 24.18 27.04 24.83
+# the checkout's absolute path is printed as <checkout>
+$ git status --porcelain
+[end of status]
+
+$ bun test skills/burn-down-github-issues/loop.opening.test.ts    (repeated 150 times)
+runs that failed: 0 of 150
+
+$ bun test skills/fix-github-issue/lib/pool.test.ts    (repeated 150 times)
+runs that failed: 1 of 150
+failing tests, with the number of runs each failed in:
+      1 (fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives
+--- output of the first failing run ---
+run 22, exit 1:
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pool.test.ts:
+(pass) refillingPool > works an item a settle made eligible, in the same pool [3.06ms]
+(pass) refillingPool > works a chain that frees one item at a time, then ends [5.52ms]
+(pass) refillingPool > never runs more items at once than its size, refills included [15.78ms]
+(pass) refillingPool > asks once more when idle, so the last settle is never missed [1.28ms]
+(pass) refillingPool > starts nothing and asks for nothing once the run is stopping, and waits for items in flight [3.30ms]
+(pass) refillingPool > starts nothing a refill returned if the run began stopping while the refill was running [1.44ms]
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+(pass) refillingPool > treats a refill that throws as an empty answer and still ends [0.28ms]
+(pass) refillingPool > works nothing and asks once when it starts empty [0.10ms]
+176 |         return opening.promise;
+177 |       },
+178 |     );
+179 |     await bothDone.promise;
+180 |     // Both items ran to the end beside an opening that has not answered, and the pool is still open.
+181 |     expect(events).toEqual(['start A', 'start B', 'opening asked', 'done A', 'done B']);
+                         ^
+error: expect(received).toEqual(expected)
+
+  [
+    "start A",
++   "done A",
+    "start B",
+    "opening asked",
+-   "done A",
+    "done B",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/pool.test.ts:181:20)
+(fail) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives [2.58ms]
+(pass) refillingPool with an opening > does not end while the opening runs, even with nothing to work [10.37ms]
+(pass) refillingPool with an opening > asks for no refill while the opening runs, and for one after it when an item settled meanwhile [8.59ms]
+(pass) refillingPool with an opening > starts the opening's answer before the refill a settle is owed [21.81ms]
+(pass) refillingPool with an opening > asks only the idle check after an opening no item settled beside [0.37ms]
+(pass) refillingPool with an opening > never runs more items at once than its size, the opening and its answer included [10.51ms]
+
+opening threw: tracker unreachable
+(pass) refillingPool with an opening > treats an opening that throws as an empty answer, and goes on to the refill [0.37ms]
+(pass) refillingPool with an opening > starts nothing the opening returned if the run began stopping while it ran, and asks for nothing after [5.32ms]
+(pass) refillingPool with an opening > does not ask a stopping run for its opening [0.19ms]
+
+ 16 pass
+ 1 fail
+ 23 expect() calls
+Ran 17 tests across 1 file. [98.00ms]
+--- end ---
+
+$ bun test skills/burn-down-github-issues/lib/admission.test.ts    (repeated 150 times)
+runs that failed: 0 of 150
+
+$ bun test skills/burn-down-github-issues/loop.source.test.ts    (repeated 150 times)
+runs that failed: 0 of 150
+
+# load average at the end: 24.71 26.86 24.85

@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "log",
+    "after",
+    "whole-driver"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "8838d956fd53690e4ec7b1165dfb3934cbb8ccf7",
+  "capture_method": "bash 00317-2026-12-25-opening-e2e-capture.sh <base checkout> <head checkout> <out>; this is the head checkout's transcript",
+  "content_hash": "sha256:217a044c66887342ed87abb16a230a3cc3d5c4ea2722ca1dbce1ae17716f03ea"
+}
