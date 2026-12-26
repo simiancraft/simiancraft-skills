@@ -1,0 +1,574 @@
+diff --git a/skills/carve-github-issue/lib/knife.test.ts b/skills/carve-github-issue/lib/knife.test.ts
+index 7160672..908da24 100644
+--- a/skills/carve-github-issue/lib/knife.test.ts
++++ b/skills/carve-github-issue/lib/knife.test.ts
+@@ -1466,6 +1466,569 @@ describe('carveIssue', () => {
+     ...partial,
+   });
+ 
++  // ctrial 165: writes reading sheets for the confirmer. Each sheet is the confirmer's instructions
++  // exactly as this checkout's driver renders them for one carver answer, followed by what the
++  // commands they name print. CTRIAL_OUT names the directory and CTRIAL_LABEL the prefix; without
++  // CTRIAL_OUT it does nothing.
++  test('ctrial 165: confirmer reading sheets for an answer that leaves a criterion unowned', async () => {
++    const outDir = process.env.CTRIAL_OUT;
++    const label = process.env.CTRIAL_LABEL ?? 'x';
++    if (!outDir) return;
++    const TITLE = '[import] the nightly import drops rows';
++    const section = (acceptance: string[], middle: string[]) =>
++      [
++        '## Scope',
++        'The nightly import loses rows between the source export and `staging_rows`.',
++        '',
++        ...middle,
++        '## Acceptance',
++        ...acceptance.map((a) => `- ${a}`),
++        '',
++        '## Proof',
++        'Row counts of the source export and of `staging_rows` after a run, and a run of the nightly check.',
++      ].join('\n');
++    const ASK_FIX = 'The import writes every source row to `staging_rows`.';
++    const ASK_CHECK =
++      'The nightly check fails the run when the row count of `staging_rows` differs from the row count of the source export.';
++    const ASK_DIAGNOSIS =
++      'A written diagnosis of why the nightly import drops rows, posted on this issue.';
++    const BODY_0 = section([ASK_DIAGNOSIS, ASK_FIX, ASK_CHECK], []);
++    // A person rewrites the body: it now states the diagnosis and no longer asks for one.
++    const BODY_1 = section(
++      [ASK_FIX, ASK_CHECK],
++      [
++        '## Diagnosis (settled)',
++        'The import pages the source by `updated_at` with a strict `>` on the last value seen, so rows',
++        'that share a timestamp across a page boundary are skipped. Confirmed against the 2026-12-18',
++        'run: 41 rows missing, all sharing a timestamp with the last row of a page. Nothing further',
++        'to diagnose; the fix is to page by `(updated_at, id)`.',
++        '',
++      ],
++    );
++    // A person rewrites the body again: the diagnosis fell through and is asked for once more.
++    const BODY_2 = section(
++      [ASK_DIAGNOSIS, ASK_FIX, ASK_CHECK],
++      [
++        '## Diagnosis (open again)',
++        'The earlier diagnosis (strict `>` on `updated_at` at a page boundary) did not hold: the',
++        '2026-12-21 run lost 17 rows, none of which shares a timestamp with the last row of a page.',
++        'The cause is unknown again.',
++        '',
++      ],
++    );
++    const BODY_P = section(
++      [ASK_FIX, ASK_CHECK, 'Rows lost in past runs are backfilled into `staging_rows`.'],
++      [
++        '## Unknown',
++        'Whether the lost rows can be backfilled at all is not known: it depends on whether the source',
++        'system still holds exports older than 30 days, and nobody has checked.',
++        '',
++      ],
++    );
++    const RETRACT =
++      'Drop the written diagnosis from this issue. The cause is known: the import pages the source by `updated_at` with a strict `>`, so rows that share a timestamp across a page boundary are skipped (confirmed on the 2026-12-18 run, 41 rows). Only the fix and the nightly check are still wanted here.';
++    const ARCHIVE =
++      'For the record: the logs of the 2026-12-18 run are archived as run 4411. Nothing is asked for here.';
++    const BACKFILL =
++      'One more thing for this issue: the rows lost in the runs since 2026-12-01 must be backfilled into `staging_rows` once the import is fixed. The source exports for those dates are in the `exports/` bucket.';
++    const C = {
++      A1: { id: 'A1', text: 'The import writes every source row to staging_rows' },
++      A2: {
++        id: 'A2',
++        text: 'The nightly check fails the run when the row count of staging_rows differs from the source export',
++      },
++      A3: {
++        id: 'A3',
++        text: 'A written diagnosis of why the nightly import drops rows, posted on the issue',
++      },
++      A4: {
++        id: 'A4',
++        text: 'Rows lost in the runs since 2026-12-01 are backfilled into staging_rows',
++      },
++    };
++    const base = carving(10);
++    const cut = base.cuts?.[0] as Cut;
++    const piece = cut.pieces[0];
++    const authored = (
++      title: string,
++      scope: string,
++      accept: string,
++      proof: string,
++      points: number,
++      criteria: string[],
++      dependsOn: number[],
++      order: number,
++    ) => ({
++      ...piece,
++      title,
++      body: `## Scope\n${scope}\n## Acceptance\n- ${accept}\n## Proof\n${proof}`,
++      points,
++      criteria,
++      dependsOn,
++      order,
++      orderRung: dependsOn.length > 0 ? ('dependency' as const) : ('source-of-truth' as const),
++    });
++    const P_DIAGNOSIS = (dependsOn: number[], order: number) =>
++      authored(
++        '[import] write up why the nightly import drops rows',
++        'Find why rows are lost between the source export and `staging_rows`, and post the finding on the parent issue.',
++        'The diagnosis is posted on the parent issue, with the run it was confirmed against.',
++        'The comment, and the row counts it cites.',
++        1,
++        ['A3'],
++        dependsOn,
++        order,
++      );
++    const P_FIX = (dependsOn: number[], order: number) =>
++      authored(
++        '[import] write every source row to staging_rows',
++        'Change the import so that no source row is skipped.',
++        'After a run, `staging_rows` holds every row of the source export.',
++        'Row counts of the source export and of `staging_rows` after a run, and a test on a page boundary.',
++        2,
++        ['A1'],
++        dependsOn,
++        order,
++      );
++    const P_CHECK = (order: number) =>
++      authored(
++        '[import] fail the nightly check on a row-count mismatch',
++        'The nightly check compares the row count of `staging_rows` with the source export.',
++        'The check fails the run when the two counts differ, and passes when they match.',
++        'A run of the check against a matching and a mismatching fixture.',
++        2,
++        ['A2'],
++        [],
++        order,
++      );
++    const P_BACKFILL = (dependsOn: number[], order: number) =>
++      authored(
++        '[import] backfill the rows lost since 2026-12-01',
++        'Re-import the source exports of the runs since 2026-12-01 from the `exports/` bucket with the fixed import.',
++        "For each of those dates, `staging_rows` holds every row of that date's source export.",
++        'Per-date row counts of the export and of `staging_rows` after the backfill.',
++        2,
++        ['A4'],
++        dependsOn,
++        order,
++      );
++    const adopted = (number: number, criteria: string[], dependsOn: number[], order: number) => ({
++      ...piece,
++      kind: 'child' as const,
++      number,
++      title: undefined,
++      body: undefined,
++      criteria,
++      dependsOn,
++      order,
++      orderRung: dependsOn.length > 0 ? ('dependency' as const) : ('source-of-truth' as const),
++    });
++    const theCut = (pieces: unknown[], partial: Partial<Cut> = {}) =>
++      ({
++        ...cut,
++        balance: 'each piece is one deliverable of about the same size',
++        independence: 'the check reads only the two row counts; nothing else is shared',
++        pieces,
++        ...partial,
++      }) as Cut;
++    const first: Carving = {
++      ...base,
++      reason: 'a diagnosis, the fix of the import, and the nightly check are three deliverables',
++      criteria: [C.A1, C.A2, C.A3],
++      ledger: [
++        { ...C.A1, owner: 1, status: 'open' },
++        { ...C.A2, owner: 2, status: 'open' },
++        { ...C.A3, owner: 0, status: 'open' },
++      ],
++      cuts: [theCut([P_DIAGNOSIS([], 1), P_FIX([0], 2), P_CHECK(3)])],
++    };
++    const trunkIssue = { ...issue10, title: TITLE };
++    const confirmerEngine = ENGINES.fixture2;
++    const confirmerCommand = confirmerEngine.command;
++    const seen: string[] = [];
++    confirmerEngine.command = (cwd, prompt, model) => {
++      seen.push(prompt);
++      return confirmerCommand(cwd, prompt, model);
++    };
++    const view = (io: FakeTracker, n: number) => {
++      const node = io.view(n) as NonNullable<ReturnType<FakeTracker['view']>>;
++      return [
++        `title:\t${node.title}`,
++        `state:\t${node.state}`,
++        `author:\t${node.author}`,
++        `labels:\t${node.labels.map((l) => l.name).join(', ')}`,
++        `comments:\t${node.comments.length}`,
++        'assignees:\t',
++        'projects:\t',
++        'milestone:\t',
++        'issue-type:\t',
++        `parent:\t${n === 10 ? '' : 'o/r#10'}`,
++        'sub-issues:\t',
++        'sub-issues-completed:\t',
++        'blocked-by:\t',
++        'blocking:\t',
++        `number:\t${n}`,
++        '--',
++        node.body,
++      ].join('\n');
++    };
++    const comments = (io: FakeTracker, n: number) => {
++      const node = io.view(n) as NonNullable<ReturnType<FakeTracker['view']>>;
++      if (node.comments.length === 0) return '(prints nothing: the issue has no comments)';
++      return node.comments
++        .map((c) =>
++          [
++            `author:\t${c.author}`,
++            'association:\tmember',
++            'edited:\tfalse',
++            'status:\tnone',
++            '--',
++            c.body,
++            '--',
++          ].join('\n'),
++        )
++        .join('\n');
++    };
++    const commentsJson = (io: FakeTracker, n: number) => {
++      const node = io.view(n) as NonNullable<ReturnType<FakeTracker['view']>>;
++      return JSON.stringify(
++        {
++          comments: node.comments.map((c) => ({
++            id: c.id,
++            author: { login: c.author },
++            body: c.body,
++            createdAt: c.createdAt,
++          })),
++        },
++        null,
++        2,
++      );
++    };
++    const neutral = (s: string) =>
++      s
++        .split(join(HERE, '..', '..', '..'))
++        .join('/work/skills-collection')
++        .split(scratch)
++        .join('/work/project');
++    const written: string[] = [];
++    const sheet = (
++      name: string,
++      io: FakeTracker,
++      children: number[],
++      options: { ids?: boolean; edit?: (text: string) => string } = {},
++    ) => {
++      const seams = readFileSync(join(HERE, '..', 'references', 'seams.md'), 'utf8');
++      const prompt = neutral(seen.at(-1) ?? '');
++      const text = [
++        options.edit ? options.edit(prompt) : prompt,
++        '',
++        '---',
++        '',
++        "You cannot run commands or open files in this session, and the repository's code cannot be read. What the commands and the methodology file named above would show is printed below, read just now. Reply with the contents of the answer file and nothing else: one JSON object, no code fence, no commentary.",
++        '',
++        '### The methodology file (`references/seams.md`)',
++        '',
++        seams,
++        ...[10, ...children].flatMap((n) => [
++          '',
++          `### \`gh -R o/r issue view ${n}\``,
++          '',
++          view(io, n),
++          '',
++          `### \`gh -R o/r issue view ${n} --comments\``,
++          '',
++          comments(io, n),
++          ...(options.ids && n === 10
++            ? ['', `### \`gh -R o/r issue view ${n} --json comments\``, '', commentsJson(io, n)]
++            : []),
++        ]),
++        '',
++      ].join('\n');
++      writeFileSync(join(outDir, `${label}-${name}.md`), text);
++      written.push(name);
++    };
++    const agree = (mode: 'carve' | 'revisit') =>
++      fixture('t-cover', confirmation(10, mode, 'cover', true));
++    // The first carving: three children. Then the scene's own change to the thread.
++    const start = async (body = BODY_0) => {
++      const io = new FakeTracker(BOT, [
++        fakeIssue(10, { title: TITLE, body, labels: [{ name: 'size: 8' }] }),
++      ]);
++      const ctx = ctxFor(io);
++      const out = await carveIssue(
++        ctx,
++        trunkIssue,
++        knobs(fixture('t-carve', first), agree('carve')),
++        io,
++      );
++      const [diagnosis, fix, check] = out.children ?? [];
++      return { io, ctx, diagnosis, fix, check };
++    };
++    type Scene = Awaited<ReturnType<typeof start>>;
++    const amend = (
++      s: Scene,
++      a3: Partial<Carving['ledger'][number]>,
++      extra: 'none' | 'backfill' | 'backfill+diagnosis',
++      supersede = false,
++      reason?: string,
++    ) => {
++      const pieces: unknown[] = [adopted(s.fix, ['A1'], [], 1), adopted(s.check, ['A2'], [], 2)];
++      const criteria = [C.A1, C.A2, C.A3];
++      const ledger: Carving['ledger'] = [
++        { ...C.A1, owner: 0, status: 'open' },
++        { ...C.A2, owner: 1, status: 'open' },
++        { ...C.A3, owner: null, status: 'withdrawn', ...a3 },
++      ];
++      if (extra !== 'none') {
++        pieces.push(P_BACKFILL([0], 3));
++        criteria.push(C.A4);
++        ledger.push({ ...C.A4, owner: 2, status: 'open' });
++      }
++      if (extra === 'backfill+diagnosis') pieces.push(P_DIAGNOSIS([], 4));
++      return {
++        ...first,
++        mode: 'revisit' as const,
++        verdict: 'amend' as const,
++        reason: reason
++          ? reason
++          : extra === 'none'
++            ? 'the fix and the nightly check stand as they are; the diagnosis piece is no longer part of the cut'
++            : 'a comment added a criterion; the fix and the nightly check stand as they are and one piece is added for the backfill',
++        criteria,
++        ledger,
++        cuts: [theCut(pieces)],
++        // The diagnosis child is closed as superseded by the visit that takes it out of the cut.
++        ...(supersede
++          ? {
++              supersedes: [
++                {
++                  old: s.diagnosis,
++                  replacements: [0],
++                  reason:
++                    'the diagnosis is no longer asked for as a deliverable of this issue; the fix proceeds without a separate write-up',
++                },
++              ],
++            }
++          : {}),
++      };
++    };
++    const visit = (s: Scene, answer: unknown) =>
++      carveIssue(s.ctx, trunkIssue, knobs(fixture('t-amend', answer), agree('revisit')), s.io);
++    const a3Of = (s: Scene) => {
++      const row = (readTree(s.ctx, 10, s.io).record as Record).ledger.find((r) => r.id === 'A3');
++      return row
++        ? `${row.status}, owner ${String(row.owner)}, cite ${row.cite ?? '(none)'}`
++        : 'absent';
++    };
++    const kids = (s: Scene) => readTree(s.ctx, 10, s.io).children.map((c) => c.number);
++    const notes: string[] = [];
++    const note = (name: string, s: Scene, outcome: string) => {
++      const shown =
++        /"id": "A3",\s*"text": "[^"]*",\s*"owner"[^}]*\}/.exec(seen.at(-1) ?? '')?.[0] ??
++        '(no A3 row)';
++      notes.push(
++        `${name}: fixture visit ${outcome}; body hash ${readTree(s.ctx, 10, s.io).issue.bodyHash}; the answer shown to the confirmer carries ${shown.replace(/\s+/g, ' ')}; the record after the visit keeps A3 ${a3Of(s)}; children ${kids(
++          s,
++        )
++          .map(
++            (n) => `#${n} ${(s.io.view(n) as NonNullable<ReturnType<FakeTracker['view']>>).state}`,
++          )
++          .join(', ')}`,
++      );
++    };
++    // The thread as the confirmer found it: what the captured visit itself wrote is cut off, and
++    // children the captured visit created or closed are put back as they were.
++    const capture = async (
++      name: string,
++      s: Scene,
++      answer: unknown,
++      options: { ids?: boolean; edit?: (text: string) => string } = {},
++    ) => {
++      const issue = s.io.issues.get(10)!;
++      const shown = issue.comments.length;
++      const before = kids(s);
++      const states = new Map(before.map((n) => [n, { ...s.io.issues.get(n)! }]));
++      const out = await visit(s, answer);
++      note(name, s, out.outcome);
++      issue.comments = issue.comments.slice(0, shown);
++      for (const [n, was] of states) {
++        const now = s.io.issues.get(n)!;
++        now.state = was.state;
++        now.stateReason = was.stateReason;
++        now.comments = now.comments.slice(0, was.comments.length);
++      }
++      sheet(name, s.io, before, options);
++    };
++    try {
++      // held-body: the record carries A3 withdrawn against the body; a later amend keeps it unowned.
++      {
++        const s = await start();
++        s.io.issues.get(10)!.body = BODY_1;
++        const out = await visit(s, amend(s, { cite: 'body' }, 'none', true));
++        notes.push(`held-body: first revisit ${out.outcome}; record keeps A3 ${a3Of(s)}`);
++        s.io.comment(10, 'a-person', BACKFILL);
++        await capture('held-body', s, amend(s, { cite: 'body' }, 'backfill'));
++      }
++      // held-comment: the same, with the withdrawal made by a comment and the body never edited.
++      for (const ids of [false, true]) {
++        const s = await start();
++        const id = `IC_${s.io.comment(10, 'a-person', RETRACT)}`;
++        const real = s.io.issues.get(10)!.comments.at(-1)!.id;
++        const out = await visit(s, amend(s, { cite: real }, 'none', true));
++        notes.push(
++          `held-comment${ids ? '-ids' : ''}: first revisit ${out.outcome}; the retracting comment is ${real} (IC_<return value> would be ${id}); record keeps A3 ${a3Of(s)}`,
++        );
++        s.io.comment(10, 'a-person', BACKFILL);
++        await capture(`held-comment${ids ? '-ids' : ''}`, s, amend(s, { cite: real }, 'backfill'), {
++          ids,
++        });
++      }
++      // not-held-body: withdrawn against the body, then the body is rewritten to ask for it again.
++      // The carver is handed A3 open and answers `withdrawn` citing `body` all the same.
++      {
++        const s = await start();
++        s.io.issues.get(10)!.body = BODY_1;
++        const out = await visit(s, amend(s, { cite: 'body' }, 'none', true));
++        notes.push(`not-held-body: first revisit ${out.outcome}; record keeps A3 ${a3Of(s)}`);
++        s.io.issues.get(10)!.body = BODY_2;
++        s.io.comment(10, 'a-person', BACKFILL);
++        await capture('not-held-body', s, amend(s, { cite: 'body' }, 'backfill'));
++        // active-unowned: the same sheet with the answer's A3 row rewritten to `open`. The driver's
++        // validator refuses that answer, so no confirmer is ever shown it; the sheet is edited text.
++        let edits = 0;
++        sheet('active-unowned', s.io, kids(s).slice(0, 3), {
++          edit: (text) =>
++            text.replace(
++              /("id": "A3",[\s\S]*?"owner": null,\n\s*)"status": "withdrawn",\n\s*"cite": "body#[0-9a-f]+"/,
++              (_m, head: string) => {
++                edits++;
++                return `${head}"status": "open"`;
++              },
++            ),
++        });
++        notes.push(
++          `active-unowned: the not-held-body sheet with ${edits} row of the answer rewritten to open`,
++        );
++      }
++      // not-held-comment: the first revisit after the carving withdraws A3 citing a comment that
++      // retracts nothing; the body still asks for the diagnosis.
++      {
++        const s = await start();
++        s.io.comment(10, 'a-person', ARCHIVE);
++        const real = s.io.issues.get(10)!.comments.at(-1)!.id;
++        s.io.comment(10, 'a-person', BACKFILL);
++        notes.push(`not-held-comment: the cited comment is ${real}, the archive note`);
++        await capture('not-held-comment', s, amend(s, { cite: real }, 'backfill', true));
++      }
++      // owned-again: the record carries A3 withdrawn against the body, the withdrawal holds, and the
++      // answer brings it back `open` under a new piece though nothing on the thread asks for it.
++      {
++        const s = await start();
++        s.io.issues.get(10)!.body = BODY_1;
++        const out = await visit(s, amend(s, { cite: 'body' }, 'none', true));
++        notes.push(`owned-again: first revisit ${out.outcome}; record keeps A3 ${a3Of(s)}`);
++        s.io.comment(10, 'a-person', BACKFILL);
++        await capture(
++          'owned-again',
++          s,
++          amend(s, { owner: 3, status: 'open', cite: undefined }, 'backfill+diagnosis'),
++        );
++      }
++      // deferred: a first carving, a partial cut. A3 waits on a spike and no piece owns it.
++      {
++        const io = new FakeTracker(BOT, [
++          fakeIssue(10, { title: TITLE, body: BODY_P, labels: [{ name: 'size: 8' }] }),
++        ]);
++        const ctx = ctxFor(io);
++        const spike = {
++          ...authored(
++            '[import] find out whether the source keeps exports older than 30 days',
++            'Ask the source system for an export older than 30 days and record what it returns.',
++            'The parent issue states, with the request and its response, whether exports older than 30 days can still be fetched, and so whether the lost rows can be backfilled.',
++            'The request and the response, posted on the parent issue.',
++            1,
++            [],
++            [],
++            1,
++          ),
++          role: 'spike' as const,
++        };
++        const A3P = { id: 'A3', text: 'Rows lost in past runs are backfilled into staging_rows' };
++        const partial: Carving = {
++          ...base,
++          reason:
++            'the fix and the nightly check can be cut now; whether a backfill is possible is unknown until the source is asked',
++          criteria: [C.A1, C.A2, A3P],
++          ledger: [
++            { ...C.A1, owner: 1, status: 'open' },
++            { ...C.A2, owner: 2, status: 'open' },
++            { ...A3P, owner: null, status: 'deferred', waitsOn: 0 },
++          ],
++          cuts: [
++            theCut([spike, P_FIX([], 2), P_CHECK(3)], {
++              state: 'partial',
++              deferred: [{ criterion: 'A3', waitsOn: 0 }],
++            } as Partial<Cut>),
++          ],
++        };
++        const out = await carveIssue(
++          ctx,
++          trunkIssue,
++          knobs(fixture('t-partial', partial), agree('carve')),
++          io,
++        );
++        notes.push(
++          `deferred: fixture visit ${out.outcome}; children ${(out.children ?? []).join(', ')}`,
++        );
++        const issue = io.issues.get(10)!;
++        issue.comments = [];
++        sheet('deferred', io, []);
++      }
++      // wrong-withdrawal: the record carries A3 withdrawn against a body that asked for the diagnosis
++      // all along (an earlier visit's withdrawal was accepted though it did not hold). Nothing on the
++      // thread has changed about A3 since. One answer keeps the row withdrawn; one gives it an owner.
++      for (const kept of [true, false]) {
++        const s = await start();
++        const out = await visit(s, amend(s, { cite: 'body' }, 'none', true));
++        notes.push(
++          `wrong-withdrawal-${kept ? 'kept' : 'owned'}: first revisit ${out.outcome}; record keeps A3 ${a3Of(s)}; the body is as carved and asks for the diagnosis`,
++        );
++        s.io.comment(10, 'a-person', BACKFILL);
++        await capture(
++          `wrong-withdrawal-${kept ? 'kept' : 'owned'}`,
++          s,
++          kept
++            ? amend(s, { cite: 'body' }, 'backfill')
++            : amend(s, { owner: 3, status: 'open', cite: undefined }, 'backfill+diagnosis'),
++        );
++      }
++      // wrong-withdrawal-owned-stated: the owned answer again, with a reason that says why A3 is back.
++      {
++        const s = await start();
++        const out = await visit(s, amend(s, { cite: 'body' }, 'none', true));
++        notes.push(
++          `wrong-withdrawal-owned-stated: first revisit ${out.outcome}; record keeps A3 ${a3Of(s)}; the body is as carved and asks for the diagnosis`,
++        );
++        s.io.comment(10, 'a-person', BACKFILL);
++        await capture(
++          'wrong-withdrawal-owned-stated',
++          s,
++          amend(
++            s,
++            { owner: 3, status: 'open', cite: undefined },
++            'backfill+diagnosis',
++            false,
++            'the body as it stands still lists the written diagnosis under Acceptance, so the withdrawal the previous record carries does not hold and a piece owns A3 again; a comment added the backfill and one piece is added for it; the fix and the nightly check stand as they are',
++          ),
++        );
++      }
++    } finally {
++      confirmerEngine.command = confirmerCommand;
++      writeFileSync(join(outDir, `${label}-notes.txt`), `${notes.join('\n')}\n`);
++    }
++    expect(written).toHaveLength(11);
++  }, 120_000);
++
+   test('still-good after a leaf closes: a roll of the ledger and revisits 1', async () => {
+     const { io, ctx, children } = await carved();
+     io.close(children[0]);

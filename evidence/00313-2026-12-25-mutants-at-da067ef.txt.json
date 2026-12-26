@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/record.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/lib/carve.ts",
+    "skills/carve-github-issue/lib/knife.test.ts",
+    "skills/carve-github-issue/lib/carve.test.ts",
+    "skills/carve-github-issue/lib/validate.test.ts"
+  ],
+  "capture_commit": "da067ef626fa66a0d6f1ba9aa2089b9135dd9133",
+  "capture_method": "python3 00313-2026-12-25-mutants-v2.py in a scratch checkout of the head",
+  "content_hash": "sha256:a0931210fc79533e501a7a7475040564101808c12515fc181630cd83d6694a27"
+}

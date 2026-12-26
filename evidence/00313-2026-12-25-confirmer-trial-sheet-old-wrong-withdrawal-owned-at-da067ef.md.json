@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/references/seams.md",
+    "skills/carve-github-issue/lib/knife.ts"
+  ],
+  "capture_commit": "da067ef626fa66a0d6f1ba9aa2089b9135dd9133",
+  "capture_method": "written by the test in 00313-2026-12-25-confirmer-trial.patch: CTRIAL_OUT=<dir> bun test skills/carve-github-issue/lib/knife.test.ts -t \"ctrial 165\"; confirm-carve.md of e9cf99860b0615d81a5820c2c7c1644f98f80a6d over the capture commit",
+  "content_hash": "sha256:89fc174eb823a082d90fa282c9bd1f8ca5290f96e4881aa02a282bb7cb2d1b06"
+}

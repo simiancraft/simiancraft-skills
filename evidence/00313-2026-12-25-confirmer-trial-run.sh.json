@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/references/seams.md",
+    "skills/carve-github-issue/lib/knife.ts"
+  ],
+  "capture_commit": "da067ef626fa66a0d6f1ba9aa2089b9135dd9133",
+  "capture_method": "script; reads each sheet with claude -p and codex exec",
+  "content_hash": "sha256:12507500ab0397c15b78130b23b0070790b6c4576dd673d84bd62ffdf36c4670"
+}

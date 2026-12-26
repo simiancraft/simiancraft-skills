@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/references/seams.md",
+    "skills/carve-github-issue/lib/knife.ts"
+  ],
+  "capture_commit": "da067ef626fa66a0d6f1ba9aa2089b9135dd9133",
+  "capture_method": "script; classes each reply by its finding",
+  "content_hash": "sha256:bb25d84ca7ccae4d5232eab2361ebec6dcd10fc1339345fd3c0b984c2f171c07"
+}

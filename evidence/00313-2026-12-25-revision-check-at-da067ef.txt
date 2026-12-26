@@ -1,0 +1,46 @@
+What the revision commit brought on top of the head the earlier receipts were captured at, for pull request 313.
+Script: 00313-2026-12-25-revision-check.sh, run in a clone that has the three commits. Git only; nothing is checked out or written.
+$ bash 00313-2026-12-25-revision-check.sh 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299 e9cf99860b0615d81a5820c2c7c1644f98f80a6d da067ef626fa66a0d6f1ba9aa2089b9135dd9133
+
+base:         67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+earlier head: e9cf99860b0615d81a5820c2c7c1644f98f80a6d
+new head:     da067ef626fa66a0d6f1ba9aa2089b9135dd9133
+
+1. The new head is one commit on the earlier head
+  parents of the new head: e9cf99860b0615d81a5820c2c7c1644f98f80a6d
+  ok    its only parent is the earlier head
+  ok    the base is an ancestor of the new head
+  ok    the base is the earlier head's second parent, so no commit of main came in
+
+2. What the commit changed (earlier head against new head)
+    20	0	skills/carve-github-issue/lib/validate.test.ts
+    15	7	skills/carve-github-issue/prompts/confirm-carve.md
+  ok    exactly two files: lib/validate.test.ts and prompts/confirm-carve.md
+  ok    neither is the lockfile, the manifest, lint or type configuration, or a workflow (0 are)
+  ok    lib/validate.test.ts only gained lines (0 removed)
+
+3. The rest of the change, at the earlier head and at the new head
+  files that differ between the base and the new head: 11
+  ok    the same file list as base against earlier head
+  ok    every file of the change but those two is the same blob at both heads (0 differ)
+    7691d90e914b  skills/carve-github-issue/lib/record.ts
+    0b1fe5b43402  skills/carve-github-issue/lib/knife.ts
+    921ff2efb7b1  skills/carve-github-issue/lib/carve.ts
+    55cd9abdf977  skills/carve-github-issue/prompts/revisit.md
+    bbaf4bb21dd9  skills/carve-github-issue/references/seams.md
+    966adfd5c0de  skills/carve-github-issue/references/the-record.md
+    2012813af80c  skills/carve-github-issue/references/lifecycle.md
+  ok    skills/fix-github-issue, which the carve driver imports from, is the same tree at both heads
+
+4. Where else the cover rule is stated
+  lines under skills/carve-github-issue at the new head that name a gap finding or an unowned criterion, the two changed files apart:
+    skills/carve-github-issue/lib/carve.ts:401:        faults.push(`the single adopted child must own every criterion; ${id} is unowned`);
+    skills/carve-github-issue/lib/record.ts:17:  /** Piece index into the record's children; null when unowned. */
+    skills/carve-github-issue/lib/record.ts:315: * criteria open and unowned, and a withdrawal stands only while what it cites does: its comment
+    skills/carve-github-issue/prompts/carve.md:44:   must cover it exactly, nothing unowned, nothing the parent did not ask for.
+    skills/carve-github-issue/prompts/revisit.md:23:  the thread was replaced by the one after it and is history: take no criterion, owner, or status
+    skills/carve-github-issue/references/the-record.md:62:| `open` | not yet done; owned by a piece, or unowned (which only an `amend` may leave) |
+    skills/carve-github-issue/references/the-record.md:76:| a spike closed | its deferred criteria `open` and unowned; only an `amend` settles them |
+
+checks: 9; failed: 0
+[exit 0]

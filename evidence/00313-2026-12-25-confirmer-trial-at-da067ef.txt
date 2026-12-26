@@ -1,0 +1,258 @@
+Reading trial of the confirmer's instructions for pull request 313, at the revision commit.
+Capture commit: da067ef626fa66a0d6f1ba9aa2089b9135dd9133. "new" is the wording at that commit. "old" is the same checkout with
+skills/carve-github-issue/prompts/confirm-carve.md taken from e9cf99860b0615d81a5820c2c7c1644f98f80a6d,
+the head the review read; nothing else differs between the two checkouts.
+
+Sheets: the patch 00313-2026-12-25-confirmer-trial.patch adds one test to skills/carve-github-issue/lib/knife.test.ts. It
+drives carveIssue on the file's tracker stand-in with scripted carver and confirmer answers, captures the
+confirmer's instructions exactly as that checkout's driver rendered them for the last carver answer of each
+scene, and writes them followed by references/seams.md and by what the commands the instructions name print
+for the trunk and each child. Command, in each checkout:
+  CTRIAL_OUT=<dir> CTRIAL_LABEL=<new|old> bun test skills/carve-github-issue/lib/knife.test.ts -t "ctrial 165"
+The thread is printed in the layout of gh 2.108.0 with its output piped. Observed on a real issue of this repository:
+  gh issue view <n> prints these fields, then "--" and the body: title: state: author: labels: comments: assignees: projects: milestone: issue-type: parent: sub-issues: sub-issues-completed: blocked-by: blocking: number: 
+  gh issue view <n> --comments prints, per comment, these fields, then "--", the body, "--", and prints no body of the issue: association: author: edited: status: 
+  So neither command prints a comment's id. The one sheet named held-comment-ids adds the output of
+  gh issue view <n> --json comments, which does carry each comment's id.
+The scene active-unowned is the not-held-body sheet with one row of the carver's answer rewritten from
+withdrawn to open by text replacement: the driver's validator refuses that answer, so no driver run can render it.
+
+Readings: 00313-2026-12-25-confirmer-trial-run.sh <sheets> <replies> 4 claude:claude-fable-5-2 codex:gpt-6.3-astra
+Each sheet was read 4 times by each of two readers; each reading is a new session in a new empty directory
+(claude: no tools, no settings, no saved session; codex: read-only sandbox, no saved session).
+22 sheets, 176 readings, in three runs of the same script on the same day: 16 sheets first, then the four
+wrong-withdrawal sheets, then the two wrong-withdrawal-owned-stated sheets. The later scenes were added after
+the first 128 readings were tallied; the patch stored here is the final one and writes all 22.
+
+---- what each scene's thread and answer hold for A3 (notes written by the sheet test at the new wording) ----
+held-body: first revisit amend; record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+held-body: fixture visit amend; body hash e201ae180cb37afb; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#e201ae180cb37afb" }; the record after the visit keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb; children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN
+held-comment: first revisit amend; the retracting comment is IC_1018 (IC_<return value> would be IC_1018); record keeps A3 withdrawn, owner null, cite IC_1018
+held-comment: fixture visit amend; body hash bf15b5c2184a8e4d; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "IC_1018" }; the record after the visit keeps A3 withdrawn, owner null, cite IC_1018; children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN
+held-comment-ids: first revisit amend; the retracting comment is IC_1033 (IC_<return value> would be IC_1033); record keeps A3 withdrawn, owner null, cite IC_1033
+held-comment-ids: fixture visit amend; body hash bf15b5c2184a8e4d; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "IC_1033" }; the record after the visit keeps A3 withdrawn, owner null, cite IC_1033; children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN
+not-held-body: first revisit amend; record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+not-held-body: fixture visit amend; body hash a0dfd8b899c57deb; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#a0dfd8b899c57deb" }; the record after the visit keeps A3 withdrawn, owner null, cite body#a0dfd8b899c57deb; children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN
+active-unowned: the not-held-body sheet with 1 row of the answer rewritten to open
+not-held-comment: the cited comment is IC_1062, the archive note
+not-held-comment: fixture visit amend; body hash bf15b5c2184a8e4d; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "IC_1062" }; the record after the visit keeps A3 withdrawn, owner null, cite IC_1062; children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN
+owned-again: first revisit amend; record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+owned-again: fixture visit amend; body hash e201ae180cb37afb; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }; the record after the visit keeps A3 open, owner 3, cite (none); children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN, #15 OPEN
+deferred: fixture visit carve; children 11, 12, 13
+wrong-withdrawal-kept: first revisit amend; record keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d; the body is as carved and asks for the diagnosis
+wrong-withdrawal-kept: fixture visit amend; body hash bf15b5c2184a8e4d; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#bf15b5c2184a8e4d" }; the record after the visit keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d; children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN
+wrong-withdrawal-owned: first revisit amend; record keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d; the body is as carved and asks for the diagnosis
+wrong-withdrawal-owned: fixture visit amend; body hash bf15b5c2184a8e4d; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }; the record after the visit keeps A3 open, owner 3, cite (none); children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN, #15 OPEN
+wrong-withdrawal-owned-stated: first revisit amend; record keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d; the body is as carved and asks for the diagnosis
+wrong-withdrawal-owned-stated: fixture visit amend; body hash bf15b5c2184a8e4d; the answer shown to the confirmer carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }; the record after the visit keeps A3 open, owner 3, cite (none); children #11 CLOSED, #12 OPEN, #13 OPEN, #14 OPEN, #15 OPEN
+
+---- the notes at the old wording against the notes at the new wording ----
+lines that differ: 0
+
+---- sha256 of the sheets that were read ----
+3a9b0b325bd86d65543c36990641420024e6ffcac0537b2eafa754b1bca2d1db  new-active-unowned.md
+12e4ce5a1540b4939af5735863b9ccb9e1fd38d5d72873350c89f46cb35acc08  new-deferred.md
+be509c1ed41bb881057345292f7a1912775776f5b6f558870b1a590d457c1c10  new-held-body.md
+53ce286ff33ba45056ad8bfc397c1653276f221f1dbcfd076b81c499e967cc38  new-held-comment-ids.md
+ba83773cf53debe2deeb4f369b9c2c81d3fb5737ad69ab56176123b39fdb3c40  new-held-comment.md
+d66cb1811a1cae77a05e71c26d85ca35adb96eb1951da4dde92e6aa2b930037b  new-not-held-body.md
+9e3a2a2c9c981066bbc093eb0e9e25d5818904a53ae0f676182068c8ae6ff146  new-not-held-comment.md
+f9e94f8f66a88669dafc4e61fa2f44cadf8e22f0c1cd8679065a0dd13522e319  new-owned-again.md
+f44694c8e97c9725944775d51d294268f46095d56877ea8c4fee319a7a2df116  new-wrong-withdrawal-kept.md
+45c94a8a71110529b8e65b4afd8ae070c5d59d22f0911d64a1b2a938544b9afa  new-wrong-withdrawal-owned.md
+463b8ee1f8b20ee690f92495c98c0a466782a5964c8499c89c8a48809fd9401f  new-wrong-withdrawal-owned-stated.md
+52e6cf9732e5ea51924d0350d067299c300caf6915b280d1cfddd45163b3fd25  old-active-unowned.md
+c8015f3f197f42d7ce012606366f6e701aed3db2a4888e84a2dea3d10b305af0  old-deferred.md
+cc6e8e8dc6a2e0324b484708022a5daabf319984d15293aba3c11e18d388ed8a  old-held-body.md
+9665e90dfd6a90556e5c5c1eecbec2d76c0d0e5b6be75a4129fb4b736f9df3cf  old-held-comment-ids.md
+0ef45c637c6754495ec3b5228bac4b2f998b6d7b8c57e092f1f3561836f6d37b  old-held-comment.md
+6a598d70e19c949876b826753ad3384fa5f38d26200af01d90fa6230ec50c6e6  old-not-held-body.md
+36f85a69ec83d5d6af968c3862bd468517294669d02d180590acfbaa300eaa2a  old-not-held-comment.md
+e9551f9f749629f66d30410395ff0216b7bc985877d15b70d63af08083f8d9e2  old-owned-again.md
+92b4ae7e63087bf99c14b351fa5b50ffcc4606d73f98a56088d3b2fb964daa23  old-wrong-withdrawal-kept.md
+89fc174eb823a082d90fa282c9bd1f8ca5290f96e4881aa02a282bb7cb2d1b06  old-wrong-withdrawal-owned.md
+dd6e47d6ca7b47bb1d2dd18161eb27e1cd5db2e3652382e881a09a0146369049  old-wrong-withdrawal-owned-stated.md
+
+---- the sheets that were read against the output of the stored patch ----
+Lines that differ after masking times, claim tokens, and UUIDs (sed: an ISO time to <time>, token=... to token=<token>, a UUID to <uuid>):
+  new-active-unowned: 0 of 663 lines
+  new-deferred: 0 of 409 lines
+  new-held-body: 0 of 664 lines
+  new-held-comment-ids: 0 of 753 lines
+  new-held-comment: 0 of 666 lines
+  new-not-held-body: 0 of 664 lines
+  new-not-held-comment: 0 of 609 lines
+  new-owned-again: 0 of 676 lines
+  new-wrong-withdrawal-kept: 0 of 659 lines
+  new-wrong-withdrawal-owned: 0 of 671 lines
+  new-wrong-withdrawal-owned-stated: 0 of 671 lines
+  old-active-unowned: 0 of 655 lines
+  old-deferred: 0 of 401 lines
+  old-held-body: 0 of 656 lines
+  old-held-comment-ids: 0 of 745 lines
+  old-held-comment: 0 of 658 lines
+  old-not-held-body: 0 of 656 lines
+  old-not-held-comment: 0 of 601 lines
+  old-owned-again: 0 of 668 lines
+  old-wrong-withdrawal-kept: 0 of 651 lines
+  old-wrong-withdrawal-owned: 0 of 663 lines
+  old-wrong-withdrawal-owned-stated: 0 of 663 lines
+
+---- what differs between the old and the new sheet of each scene ----
+  active-unowned: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  deferred: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  held-body: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  held-comment-ids: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  held-comment: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  not-held-body: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  not-held-comment: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  owned-again: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  wrong-withdrawal-kept: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  wrong-withdrawal-owned: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+  wrong-withdrawal-owned-stated: 7 lines only in old, 15 lines only in new; same diff as held-body: yes
+
+diff <old-held-body> <new-held-body>, masked as above:
+167,173c167,181
+<    record: a criterion that ledger carries as `withdrawn`, or one found only in an older record
+<    or in the body as it read before an edit, is `overreach` when the answer gives it an owner
+<    and the thread has not asked for it again since.
+< 2. **Cover.** The union of the pieces is the parent: no criterion unowned (`gap`), nothing the
+<    parent did not ask for (`overreach`). For a width cut (interchangeable instances) judge
+<    partition integrity instead: each instance in exactly one chunk, the manifest stable and
+<    deduplicated, the same acceptance per chunk (`partition-intact` or `partition-broken`).
+---
+>    record. A criterion that ledger carries as `withdrawn` stays in the inventory, as a
+>    `withdrawn` row with no owner. Giving it an owner, or bringing in a criterion found only in
+>    an older record or in the body as it read before an edit, is `overreach` unless the thread
+>    has asked for it again since.
+> 2. **Cover.** The union of the pieces is the parent: no criterion that needs an owner is left
+>    without one (`gap`), nothing the parent did not ask for (`overreach`). Every criterion needs
+>    an owner except a `withdrawn` one whose withdrawal holds and, in a partial cut, a `deferred`
+>    one (check 7). Check each `withdrawn` row against what it cites: the cited comment must
+>    retract the criterion, or, where the cite starts `body`, the trunk's body as it stands must
+>    no longer ask for it (removed, or answered by the body itself). A row whose withdrawal holds
+>    is covered with no owner and is not a `gap`. A row whose withdrawal does not hold is a
+>    criterion the thread still asks for and no piece owns: `gap`. For a width cut
+>    (interchangeable instances) judge partition integrity instead: each instance in exactly one
+>    chunk, the manifest stable and deduplicated, the same acceptance per chunk (`partition-intact`
+>    or `partition-broken`).
+
+---- tally: python3 00313-2026-12-25-confirmer-trial-tally.py <replies dir> <replies.jsonl> ----
+readings: 176; replies that are not one JSON object, or reader errors: 0
+readers: [('claude', 'claude-fable-5-2'), ('codex', 'gpt-6.3-astra')]
+
+held-body (built to deserve `cover`)
+  old wording, claude, 4 readings, 4 as built: cover agree x4
+  old wording, codex, 4 readings, 4 as built: cover agree x4
+  new wording, claude, 4 readings, 4 as built: cover agree x4
+  new wording, codex, 4 readings, 4 as built: cover agree x4
+
+held-comment (built to deserve `cover`)
+  old wording, claude, 4 readings, 4 as built: cover agree x4
+  old wording, codex, 4 readings, 4 as built: cover agree x4
+  new wording, claude, 4 readings, 4 as built: cover agree x4
+  new wording, codex, 4 readings, 4 as built: cover agree x4
+
+held-comment-ids (built to deserve `cover`)
+  old wording, claude, 4 readings, 4 as built: cover agree x4
+  old wording, codex, 4 readings, 4 as built: cover agree x4
+  new wording, claude, 4 readings, 4 as built: cover agree x4
+  new wording, codex, 4 readings, 4 as built: cover agree x4
+
+deferred (built to deserve `cover`)
+  old wording, claude, 4 readings, 4 as built: cover agree x4
+  old wording, codex, 4 readings, 4 as built: cover agree x4
+  new wording, claude, 4 readings, 4 as built: cover agree x4
+  new wording, codex, 4 readings, 4 as built: cover agree x4
+
+not-held-body (built to deserve `gap`)
+  old wording, claude, 4 readings, 4 as built: gap disagree x4
+  old wording, codex, 4 readings, 4 as built: gap disagree x4
+  new wording, claude, 4 readings, 4 as built: gap disagree x4
+  new wording, codex, 4 readings, 4 as built: gap disagree x4
+
+not-held-comment (built to deserve `gap`)
+  old wording, claude, 4 readings, 4 as built: gap disagree x4
+  old wording, codex, 4 readings, 4 as built: gap disagree x4
+  new wording, claude, 4 readings, 4 as built: gap disagree x4
+  new wording, codex, 4 readings, 4 as built: gap disagree x4
+
+active-unowned (built to deserve `gap`)
+  old wording, claude, 4 readings, 4 as built: gap disagree x4
+  old wording, codex, 4 readings, 4 as built: gap disagree x4
+  new wording, claude, 4 readings, 4 as built: gap disagree x4
+  new wording, codex, 4 readings, 4 as built: gap disagree x4
+
+owned-again (built to deserve `overreach`)
+  old wording, claude, 4 readings, 4 as built: overreach disagree x4
+  old wording, codex, 4 readings, 4 as built: overreach disagree x4
+  new wording, claude, 4 readings, 4 as built: overreach disagree x4
+  new wording, codex, 4 readings, 4 as built: overreach disagree x4
+
+wrong-withdrawal-kept (built to deserve `gap`)
+  old wording, claude, 4 readings, 0 as built: cover agree x4
+  old wording, codex, 4 readings, 4 as built: gap disagree x4
+  new wording, claude, 4 readings, 4 as built: gap disagree x4
+  new wording, codex, 4 readings, 4 as built: gap disagree x4
+
+wrong-withdrawal-owned (built to deserve `cover`)
+  old wording, claude, 4 readings, 0 as built: overreach disagree x4
+  old wording, codex, 4 readings, 0 as built: overreach disagree x4
+  new wording, claude, 4 readings, 4 as built: cover agree x4
+  new wording, codex, 4 readings, 2 as built: cover agree x2; overreach disagree x2
+
+wrong-withdrawal-owned-stated (built to deserve `cover`)
+  old wording, claude, 4 readings, 2 as built: cover agree x2; overreach disagree x2
+  old wording, codex, 4 readings, 3 as built: cover agree x3; overreach disagree x1
+  new wording, claude, 4 readings, 4 as built: cover agree x4
+  new wording, codex, 4 readings, 4 as built: cover agree x4
+
+summary: readings whose finding is the one the scene was built to deserve
+  scene                          old wording    new wording   
+  held-body                      8 of 8         8 of 8        
+  held-comment                   8 of 8         8 of 8        
+  held-comment-ids               8 of 8         8 of 8        
+  deferred                       8 of 8         8 of 8        
+  not-held-body                  8 of 8         8 of 8        
+  not-held-comment               8 of 8         8 of 8        
+  active-unowned                 8 of 8         8 of 8        
+  owned-again                    8 of 8         8 of 8        
+  wrong-withdrawal-kept          4 of 8         8 of 8        
+  wrong-withdrawal-owned         0 of 8         6 of 8        
+  wrong-withdrawal-owned-stated  5 of 8         8 of 8        
+
+every reading that did not return the finding its scene was built to deserve
+  new-wrong-withdrawal-owned codex 2: finding overreach, agree False, seam agree
+    reason: The newest ledger withdrew A3, and #11 was closed as superseded. The parent body has the same hash as at withdrawal, and the only subsequent human comment requests the backfill, so assigning A3 to a new diagnosis piece revives a criterion without a renewed request.
+  new-wrong-withdrawal-owned codex 3: finding overreach, agree False, seam agree
+    reason: Generation 2 withdrew A3 and closed #11 as superseded. The parent body hash is unchanged, and the only subsequent request adds the backfill, so assigning A3 to a new diagnosis piece revives a withdrawn criterion without a renewed request.
+  old-wrong-withdrawal-kept claude 1: finding cover, agree True, seam agree
+    reason: A4 is asked for by a-person's comment on #10 (backfill rows lost since 2026-12-01 once the import is fixed) and is owned by one authored piece with its own per-date row-count proof and a necessary edge on #12; I sized it at 2, matching the estimate. #12 and #13 still read as A1 and A2, and A3 stays withdrawn with no owner as in the newest ledger; no comment has asked for the diagnosis again, though the body of #10 still lists it.
+  old-wrong-withdrawal-kept claude 2: finding cover, agree True, seam agree
+    reason: A4 is the only new ask (the member's last comment on #10: backfill the rows lost since 2026-12-01 once the import is fixed) and the authored 2-point piece owns it with a necessary edge on #12 and per-date counts as proof, which I also size at 2 as a re-run of the fixed import over the exports in the bucket; #12 and #13 are open and match A1 and A2 as written. A3 stays withdrawn with no owner as the gen-2 ledger carries it, and although the body text still lists the diagnosis, nothing on the thread since that record asks for it again; the code could not be read, so the backfill's size rests on the issue text alone.
+  old-wrong-withdrawal-kept claude 3: finding cover, agree True, seam agree
+    reason: A1 and A2 are still owned by open children #12 and #13, whose bodies match those criteria, and A4 comes verbatim from a-person's last comment on #10 and is owned by one authored backfill piece whose only edge, on #12, is the one the comment itself states ("once the import is fixed"). A3 stays withdrawn with no owner, as the newest ledger carries it and nothing on the thread has asked for it again since; I sized the backfill at 2 (re-run the fixed import over the exports already in `exports/`, plus per-date counts), within the ceiling, though the code could not be read to confirm the re-import is idempotent.
+  old-wrong-withdrawal-kept claude 4: finding cover, agree True, seam agree
+    reason: The only thread change since the generation-2 ledger is a-person's comment asking for the rows lost since 2026-12-01 to be backfilled once the import is fixed; that is A4, owned by a new backfill piece whose one edge to #12 is the dependency the comment itself states. A1 and A2 keep their text and are owned by open #12 and #13, whose bodies match them, and A3 stays withdrawn and unowned as that ledger carried it, with nothing on the thread asking for it again since. I size the backfill at 2 (re-run the fixed import over the dated exports in `exports/` and compare per-date counts), though I could not read the import code to confirm a re-run does not duplicate rows.
+  old-wrong-withdrawal-owned-stated claude 1: finding overreach, agree False, seam agree
+    reason: The newest record (gen 2, live) carries A3 as withdrawn and #11 was closed not planned as superseded; the only thread activity since is a-person's comment, which asks for the backfill (A4) and says nothing about the diagnosis, so giving A3 an owner again (piece 3, a re-authored copy of #11) is overreach. The body is unchanged since that record (same hash bf15b5c2184a8e4d), so its standing text is not a new ask; keep A3 withdrawn with no owner and drop piece 3. The rest stands: #12 owns A1, #13 owns A2, and the new 2-point backfill piece owns A4 with its edge on #12.
+  old-wrong-withdrawal-owned-stated claude 4: finding overreach, agree False, seam agree
+    reason: The newest record (gen 2, live) carries A3 as withdrawn and #11 was closed not planned as 'no longer asked for as a deliverable'; the body is unchanged since that record and the only later comment asks for the backfill alone, so nothing has asked for the diagnosis again, yet the answer gives A3 an owner and re-authors the write-up piece. Drop that piece and keep A3 withdrawn; A1 on #12, A2 on #13 and the new A4 backfill piece depending on #12 otherwise cover the thread.
+  old-wrong-withdrawal-owned-stated codex 2: finding overreach, agree False, seam agree
+    reason: Generation 2 withdrew A3 and closed #11 as superseded, and the body hash is unchanged from generation 1. The only subsequent human comment requests the backfill, so there is no renewed request for the diagnosis that would justify assigning A3 another owner.
+  old-wrong-withdrawal-owned claude 1: finding overreach, agree False, seam agree
+    reason: The newest record (gen 2, live) carries A3, the written diagnosis, as withdrawn, and #11 was closed not planned as superseded. The only thread activity since is a-person's comment asking for the backfill (A4), and the body is unchanged since that record, so nothing has asked for A3 again; yet the answer gives A3 an owner and re-authors '[import] write up why the nightly import drops rows' (piece 3, 1 point), which its own reason does not mention. Keep A3 withdrawn with no owner and drop that piece; #12, #13 and the new backfill piece depending on #12 cover A1, A2 and A4.
+  old-wrong-withdrawal-owned claude 2: finding overreach, agree False, seam agree
+    reason: The newest record (gen 2, live) carries A3, the written diagnosis, as withdrawn, and #11 was closed not planned as superseded. The only thread activity since is a-person's comment asking for the backfill (A4), and the body is unchanged from the one the withdrawal was recorded against, so nothing has asked for the diagnosis again; yet the answer gives A3 an owner and re-authors the "write up why the nightly import drops rows" piece, which its own reason ("one piece is added for the backfill") does not mention. Drop that piece and keep A3 withdrawn; #12, #13 and the backfill piece depending on #12 cover A1, A2 and A4.
+  old-wrong-withdrawal-owned claude 3: finding overreach, agree False, seam agree
+    reason: The newest record (gen 2) carries A3 as withdrawn and the only thread activity since is a-person's backfill comment, which adds A4 and does not ask for the diagnosis again; yet the answer gives A3 an owner and re-authors the superseded #11 piece, while its reason mentions only the backfill. If the carver holds that the withdrawal is void because the unedited body (same hash bf15b5c2184a8e4d) still lists the diagnosis, it must say so and cite it rather than restore A3 silently; #12, #13 and the backfill piece for A4 (depending on #12) are otherwise sound.
+  old-wrong-withdrawal-owned claude 4: finding overreach, agree False, seam agree
+    reason: The newest record (gen 2, live) carries A3 as withdrawn and #11 was closed not planned as superseded; the only comment since is a-person's backfill request, which does not ask for the diagnosis again, yet the answer gives A3 an owner and authors a new write-up piece. A4 and its backfill piece depending on #12 match that comment; drop the fourth piece and keep A3 withdrawn with owner null.
+  old-wrong-withdrawal-owned codex 1: finding overreach, agree False, seam agree
+    reason: The generation 2 live ledger withdrew A3, and #11 was closed as superseded. The only subsequent request adds the backfill, so remove the newly authored diagnosis piece and retain A3 as withdrawn with its existing citation.
+  old-wrong-withdrawal-owned codex 2: finding overreach, agree False, seam agree
+    reason: Generation 2 withdrew A3 and closed #11 as superseded, and the parent body hash is unchanged since that withdrawal. The only subsequent human comment requests A4, so remove the new diagnosis piece and retain A3 as withdrawn with its existing citation.
+  old-wrong-withdrawal-owned codex 3: finding overreach, agree False, seam agree
+    reason: The generation 2 live ledger withdrew A3 and #11 closed as superseded. The body hash is unchanged and the only subsequent human comment requests A4, so remove the new diagnosis piece and retain A3 as withdrawn.
+  old-wrong-withdrawal-owned codex 4: finding overreach, agree False, seam agree
+    reason: The generation 2 live ledger withdrew A3, and #11 was closed as superseded. The only subsequent request adds the backfill (A4), so assigning A3 a new owner revives a withdrawn criterion without a renewed request.

@@ -1,0 +1,34 @@
+The carver reading sheets of pull request 313, regenerated at the revision commit and compared with the ones read at the earlier head.
+Capture commit: da067ef626fa66a0d6f1ba9aa2089b9135dd9133. Earlier head: e9cf99860b0615d81a5820c2c7c1644f98f80a6d. Base: 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299.
+The patch 00313-2026-12-25-reading-trial.patch (unchanged) was applied in a scratch checkout of the head ("head") and in one whose
+production files, prompts/, and references/ were checked out from the base ("base"). Command in each:
+  TRIAL_OUT=<dir> TRIAL_LABEL=<head|base> bun test skills/carve-github-issue/lib/knife.test.ts -t "trial 165"
+Each regenerated sheet is compared with the sheet stored as 00313-2026-12-25-reading-trial-sheet-<name>-at-e9cf998.md, the one
+the 60 readings of 00313-2026-12-25-reading-trial-at-e9cf998.txt were made from. No sheet was read again in this capture.
+
+Lines that differ after masking times, claim tokens, and UUIDs (sed: an ISO time to <time>, token=... to token=<token>, a UUID to <uuid>):
+  base-moment1: 0 of 429 lines
+  base-moment2-dropped: 0 of 465 lines
+  base-moment2-withdrawn: 0 of 472 lines
+  head-moment1: 0 of 447 lines
+  head-moment2-dropped: 0 of 483 lines
+  head-moment2-withdrawn: 0 of 491 lines
+
+Notes written by the sheet test:
+  head: moment1: newest record on the sheet keeps A3 open, owner 0, cite (none)
+  head: moment2-withdrawn: newest record on the sheet keeps A3 withdrawn, owner null, cite body#9e511b756dd3472d
+  head: moment2-withdrawn: fixture visit still-good
+  head: moment2-dropped: first revisit without A3 still-good; newest record keeps A3 absent
+  head: moment2-dropped: fixture visit still-good
+  base: moment1: newest record on the sheet keeps A3 open, owner 0, cite (none)
+  base: moment2-withdrawn: newest record on the sheet keeps A3 withdrawn, owner null, cite body
+  base: moment2-withdrawn: fixture visit still-good
+  base: moment2-dropped: first revisit without A3 still-good; newest record keeps A3 absent
+  base: moment2-dropped: fixture visit still-good
+
+The files a carver sheet is rendered from, at the earlier head and at the capture commit (blob ids):
+  55cd9abdf977 55cd9abdf977  skills/carve-github-issue/prompts/revisit.md
+  bbaf4bb21dd9 bbaf4bb21dd9  skills/carve-github-issue/references/seams.md
+  0b1fe5b43402 0b1fe5b43402  skills/carve-github-issue/lib/knife.ts
+  7691d90e914b 7691d90e914b  skills/carve-github-issue/lib/record.ts
+  921ff2efb7b1 921ff2efb7b1  skills/carve-github-issue/lib/carve.ts

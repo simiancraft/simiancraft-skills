@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/"
+  ],
+  "capture_commit": "da067ef626fa66a0d6f1ba9aa2089b9135dd9133",
+  "capture_method": "script; git only",
+  "content_hash": "sha256:205ecbdf072e1544de7f988478f07ffaf9c41ac1d46fa117c3bbd705cc1647bd"
+}
