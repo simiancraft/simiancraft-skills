@@ -1,0 +1,239 @@
+Ownership probe for pull request 313: what the driver and the validator do with a row the record being revisited
+carries as withdrawn, for each thing a revisit answer may do with it.
+Capture commit: 8ee3a1715bd451b3fe5e5cb532906fa602a115b4. Base: 5276a691ed8ec43d526999d5ba6b400ea43e7f9b (main, the merge's second parent).
+The patch 00313-2026-12-26-ownership-probe.patch adds one printing test to skills/carve-github-issue/lib/knife.test.ts.
+It reuses the file's fixtures and tracker stand-in; the carver's and the confirmer's answers are scripted, and the
+confirmer's answer agrees in every scene. So the lines show what the validator accepts and what the driver then
+records and hands to the next revisit. They do not show what a carver or a confirmer decides.
+It was applied in two scratch checkouts of the head: one as committed ("head"), and one whose production files
+(lib/record.ts, lib/knife.ts, lib/carve.ts, prompts/, references/) were checked out from 5276a691ed8ec43d526999d5ba6b400ea43e7f9b ("base").
+Command in each: bun test skills/carve-github-issue/lib/knife.test.ts -t "ownership 165"
+bun 1.4.4, CLAUDECODE unset. Lines of other tests marked (skip) are removed. The checkout's absolute path is printed as <checkout>.
+"comments by a person since the record being revisited" counts the comments after the newest record on the thread
+that the driver's own account did not write, before the answer is given.
+
+================ head ================
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+O165 chain A, a recorded withdrawal on the body, then an amend that gives A3 an owner
+O165 A.0 set-up: a revisit withdraws A3 citing `body`
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+O165   records on the thread: applying, live, live
+O165 A.1 next revisit, nothing new on the thread; the answer is an amend with A3 open under piece 1
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+O165   answer: amend; outcome: amend
+O165   newest record keeps A3: status=open owner=1 cite=(none)
+O165   records on the thread: applying, live, live, applying, live
+O165 A.2 next revisit, nothing changed; the answer repeats the ledger
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=open owner=1 cite=(none)
+O165   records on the thread: applying, live, live, applying, live, live
+O165 chain B, a recorded withdrawal on a comment, then an amend that gives A3 an owner
+O165 B.0 set-up: a revisit withdraws A3 citing the comment IC_1018
+O165   comments by a person since the record being revisited: 1
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="IC_1018"
+O165   records on the thread: applying, live, live
+O165 B.1 next revisit, nothing new on the thread; the answer is an amend with A3 open under piece 1
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="IC_1018"
+O165   answer: amend; outcome: amend
+O165   newest record keeps A3: status=open owner=1 cite=(none)
+O165   records on the thread: applying, live, live, applying, live
+O165 B.2 next revisit, nothing changed; the answer repeats the ledger
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=open owner=1 cite=(none)
+O165   records on the thread: applying, live, live, applying, live, live
+O165 chain C, a recorded withdrawal on one comment, then an answer that cites another
+O165 C.0 set-up: a revisit withdraws A3 citing the comment IC_1033
+O165   comments by a person since the record being revisited: 2
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="IC_1033"
+O165   records on the thread: applying, live, live
+O165 C.1 next revisit; the answer keeps A3 withdrawn citing the comment IC_1034
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="IC_1033"
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="IC_1034"
+O165   records on the thread: applying, live, live, live
+O165 C.2 next revisit, nothing changed; the answer repeats the row
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="IC_1034"
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="IC_1034"
+O165   records on the thread: applying, live, live, live, live
+O165 C.3 the body is rewritten; the answer keeps A3 withdrawn citing `body`
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="IC_1034"
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+O165   records on the thread: applying, live, live, live, live, live
+O165 C.4 next revisit, nothing changed; the answer repeats the row
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+O165   records on the thread: applying, live, live, live, live, live, live
+O165 D.0 set-up: the record carries A3 withdrawn
+O165   comments by a person since the record being revisited: 1
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+O165   records on the thread: applying, live, live
+O165   comments by a person since the record being revisited: 0
+O165 validator, W1 amend keeping both children, A3 open under piece 1
+O165   accepted
+O165 validator, W2 amend keeping both children, A3 open and unowned
+O165   fault: ledger says A3 is owned by piece null; the cut says piece 1
+O165 validator, W3 amend keeping both children, A3 missing from the inventory and the ledger
+O165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+O165 validator, W4 still-good, A3 kept withdrawn citing another comment (IC_1054)
+O165   accepted
+O165 validator, W5 still-good, A3 kept withdrawn and unowned, cited as recorded
+O165   accepted
+(pass) carveIssue > ownership 165: what an answer may do with a recorded withdrawal [761.69ms]
+
+ 1 pass
+ 87 filtered out
+ 0 fail
+Ran 1 test across 1 file. [779.00ms]
+[exit 0]
+
+================ base ================
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+O165 chain A, a recorded withdrawal on the body, then an amend that gives A3 an owner
+O165 A.0 set-up: a revisit withdraws A3 citing `body`
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="body"
+O165   records on the thread: applying, live, live
+O165 A.1 next revisit, nothing new on the thread; the answer is an amend with A3 open under piece 1
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=open owner=null cite=(none)
+O165   answer: amend; outcome: amend
+O165   newest record keeps A3: status=open owner=1 cite=(none)
+O165   records on the thread: applying, live, live, applying, live
+O165 A.2 next revisit, nothing changed; the answer repeats the ledger
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=open owner=1 cite=(none)
+O165   records on the thread: applying, live, live, applying, live, live
+O165 chain B, a recorded withdrawal on a comment, then an amend that gives A3 an owner
+O165 B.0 set-up: a revisit withdraws A3 citing the comment IC_1018
+O165   comments by a person since the record being revisited: 1
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="IC_1018"
+O165   records on the thread: applying, live, live
+O165 B.1 next revisit, nothing new on the thread; the answer is an amend with A3 open under piece 1
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="IC_1018"
+O165   answer: amend; outcome: amend
+O165   newest record keeps A3: status=open owner=1 cite=(none)
+O165   records on the thread: applying, live, live, applying, live
+O165 B.2 next revisit, nothing changed; the answer repeats the ledger
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=open owner=1 cite=(none)
+O165   records on the thread: applying, live, live, applying, live, live
+O165 chain C, a recorded withdrawal on one comment, then an answer that cites another
+O165 C.0 set-up: a revisit withdraws A3 citing the comment IC_1033
+O165   comments by a person since the record being revisited: 2
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="IC_1033"
+O165   records on the thread: applying, live, live
+O165 C.1 next revisit; the answer keeps A3 withdrawn citing the comment IC_1034
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="IC_1033"
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="IC_1034"
+O165   records on the thread: applying, live, live, live
+O165 C.2 next revisit, nothing changed; the answer repeats the row
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="IC_1034"
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="IC_1034"
+O165   records on the thread: applying, live, live, live, live
+O165 C.3 the body is rewritten; the answer keeps A3 withdrawn citing `body`
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=withdrawn owner=null cite="IC_1034"
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="body"
+O165   records on the thread: applying, live, live, live, live, live
+O165 C.4 next revisit, nothing changed; the answer repeats the row
+O165   comments by a person since the record being revisited: 0
+O165   carver was handed A3: status=open owner=null cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="body"
+O165   records on the thread: applying, live, live, live, live, live, live
+O165 D.0 set-up: the record carries A3 withdrawn
+O165   comments by a person since the record being revisited: 1
+O165   carver was handed A3: status=open owner=1 cite=(none)
+O165   answer: still-good; outcome: still-good
+O165   newest record keeps A3: status=withdrawn owner=null cite="body"
+O165   records on the thread: applying, live, live
+O165   comments by a person since the record being revisited: 0
+O165 validator, W1 amend keeping both children, A3 open under piece 1
+O165   accepted
+O165 validator, W2 amend keeping both children, A3 open and unowned
+O165   fault: ledger says A3 is owned by piece null; the cut says piece 1
+O165 validator, W3 amend keeping both children, A3 missing from the inventory and the ledger
+O165   fault: cuts[0].pieces[1].criteria must list criterion ids from the inventory
+O165 validator, W4 still-good, A3 kept withdrawn citing another comment (IC_1054)
+O165   accepted
+O165 validator, W5 still-good, A3 kept withdrawn and unowned, cited as recorded
+O165   accepted
+(pass) carveIssue > ownership 165: what an answer may do with a recorded withdrawal [951.77ms]
+
+ 1 pass
+ 87 filtered out
+ 0 fail
+Ran 1 test across 1 file. [967.00ms]
+[exit 0]
+
+================ lines that differ: diff <base O165 lines> <head O165 lines> ================
+6c6
+< O165   newest record keeps A3: status=withdrawn owner=null cite="body"
+---
+> O165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+10c10
+< O165   carver was handed A3: status=open owner=null cite=(none)
+---
+> O165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+62c62
+< O165   newest record keeps A3: status=withdrawn owner=null cite="body"
+---
+> O165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+66c66
+< O165   carver was handed A3: status=open owner=null cite=(none)
+---
+> O165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+68c68
+< O165   newest record keeps A3: status=withdrawn owner=null cite="body"
+---
+> O165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+74c74
+< O165   newest record keeps A3: status=withdrawn owner=null cite="body"
+---
+> O165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+82c82
+< O165   fault: cuts[0].pieces[1].criteria must list criterion ids from the inventory
+---
+> O165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened

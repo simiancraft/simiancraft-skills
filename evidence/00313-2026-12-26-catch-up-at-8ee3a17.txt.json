@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/",
+    "skills/carve-github-issue/prompts/",
+    "skills/carve-github-issue/references/",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "8ee3a1715bd451b3fe5e5cb532906fa602a115b4",
+  "capture_method": "python3 00313-2026-12-25-catch-up-reach.py 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 8ee3a1715bd451b3fe5e5cb532906fa602a115b4; bash 00313-2026-12-25-catch-up-check.sh 849c3f04cc05543e4790563930cdedb7927914ea 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 8ee3a1715bd451b3fe5e5cb532906fa602a115b4; the three git commands printed in part C",
+  "content_hash": "sha256:3d0681c14ad02f77eb2593b469ee546b9e3b9ac7bc9895a7fda797e412fef928"
+}

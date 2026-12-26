@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/",
+    "skills/carve-github-issue/prompts/",
+    "skills/carve-github-issue/references/"
+  ],
+  "capture_commit": "8ee3a1715bd451b3fe5e5cb532906fa602a115b4",
+  "capture_method": "bash 00313-2026-12-25-focused-tests-v2.sh <label>, at the head and with the carve production files of 5276a691ed8ec43d526999d5ba6b400ea43e7f9b",
+  "content_hash": "sha256:6692ae8e096a7934f9dbdffb16a7d173938773026772b5d3735abd484fa1f3b8"
+}

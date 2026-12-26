@@ -1,0 +1,330 @@
+What the merge of main brought under pull request 313, read from the commits with git alone.
+Old head (the head the last capture was made at): 3553dfd38d45a6db06e8cf4b71bf47e642b0b861. New head: 8ee3a1715bd451b3fe5e5cb532906fa602a115b4, a merge of
+main (5276a691ed8ec43d526999d5ba6b400ea43e7f9b) into the old head. Old base: 849c3f04cc05543e4790563930cdedb7927914ea.
+
+Part A is the stored 00313-2026-12-25-catch-up-reach.py, unchanged:
+  python3 00313-2026-12-25-catch-up-reach.py 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 8ee3a1715bd451b3fe5e5cb532906fa602a115b4
+Part B is the stored 00313-2026-12-25-catch-up-check.sh, unchanged:
+  bash 00313-2026-12-25-catch-up-check.sh 849c3f04cc05543e4790563930cdedb7927914ea 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 8ee3a1715bd451b3fe5e5cb532906fa602a115b4
+Part C is three git commands, printed with their output.
+
+Reading the two scripts' output for this merge:
+  - Part A sections 3 and 4 were written for the merge before this one (runAgent and loadProjectConfig). Here they
+    show those functions with the same line counts at both heads; agent.ts and config.ts are not among the incoming
+    files (part C prints their blobs).
+  - Part B ends "checks: 31; failed: 3". Each FAIL line is the script matching a word, not a call:
+      "names the changed function main (10 lines do)": `main` is a function of burn-down-github-issues/loop.ts, which
+        the carve folder does not import; the 10 lines are the branch name and the words "main checkout" in three instruction files, one
+        reference file, and knife.test.ts.
+      "names the changed function reconcile (3 lines do)": three lines of lifecycle.md and the-record.md that list
+        `reconcile` as one author of a close comment. resume.ts is imported by no file of the carve folder.
+      "names the changed function past (6 lines do)": the English word, in four lines of seams.md and lifecycle.md and two code comments.
+        staleness.ts is reached by type-only imports.
+  - What the carve folder runs of the incoming files is one name, claimLock of lane.ts. Part B shows it has the same
+    text at both heads and calls none of the three changed functions; it calls acquirePidLock of pid-lock.ts, which
+    is not among the incoming files. The first hunk of the lane.ts diff adds imports only (part C).
+
+================ part A: 00313-2026-12-25-catch-up-reach.py ================
+old head: 3553dfd38d45a6db06e8cf4b71bf47e642b0b861
+new head: 8ee3a1715bd451b3fe5e5cb532906fa602a115b4
+
+1. Import closure of every .ts file of the carve folder, tests included: 48 files; 2 differ between the two heads
+   skills/fix-github-issue/lib/lane.ts
+     reached by: a value import
+     top-level functions whose text differs: heldOnDisk, keepUncommittedWork, removeDirtyLane
+   skills/fix-github-issue/lib/staleness.ts
+     reached by: type-only imports (nothing of it runs)
+     top-level functions whose text differs: behindBeyondNoise, coverageGap, importClosure, importSpecifiers, loadOperand, past, pastGap, shadowingArrivals, sourceLoads, staleAgainstBase, walkImports
+
+1. Import closure of the carve folder without its test files: 40 files; 2 differ between the two heads
+   skills/fix-github-issue/lib/lane.ts
+     reached by: a value import
+     top-level functions whose text differs: heldOnDisk, keepUncommittedWork, removeDirtyLane
+   skills/fix-github-issue/lib/staleness.ts
+     reached by: type-only imports (nothing of it runs)
+     top-level functions whose text differs: behindBeyondNoise, coverageGap, importClosure, importSpecifiers, loadOperand, past, pastGap, shadowingArrivals, sourceLoads, staleAgainstBase, walkImports
+
+2. Incoming files outside that closure (14 of 16):
+   skills/android-emulator-harness/SKILL.md
+   skills/android-emulator-harness/references/apk.md
+   skills/android-emulator-harness/references/capture.md
+   skills/android-emulator-harness/references/driving.md
+   skills/burn-down-github-issues/SKILL.md
+   skills/burn-down-github-issues/loop.source.test.ts
+   skills/burn-down-github-issues/loop.ts
+   skills/burn-down-github-issues/references/operating.md
+   skills/fix-github-issue/lib/lane-work.test.ts
+   skills/fix-github-issue/lib/resume.ts
+   skills/fix-github-issue/lib/staleness.test.ts
+   skills/fix-github-issue/references/pipeline.md
+   skills/mobile-accessibility/SKILL.md
+   skills/prove-work-on-github/references/freshness-and-reproof.md
+
+3. The two changed functions the carve folder calls, old head against new head
+   runAgent in skills/fix-github-issue/lib/agent.ts: 25 lines, then 25
+   runAgentOnce in skills/fix-github-issue/lib/agent.ts: 167 lines, then 167
+   loadProjectConfig in skills/fix-github-issue/lib/config.ts: 177 lines, then 177
+
+4. Every call of runAgent under the carve folder at the new head, with its argument count
+   (the new `environment` parameter is the eighth; a call with fewer leaves it unset)
+  ok    skills/carve-github-issue/lib/knife.test.ts:619 passes 6 arguments
+  ok    skills/carve-github-issue/lib/knife.ts:1283 passes 6 arguments
+  ok    skills/carve-github-issue/lib/knife.ts:1358 passes 6 arguments
+
+5. Files the carried receipts rest on: the same blob at both heads
+  ok    skills/fix-github-issue/lib/engines.ts (abdbabc38fae)
+  ok    skills/fix-github-issue/lib/fixture-runner.ts (d29e902336bc)
+  ok    skills/fix-github-issue/lib/context.ts (c1d422fe9408)
+  ok    skills/carve-github-issue/prompts/revisit.md (352577d49c3a)
+  ok    skills/carve-github-issue/prompts/confirm-carve.md (00a1a500cccd)
+  ok    skills/carve-github-issue/prompts/carve.md (5cd244495ddf)
+  ok    skills/carve-github-issue/references/seams.md (993d624e435b)
+  ok    skills/carve-github-issue/references/the-record.md (b8d74aaca503)
+  ok    skills/carve-github-issue/references/lifecycle.md (2012813af80c)
+  ok    skills/carve-github-issue/lib/record.ts (7691d90e914b)
+  ok    skills/carve-github-issue/lib/knife.ts (0b1fe5b43402)
+  ok    skills/carve-github-issue/lib/carve.ts (921ff2efb7b1)
+  ok    skills/carve-github-issue/lib/knife.test.ts (71606726510d)
+  ok    skills/carve-github-issue/lib/carve.test.ts (67efddc5dba7)
+  ok    skills/carve-github-issue/lib/validate.test.ts (608d25051b66)
+  ok    skills/carve-github-issue/lib/fake-tracker.ts (1dab91ce4cc0)
+  ok    skills/carve-github-issue/lib/tree.ts (f8cebaccaa34)
+  ok    agent.ts function agentCommand has the same text at both heads
+  ok    agent.ts function renderPrompt has the same text at both heads
+  ok    agent.ts function freshScratch has the same text at both heads
+  ok    agent.ts function readResult has the same text at both heads
+  ok    agent.ts function logTail has the same text at both heads
+  ok    the whole skills/carve-github-issue folder is the same tree at both heads (b5ba917e7975)
+  ok    bun.lock (6b1d62dec518)
+  ok    package.json (1bcbed3d52c4)
+  ok    biome.jsonc (bcd479facd14)
+  ok    tsconfig.json (244278b61d45)
+  ok    bunfig.toml (27e47b33bc3f)
+  ok    burn-down-github-issues.config.ts (d76ccc6f9bbe)
+  ok    .github/workflows/ci.yml (cc8c1696fb35)
+
+checks: 33; failed: 0
+[exit 0]
+
+================ part B: 00313-2026-12-25-catch-up-check.sh ================
+old base: 849c3f04cc05543e4790563930cdedb7927914ea
+old head: 3553dfd38d45a6db06e8cf4b71bf47e642b0b861
+new head: 8ee3a1715bd451b3fe5e5cb532906fa602a115b4
+
+1. The new head is a merge of main into the old head
+  first parent:  3553dfd38d45a6db06e8cf4b71bf47e642b0b861
+  second parent: 5276a691ed8ec43d526999d5ba6b400ea43e7f9b
+  ok    the first parent is the old head
+  ok    the old base is an ancestor of the second parent, so the second parent is a later main
+  commits of main between the old base and the second parent (first parent only):
+    5276a691ed8ec43d526999d5ba6b400ea43e7f9b Merge pull request #302 from simiancraft/fix/fail-closed-on-computed-module-loads-225
+    43e26be98e970ad81f7931be6e3f3df87b559a34 Merge pull request #278 from simiancraft/fix/extract-maestro-driving-and-assertion-gates-228
+    247cbfeb85ce82591aa8fe7acbe04a24c13a8aff Merge pull request #315 from simiancraft/fix/rescue-closed-issue-dirty-lane-149
+    bb74d092008cbaf355eeff6af959fb3620c294d1 Merge pull request #316 from simiancraft/fix/add-concurrency-override-for-one-run-148
+
+2. What the merge brought in (old head against new head)
+    10	69	skills/android-emulator-harness/SKILL.md
+    3	2	skills/android-emulator-harness/references/apk.md
+    138	0	skills/android-emulator-harness/references/capture.md
+    285	0	skills/android-emulator-harness/references/driving.md
+    1	0	skills/burn-down-github-issues/SKILL.md
+    36	2	skills/burn-down-github-issues/loop.source.test.ts
+    19	4	skills/burn-down-github-issues/loop.ts
+    31	2	skills/burn-down-github-issues/references/operating.md
+    671	1	skills/fix-github-issue/lib/lane-work.test.ts
+    191	1	skills/fix-github-issue/lib/lane.ts
+    25	0	skills/fix-github-issue/lib/resume.ts
+    340	0	skills/fix-github-issue/lib/staleness.test.ts
+    197	26	skills/fix-github-issue/lib/staleness.ts
+    22	1	skills/fix-github-issue/references/pipeline.md
+    10	5	skills/mobile-accessibility/SKILL.md
+    7	4	skills/prove-work-on-github/references/freshness-and-reproof.md
+  ok    no incoming file is under skills/carve-github-issue/ (0 are)
+  ok    no incoming file is the lockfile, the manifest, lint or type configuration, or a workflow (0 are)
+  ok    the incoming files are exactly the files main changed between the old base and the second parent
+
+3. The change's own files, before and after the merge
+  files that differ between the second parent and the new head: 11
+  ok    the same file list as old base against old head
+  ok    each of them is the same blob at the old head and at the new head (0 differ)
+  patch id, old base to old head: e11e211eb8154f76cc20f3f22246a08e1da66a1e
+  patch id, new base to new head: e11e211eb8154f76cc20f3f22246a08e1da66a1e
+  ok    the change is the same patch against either base
+  tree of skills/carve-github-issue at the old head: b5ba917e7975198a3b11ea5be40c75b0e51069da
+  tree of skills/carve-github-issue at the new head: b5ba917e7975198a3b11ea5be40c75b0e51069da
+  ok    the whole skills/carve-github-issue folder is the same tree at both heads
+  ok    the whole skills/carve-github-issue folder is the same tree at both bases
+
+4. How the change's files reach the incoming files
+  skills/android-emulator-harness/SKILL.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/android-emulator-harness/references/apk.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/android-emulator-harness/references/capture.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+fatal: path 'skills/android-emulator-harness/references/capture.md' exists on disk, but not in '3553dfd38d45a6db06e8cf4b71bf47e642b0b861'
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/android-emulator-harness/references/driving.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+fatal: path 'skills/android-emulator-harness/references/driving.md' exists on disk, but not in '3553dfd38d45a6db06e8cf4b71bf47e642b0b861'
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/burn-down-github-issues/SKILL.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/burn-down-github-issues/loop.source.test.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+  skills/burn-down-github-issues/loop.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+      main (a3a09d75129ee3ea -> 10a1c9916d7cb42d)
+    top-level functions in the file at the new head: 18; changed: main
+    names the skills/carve-github-issue folder imports from it: 
+  FAIL  no file under skills/carve-github-issue names the changed function main (10 lines do)
+  skills/burn-down-github-issues/references/operating.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/fix-github-issue/lib/lane-work.test.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+  skills/fix-github-issue/lib/lane.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      skills/carve-github-issue/lib/knife.ts:55:import { claimLock } from '../../fix-github-issue/lib/lane.ts';
+    top-level functions whose text differs between the old head and the new head:
+      heldOnDisk (e3b0c44298fc1c14 -> 99e080c291c3b9ec)
+      keepUncommittedWork (e3b0c44298fc1c14 -> f2a916a7f31062e9)
+      removeDirtyLane (e3b0c44298fc1c14 -> 1ee466f49840c844)
+    top-level functions in the file at the new head: 45; changed: heldOnDisk keepUncommittedWork removeDirtyLane
+    names the skills/carve-github-issue folder imports from it: claimLock
+  ok    imported function claimLock has the same text at both heads (308bd4e9453e1488)
+  ok    imported function claimLock does not call the changed function heldOnDisk
+  ok    imported function claimLock does not call the changed function keepUncommittedWork
+  ok    imported function claimLock does not call the changed function removeDirtyLane
+  ok    no file under skills/carve-github-issue names the changed function heldOnDisk (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function keepUncommittedWork (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function removeDirtyLane (0 lines do)
+  skills/fix-github-issue/lib/resume.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+      isClosed (e3b0c44298fc1c14 -> 753e7516489c0910)
+      reconcile (806bfdd16b2b3322 -> c486b12d2cd649d7)
+    top-level functions in the file at the new head: 8; changed: isClosed reconcile
+    names the skills/carve-github-issue folder imports from it: 
+  ok    no file under skills/carve-github-issue names the changed function isClosed (0 lines do)
+  FAIL  no file under skills/carve-github-issue names the changed function reconcile (3 lines do)
+  skills/fix-github-issue/lib/staleness.test.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+  skills/fix-github-issue/lib/staleness.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+      behindBeyondNoise (4229f27696f1ef2b -> 8853faecb0db7227)
+      coverageGap (e3b0c44298fc1c14 -> 9e81e85a9adda1a2)
+      importClosure (4a50ab9a2025be89 -> d2d942f2d8ffdcf8)
+      importSpecifiers (709c04aa1bd77287 -> e3b0c44298fc1c14)
+      loadOperand (e3b0c44298fc1c14 -> fdb69dd041d76527)
+      past (e3b0c44298fc1c14 -> 766310f5f980bd1d)
+      pastGap (e3b0c44298fc1c14 -> 39a513b00475d037)
+      shadowingArrivals (43a06c61ba972bd9 -> 618a8181e15381d7)
+      sourceLoads (e3b0c44298fc1c14 -> 8ea97b9bf3abe766)
+      staleAgainstBase (bcbe99c66d07ca81 -> e29452a10bdbdcc4)
+      walkImports (e3b0c44298fc1c14 -> 7f1e5574b9d37ef8)
+    top-level functions in the file at the new head: 20; changed: behindBeyondNoise coverageGap importClosure importSpecifiers loadOperand past pastGap shadowingArrivals sourceLoads staleAgainstBase walkImports
+    names the skills/carve-github-issue folder imports from it: 
+  ok    no file under skills/carve-github-issue names the changed function behindBeyondNoise (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function coverageGap (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function importClosure (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function importSpecifiers (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function loadOperand (0 lines do)
+  FAIL  no file under skills/carve-github-issue names the changed function past (6 lines do)
+  ok    no file under skills/carve-github-issue names the changed function pastGap (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function shadowingArrivals (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function sourceLoads (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function staleAgainstBase (0 lines do)
+  ok    no file under skills/carve-github-issue names the changed function walkImports (0 lines do)
+  skills/fix-github-issue/references/pipeline.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/mobile-accessibility/SKILL.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 0; changed:
+    names the skills/carve-github-issue folder imports from it: 
+  skills/prove-work-on-github/references/freshness-and-reproof.md
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+    top-level functions whose text differs between the old head and the new head:
+    top-level functions in the file at the new head: 1; changed:
+    names the skills/carve-github-issue folder imports from it: 
+
+checks: 31; failed: 3
+[exit 1]
+
+================ part C ================
+$ for c in 39af50c096c243edc8e0ccf190e484ecee05ddc7 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 8ee3a1715bd451b3fe5e5cb532906fa602a115b4; do git rev-parse $c:skills/carve-github-issue; done
+b5ba917e7975198a3b11ea5be40c75b0e51069da
+b5ba917e7975198a3b11ea5be40c75b0e51069da
+b5ba917e7975198a3b11ea5be40c75b0e51069da
+$ for f in agent.ts config.ts pid-lock.ts engines.ts; do git rev-parse 3553dfd38d45a6db06e8cf4b71bf47e642b0b861:skills/fix-github-issue/lib/$f 8ee3a1715bd451b3fe5e5cb532906fa602a115b4:skills/fix-github-issue/lib/$f; done
+1a73d1b627ab3174b140ca55107d626f42d26d66
+1a73d1b627ab3174b140ca55107d626f42d26d66
+3e3f317ef5a01ac24bad6c2772d8b4cf4532bafe
+3e3f317ef5a01ac24bad6c2772d8b4cf4532bafe
+884c9aecf040d6df92c26cd1baede7e0a1eb5096
+884c9aecf040d6df92c26cd1baede7e0a1eb5096
+abdbabc38fae5d19e78947561f49ab17347792ae
+abdbabc38fae5d19e78947561f49ab17347792ae
+$ git diff -U0 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 8ee3a1715bd451b3fe5e5cb532906fa602a115b4 -- skills/fix-github-issue/lib/lane.ts | sed -n '1,22p'
+diff --git a/skills/fix-github-issue/lib/lane.ts b/skills/fix-github-issue/lib/lane.ts
+index d6aca54..93fbcd5 100644
+--- a/skills/fix-github-issue/lib/lane.ts
++++ b/skills/fix-github-issue/lib/lane.ts
+@@ -9,0 +10 @@ import {
++  copyFileSync,
+@@ -13,0 +15 @@ import {
++  mkdtempSync,
+@@ -16,0 +19 @@ import {
++  rmSync,
+@@ -17,0 +21,2 @@ import {
++  statSync,
++  utimesSync,
+@@ -24 +29 @@ import { acquirePidLock } from './pid-lock.ts';
+-import { sh } from './shell.ts';
++import { sh, shUntrimmed } from './shell.ts';
+@@ -800,0 +806,185 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
++/**
++ * Removes a lane that holds uncommitted work, by the rule every removal uses (`removeLane`), once
++ * that work is kept under a ref (`keepUncommittedWork`). Returns the ref, or null when the lane
++ * stays. A lane removal would keep anyway is refused before its work is read; one whose work could
++ * not be kept stays, since it is the only copy. Either way the lane's index and files are as they
+$ git diff 3553dfd38d45a6db06e8cf4b71bf47e642b0b861 8ee3a1715bd451b3fe5e5cb532906fa602a115b4 -- skills/fix-github-issue/lib/lane.ts | grep -c '^@@'
+2
+$ grep -rn "fix-github-issue/lib/lane.ts\|fix-github-issue/lib/staleness.ts\|fix-github-issue/lib/resume.ts\|burn-down-github-issues/loop.ts" skills/carve-github-issue   (at 8ee3a1715bd451b3fe5e5cb532906fa602a115b4)
+skills/carve-github-issue/lib/knife.ts:55:import { claimLock } from '../../fix-github-issue/lib/lane.ts';
