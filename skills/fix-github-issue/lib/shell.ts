@@ -244,7 +244,7 @@ const NOT_ASKED_AGAIN = 'the run is stopping; a command refused for rate is not 
  * exception let the first ask through: a release that waited a minute would land after the stop.
  * The stop is read before the wait, through it, and once more at the ask itself.
  */
-async function throughRateLimit<T>(ctx: Context, ask: () => T): Promise<T> {
+export async function throughRateLimit<T>(ctx: Context, ask: () => T): Promise<T> {
   for (let waits = 0; ; waits++) {
     try {
       return ask();

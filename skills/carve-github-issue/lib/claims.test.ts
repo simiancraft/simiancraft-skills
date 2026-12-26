@@ -11,8 +11,10 @@ import {
   keepClaimed,
   leaseLost,
   liveGate,
+  liveGateWaiting,
   refusal,
   type Schedule,
+  trackerIoWaiting,
 } from './claims.ts';
 import { FakeTracker, fakeIssue } from './fake-tracker.ts';
 import { type Record, renderRecord } from './record.ts';
@@ -235,6 +237,20 @@ describe('claim', () => {
     const held = liveGate(ctxFor(io), io, 1, 2);
     if (!held.ok) expect(held.outcome).toBe('left-alone');
   });
+  test('liveGateWaiting answers what liveGate answers: ok, busy under a foreign claim, left-alone for a refusal', async () => {
+    const io = new FakeTracker(BOT, [fakeIssue(1, { labels: [{ name: 'size: 1' }] })]);
+    const ctx = ctxFor(io);
+    const both = async () => {
+      const gate = liveGate(ctx, io, 1, 2);
+      expect(await liveGateWaiting(ctx, trackerIoWaiting(ctx), 1, 2)).toEqual(gate);
+      return gate;
+    };
+    expect((await both()).ok).toBe(true);
+    await claim(ctxFor(io, 'other-host-9-1'), io, 1, 'carving');
+    expect(await both()).toMatchObject({ ok: false, outcome: 'busy' });
+    io.addLabel(1, 'loop/skip');
+    expect(await both()).toMatchObject({ ok: false, outcome: 'left-alone' });
+  });
   test('a run that claims, releases, and claims again holds a real lock the second time', async () => {
     const io = new FakeTracker(BOT, [fakeIssue(1, { labels: [{ name: 'size: 1' }] })]);
     const first = await claim(ctxFor(io), io, 1, 'working');
@@ -375,5 +391,34 @@ describe('keepClaimed', () => {
     r.stop();
     expect(leaseLost(r.ctx, 9005)).toBe(false);
     expect(liveGate(r.ctx, r.io, 9005, 2).ok).toBe(true);
+  });
+
+  test('the waiting live gate refuses a lost lease without reading the tracker, and one lost while its read waited', async () => {
+    const r = rig(9006, () => {
+      throw new Error('tracker down');
+    });
+    const reads: number[] = [];
+    const io = {
+      ...trackerIoWaiting(r.ctx),
+      view: async (n: number) => {
+        reads.push(n);
+        // The lease runs out while the read is waited on.
+        if (reads.length === 2) {
+          r.state.now = 30 * 60 * 1000;
+          r.fire();
+        }
+        return r.io.view(n);
+      },
+    };
+    expect((await liveGateWaiting(r.ctx, io, 9006, 2)).ok).toBe(true);
+    const during = await liveGateWaiting(r.ctx, io, 9006, 2);
+    expect(during).toMatchObject({ ok: false, outcome: 'busy', tree: null });
+    expect(during.ok === false && during.why).toMatch(/lost its lease/);
+    expect(reads).toEqual([9006, 9006]);
+    const after = await liveGateWaiting(r.ctx, io, 9006, 2);
+    expect(after).toMatchObject({ ok: false, outcome: 'busy', tree: null });
+    expect(reads).toEqual([9006, 9006]);
+    r.stop();
+    expect((await liveGateWaiting(r.ctx, io, 9006, 2)).ok).toBe(true);
   });
 });
