@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "bun real-size-rescue.ts, from a checkout root",
+  "content_hash": "sha256:29b0c4bccb4e11378ba9f6abea6dc51aee4d6e4852cc19c87bf0cb619017b35d"
+}

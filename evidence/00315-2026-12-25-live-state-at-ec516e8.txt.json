@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "bun live-state.ts 300 149, from a checkout of ec516e8 (reads only)",
+  "content_hash": "sha256:fa05b6a5c96cc6e1f5e26f2ea55ef04150fbad1f15dbd655057bbbac465b3565"
+}

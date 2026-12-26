@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "diff"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "the git commands printed in the file",
+  "content_hash": "sha256:9461d304db15ccb60d86408438e78a5fc69b77db09fcfe9c82ea5df5c695625c"
+}

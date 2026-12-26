@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "python3 passed-edits-v2.py <scratch checkout> scene-probe.sh scene-probe-v2.ts.part ec516e8 <scenes at the head> R4,L3,L12,L14,L24",
+  "content_hash": "sha256:b793ff1f146b2b4106c04bb255717d0f7193088d8ed31134f87edc29750b59f2"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "before-after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "python3 scene-compare-v2.py over the three scene-probe-v2 outputs",
+  "content_hash": "sha256:730c3d93af4a027593b9130e6ac1399104ebd9822aa64ecc5a2b28013557c686"
+}

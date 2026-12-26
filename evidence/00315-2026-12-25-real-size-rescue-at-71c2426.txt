@@ -1,0 +1,39 @@
+# checkout HEAD: 71c2426701352e1eb00f7c1e8200d28213cb95aa; lane.ts blob 1f98b16955f48cc139aea47c3d1cc2527c8671c1
+# git 2.53.0, bun 1.4.4
+lane: 418 tracked file(s); 2533 file(s) on disk, 2116 of them under node_modules (ignored)
+status before:
+    D LICENSE
+    MM README.md
+    AD only-staged.txt
+     M package.json
+    ?? scratch/
+index file before: sha256 99135045cba99673, inode 145052746, 51289 bytes, modified 1798251532513.6409
+
+call 1: returned refs/loop/rescued/issue-9999/<sha> (under 2 s); it started 6 command(s):
+    git add --all
+    git write-tree
+    git rev-parse HEAD
+    git for-each-ref --format=%(refname) %(tree) %(parent) refs/loop/rescued/issue-9999/
+    git commit-tree <object> -p <head> -m rescue: uncommitted work in the lane for #9999
+    git update-ref refs/loop/rescued/issue-9999/8c2c946f3419 <object>
+
+call 2: returned refs/loop/rescued/issue-9999/<sha> (under 2 s); it started 4 command(s):
+    git add --all
+    git write-tree
+    git rev-parse HEAD
+    git for-each-ref --format=%(refname) %(tree) %(parent) refs/loop/rescued/issue-9999/
+    the same ref as call 1: true
+
+index file after:  sha256 04619aba82195660, inode 145052760, 51307 bytes, modified 1798251532666.021
+index file unchanged (bytes, inode, size, and time): false
+git ls-files --stage unchanged: false; git status --porcelain unchanged: false
+names holding "rescue" in the lane's git directory: 0
+
+rescue refs: 1
+  parents: 1; first is the lane's HEAD: true
+  tree: 417 file(s); under node_modules: 0; scratch/deep/notes.txt: true; LICENSE: false; only-staged.txt: false
+  last line of <ref>:README.md -> "real-size: the work tree text"
+  recovery (a checkout of <ref>^1, then git stash apply --index <ref>): exit 128 (fatal: <ref> is not a stash-like commit); git status --porcelain equals the lane's: false
+      
+
+# the lane and the recovery checkout were removed; the clone stays under the temporary directory

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "a describe(\"probe 149\") block of 37 dirty-lane scenes, appended to lane-work.test.ts by scene-probe.sh",
+  "content_hash": "sha256:cb177d77ba9f450e7db83c0d7e1267c5016bb2852bb375b945e2a3a076c380db"
+}

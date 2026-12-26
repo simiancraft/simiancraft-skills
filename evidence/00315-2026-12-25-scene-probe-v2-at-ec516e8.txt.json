@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "before-after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "bash scene-probe.sh <checkout of ec516e8> scene-probe-v2.ts.part ec516e8 <out>",
+  "content_hash": "sha256:65a80923dd1e524c51990ba4f9e36eeef497da2fc3d7f6bd18472f431503314f"
+}

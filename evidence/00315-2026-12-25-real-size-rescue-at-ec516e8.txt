@@ -1,0 +1,49 @@
+# checkout HEAD: ec516e8e479eb07feb1aabd3978f5b000b883815; lane.ts blob ab229a2f1fa54809638083dadc740bebf33768a4
+# git 2.53.0, bun 1.4.4
+lane: 418 tracked file(s); 2533 file(s) on disk, 2116 of them under node_modules (ignored)
+status before:
+    D LICENSE
+    MM README.md
+    AD only-staged.txt
+     M package.json
+    ?? scratch/
+index file before: sha256 b237de7c82880f4b, inode 145046473, 51289 bytes, modified 1798251525190.0186
+
+call 1: returned refs/loop/rescued/issue-9999/<sha> (under 2 s); it started 10 command(s):
+    git rev-parse --path-format=absolute --git-path index
+    git ls-files --unmerged
+    env GIT_INDEX_FILE=<clone>/repo/.git/worktrees/issue-9999/index.rescue-<random>/index git write-tree
+    env GIT_INDEX_FILE=<clone>/repo/.git/worktrees/issue-9999/index.rescue-<random>/index git add --all
+    env GIT_INDEX_FILE=<clone>/repo/.git/worktrees/issue-9999/index.rescue-<random>/index git write-tree
+    git rev-parse HEAD
+    git for-each-ref --format=%(refname) %(tree) %(parent) refs/loop/rescued/issue-9999/
+    git commit-tree <object> -p <head> -m rescue: the index of the lane for #9999
+    git commit-tree <object> -p <head> -p <object> -m rescue: uncommitted work in the lane for #9999
+    git update-ref refs/loop/rescued/issue-9999/a922d72b1aa3 <object>
+
+call 2: returned refs/loop/rescued/issue-9999/<sha> (under 2 s); it started 8 command(s):
+    git rev-parse --path-format=absolute --git-path index
+    git ls-files --unmerged
+    env GIT_INDEX_FILE=<clone>/repo/.git/worktrees/issue-9999/index.rescue-<random>/index git write-tree
+    env GIT_INDEX_FILE=<clone>/repo/.git/worktrees/issue-9999/index.rescue-<random>/index git add --all
+    env GIT_INDEX_FILE=<clone>/repo/.git/worktrees/issue-9999/index.rescue-<random>/index git write-tree
+    git rev-parse HEAD
+    git for-each-ref --format=%(refname) %(tree) %(parent) refs/loop/rescued/issue-9999/
+    git rev-parse <object>^{tree}
+    the same ref as call 1: true
+
+index file after:  sha256 b237de7c82880f4b, inode 145046473, 51289 bytes, modified 1798251525190.0186
+index file unchanged (bytes, inode, size, and time): true
+git ls-files --stage unchanged: true; git status --porcelain unchanged: true
+names holding "rescue" in the lane's git directory: 0
+
+rescue refs: 1
+  parents: 2; first is the lane's HEAD: true; second parent's parent is the lane's HEAD: true
+  tree: 417 file(s); under node_modules: 0; scratch/deep/notes.txt: true; LICENSE: false; only-staged.txt: false
+  second parent's tree: 418 file(s); only-staged.txt: true; LICENSE: true
+  git show <ref>^2:only-staged.txt -> "real-size: staged, then deleted"
+  last line of <ref>^2:README.md -> "real-size: the staged text"
+  last line of <ref>:README.md -> "real-size: the work tree text"
+  recovery (a checkout of <ref>^1, then git stash apply --index <ref>): exit 0; git status --porcelain equals the lane's: true
+
+# the lane and the recovery checkout were removed; the clone stays under the temporary directory

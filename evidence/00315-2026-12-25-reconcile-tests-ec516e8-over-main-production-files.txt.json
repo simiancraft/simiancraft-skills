@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "before-after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "849c3f04cc05543e4790563930cdedb7927914ea",
+  "capture_method": "bash reconcile-tests.sh <checkout of 849c3f0 with lane-work.test.ts of ec516e8>",
+  "content_hash": "sha256:ca5bebf3abf2653f71db8ac8c4e8c0e043d7ae2c81955ab5c4bc7a46cbc26ffe"
+}

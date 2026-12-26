@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "python3 scene-compare-v2.py <over main> <at the reviewed commit> <at the head>",
+  "content_hash": "sha256:44050ebd54f903d0798edc91dbefdff88da073991943c6c930551559a31dcbd6"
+}

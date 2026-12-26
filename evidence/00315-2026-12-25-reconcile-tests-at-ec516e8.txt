@@ -1,0 +1,39 @@
+# checkout HEAD: ec516e8e479eb07feb1aabd3978f5b000b883815
+# lane.ts blob ab229a2f1fa54809638083dadc740bebf33768a4; resume.ts blob b2ae88e961db18f81db31dd3585c687f04cd28ad; lane-work.test.ts blob 0fd340fa9b72e15e757def051c68ce3100706cf9
+# the checkout's path is printed as <checkout>; git 2.53.0, bun 1.4.4
+$ cd skills/fix-github-issue && bun test lib/lane-work.test.ts -t 'reconcile at a loop start'
+bun test v1.4.4 (38afee6c8)
+
+lib/lane-work.test.ts:
+(pass) reconcile at a loop start > leaves a lane alone while another live run claims its issue, as a hand-run fix does [5.73ms]
+(pass) reconcile at a loop start > reads the issue's open pull request before inspecting its lane at all [4.69ms]
+(pass) reconcile at a loop start > retires a clean lane nobody claims [39.63ms]
+(pass) reconcile at a loop start > neither pushes from nor removes a primary lane git has locked [15.10ms]
+(pass) reconcile at a loop start > touches no lane whose name is not issue-<n> written canonically, directly under the root [6.93ms]
+(pass) reconcile at a loop start > does not judge a scratch sibling through a parent lane git has locked [18.82ms]
+(pass) reconcile at a loop start > counts every lane it clears, a primary and the scratch sibling retiring it takes along [72.91ms]
+(pass) reconcile at a loop start > does not count a scratch sibling git refused to remove as cleared [20.38ms]
+(pass) reconcile at a loop start > never takes the main checkout for a lane, even named like one under a worktree root of .. [5.81ms]
+(pass) reconcile at a loop start > leaves a scratch sibling git has locked, or one git cannot vouch is this repository's worktree [27.94ms]
+(pass) reconcile at a loop start > keeps a locked scratch sibling, and a bare repository put at a registered scratch path, rather than deleting what git would not remove [17.34ms]
+(pass) reconcile at a loop start > retires no lane through a registration whose path a person moved and left a link at [10.26ms]
+(pass) reconcile at a loop start > retires no lane moved by hand and linked from its old path when git stores relative paths, which it lists resolved [11.61ms]
+(pass) reconcile at a loop start > retires no such lane under a worktree root reached through a link, either [12.09ms]
+(pass) reconcile at a loop start > retires an issue's primary lane without sweeping a lane reconcile does not take for the issue's [43.16ms]
+(pass) reconcile at a loop start > keeps every lane it cannot inspect, and finishes the pass, when the worktree root cannot be read [9.48ms]
+(pass) reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once [93.36ms]
+(pass) reconcile at a loop start > still leaves an open issue's dirty lane for inspection, with nothing staged and no ref [21.13ms]
+(pass) reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it [51.46ms]
+(pass) reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove [1294.61ms]
+(pass) reconcile at a loop start > keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane [18.11ms]
+(pass) reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref [85.05ms]
+(pass) reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref [71.02ms]
+(pass) reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept [44.83ms]
+(pass) reconcile at a loop start > keeps a closed issue's lane stopped on a merge conflict, its index as the merge left it [48.12ms]
+
+ 25 pass
+ 16 filtered out
+ 0 fail
+ 95 expect() calls
+Ran 25 tests across 1 file. [2.08s]
+# exit: 0

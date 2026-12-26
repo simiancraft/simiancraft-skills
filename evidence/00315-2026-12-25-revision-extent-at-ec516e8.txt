@@ -1,0 +1,21 @@
+# revision extent: 71c2426 (reviewed) to ec516e8 (head), and the head against main (849c3f0)
+$ git diff --numstat 71c2426 ec516e8
+10	4	skills/burn-down-github-issues/references/operating.md
+158	0	skills/fix-github-issue/lib/lane-work.test.ts
+54	24	skills/fix-github-issue/lib/lane.ts
+$ git diff --numstat 849c3f0 ec516e8
+11	2	skills/burn-down-github-issues/references/operating.md
+307	0	skills/fix-github-issue/lib/lane-work.test.ts
+89	0	skills/fix-github-issue/lib/lane.ts
+25	0	skills/fix-github-issue/lib/resume.ts
+$ git rev-parse 71c2426:skills/fix-github-issue/lib/resume.ts ec516e8:skills/fix-github-issue/lib/resume.ts
+b2ae88e961db18f81db31dd3585c687f04cd28ad
+b2ae88e961db18f81db31dd3585c687f04cd28ad
+$ git rev-list --parents -n 1 ec516e8
+ec516e8e479eb07feb1aabd3978f5b000b883815 71c2426701352e1eb00f7c1e8200d28213cb95aa
+$ git merge-base --is-ancestor 849c3f04cc05543e4790563930cdedb7927914ea ec516e8; echo $?
+0
+$ git show ec516e8:skills/fix-github-issue/lib/lane-work.test.ts | grep -c "^  it("   (and at 71c2426, and at 849c3f0)
+41
+37
+32
