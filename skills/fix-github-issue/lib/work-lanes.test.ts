@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import {
@@ -45,7 +45,14 @@ import {
   worktreeAtPullRequest,
   worktreeFor,
 } from './lane.ts';
-import { confirmWorkerClose, fixIssue, placeWork, redriveIssue, retireLane } from './pipeline.ts';
+import {
+  catchUp,
+  confirmWorkerClose,
+  fixIssue,
+  placeWork,
+  redriveIssue,
+  retireLane,
+} from './pipeline.ts';
 import { resumeStranded, strandedVerdict } from './resume.ts';
 import {
   codedComment,
@@ -3596,5 +3603,312 @@ describe('a proof-only issue: nothing to code, so the prover takes it with no br
     );
     expect(prompt).not.toMatch(/gh api\s+-R/);
     expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+  });
+});
+
+describe("the git commands the driver spawns itself in a lane carry the lane's binding", () => {
+  /** What each git process `act` spawned was handed, for those whose arguments begin with `words`. */
+  async function spawnedGit(words: string[], act: () => unknown) {
+    const spawned = spyOn(Bun, 'spawnSync');
+    try {
+      await act();
+      return spawned.mock.calls
+        .filter(
+          ([argv]) =>
+            Array.isArray(argv) &&
+            argv[0] === 'git' &&
+            words.every((word, at) => argv[at + 1] === word),
+        )
+        .map(([, options]) => options as { cwd?: string; env?: Record<string, string> });
+    } finally {
+      spawned.mockRestore();
+    }
+  }
+  /** What a git process bound to the lane at `dir` is handed: the three paths of its registration. */
+  const boundTo = (dir: string) => ({
+    cwd: dir,
+    env: {
+      GIT_WORK_TREE: canonicalPath(dir),
+      GIT_DIR: join(canonicalPath(repo), '.git', 'worktrees', basename(dir)),
+      GIT_COMMON_DIR: join(canonicalPath(repo), '.git'),
+    },
+  });
+
+  it("binds the coder stage's read of the remote branch", async () => {
+    const dir = lane(2960);
+    const sha = code(dir, 'fix/bound-2960');
+    const answer = answerFile('coded-2960', {
+      issue: 2960,
+      verdict: 'coded',
+      reason: 'done',
+      branch: 'fix/bound-2960',
+      sha,
+      gated: sha,
+      handoff: 'h',
+    });
+    let verdict = '';
+    const reads = await spawnedGit(['ls-remote', '--heads'], async () => {
+      const result = await runCode(context(new FakeTracker(BOT), answer), issue(2960), dir, 2, {
+        kind: 'first',
+      });
+      verdict = result.verdict;
+    });
+    expect(verdict).toBe('coded');
+    expect(reads).toMatchObject([boundTo(dir)]);
+  });
+
+  it("refuses the coder stage's read in a lane whose .git was replaced, and runs nothing there", async () => {
+    const dir = lane(2964);
+    const sha = code(dir, 'fix/bound-2964');
+    const answer = answerFile('coded-2964', {
+      issue: 2964,
+      verdict: 'coded',
+      reason: 'done',
+      branch: 'fix/bound-2964',
+      sha,
+      gated: sha,
+      handoff: 'h',
+    });
+    // A second repository whose remote names a command git runs to read it.
+    const other = join(scratch, 'other-2964');
+    const marker = join(scratch, 'other-2964.ran');
+    git(scratch, 'clone', '-q', repo, other);
+    git(other, 'config', 'remote.origin.uploadpack', `touch '${marker}'; false`);
+    // The pointer is replaced after the lane's head is read and before the remote is.
+    const real = Bun.spawnSync;
+    const spawned = spyOn(Bun, 'spawnSync').mockImplementation(((
+      argv: string[],
+      options: object,
+    ) => {
+      const answered = real(argv, options);
+      if (argv.join(' ') === 'git rev-parse HEAD')
+        writeFileSync(join(dir, '.git'), `gitdir: ${join(other, '.git')}\n`);
+      return answered;
+    }) as typeof Bun.spawnSync);
+    try {
+      await expect(
+        runCode(context(new FakeTracker(BOT), answer), issue(2964), dir, 2, { kind: 'first' }),
+      ).rejects.toThrow(/will not run git in .*issue-2964: its \.git points at .*other-2964/);
+    } finally {
+      spawned.mockRestore();
+    }
+    expect(existsSync(marker)).toBe(false);
+    // The control: the same read, left to find the repository itself, runs the other one's command.
+    Bun.spawnSync(['git', 'ls-remote', '--heads', 'origin', 'refs/heads/fix/bound-2964'], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    expect(existsSync(marker)).toBe(true);
+  });
+
+  it("binds the prover stage's read of the remote branch", async () => {
+    const dir = lane(2961);
+    const sha = code(dir, 'fix/bound-2961');
+    const answer = answerFile('proved-2961', {
+      issue: 2961,
+      verdict: 'proved',
+      reason: 'proved',
+      pr: 2961,
+      sha,
+    });
+    let verdict = '';
+    const reads = await spawnedGit(['ls-remote', '--heads'], async () => {
+      const result = await runProve(
+        context(new FakeTracker(BOT), answer),
+        issue(2961),
+        dir,
+        { branch: 'fix/bound-2961', gated: sha },
+        { kind: 'handoff', text: 'h' },
+      );
+      verdict = result.verdict;
+    });
+    expect(verdict).toBe('proved');
+    expect(reads).toMatchObject([boundTo(dir)]);
+  });
+
+  it('binds the placement question whether the announced commit is already in the base', async () => {
+    const sha = code(lane(2962), 'fix/bound-2962');
+    const fresh = lane(29620);
+    const io = new FakeTracker(BOT, [fakeIssue(2962)]);
+    io.comment(
+      2962,
+      BOT,
+      codedComment(
+        'run-1',
+        { branch: 'fix/bound-2962', sha, gated: sha, touches: [], maker: 'openai' },
+        'h',
+      ),
+    );
+    const asked = await spawnedGit(['merge-base', '--is-ancestor', sha], () =>
+      placeWork(context(io, 'unused'), issue(2962), fresh, () => {}),
+    );
+    // The same question is asked once more in the main checkout, of the local branch's tip.
+    expect(asked.filter((options) => options.cwd === fresh)).toMatchObject([boundTo(fresh)]);
+  });
+
+  it("binds the read of the branch a dead lane's HEAD names, before that lane is detached", async () => {
+    const here = join(repo, 'wt', 'issue-2965');
+    const held = join(repo, 'wt', 'issue-2965-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', held, 'origin/main');
+    code(held, 'fix/bound-2965');
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(2965)]), 'unused');
+    const read = await spawnedGit(['symbolic-ref', '-q', 'HEAD'], () =>
+      releaseBranch(ctx, 2965, 'fix/bound-2965', here),
+    );
+    expect(read).toMatchObject([boundTo(held)]);
+    expect(git(held, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+  });
+
+  it('proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound', async () => {
+    const dir = lane(2966);
+    const held = join(repo, 'wt', 'issue-2966-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', held, 'origin/main');
+    code(held, 'fix/bound-2966');
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(2966)]), 'unused');
+    let removed = false;
+    const ran = await spawnedGit([], () => {
+      expect(worktreeFor(ctx, 2966)).toBe(dir);
+      releaseBranch(ctx, 2966, 'fix/bound-2966', dir);
+      removed = removeLane(ctx, 2966, held);
+    });
+    expect(removed).toBe(true);
+    // Reuse reads the lane's status; the release reads the holder's HEAD and detaches it.
+    const inPrimary = ran.filter((options) => options.cwd === dir);
+    const inHolder = ran.filter((options) => options.cwd === held);
+    expect(inPrimary.length).toBeGreaterThan(0);
+    expect(inHolder.length).toBeGreaterThan(1);
+    expect(inPrimary).toMatchObject(inPrimary.map(() => boundTo(dir)));
+    expect(inHolder).toMatchObject(inHolder.map(() => boundTo(held)));
+    // No git process stood anywhere else below the lanes' root, either.
+    expect(
+      ran.filter(
+        (options) =>
+          options.cwd !== dir && options.cwd !== held && options.cwd !== canonicalPath(repo),
+      ),
+    ).toEqual([]);
+  });
+
+  it('refuses a foreign checkout standing at a registered lane path from its files, with no git run in it', async () => {
+    const ctx = (n: number) => context(new FakeTracker(BOT, [fakeIssue(n)]), 'unused');
+    const admin = (n: number) => join(canonicalPath(repo), '.git', 'worktrees', `issue-${n}`);
+    /** The refusal reuse gives for the lane, and every git process run in the lane to reach it. */
+    const refused = async (n: number, dir: string) => {
+      let why = '';
+      const ran = await spawnedGit([], () => {
+        try {
+          worktreeFor(ctx(n), n);
+        } catch (error) {
+          why = (error as Error).message;
+        }
+      });
+      expect(ran.filter((options) => options.cwd === dir)).toEqual([]);
+      // Cleanup reads the same rule, and leaves what it cannot prove.
+      expect(removeLane(ctx(n), n, dir)).toBe(false);
+      expect(existsSync(dir)).toBe(true);
+      return why;
+    };
+    const notItsOwn = "it is not verifiably this repository's worktree: its .git";
+
+    // Another repository, in the directory the registration still names.
+    const clone = lane(2967);
+    rmSync(clone, { recursive: true, force: true });
+    git(scratch, 'clone', '-q', repo, clone);
+    expect(await refused(2967, clone)).toContain(
+      `${notItsOwn} is not a file naming a git directory, not at its registration ${admin(2967)}`,
+    );
+
+    // Another worktree of this repository, moved by hand into the registered path.
+    const moved = lane(2968);
+    const from = join(repo, 'wt', 'elsewhere-2968');
+    git(repo, 'worktree', 'add', '-q', '--detach', from, 'origin/main');
+    rmSync(moved, { recursive: true, force: true });
+    renameSync(from, moved);
+    expect(await refused(2968, moved)).toContain(
+      `${notItsOwn} points at ${join(canonicalPath(repo), '.git', 'worktrees', 'elsewhere-2968')}, not at its registration ${admin(2968)}`,
+    );
+
+    // A pointer at the common directory, which would share the main checkout's HEAD and index.
+    const shared = lane(2969);
+    writeFileSync(join(shared, '.git'), `gitdir: ${join(canonicalPath(repo), '.git')}\n`);
+    expect(await refused(2969, shared)).toContain(
+      `${notItsOwn} points at ${join(canonicalPath(repo), '.git')}, not at its registration ${admin(2969)}`,
+    );
+
+    // A plain directory, which git left to itself would read as part of the main checkout.
+    const plain = lane(2970);
+    rmSync(join(plain, '.git'));
+    expect(await refused(2970, plain)).toContain(
+      `${notItsOwn} is not a file naming a git directory, not at its registration ${admin(2970)}`,
+    );
+  });
+
+  it('does not release a branch from a holder whose .git was replaced, and runs no git in it', async () => {
+    const here = join(repo, 'wt', 'issue-2971');
+    const held = join(repo, 'wt', 'issue-2971-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', held, 'origin/main');
+    code(held, 'fix/bound-2971');
+    // A second repository standing on the same branch name, which the pointer now names.
+    const other = join(scratch, 'other-2971');
+    git(scratch, 'clone', '-q', repo, other);
+    git(other, 'switch', '-q', '-c', 'fix/bound-2971');
+    const pointer = readFileSync(join(held, '.git'), 'utf8');
+    writeFileSync(join(held, '.git'), `gitdir: ${join(other, '.git')}\n`);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(2971)]), 'unused');
+    try {
+      let why = '';
+      const ran = await spawnedGit([], () => {
+        try {
+          releaseBranch(ctx, 2971, 'fix/bound-2971', here);
+        } catch (error) {
+          why = (error as Error).message;
+        }
+      });
+      expect(why).toContain('not an abandoned lane of #2971');
+      expect(ran.filter((options) => options.cwd === held)).toEqual([]);
+      expect(git(other, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/bound-2971');
+    } finally {
+      writeFileSync(join(held, '.git'), pointer);
+    }
+    expect(git(held, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/bound-2971');
+  });
+
+  it('binds both processes of the net-change comparison around a catch-up', async () => {
+    const dir = lane(2963);
+    const sha = code(dir, 'fix/bound-2963');
+    // The base moves by a file this work does not touch.
+    const origin = git(repo, 'remote', 'get-url', 'origin');
+    const before = git(origin, 'rev-parse', 'refs/heads/main');
+    const mover = lane(29630);
+    writeFileSync(join(mover, 'elsewhere.txt'), 'the base moved\n');
+    git(mover, 'add', '.');
+    git(mover, 'commit', '-q', '-m', 'the base moves');
+    git(mover, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
+    try {
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(2963)]), 'unused');
+      let caught: Awaited<ReturnType<typeof catchUp>> = null;
+      const spawned = spyOn(Bun, 'spawnSync');
+      try {
+        caught = await catchUp(ctx, issue(2963), dir, sha, () => {}, 'in a test');
+        const handed = (word: string) =>
+          spawned.mock.calls
+            .filter(([argv]) => Array.isArray(argv) && argv[0] === 'git' && argv[1] === word)
+            .map(([, options]) => options as { cwd?: string })
+            .filter((options) => options.cwd === dir);
+        // Once before the merge and once after it, each a `diff` piped into a `patch-id`.
+        expect(handed('patch-id')).toMatchObject([boundTo(dir), boundTo(dir)]);
+        expect(
+          spawned.mock.calls
+            .filter(([argv]) => Array.isArray(argv) && String(argv[2]).includes('...'))
+            .map(([, options]) => options),
+        ).toMatchObject([boundTo(dir), boundTo(dir)]);
+      } finally {
+        spawned.mockRestore();
+      }
+      expect(caught).toMatchObject({ before: sha, overlap: [], netChangeIntact: true });
+    } finally {
+      git(origin, 'update-ref', 'refs/heads/main', before);
+      git(repo, 'fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main');
+    }
   });
 });

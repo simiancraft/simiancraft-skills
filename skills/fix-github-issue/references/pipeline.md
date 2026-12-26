@@ -429,7 +429,71 @@ let a driver shape the merge without the pipeline learning why:
 Every park carries its reason to the issue as a comment and to the pull request as `loop/parked`,
 whichever gate produced it.
 
+## Git in a lane
+
+A lane's files are an agent's to write, its `.git` pointer included, and git run in a directory
+takes its repository from what it finds there, and with it the commands that repository's
+configuration names. So the driver does not let git find a lane's repository. Every git command it
+runs with a lane as the working directory is bound first (`laneGitEnv` in `lib/lane-git.ts`): `sh`
+applies it to every `git` command, and the five git processes spawned in a lane without `sh` ask
+for it themselves. Three are in `pipeline.ts` (`merge-base --is-ancestor` in `placeWork`, and
+`diff` and `patch-id` in `netChangeId`); the other two are the `ls-remote` that checks a coder's
+push in `code-github-issue/lib/code.ts` and a prover's head in `prove-github-issue/lib/prove.ts`.
+A test in `lib/lane-git.test.ts` holds the list of every file that spawns git without `sh`, so one
+added later fails until it is listed.
+
+The binding is three paths, read from the main checkout's side and never from the lane: the lane's
+directory, the one admin directory under the main checkout's `worktrees/` whose `gitdir` file names
+the lane's `.git`, and the main checkout's common directory. Git is handed them as `GIT_WORK_TREE`,
+`GIT_DIR`, and `GIT_COMMON_DIR`, so it reads no `.git` pointer and takes configuration, hooks, and
+objects from this repository. The main checkout itself is not bound; git runs there as it always
+has.
+
+The `gitdir` file is a backlink, absolute or relative to the admin directory, and it names a lane
+only when its last part is `.git`. One that ends in anything else (`<lane>/other`) git itself lists
+as a prunable worktree at the whole path, so it registers nothing at the lane. The text must also
+lead to the lane's `.git` as git's strictest reading takes it: line ends stripped and nothing else,
+a relative path joined to the admin directory as written, and the whole resolved by the file system,
+not folded as text. A space on either side of the path, or a `..` that follows a link out of the
+lane (`<lane>/sub/../.git`), names some other place: git 2.53.0 calls such a registration prunable
+or finds no worktree for the lane's path. The last part must be `.git` itself, so a link beside the
+pointer that leads to it is refused too, though git reads through one. Another spelling of the same
+file (`<lane>//.git`, `<lane>/./.git`, a `..` after a real directory, a carriage return before the
+line end) still binds.
+
+A directory that is neither the main checkout nor a lane in agreement with its registration is
+refused before git runs, with `will not run git in <dir>` and the reason: no registration names it,
+two do, it is registered through a link, its admin directory is a link, the admin directory's
+`commondir` does not lead to this repository, its own `.git` is not a file pointing at that admin
+directory, or the registration's `gitdir` does not lead back to that `.git`. The lane's files are
+read for this, only ever to refuse. The refusal is half of the guarantee, not a courtesy: git's ref
+store reads `commondir` itself whatever `GIT_COMMON_DIR` says (seen on git 2.53.0), so against a
+redirected `commondir` the refs are kept in this repository by the check alone, which is made
+immediately before each command and not held across it.
+
+No git command runs in a lane unbound, the question of what a directory is included. The reuse and
+cleanup rules (`keepReason` in `lib/lane.ts`) and the release of a branch a dead lane holds
+(`releaseBranch`) decide it by the same check (`laneRefusal`): the registration and the directory's
+`.git` file are read, and nothing is run there. A clone, a plain directory, another worktree moved
+into the path, and a `.git` naming the common directory are each kept out as `not verifiably this
+repository's worktree`, with the reason the check gives. `checkoutAt` and `probeGit`, which leave
+git to find the repository, run in the main checkout alone; the test that holds the list above
+holds that too.
+
 ## Known gaps
+
+The binding above covers the driver's own git commands and nothing else run in a lane:
+`project.smokeCommand` and the agents, with whatever they run, go on as before. A gitlink in the
+lane's index over a nested repository still runs that repository's configuration when the driver's
+`git status` inspects it (seen on git 2.53.0); nested repositories are not bound.
+
+The binding trusts the registration's side as it stands: the common directory and the lane's admin
+directory under it. Nothing confines a seat from writing there yet, so configuration a seat puts
+in either is this repository's configuration to a bound command. One case is easy to miss: with
+`extensions.worktreeConfig` true (`git sparse-checkout` sets it), git reads `config.worktree` in
+the admin directory, beside the `commondir` the check reads, and a command named there runs under
+a binding the check accepts (seen on git 2.53.0). The check does not read that file.
+
 
 Extracting the pull master into its own process, with enough durable state on the pull request to
 land without the lane's memory, is the standing design gap.

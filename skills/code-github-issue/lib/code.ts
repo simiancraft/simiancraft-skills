@@ -16,6 +16,7 @@ import {
 } from '../../fix-github-issue/lib/agent.ts';
 import { type Context, pipelineSeat } from '../../fix-github-issue/lib/context.ts';
 import { CODE_FILE } from '../../fix-github-issue/lib/control-files.ts';
+import { laneGitEnv } from '../../fix-github-issue/lib/lane-git.ts';
 import { sh } from '../../fix-github-issue/lib/shell.ts';
 import type { Touch } from '../../fix-github-issue/lib/work-markers.ts';
 
@@ -203,9 +204,11 @@ function unbelievableCoded(ctx: Context, cwd: string, result: CodeResult): strin
   if (head !== sha)
     return `coded at ${sha.slice(0, 12)}, but the lane's head is ${head.slice(0, 12)}`;
   // Two argument-array processes, no shell: a branch name is data and must never be read as syntax.
+  // Spawned here and not through `sh`, so that git's own failure is reported and not thrown; bound to
+  // the lane's registration all the same, and a lane that disagrees with it is refused as `sh` refuses it.
   const remote = Bun.spawnSync(
     ['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${branch}`],
-    { cwd, stdout: 'pipe', stderr: 'pipe' },
+    { cwd, env: laneGitEnv(ctx.repoRoot, cwd), stdout: 'pipe', stderr: 'pipe' },
   );
   const onRemote = remote.stdout.toString().trim().split(/\s+/)[0] ?? '';
   if (remote.exitCode !== 0)
