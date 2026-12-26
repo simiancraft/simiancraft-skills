@@ -1022,8 +1022,10 @@ type Placement = Map<
  * "Reconcile"). The placement is the queue: the appraisers take the inbox, the workers take
  * Ready, and nothing is selected by re-reading labels a second way. With a board, the cards whose
  * lane differs are written, straight to the board rather than the console, so a large backlog
- * costs one read and a line per move. An issue another run holds is left where it is; the sweep
- * has already cleared dead claims.
+ * costs one read and a line per move. An issue carrying a claim label is left where it is. The
+ * run's first placement is made before the sweep, so a dead claim keeps its card there until the
+ * placement after the sweep, which has cleared it; the lanes started from that first placement
+ * take no card carrying a claim label.
  */
 async function placeBacklog(all: Issue[]): Promise<Placement> {
   const placement: Placement = new Map();
@@ -1227,8 +1229,9 @@ async function resumePull({
  * machine that died). The stranded path resumes only what still has a local worktree; without
  * this the card would sit in Review forever, since the workers take only Ready. Limited to pull
  * requests the loop itself worked, which its claim markers on the thread show: a person's own
- * branch that happens to name the issue is theirs. Asked over the whole placement at the start of a
- * run, and by the refill over only the cards whose dead letter a person lifted while it ran.
+ * branch that happens to name the issue is theirs. Asked over the whole placement once at the start
+ * of a run, after the sizing stage, and by the refill over only the cards whose dead letter a
+ * person lifted while it ran.
  */
 function selectResumable(
   placement: Placement,
@@ -1302,11 +1305,12 @@ function lastObjection(issue: number, pull: number): string | null {
  * (a pause above, an edge in a carving record) and any at its review cap. Every other lane is
  * another seat's: the inbox is the appraisers', To carve is the knife's, the human and dead-letter
  * lanes wait for a person. A trunk's leaves are worked in the order its newest carving record
- * says, grouped where the trunk's newest leaf would have sat; the rest stays newest-first.
+ * says, grouped where the trunk's newest leaf would have sat; the rest stays newest-first. An
+ * issue in `handed` was given to a worker by this run already, and is passed over without a line.
  */
 function selectCandidates(
   placement: Placement,
-  { quiet = false }: { quiet?: boolean } = {},
+  { quiet = false, handed }: { quiet?: boolean; handed?: ReadonlySet<number> } = {},
 ): Issue[] {
   const orderIn = new Map<number, Map<number, number>>();
   const exclude = (issue: Issue, rule: string): false => {
@@ -1316,6 +1320,7 @@ function selectCandidates(
 
   const kept = [...placement.values()]
     .filter(({ lane, why, issue }) => {
+      if (handed?.has(issue.number)) return false;
       if (lane !== 'B1') return ONLY ? exclude(issue, `it is in ${lane} (${why})`) : false;
       if (reviewCount(issue.labels) >= CONFIG.maxReviewRounds)
         return exclude(issue, 'its review budget is spent');
@@ -1338,7 +1343,9 @@ function selectCandidates(
     .map(({ issue }) => issue);
 
   if (ONLY && !quiet) {
-    for (const n of ONLY) if (!placement.has(n)) log(`  #${n} is not an open issue`);
+    // An issue this run was handed and has closed since is not open either, and needs no line.
+    for (const n of ONLY)
+      if (!placement.has(n) && !handed?.has(n)) log(`  #${n} is not an open issue`);
   }
 
   // Newest first, with each trunk's leaves grouped at the position of the group's newest member and
@@ -1716,97 +1723,123 @@ async function main(): Promise<void> {
     await resumeStranded(ctx, stranded, CONCURRENCY, MAX_POINTS);
   }
 
-  // The sweep: finish what a crash left announced, repair torn claims and pauses, and hand the
-  // knife every trunk the tracker says needs it, so closes, edits, and holds made outside the loop
-  // are seen before anything new is selected.
   // Every seat reads the base as it is now: the knife and the appraisers judge against the
   // fetched ref, and the lanes below are cut from it.
   if (!DRY_RUN) sh(ctx, ['git', 'fetch', REMOTE, BASE]);
 
-  step('Sweeping trunks, claims, and pauses');
-  await CARVING.sweep(allIssues());
-
   // Every card where its facts put it, before any lane moves one: the board is resumed from, so it
-  // has to be right at the start of a run, not only after the run has touched a card. The
-  // placement is also the queue every seat below takes from.
-  let placement = await placeBacklog(allIssues());
-
-  // Appraisal first, and on its own timeline. Workers only ever pick up something already judged
-  // real and sized, so the expensive population never pays for a worktree to discover an issue was
-  // already fixed. This queue drains: once the window is appraised there is nothing here to do.
-  if (!SKIP_APPRAISAL) {
-    await waitForGo('appraisal');
-    // The same lock the standalone appraiser holds, so a heartbeat and a burndown never size the
-    // same issue at once. Held only around the sizing stage; the lanes hold loop.lock.
-    let releaseAppraisal: () => void;
-    try {
-      releaseAppraisal = claimLock(ctx, 'appraise.lock');
-    } catch (error) {
-      log(`${(error as Error).message}; skipping the sizing stage this run`);
-      releaseAppraisal = () => {};
-      SKIP_APPRAISAL_THIS_RUN = true;
-    }
-    try {
-      if (!SKIP_APPRAISAL_THIS_RUN)
-        for (const n of await sizeTheWindow(placement)) ADMISSION.appraised.add(n);
-    } finally {
-      releaseAppraisal();
-    }
-  }
-
-  // Placed again rather than reused: the appraisal above has just changed the labels the
-  // placement depends on, and a worker must see them.
-  if (!SKIP_APPRAISAL && !SKIP_APPRAISAL_THIS_RUN) placement = await placeBacklog(allIssues());
-  // The dead letters standing now are recorded, so the refill can tell one a person lifts while
-  // the run is going from a pull request that never was one.
-  ADMISSION.see(placement);
-  // Finished work first: a pull request waiting for a driver lands before anything new starts,
-  // which also moves the base before fresh lanes are cut from it.
-  const stranded = DRY_RUN ? [] : selectResumable(placement);
-  const resumable = stranded.slice(0, LIMIT);
-  for (const { issue, pull } of stranded.slice(LIMIT))
-    log(
-      `  #${issue.number} not resumed: over this run's limit of ${LIMIT} (PR #${pull.number}; --limit raises it)`,
-    );
-  const ready = selectCandidates(placement);
-  const room = Math.max(0, LIMIT - resumable.length);
-  const candidates = ready.slice(0, room);
-  // An issue left out by the limit is Ready, not held: say so, or it reads as silently skipped.
-  for (const issue of ready.slice(room))
-    log(`  #${issue.number} not selected: over this run's limit of ${LIMIT} (--limit raises it)`);
-  if (resumable.length > 0) {
-    step(`Resuming ${resumable.length} pull request(s) with no driver`);
-    log(resumable.map((r) => `#${r.issue.number} (PR #${r.pull.number})`).join(', '));
-    await pool(resumable, CONCURRENCY, resumePull, ({ issue }) => `#${issue.number}`);
-  }
-  // Recorded before any lane runs, so the refill neither repeats this batch nor leaves it out of `--limit`.
-  ADMISSION.start([
-    ...resumable.map(({ issue }) => issue.number),
-    ...candidates.map((issue) => issue.number),
-  ]);
-  // Nothing Ready yet can still mean work this run made: children the knife carved during the sizing
-  // above (unsized, so the placement after it left them in the Inbox), or a dependent a resumed merge
-  // freed. Ask the refill once before calling the run idle.
-  const first: Awaited<ReturnType<typeof ADMISSION.admit>> =
-    candidates.length > 0 ? candidates.map((issue) => ({ issue })) : await ADMISSION.admit();
-  if (first.length === 0) {
-    if (resumable.length === 0)
-      log(
-        'nothing in Ready; the backlog by lane above says where the window is (widen CONFIG.ageDays, raise --max-points, or clear a hold)',
-      );
-    await finish();
-    return;
-  }
-
-  step(
-    `Working ${first.length} issue(s), ${Math.min(CONCURRENCY, first.length)} at a time; more join as lanes settle`,
+  // has to be right at the start of a run, not only after the run has touched a card. One read of
+  // the backlog serves this placement and the sweep, so the sweep judges the claim labels as they
+  // stood before any lane of this run took one.
+  const backlog = allIssues();
+  // The cards already Ready start now, beside the sweep and the sizing stage rather than after
+  // them: a carve and its confirmation take minutes, and an earlier run already judged these. Each
+  // lane reads its issue again through the live gate before it claims, so a close, an edit, or a
+  // hold made outside the loop is still seen. This selection is quiet; the one after the sizing
+  // stage says what was left out, and why.
+  //
+  // A card carrying a claim label is not among them, whatever column it is in. The placement left
+  // it where its board card was, which can be Ready, and a claim a dead run left reads the same
+  // here as a live one. Only the sweep tells them apart, so the card waits for the placement after
+  // it: one with a pull request is resumed from there, not begun again from here.
+  const unclaimed: Placement = new Map(
+    [...(await placeBacklog(backlog))].filter(
+      ([, { issue }]) =>
+        !issue.labels.some(({ name }) => name === 'loop/working' || name === 'loop/carving'),
+    ),
   );
-  log(first.map(({ issue }) => `#${issue.number}`).join(', '));
+  const first: Awaited<ReturnType<typeof ADMISSION.admit>> = selectCandidates(unclaimed, {
+    quiet: true,
+  })
+    .slice(0, LIMIT)
+    .map((issue) => ({ issue }));
+  // Recorded before any lane runs, so the refill neither repeats this batch nor leaves it out of `--limit`.
+  ADMISSION.start(first.map(({ issue }) => issue.number));
+  if (first.length > 0) {
+    step(
+      `Working ${first.length} issue(s) already Ready, ${Math.min(CONCURRENCY, first.length)} at a time, beside the sweep and the sizing stage; more join as those and the lanes settle`,
+    );
+    log(first.map(({ issue }) => `#${issue.number}`).join(', '));
+  }
+
+  // The opening: the sweep and the sizing stage, as the pool's first refill, run beside the lanes
+  // above. What they leave eligible joins the pool when they are done.
+  const opening = async (): Promise<typeof first> => {
+    // The sweep: finish what a crash left announced, repair torn claims and pauses, and hand the
+    // knife every trunk the tracker says needs it, so closes, edits, and holds made outside the
+    // loop are seen before anything that was not already Ready is selected.
+    step('Sweeping trunks, claims, and pauses');
+    await CARVING.sweep(backlog);
+
+    // Placed again: the sweep cleared dead claims and moved trunks. This placement is the queue
+    // every seat below takes from.
+    let placement = await placeBacklog(allIssues());
+
+    // Appraisal on its own timeline. Workers only ever pick up something already judged real and
+    // sized, so the expensive population never pays for a worktree to discover an issue was
+    // already fixed. This queue drains: once the window is appraised there is nothing here to do.
+    if (!SKIP_APPRAISAL) {
+      await waitForGo('appraisal');
+      // The same lock the standalone appraiser holds, so a heartbeat and a burndown never size the
+      // same issue at once. Held only around the sizing stage; the lanes hold loop.lock.
+      let releaseAppraisal: () => void;
+      try {
+        releaseAppraisal = claimLock(ctx, 'appraise.lock');
+      } catch (error) {
+        log(`${(error as Error).message}; skipping the sizing stage this run`);
+        releaseAppraisal = () => {};
+        SKIP_APPRAISAL_THIS_RUN = true;
+      }
+      try {
+        if (!SKIP_APPRAISAL_THIS_RUN)
+          for (const n of await sizeTheWindow(placement)) ADMISSION.appraised.add(n);
+      } finally {
+        releaseAppraisal();
+      }
+    }
+
+    // Placed again rather than reused: the appraisal above has just changed the labels the
+    // placement depends on, and a worker must see them.
+    if (!SKIP_APPRAISAL && !SKIP_APPRAISAL_THIS_RUN) placement = await placeBacklog(allIssues());
+    // The dead letters standing now are recorded, so the refill can tell one a person lifts while
+    // the run is going from a pull request that never was one.
+    ADMISSION.see(placement);
+    // Finished work first: a pull request waiting for a driver is ahead of anything new in the
+    // queue, and in what `--limit` has left after the lanes already started.
+    const stranded = DRY_RUN ? [] : selectResumable(placement);
+    const { taken, over } = ADMISSION.take([
+      ...stranded,
+      ...selectCandidates(placement, { handed: ADMISSION.dispatched }).map((issue) => ({ issue })),
+    ]);
+    // Work left out by the limit is waiting, not held: say so, or it reads as silently skipped.
+    for (const { issue, pull } of over)
+      log(
+        pull
+          ? `  #${issue.number} not resumed: over this run's limit of ${LIMIT} (PR #${pull.number}; --limit raises it)`
+          : `  #${issue.number} not selected: over this run's limit of ${LIMIT} (--limit raises it)`,
+      );
+    const resumable = taken.filter(({ pull }) => pull);
+    if (resumable.length > 0) {
+      step(`Resuming ${resumable.length} pull request(s) with no driver`);
+      log(resumable.map((r) => `#${r.issue.number} (PR #${r.pull?.number})`).join(', '));
+    }
+    const candidates = taken.filter(({ pull }) => !pull);
+    if (candidates.length > 0) {
+      step(`Working ${candidates.length} more issue(s) the sweep and the sizing stage left Ready`);
+      log(candidates.map(({ issue }) => `#${issue.number}`).join(', '));
+    }
+    return taken;
+  };
+  // An opening that throws beside working lanes cannot end the run there, as it did when nothing
+  // had started. The lanes in flight and the cards queued behind them finish, the run admits
+  // nothing more, and it ends on the error once they have.
+  let openingFailure: Error | null = null;
+
   await refillingPool(
     first,
     CONCURRENCY,
     async ({ issue, pull }) => {
-      // Admitted with its pull request: a dead letter a person lifted, which is resumed, not begun.
+      // Admitted with its pull request: a pull request with no driver, which is resumed, not begun.
       if (pull) return resumePull({ issue, pull });
       if (!(await holdForDispatch(`#${issue.number}`))) return;
       // The pipeline places the card at every seam from Coding on; the two ways it can decline to
@@ -1821,11 +1854,28 @@ async function main(): Promise<void> {
       if (result.outcome === 'left-alone')
         log(`#${issue.number}  card left where the facts put it: ${result.reason}`);
     },
-    ADMISSION.admit,
+    // Asked after each lane settles and once more before the run calls itself idle, so children
+    // the knife carved during the opening (unsized, so its placement left them in the Inbox) and a
+    // dependent a merge freed are worked in this run.
+    () => (openingFailure ? Promise.resolve([]) : ADMISSION.admit()),
     ({ issue }) => `#${issue.number}`,
+    () =>
+      opening().catch((error) => {
+        if (error instanceof RunStopping || isStopping()) throw error;
+        openingFailure = error as Error;
+        log(
+          `the sweep and the sizing stage threw: ${openingFailure.message.split('\n')[0]}; the work already handed out finishes, nothing more is admitted, and the run ends on this error`,
+        );
+        return [];
+      }),
   );
+  if (ADMISSION.dispatched.size === 0 && !openingFailure && !isStopping())
+    log(
+      'nothing in Ready; the backlog by lane above says where the window is (widen CONFIG.ageDays, raise --max-points, or clear a hold)',
+    );
 
   await finish();
+  if (openingFailure) throw openingFailure;
 }
 
 /** `--floor <mode>`: the floor alone, under the instance lock, so it never races a running loop. */

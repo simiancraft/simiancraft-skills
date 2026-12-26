@@ -112,19 +112,25 @@ the rest); a flag beats the config for the run it is given on.
 ## What a run does
 
 1. **Repairs and reconciles.** Half-written label transitions, merges a dead run never recorded,
-   stranded pull requests with a trusted verdict, torn claims and pauses, and trunks whose tree
-   moved outside the loop are all settled before anything new is selected.
+   and stranded pull requests with a trusted verdict are all settled before anything new is
+   selected.
 2. **Places every card.** Each open issue in the window, and each card already on the board, is
    put where its facts say: closed is Done, a hold label is its human lane, a `loop/dlq: <phase>`
    label is that phase's dead-letter lane, an open pull request is Drafted or Ready for review, a
    trunk is Epic, a blocker is a wait, a size within the ceiling is Ready, over it is To carve,
    and no size is the Inbox. Only cards whose lane differs are written. The console prints the
    backlog by lane.
-3. **Appraises the Inbox.** Read-only seats size each card; the card moves to Ready, To carve, Done
-   (a confirmed close with a receipt), or a human lane. The size callback hands an oversized issue
-   to the sibling `carve-github-issue` skill, which cuts it into children along its highest
-   natural seam and holds the parent as an Epic while they move.
-4. **Works Ready.** Up to `concurrency` cards at once, each in its own worktree, each moving
+3. **Sweeps, then appraises the Inbox.** The sweep repairs torn claims and pauses and hands the
+   knife every trunk whose tree moved outside the loop. Then read-only seats size each card; the
+   card moves to Ready, To carve, Done (a confirmed close with a receipt), or a human lane. The
+   size callback hands an oversized issue to the sibling `carve-github-issue` skill, which cuts it
+   into children along its highest natural seam and holds the parent as an Epic while they move.
+   A carve and its confirmation take minutes, so this step runs beside step 4's first lanes, not
+   ahead of them.
+4. **Works Ready.** The cards already Ready when the run starts begin as soon as step 2 has placed
+   them; each lane reads its issue again before it claims, so a close, an edit, or a hold made
+   outside the loop is still seen. What step 3 leaves eligible joins when it is done, pull requests
+   with no driver first. Up to `concurrency` cards at once, each in its own worktree, each moving
    through Coding and Proving (two seats, `code-github-issue` then `prove-github-issue`, with the
    driver moving the card from the push and the pull request each leaves), Ready for review, Evidence
    under review, and the landing lanes to Merged; or back to Sent back on a rejection; or into a

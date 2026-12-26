@@ -17,7 +17,10 @@ describe('--only bounds every pass that can land work', () => {
     expect(tokens).toContain(flat('only: ONLY,'));
     expect(tokens).toContain(flat('ONLY ? ONLY.has(issue.number)'));
     expect(tokens).toContain(flat('{ allAges: ONLY !== null }'));
-    expect(tokens).toContain(flat('await CARVING.sweep(allIssues())'));
+    // The sweep and the placement before it share one read, made before any lane starts.
+    expect(tokens).toContain(flat('const backlog = allIssues();'));
+    expect(tokens).toContain(flat('await placeBacklog(backlog)'));
+    expect(tokens).toContain(flat('await CARVING.sweep(backlog)'));
     expect(tokens).toContain(flat('await placeBacklog(allIssues())'));
   });
 
@@ -69,7 +72,10 @@ describe('resume dispatch owns automatic redrive', () => {
     const resumePull = topLevelFunction(source, 'async function resumePull(');
     expect(flat(resumePull)).toContain(flat('redriveIssue('));
     expect(flat(source.replace(resumePull, ''))).not.toContain(flat('redriveIssue('));
-    expect(tokens).toMatch(/await pool\(\s*resumable,\s*CONCURRENCY,\s*resumePull,/);
+    // A pull request with no driver joins the one work pool, whose lane hands it to resumePull.
+    expect(tokens).not.toMatch(/await pool\(\s*resumable,/);
+    expect(tokens.match(/resumePull\(/g)).toHaveLength(2);
+    expect(tokens).toContain(flat('if (pull) return resumePull({ issue, pull });'));
   });
 });
 
@@ -107,7 +113,7 @@ describe('drivers drain the board before moving on or exiting', () => {
 describe('the work phase takes on what the run made eligible', () => {
   it('works through a refilling pool whose refill is the mid-run admission', () => {
     expect(tokens).toMatch(
-      /await refillingPool\(\s*first,\s*CONCURRENCY,[\s\S]*?ADMISSION\.admit,/,
+      /await refillingPool\(\s*first,\s*CONCURRENCY,[\s\S]*?\(\) => \(openingFailure \? Promise\.resolve\(\[\]\) : ADMISSION\.admit\(\)\),/,
     );
     expect(tokens).not.toMatch(/await pool\(\s*candidates,/);
   });
@@ -124,11 +130,15 @@ describe('the work phase takes on what the run made eligible', () => {
     expect(tokens).toContain(flat("release = claimLock(ctx, 'appraise.lock');"));
   });
 
-  it('asks the refill before calling a run with nothing Ready idle, so children carved during startup sizing are worked', () => {
-    const ask = tokens.indexOf(flat('await ADMISSION.admit();'));
+  it('calls a run with nothing Ready idle only after the pool, whose last refill works children carved during startup sizing', () => {
+    const work = tokens.indexOf(flat('await refillingPool('));
     const idle = tokens.indexOf(flat("log('nothing in Ready;"));
-    expect(ask).toBeGreaterThan(0);
-    expect(ask).toBeLessThan(idle);
+    expect(work).toBeGreaterThan(0);
+    expect(work).toBeLessThan(idle);
+    // Idle is a run that handed nothing to any worker, not one whose first batch was empty.
+    expect(tokens).toContain(
+      flat('if (ADMISSION.dispatched.size === 0 && !openingFailure && !isStopping())'),
+    );
   });
 
   it('counts the start-of-run appraisals in the run budget', () => {
@@ -148,6 +158,52 @@ describe('the work phase takes on what the run made eligible', () => {
     expect(source).toMatch(
       /async \(\{ issue, pull \}\) => \{[^;]*?if \(pull\) return resumePull\(\{ issue, pull \}\);/,
     );
+  });
+});
+
+describe('the start works Ready cards beside the sweep and the sizing stage', () => {
+  const main = flat(topLevelFunction(source, 'async function main():'));
+  const opening = main.slice(
+    main.indexOf(flat('const opening = async ()')),
+    main.indexOf(flat('let openingFailure:')),
+  );
+
+  it('selects and records the cards already Ready before the sweep is asked for', () => {
+    const start = main.indexOf(flat('ADMISSION.start(first.map(({ issue }) => issue.number));'));
+    expect(start).toBeGreaterThan(main.indexOf(flat('await placeBacklog(backlog)')));
+    expect(start).toBeLessThan(main.indexOf(flat('const opening = async ()')));
+  });
+
+  it('runs the sweep, the sizing stage, and the selection after them only as the pool opening', () => {
+    for (const stage of [
+      'await CARVING.sweep(backlog);',
+      'await sizeTheWindow(placement)',
+      'ADMISSION.see(placement);',
+      'selectResumable(placement);',
+      'ADMISSION.take([',
+    ]) {
+      expect(opening).toContain(flat(stage));
+      expect(main.replace(opening, '')).not.toContain(flat(stage));
+    }
+    // Called once, by the pool, as the argument after its label: nothing awaits it ahead of the pool.
+    expect(main.match(/opening\(\)/g)).toHaveLength(1);
+    expect(main.indexOf(flat('() => opening().catch((error) => {'))).toBeGreaterThan(
+      main.indexOf(flat('await refillingPool(')),
+    );
+  });
+
+  it('passes over what the first batch was handed when it selects again, without a line for each', () => {
+    expect(opening).toContain(
+      flat('selectCandidates(placement, { handed: ADMISSION.dispatched })'),
+    );
+    expect(flat(topLevelFunction(source, 'function selectCandidates('))).toContain(
+      flat('if (handed?.has(issue.number)) return false;'),
+    );
+  });
+
+  it('ends on an opening that threw only once the pool and the finish are done', () => {
+    const rethrow = main.indexOf(flat('if (openingFailure) throw openingFailure;'));
+    expect(rethrow).toBeGreaterThan(main.lastIndexOf(flat('await finish();')));
   });
 });
 
@@ -174,8 +230,8 @@ describe('--concurrency overrides the config for one run', () => {
   it('is what every worker pool is sized by; the config is read only as the fallback', () => {
     expect(tokens.match(/CONFIG\.concurrency/g)).toHaveLength(1);
     expect(tokens).toContain(flat('await resumeStranded(ctx, stranded, CONCURRENCY, MAX_POINTS);'));
-    expect(tokens).toMatch(/await pool\(\s*resumable,\s*CONCURRENCY,/);
     expect(tokens).toMatch(/await refillingPool\(\s*first,\s*CONCURRENCY,/);
+    expect(tokens.match(/await refillingPool\(/g)).toHaveLength(1);
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the string quotes loop.ts source, placeholder included.
     expect(tokens).toContain(flat('${Math.min(CONCURRENCY, first.length)} at a time'));
   });

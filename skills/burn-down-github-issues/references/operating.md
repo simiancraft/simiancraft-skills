@@ -160,7 +160,15 @@ in the file is read by the next run, so write `go` before restarting.
 
 - **`#N not selected: over this run's limit of 5 (--limit raises it)`**, or `not resumed` for a
   pull request waiting on a driver. The issue is Ready; the run took the first `limit` of them (5 by
-  default). `--limit` raises it for one run, or the next run takes it.
+  default). `--limit` raises it for one run, or the next run takes it. The limit goes first to the
+  cards Ready when the run starts, then to pull requests with no driver, then to what the sizing
+  stage made Ready.
+- **`Working N issue(s) already Ready ... beside the sweep and the sizing stage` before
+  `Sweeping trunks, claims, and pauses`.** Cards an earlier run sized start at once, and the sweep
+  and the sizing stage run beside them, so their lines interleave with the lanes'.
+  `Resuming N pull request(s) with no driver` and `Working N more issue(s) the sweep and the sizing
+  stage left Ready` follow when those are done. A lane that settles meanwhile admits nothing until
+  then.
 - **`#N  admitted mid-run: ...` after a lane settles.** The refill placed the backlog again and
   found a card this run made eligible (its blocker merged, the knife carved it, its trunk released
   it). It counts against `--limit` like any other.
@@ -276,7 +284,9 @@ the seat's exit has made the stop flag current, so only a read just after it is 
 The worker pool that refills as lanes settle (`refillingPool`) hears it before it admits each
 worker, whether the issue was queued at the start or returned by a refill, and before each time it
 asks the refill for more, the last idle check included. It then admits and asks for nothing further,
-waits for the workers in flight to settle, and ends quietly.
+waits for the workers in flight to settle, and ends quietly. The sweep and the sizing stage are the
+pool's opening: a stop heard before it is asked for skips it, and one that lands while it runs
+unwinds it like a refill, with nothing it would have returned started.
 No merge begins after the signal, including one that arrives during the reads just before a merge. A
 merge GitHub has already confirmed is the one exception to the stop: its record is finished (the
 issue closed, the driver told, the card moved), so nobody finds a merged pull request against an open
