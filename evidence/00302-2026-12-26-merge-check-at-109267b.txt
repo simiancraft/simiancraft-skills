@@ -1,0 +1,61 @@
+# What the merge of main into the branch brought
+# commit:   109267bccd794d77e67b002a2baa39040089af3d
+# command:  bash 00302-2026-12-26-merge-check.sh 9b2dd0a 3cda604 43e26be 109267b
+# captured: 2026-12-26; bun 1.4.4, git version 2.53.0
+#
+old base 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+old head 3cda6045eddd28e1487db106047a972d0e6b8a51
+new base 43e26be98e970ad81f7931be6e3f3df87b559a34
+new head 109267bccd794d77e67b002a2baa39040089af3d
+new head's parents: 3cda6045eddd28e1487db106047a972d0e6b8a51 43e26be98e970ad81f7931be6e3f3df87b559a34
+old head is an ancestor of the new head: yes
+new base is an ancestor of the new head: yes
+
+1. The change, as git diff --numstat <base> <head>: old pair, then new pair
+307	0	skills/fix-github-issue/lib/staleness.test.ts
+196	26	skills/fix-github-issue/lib/staleness.ts
+22	1	skills/fix-github-issue/references/pipeline.md
+7	4	skills/prove-work-on-github/references/freshness-and-reproof.md
+--
+307	0	skills/fix-github-issue/lib/staleness.test.ts
+196	26	skills/fix-github-issue/lib/staleness.ts
+22	1	skills/fix-github-issue/references/pipeline.md
+7	4	skills/prove-work-on-github/references/freshness-and-reproof.md
+patch id, old pair: 5e6a13852f931780c7ac67e6ac45d3f1c893b0de
+patch id, new pair: 5e6a13852f931780c7ac67e6ac45d3f1c893b0de
+equal: yes
+
+2. The change's own files: the same blob at the old head and the new head?
+same       skills/fix-github-issue/lib/staleness.ts
+same       skills/fix-github-issue/lib/staleness.test.ts
+DIFFERENT  skills/fix-github-issue/references/pipeline.md
+same       skills/prove-work-on-github/references/freshness-and-reproof.md
+lines of pipeline.md that differ between the old head and the new head:
+@@ -397 +397,2 @@ carry what `runProve` asks of one: a `gateRun` recording the deciding command pa
+-head, whenever a command is owed. The gated commit that decides this is the one the newest `coded`
++head, whenever a command is owed, and naming the variables of `project.ciEnvironment` where that is
++configured. The gated commit that decides this is the one the newest `coded`
+
+3. What the merge brought to the head: 59 paths
+      4 skills/android-emulator-harness
+     12 skills/asset-optimization
+     11 skills/burn-down-github-issues
+     15 skills/fix-github-issue
+      1 skills/mobile-accessibility
+     13 skills/playwright-gif-capture
+      3 skills/prove-github-issue
+among them lockfile, manifest, lint, type, and workflow configuration: 0
+
+4. What staleness.ts imports, and whether the merge changed it
+DIFFERENT  skills/fix-github-issue/lib/context.ts   (import type { Context } from './context.ts';)
+DIFFERENT  skills/fix-github-issue/lib/shell.ts   (import { sh, shUntrimmed } from './shell.ts';)
+
+5. Production files that name the freshness functions at the new head, and whether the merge changed them
+DIFFERENT  skills/burn-down-github-issues/loop.ts
+DIFFERENT  skills/fix-github-issue/lib/pipeline.ts
+same       skills/fix-github-issue/lib/staleness.ts
+lines the merge added or removed that name one of them: 0
+the lines that name them, old head against new head (the text with its line number removed):
+4ffa95cdf68683f4
+4ffa95cdf68683f4
+[exit 0]

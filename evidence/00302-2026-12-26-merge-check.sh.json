@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "backend"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "109267bccd794d77e67b002a2baa39040089af3d",
+  "capture_method": "a script written for this proof; its own header gives the command",
+  "content_hash": "sha256:adb4e39d8f6bfe610f5db3bbaf84a3aadc8e74259796500648eaa88736f83ca1"
+}

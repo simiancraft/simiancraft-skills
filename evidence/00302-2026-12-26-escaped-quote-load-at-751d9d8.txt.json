@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "backend"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "751d9d851bb31a875521bfa6051331e3c7b75951",
+  "capture_method": "bun 00302-2026-12-25-escaped-quote-load.ts",
+  "content_hash": "sha256:496d664d19bb261bdf9228257809d4df2f5d34356ea529086cd9cfb43c5f8c2f"
+}

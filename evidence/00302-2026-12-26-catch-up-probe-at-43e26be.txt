@@ -1,0 +1,47 @@
+# The pipeline's catchUp over a real lane and a local bare remote
+# commit:   43e26be98e970ad81f7931be6e3f3df87b559a34
+# command:  bun 00302-2026-12-25-catch-up-probe.ts
+# captured: 2026-12-26; bun 1.4.4, git version 2.53.0
+#
+scene 01  concatenation with a quoted prefix; its target moves on the base
+      said: the base moved (src/locales/fr.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 02  interpolated template; its target moves on the base
+      said: the base moved (src/locales/fr.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 03  variable in require(); its target moves on the base
+      said: the base moved (src/locales/fr.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 04  concatenation; an unrelated file moves (the cost)
+      said: the base moved (src/unrelated.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 05  literal dynamic import; an unrelated file moves
+      said: the base moved (src/unrelated.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 06  literal dynamic import; its target moves
+      said: the base moved (src/locales/fr.ts); catching up before the review
+      catchUp returned overlap=["src/locales/fr.ts"] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 07  computed load in a module the change never reaches; the locale moves
+      said: the base moved (src/locales/fr.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 08  static import only; an unrelated file moves
+      said: the base moved (src/unrelated.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 09  landing, release noise only; the work loads by a computed operand
+      said: the base moved only by release noise (changelog/1.0.1.md); the merge brings it in, so no catch-up
+      catchUp returned null
+      lane head unchanged; remote branch unchanged
+scene 10  landing, release noise only; the work has only a static import
+      said: the base moved only by release noise (changelog/1.0.1.md); the merge brings it in, so no catch-up
+      catchUp returned null
+      lane head unchanged; remote branch unchanged
+10 scenes
+[exit 0]

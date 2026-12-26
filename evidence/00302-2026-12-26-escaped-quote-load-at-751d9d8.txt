@@ -1,0 +1,22 @@
+# A quote behind a backslash in a quoted prefix: is it a real load, and is it reported
+# commit:   751d9d851bb31a875521bfa6051331e3c7b75951
+# command:  bun 00302-2026-12-25-escaped-quote-load.ts
+# captured: 2026-12-26; bun 1.4.4, git version 2.53.0
+#
+row 1  import('./locales/' + name)
+       run with name = 'fr': prints bonjour (the export of src/locales/fr.ts)
+       walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no
+row 2  import('./locales\')/' + name)
+       run with name = 'fr': prints bonjour (the export of src/locales')/fr.ts)
+       walkImports: reported as a computed load = no; reaches src/locales')/fr.ts = no  => a real load the walk neither reports nor follows
+row 3  require("./locales\",/" + name)
+       run with name = 'fr': prints bonjour (the export of src/locales",/fr.ts)
+       walkImports: reported as a computed load = no; reaches src/locales",/fr.ts = no  => a real load the walk neither reports nor follows
+row 4  import(`./locales\`)/${name}`)
+       run with name = 'fr': prints bonjour (the export of src/locales`)/fr.ts)
+       walkImports: reported as a computed load = no; reaches src/locales`)/fr.ts = no  => a real load the walk neither reports nor follows
+row 5  require('./it\'s/' + name)
+       run with name = 'fr': prints bonjour (the export of src/it's/fr.ts)
+       walkImports: reported as a computed load = yes; reaches src/it's/fr.ts = no
+5 rows, 3 real loads the walk neither reports nor follows
+[exit 0]

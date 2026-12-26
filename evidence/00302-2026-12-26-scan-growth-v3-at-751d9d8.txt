@@ -1,0 +1,82 @@
+# Time of one walk against the size of one source file (v3: fifteen shapes)
+# commit:   751d9d851bb31a875521bfa6051331e3c7b75951
+# command:  bun 00302-2026-12-25-scan-growth-v3.ts
+# captured: 2026-12-26; bun 1.4.4, git version 2.53.0
+#
+a line comment of n slashes between the parenthesis and the operand:  import(\n  //////...\n  name)
+      n=   10      63 characters  0 ms
+      n=   20      73 characters  0 ms
+      n=   30      83 characters  0 ms
+      n=   34      87 characters  0 ms
+      n=   38      91 characters  0 ms
+      n=   42      95 characters  0 ms
+      n=   46      99 characters  0 ms
+      n=   50     103 characters  0 ms
+      n=   80     133 characters  0 ms
+the same divider line, with a literal operand:  import(\n  //////...\n  "./shared")
+      n=   10      57 characters  1 ms
+      n=   30      77 characters  1 ms
+      n=   50      97 characters  1 ms
+      n=   80     127 characters  1 ms
+a line comment naming n addresses:  import(\n  // see https://a.example/1 https://a.example/2 ...\n  name)
+      n=    1      79 characters  0 ms
+      n=    5     159 characters  0 ms
+      n=   10     259 characters  0 ms
+      n=   15     364 characters  0 ms
+      n=   20     469 characters  0 ms
+      n=   24     553 characters  0 ms
+      n=   28     637 characters  0 ms
+      n=   32     721 characters  0 ms
+n times "import(/*" with no closing "*/" anywhere
+      n= 1000    9000 characters  3 ms
+      n= 2000   18000 characters  18 ms
+      n= 4000   36000 characters  39 ms
+      n= 8000   72000 characters  136 ms
+n times "import(/*" with no closing "*/" anywhere, at 100, 200, and 400 kB
+      n=11112  100008 characters  281 ms
+      n=22223  200007 characters  969 ms
+      n=44445  400005 characters  3987 ms
+n times "import/*" with no closing "*/" anywhere
+      n= 1000    8000 characters  3 ms
+      n= 4000   32000 characters  33 ms
+      n=12500  100000 characters  282 ms
+      n=25000  200000 characters  1122 ms
+      n=50000  400000 characters  4429 ms
+n times "import(//" on one line (a line comment runs to the end of the line)
+      n= 1000    9000 characters  2 ms
+      n= 4000   36000 characters  17 ms
+      n=11112  100008 characters  147 ms
+      n=44445  400005 characters  2071 ms
+n times "import('./a' as /*" with no closing "*/" anywhere
+      n= 1000   18000 characters  9 ms
+      n= 5556  100008 characters  159 ms
+      n=22223  400014 characters  2021 ms
+valid text: n lines of "import(/* chunk (a) */ name);"
+      n= 1000   30000 characters  1 ms
+      n=10000  300000 characters  2 ms
+      n=40000  1200000 characters  6 ms
+valid text: one "import(" then n opening parentheses, a literal, and n closing ones
+      n= 1000    2020 characters  1 ms
+      n=100000  200020 characters  7 ms
+n times "require!/*" with no closing "*/" anywhere, at 10, 100, 200, 400, and 800 kB
+      n= 1000   10000 characters  1 ms
+      n=10000  100000 characters  1 ms
+      n=20000  200000 characters  2 ms
+      n=40000  400000 characters  4 ms
+      n=80000  800000 characters  7 ms
+n times "require?./*" with no closing "*/" anywhere
+      n= 1000   11000 characters  1 ms
+      n= 9091  100001 characters  1 ms
+      n=36364  400004 characters  4 ms
+n times "import(/*" with no closing "*/" anywhere, at 800 kB
+      n=88889  800001 characters  15918 ms
+n times "require!", "require?.", "require<", and "import('\" at 400 kB each
+      n=    0  400000 characters  5 ms
+      n=    1  450000 characters  5 ms
+      n=    2  400000 characters  5 ms
+      n=    3  450000 characters  15 ms
+valid text: n lines of "const m = require!<Locale>(/* chunk (a) */ name);"
+      n= 1000   50000 characters  1 ms
+      n=10000  500000 characters  2 ms
+      n=40000  2000000 characters  6 ms
+[exit 0]
