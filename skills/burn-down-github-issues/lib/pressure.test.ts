@@ -10,7 +10,11 @@ import { CARVE_DEFAULTS } from '../../carve-github-issue/lib/carve.ts';
 import { claim, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
-import { DEFAULT_STUCK_CHECK_MINUTES } from '../../fix-github-issue/lib/config.ts';
+import {
+  ciEnvironmentChecks,
+  ciEnvironmentNames,
+  DEFAULT_STUCK_CHECK_MINUTES,
+} from '../../fix-github-issue/lib/config.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import {
   approvedComment,
@@ -1510,6 +1514,42 @@ describe('runtime moves and settlement', () => {
 
     it('is withheld when the lane moved after the catch-up, so the reviewer judges its own head', async () => {
       expect(await reviewAt('x', { provedAt: 'p', head: 'm' })).toBeUndefined();
+    });
+
+    it("gives the reviewer's turn the configured CI environment, and its prompt the names", async () => {
+      /** runReviewer over a project, recording the environment its turn was started with and its prompt's variables. */
+      const reviewerTurn = async (ciEnvironment?: Record<string, string>) => {
+        const turn: { environment?: unknown; role?: unknown; vars: Record<string, string> } = {
+          vars: {},
+        };
+        const api = loadFunctions(pipeline, ['runReviewer', 'reviewGateEnvironment'], {
+          ciEnvironmentChecks,
+          ciEnvironmentNames,
+          reviewFreshness: () => 'fresh',
+          renderPrompt: (_ctx: unknown, _file: string, vars: Record<string, string>) => {
+            turn.vars = vars;
+            return 'the prompt';
+          },
+          runAgent: async (...args: unknown[]) => {
+            turn.role = args[1];
+            turn.environment = args[7];
+            return { exitCode: 1 };
+          },
+        });
+        const ctx = context(new FakeTracker(bot));
+        ctx.project = { ...ctx.project, ciEnvironment };
+        ctx.knobs.maxReviewRounds = 3;
+        expect(await api.runReviewer(ctx, 1, 7, '/fake', 1)).toBeNull();
+        return turn;
+      };
+      const ciEnvironment = { STAGE_LINK: '{"stage":"test"}' };
+      const set = await reviewerTurn(ciEnvironment);
+      expect(set.role).toBe('reviewer');
+      expect(set.environment).toEqual(ciEnvironment);
+      expect(set.vars.GATE_ENVIRONMENT).toContain('the variables are `STAGE_LINK`.');
+      const lane = await reviewerTurn();
+      expect(lane.environment).toBeUndefined();
+      expect(lane.vars.GATE_ENVIRONMENT).toContain("this checkout's own environment");
     });
   });
   it('an exhausted review budget is a machine DLQ even on re-entry', async () => {

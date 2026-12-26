@@ -233,6 +233,27 @@ describe("a dead lane's proved answer is believed on the terms runProve believes
     expect(strandedVerdict(laneContext(tracker(40)), 40, dir)).toMatchObject(fixed);
   });
 
+  it('refuses one whose record names no CI environment where one is configured, even at the head the coder gated', () => {
+    const dir = lane(48);
+    const inCi = (io: FakeTracker) => {
+      const context = laneContext(io);
+      context.project = { ...context.project, ciEnvironment: { STAGE_LINK: 'test' } };
+      return context;
+    };
+    const record = { command: CHECK, sha: head, exitCode: 0 };
+    // The coder's gate ran in the lane's own environment, so it does not stand, and neither does a
+    // record of a run there.
+    leave(dir, 48);
+    expect(strandedVerdict(inCi(tracker(48, head)), 48, dir)).toBeNull();
+    leave(dir, 48, record);
+    expect(strandedVerdict(inCi(tracker(48, head)), 48, dir)).toBeNull();
+    leave(dir, 48, { ...record, environment: ['STAGE_LINK'] });
+    expect(strandedVerdict(inCi(tracker(48, head)), 48, dir)).toMatchObject({
+      verdict: 'fixed',
+      pr: 9,
+    });
+  });
+
   it('fails closed when the announcement cannot be read, without throwing out of the walk, and still hears a stop', () => {
     const dir = lane(41);
     const io = tracker(41, head);

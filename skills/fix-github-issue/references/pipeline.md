@@ -393,7 +393,8 @@ The verdict is trusted only as far as it can be corroborated: it must name the i
 sits in, the pull request must still be open, and the lane must sit at that pull request's remote
 head, or the resume would review a tree that is not what would merge. A prover's `proved` must also
 carry what `runProve` asks of one: a `gateRun` recording the deciding command passing at the lane's
-head, whenever a command is owed. The gated commit that decides this is the one the newest `coded`
+head, whenever a command is owed, and naming the variables of `project.ciEnvironment` where that is
+configured. The gated commit that decides this is the one the newest `coded`
 announcement on the issue names; with no announcement, or one that cannot be read, it is unknown,
 and a record is owed. A `proved` that fails the check is a lane with no usable verdict. The safety
 labels that gate selection gate resumption too.
