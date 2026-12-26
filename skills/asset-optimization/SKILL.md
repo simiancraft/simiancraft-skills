@@ -32,7 +32,8 @@ verbatim recipes), `targets.md` (surface to format), and `expectations.md` (meas
 cross-cutting references at the root are [`tools.md`](tools.md) (the tool manifest, defined once because
 one tool serves many kinds), [`surface.md`](surface.md) (which surface), [`classify.md`](classify.md) (how
 to detect a file's kind), [`batch.md`](batch.md) (repository operation, originals, idempotence, report),
-and [`cookbook.md`](cookbook.md) (the recipe rubric and an index of every kind's cookbook). This
+[`cookbook.md`](cookbook.md) (the recipe rubric and an index of every kind's cookbook), and
+[`smoke.md`](smoke.md) (the smoke batch that verifies recipes on the fixtures under `fixtures/`). This
 two-level structure is deliberately heavier than the flat `references/` layout of the repo's other
 skills, because this skill has more orthogonal axes than any sibling: kind, surface, fidelity intent,
 and tool.
@@ -122,11 +123,30 @@ used for a few glyphs belongs in vector. Follow the redirect before optimizing t
 8. **Keep** the result only if it is smaller AND valid; **record** before/after (this extends the
    kind's `expectations.md` with real data).
 
+## What is verified
+
+Verified is a property of one recipe, not of the skill, a kind, or a file. A recipe is **verified**
+when the smoke batch ([`smoke.md`](smoke.md)) ran its cookbook command on a fixture with the real
+tools, the output decoded, and it came out strictly smaller. The evidence sits in the recipe's own
+executor:
+
+- a `**measured** smoke run` row in `executors/<kind>/expectations.md`, written by the batch with the
+  observed bytes and the tool versions, and
+- a `**Verified**` line on the recipe's entry in `executors/<kind>/cookbook.md`, naming those versions.
+
+Everything without that evidence is **draft**: documented, and not verified by the batch. That
+covers every other recipe, every variant of a verified recipe with different settings, a recipe
+whose smoke case failed or was skipped, and a `measured` row recorded by hand, which is a real
+measurement that no smoke case has reproduced yet. A verified recipe is verified at the versions
+named; on a different version, run it before trusting it. The frontmatter `status: draft` on this
+file and on the reference files stays while any recipe they cover is draft.
+
 ## When something is missing or wrong
 
-This skill is a draft that grows by use. While optimizing, if you find a **command that no longer
-works** (a tool changed or dropped a flag) or you discover a **recipe, tool, or kind the skill lacks**,
-you may open an issue against the skill's repository (`simiancraft/simiancraft-skills`) to report it.
-**Ask the user's permission first**, and only then file a terse issue: the tool and its version, the
-exact command, and what failed or what is missing. Do not open an issue unprompted, and do not file a
-duplicate for a gap already reported. Maintainers turn these into fixes (see [`AGENTS.md`](AGENTS.md)).
+Most of this skill is still draft, and it grows by use. While optimizing, if you find a **command
+that no longer works** (a tool changed or dropped a flag) or you discover a **recipe, tool, or kind
+the skill lacks**, you may open an issue against the skill's repository
+(`simiancraft/simiancraft-skills`) to report it. **Ask the user's permission first**, and only then
+file a terse issue: the tool and its version, the exact command, and what failed or what is missing.
+Do not open an issue unprompted, and do not file a duplicate for a gap already reported. Maintainers
+turn these into fixes (see [`AGENTS.md`](AGENTS.md)).

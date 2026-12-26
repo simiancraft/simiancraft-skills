@@ -69,7 +69,7 @@ describe('resume dispatch owns automatic redrive', () => {
     const resumePull = topLevelFunction(source, 'async function resumePull(');
     expect(flat(resumePull)).toContain(flat('redriveIssue('));
     expect(flat(source.replace(resumePull, ''))).not.toContain(flat('redriveIssue('));
-    expect(tokens).toMatch(/await pool\(\s*resumable,\s*CONFIG.concurrency,\s*resumePull,/);
+    expect(tokens).toMatch(/await pool\(\s*resumable,\s*CONCURRENCY,\s*resumePull,/);
   });
 });
 
@@ -107,7 +107,7 @@ describe('drivers drain the board before moving on or exiting', () => {
 describe('the work phase takes on what the run made eligible', () => {
   it('works through a refilling pool whose refill is the mid-run admission', () => {
     expect(tokens).toMatch(
-      /await refillingPool\(\s*first,\s*CONFIG\.concurrency,[\s\S]*?ADMISSION\.admit,/,
+      /await refillingPool\(\s*first,\s*CONCURRENCY,[\s\S]*?ADMISSION\.admit,/,
     );
     expect(tokens).not.toMatch(/await pool\(\s*candidates,/);
   });
@@ -135,6 +135,53 @@ describe('the work phase takes on what the run made eligible', () => {
     expect(tokens).toContain(
       flat('for (const n of await sizeTheWindow(placement)) ADMISSION.appraised.add(n);'),
     );
+  });
+
+  it('resumes a lifted dead letter through the refill, by the selection and the resume the start uses', () => {
+    expect(tokens).toContain(flat('deadLetter: (issue) => dlqPhase(issue.labels) !== null,'));
+    expect(tokens).toContain(flat('resumable: (lifted) => selectResumable(lifted as Placement),'));
+    // The letters standing at the start are recorded from the placement the start selects from.
+    const see = tokens.indexOf(flat('ADMISSION.see(placement);'));
+    expect(see).toBeGreaterThan(tokens.lastIndexOf(flat('placement = await placeBacklog(')));
+    expect(see).toBeLessThan(tokens.indexOf(flat('selectResumable(placement);')));
+    // A hand-off that carries a pull request goes to the resume, never to a first attempt.
+    expect(source).toMatch(
+      /async \(\{ issue, pull \}\) => \{[^;]*?if \(pull\) return resumePull\(\{ issue, pull \}\);/,
+    );
+  });
+});
+
+describe('--concurrency overrides the config for one run', () => {
+  const usage = /export const USAGE = `([\s\S]*?)`;/.exec(source)?.[1] ?? '';
+  const parse = tokens.slice(
+    tokens.indexOf(flat('const CONCURRENCY = (() => {')),
+    tokens.indexOf(flat('const CLOSURE_PROBE =')),
+  );
+
+  it('is a known option the usage names', () => {
+    expect(source).toMatch(/options: \[[^\]]*'concurrency',/);
+    expect(usage).toContain('--concurrency <n>');
+  });
+
+  it('falls back to the config, and refuses a value that is not a positive integer', () => {
+    expect(parse).toContain(flat("const raw = opt('concurrency');"));
+    expect(parse).toContain(flat('if (raw === undefined) return CONFIG.concurrency;'));
+    expect(parse).toMatch(
+      /if \(!Number\.isInteger\(parsed\) \|\| parsed <= 0\) \{\s*console\.error\(`--concurrency expects a positive integer, got '\$\{raw\}'`\);\s*process\.exit\(1\);/,
+    );
+  });
+
+  it('is what every worker pool is sized by; the config is read only as the fallback', () => {
+    expect(tokens.match(/CONFIG\.concurrency/g)).toHaveLength(1);
+    expect(tokens).toContain(flat('await resumeStranded(ctx, stranded, CONCURRENCY, MAX_POINTS);'));
+    expect(tokens).toMatch(/await pool\(\s*resumable,\s*CONCURRENCY,/);
+    expect(tokens).toMatch(/await refillingPool\(\s*first,\s*CONCURRENCY,/);
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the string quotes loop.ts source, placeholder included.
+    expect(tokens).toContain(flat('${Math.min(CONCURRENCY, first.length)} at a time'));
+  });
+
+  it('leaves the appraisers on the config, since they hold no worktree', () => {
+    expect(tokens).toMatch(/await pool\(\s*toAppraise,\s*CONFIG\.appraiserConcurrency,/);
   });
 });
 
@@ -189,8 +236,9 @@ describe('finish admission stays at each worker item', () => {
     );
     expect(resume.indexOf('holdForDispatch')).toBeLessThan(resume.indexOf('lastObjection('));
     expect(resume.indexOf('holdForDispatch')).toBeLessThan(resume.indexOf('redriveIssue('));
+    // A resume refuses inside `resumePull`, as above; a first attempt refuses here, before `fixIssue`.
     expect(source).toMatch(
-      /async \(issue\) => \{\s*if \(!\(await holdForDispatch\(`#\$\{issue.number\}`\)\)\) return;[\s\S]*?const result = await fixIssue/,
+      /if \(pull\) return resumePull\(\{ issue, pull \}\);\s*if \(!\(await holdForDispatch\(`#\$\{issue.number\}`\)\)\) return;[\s\S]*?const result = await fixIssue/,
     );
     expect(source).toMatch(/await waitForGo\(\s*'the merge queue',/);
   });

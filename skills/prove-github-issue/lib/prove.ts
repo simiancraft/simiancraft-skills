@@ -16,7 +16,11 @@ import {
   renderPrompt,
   runAgent,
 } from '../../fix-github-issue/lib/agent.ts';
-import type { ProjectConfig } from '../../fix-github-issue/lib/config.ts';
+import {
+  ciEnvironmentChecks,
+  ciEnvironmentNames,
+  type ProjectConfig,
+} from '../../fix-github-issue/lib/config.ts';
 import { type Context, pipelineSeat } from '../../fix-github-issue/lib/context.ts';
 import { PROOF_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import { laneGitEnv } from '../../fix-github-issue/lib/lane-git.ts';
@@ -36,8 +40,12 @@ export type ProveResult = {
   branch?: string;
   /** The head the proof is pinned to. For `proved`, the lane's head. */
   sha?: string;
-  /** The deciding command run at the lane head, as the prover reports it; see `gateRunFault`. */
-  gateRun?: { command: string; sha: string; exitCode: number };
+  /**
+   * The deciding command run at the lane head, as the prover reports it; see `gateRunFault`.
+   * `environment` names the CI variables the run had set (`project.ciEnvironment`); absent, the run
+   * was in the lane's own environment.
+   */
+  gateRun?: { command: string; sha: string; exitCode: number; environment?: string[] };
   /** For `unprovable`: what the coder must fix. */
   brief?: string;
   /** For `proved` on a proof-only issue: the proof to post on the issue before it is closed. */
@@ -60,19 +68,24 @@ export type ProveBrief =
 const KNOWN: ProveVerdict[] = ['proved', 'unprovable', 'needs-decision', 'needs-human', 'failed'];
 const TOUCHES: Touch[] = ['code', 'data', 'migration', 'stored-string', 'ci'];
 
-/** The command this proof owes, or null when the coder's gate still stands. */
+/**
+ * The command this proof owes, or null when the coder's gate still stands. It never stands where a
+ * CI environment is configured: the coder ran it in the lane's own.
+ */
 export function decidingCommand(
   project: ProjectConfig,
   head: string,
   gated: string,
 ): string | null {
-  return project.ciCommand ?? (!gated || head !== gated ? project.checkCommand : null);
+  const stands = gated && head === gated && project.ciEnvironment === undefined;
+  return project.ciCommand ?? (stands ? null : project.checkCommand);
 }
 
 /**
  * Why a `proved` answer's record of the deciding command cannot be believed, or null when the proof
- * owes none or the record shows that command passing at `head`. The record is the prover's
- * statement: this checks its command, its pin, and its exit code, and runs nothing.
+ * owes none or the record shows that command passing at `head`, in the CI environment where one is
+ * configured. The record is the prover's statement: this checks its command, its pin, its exit
+ * code, and the variables it names, and runs nothing.
  */
 export function gateRunFault(
   project: ProjectConfig,
@@ -84,12 +97,19 @@ export function gateRunFault(
   if (command === null) return null;
   const record =
     typeof gateRun === 'object' && gateRun !== null
-      ? (gateRun as { command?: unknown; sha?: unknown; exitCode?: unknown })
+      ? (gateRun as { command?: unknown; sha?: unknown; exitCode?: unknown; environment?: unknown })
       : null;
-  if (record && record.command === command && record.sha === head && record.exitCode === 0)
+  // A record that names no environment, or another, is of a pass in the lane's own.
+  const owed = ciEnvironmentNames(project);
+  const named =
+    owed.length === 0 ||
+    (Array.isArray(record?.environment) &&
+      JSON.stringify([...record.environment].sort()) === JSON.stringify(owed));
+  if (record && record.command === command && record.sha === head && record.exitCode === 0 && named)
     return null;
   const said = gateRun === undefined ? 'absent' : JSON.stringify(gateRun).slice(0, 300);
-  return `proved without a passing record of the deciding command \`${command}\` at ${head.slice(0, 12)}: gateRun is ${said}`;
+  const where = owed.length > 0 ? ` in the CI environment (${owed.join(', ')})` : '';
+  return `proved without a passing record of the deciding command \`${command}\` at ${head.slice(0, 12)}${where}: gateRun is ${said}`;
 }
 
 /** Render commands directly: inserted template values are not expanded a second time. */
@@ -102,7 +122,22 @@ export function gateText(project: ProjectConfig, head: string, gated: string): s
     (!gated || head !== gated) && command !== project.checkCommand
       ? ` Then run \`${project.checkCommand}\` first; the coder's gate no longer stands on this head.`
       : '';
-  return `At the lane head \`${head}\`, run \`${project.installCommand}\`.${prerequisite} Then run the deciding command \`${command}\` on this head. If any run fails, return \`unprovable\` with what failed. Record only the deciding command in \`gateRun\`: command exactly as given, the full SHA it ran at, and the numeric exitCode.`;
+  return `At the lane head \`${head}\`, run \`${project.installCommand}\`.${prerequisite} Then run the deciding command \`${command}\` on this head. If any run fails, return \`unprovable\` with what failed. Record only the deciding command in \`gateRun\`: command exactly as given, the full SHA it ran at, and the numeric exitCode. ${gateEnvironmentText(project)}`;
+}
+
+/**
+ * Which environment the owed runs are in, and how the receipt says so: a reader of the pull request
+ * has to be able to tell a pass in the lane's environment from one in the CI job's.
+ */
+function gateEnvironmentText(project: ProjectConfig): string {
+  const names = ciEnvironmentNames(project);
+  if (names.length === 0)
+    return "No CI environment is configured, so these runs are in this checkout's own environment. Where the pull request renders the deciding command's receipt, say it was a local run without the CI job's environment: a pass here is not shown to be a pass there.";
+  const listed = names.map((name) => `\`${name}\``).join(', ');
+  const checks = ciEnvironmentChecks(project)
+    .map((check) => `\`${check}\``)
+    .join(', ');
+  return `The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are ${listed}. Before the first run, check that each reached your shell, one command a variable, each of which prints nothing and exits 0 only when its variable arrived: ${checks}. Leave the variables as they are; if a check fails, return \`needs-human\` naming its variable, since a run without it is not in CI's environment. Add \`environment\` to \`gateRun\`: \`${JSON.stringify(names)}\`, the names and never the values. Where the pull request renders the deciding command's receipt, say it ran with those CI variables set, by name and never by value.`;
 }
 
 function ciCoverageText(project: ProjectConfig): string {
@@ -148,7 +183,8 @@ export function movedFromBase(ctx: Context, cwd: string, base: string): string |
  * Runs the prover on the lane's current head and returns its answer, or `failed` when the answer
  * cannot be believed: a crash, a kill at the cap, a verdict the driver does not know, a `proved`
  * pinned to a head that is not the lane's or carrying no passing record of the deciding command at
- * that head, or an `unprovable` that tells the coder nothing. On a
+ * that head, or an `unprovable` that tells the coder nothing. The turn is given the configured CI
+ * environment, so the runs the gate asks for are in it. On a
  * `proof-only` brief there is no branch to pin to, so the pin is the brief's `base`: `proved` is
  * believed when it carries the proof, names that commit, and the lane still holds nothing else.
  */
@@ -197,6 +233,9 @@ export async function runProve(
     cwd,
     pipelineSeat(ctx, 'worker'),
     prompt,
+    undefined,
+    // A proof-only turn runs no gate: it has the lane's environment, as the coder's turn did.
+    proofOnly ? undefined : ctx.project.ciEnvironment,
   ).finally(() => rmSync(staging, { recursive: true, force: true }));
   if (notRun)
     return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the prover was not run' };
