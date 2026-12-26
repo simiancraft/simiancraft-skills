@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/prompts/prove.md"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "written by hand; the wrapper that prints the header and runs the six cases",
+  "content_hash": "sha256:c50c89a070111ea806fc14438574e0446852d1e0bed72eacdcefab1d44a306ed"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "git diff of a printing test appended to skills/fix-github-issue/lib/work-lanes.test.ts in a scratch checkout of the head",
+  "content_hash": "sha256:7c16d5eedd239b8bfb284caf277849d381c8edfe43b512fe972b9fc53f326959"
+}

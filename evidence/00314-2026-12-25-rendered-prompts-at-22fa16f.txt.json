@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/fix-github-issue/prompts/review.md"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "git apply 00314-2026-12-25-rendered-prompts-probe.patch && bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"probe 164\" in a scratch checkout of the head",
+  "content_hash": "sha256:19c8c6298c05e0eb971e208104a09bfd488ad56cfdfd657a18cafe7d6801413f"
+}

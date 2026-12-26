@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/prompts/prove.md"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "written by hand; imports the head's runAgentOnce, gateText, gateRunFault, and reviewGateEnvironment by path",
+  "content_hash": "sha256:f686799cafb31aafdf58d0bbd3eb85e11680ad1dfe59d39200b38ac17c18fc38"
+}

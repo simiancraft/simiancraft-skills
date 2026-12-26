@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "test",
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "written by hand; one edit at a time to a production or prompt file, then the four touched test files",
+  "content_hash": "sha256:f64369e33dc842acec2b35c788e8869651e3860192248deeb07b3bf8beef5a69"
+}

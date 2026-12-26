@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/prompts/prove.md"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "the six engine logs, the answer files, and git status of each scratch repository from the same run as 00314-2026-12-25-engine-trial-at-22fa16f.txt",
+  "content_hash": "sha256:eaed1c36d78c7962d0a2f4232a07f411d31b0f928d54cbb205f1201bdc99a032"
+}

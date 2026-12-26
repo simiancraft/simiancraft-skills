@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test",
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "written by hand; the focused test commands",
+  "content_hash": "sha256:641e24120f5364f137042bf3026413bfc1df6dbfcf6973f2ccbaf62e0258e88e"
+}

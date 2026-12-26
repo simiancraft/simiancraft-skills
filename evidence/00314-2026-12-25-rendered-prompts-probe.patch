@@ -1,0 +1,109 @@
+diff --git a/skills/fix-github-issue/lib/work-lanes.test.ts b/skills/fix-github-issue/lib/work-lanes.test.ts
+index f012e41..20d1fd9 100644
+--- a/skills/fix-github-issue/lib/work-lanes.test.ts
++++ b/skills/fix-github-issue/lib/work-lanes.test.ts
+@@ -3572,3 +3572,104 @@ describe('a proof-only issue: nothing to code, so the prover takes it with no br
+     expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+   });
+ });
++
++describe('probe 164: the prompts as rendered', () => {
++  it('prints the gate section the prover reads and the check instruction the reviewer reads, with and without a CI environment', async () => {
++    const { renderPrompt } = await import('./agent.ts');
++    const { reviewFreshness, reviewGateEnvironment } = await import('./pipeline.ts');
++    const ciEnvironment = { APP_STAGE_LINK: '{"stage":"test"}', APP_REGION: 'ci-region' };
++    const dir = lane(1640);
++    const branch = 'fix/probe-1640';
++    const sha = code(dir, branch);
++    const say = (text: string) =>
++      console.log(text.replaceAll(sha, '<head>').replaceAll(scratch, '<scratch>'));
++    for (const [label, project] of [
++      [
++        'project.ciEnvironment names APP_STAGE_LINK and APP_REGION; the lane is at the head the coder gated',
++        { ...PROJECT, checkCommand: 'bun run check', ciEnvironment },
++      ],
++      [
++        'no project.ciEnvironment; the lane is at the head the coder gated',
++        { ...PROJECT, checkCommand: 'bun run check' },
++      ],
++      [
++        'no project.ciEnvironment; project.ciCommand is set, so a run is owed at the head the coder gated',
++        { ...PROJECT, checkCommand: 'bun run check', ciCommand: 'bun run test:ci' },
++      ],
++    ] as const) {
++      const lines: string[] = [];
++      const ctx = createContext({
++        project: project as ProjectConfig,
++        knobs: {
++          autoMerge: 'never',
++          maxReviewRounds: 3,
++          checksTimeoutMinutes: 1,
++          smokeTimeoutMinutes: 1,
++        },
++        seats: { worker: { engine: 'claude' }, reviewer: { engine: 'codex' } },
++        repoRoot: repo,
++        invokeRoot: repo,
++        promptsDirs: [join(import.meta.dir, '..', 'prompts')],
++        dryRun: true,
++        runDir: join(scratch, 'runs-probe-164'),
++        botLogin: BOT,
++        io: new FakeTracker(BOT),
++        log: (line) => lines.push(line),
++        step: () => {},
++      });
++      // A dry run with a model seat starts no agent and writes the prompt to the seat's log.
++      const result = await runProve(
++        ctx,
++        issue(1640),
++        dir,
++        { branch, gated: sha },
++        { kind: 'handoff', text: 'h' },
++      );
++      expect(result.verdict).toBe('not-run');
++      const log = /prompt written to ([^)]+)\)/.exec(lines.join('\n'))?.[1] ?? '';
++      const prove = readFileSync(log, 'utf8');
++      say(
++        `\n===== ${label} =====\n--- prove.md as runProve rendered it, from "## The gate" to the next heading ---`,
++      );
++      say(
++        prove
++          .slice(
++            prove.indexOf('## The gate'),
++            prove.indexOf('\n## ', prove.indexOf('## The gate') + 1),
++          )
++          .trim(),
++      );
++      say('--- prove.md, the verdict file example and the sentences after it about gateRun ---');
++      say(
++        prove.slice(
++          prove.indexOf('  "gateRun"'),
++          prove.indexOf('\n', prove.indexOf('  "gateRun"')),
++        ),
++      );
++      say(
++        prove.slice(
++          prove.indexOf('`gateRun` is required'),
++          prove.indexOf('\n\n', prove.indexOf('`gateRun` is required')),
++        ),
++      );
++      // The variables runReviewer passes; it is not exported, and its call is covered in pressure.test.ts.
++      const review = renderPrompt(ctx, 'review.md', {
++        PR: '9',
++        ISSUE: '1640',
++        ROUND: '1',
++        MAX_ROUNDS: '3',
++        FRESHNESS: reviewFreshness(),
++        GATE_ENVIRONMENT: reviewGateEnvironment(project as ProjectConfig),
++      });
++      const at = review.indexOf('- Run `bun run check`');
++      say(
++        '--- review.md rendered with the variables runReviewer passes, the bullet that runs the check command ---',
++      );
++      say(review.slice(at, review.indexOf('\n- ', at + 1)));
++      for (const text of [prove, review]) {
++        expect(text).not.toMatch(/\{\{[A-Z_]+\}\}/);
++        for (const value of Object.values(ciEnvironment)) expect(text).not.toContain(value);
++      }
++    }
++  });
++});

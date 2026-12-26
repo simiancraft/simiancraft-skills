@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/prompts/prove.md"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "bash 00314-2026-12-25-engine-trial-run.sh against a checkout of the head: six turns of the claude and codex command-line engines started through the head's runAgentOnce",
+  "content_hash": "sha256:1ce6656bdb5f88358f93bf031a9c36da4788df19b30c2e97128c390f666c0142"
+}

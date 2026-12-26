@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "bash 00314-2026-12-25-survivors-under-edit.sh <checkout> at a scratch checkout of the head",
+  "content_hash": "sha256:efe24c44dd16e7f2edad68354d47cb98e0a4faa4317d1c10ebdce2750a38b840"
+}

@@ -1,0 +1,84 @@
+commit: 22fa16f538a4aedbe3211b084ccdc0e43b19fb25
+tree state: 0 changed or untracked paths
+bun: 1.4.4
+date: 2026-12-25T23:52:35Z
+paths: the checkout is shown as <checkout>, the home directory as <home>
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "CI job's environment"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the CI job's environment, for the gate runs on a change already made > allows an omitted environment and rejects unusable supplied values [0.41ms]
+(pass) the CI job's environment, for the gate runs on a change already made > owes the deciding run at the head the coder gated, whose gate ran in the lane's own environment [0.12ms]
+(pass) the CI job's environment, for the gate runs on a change already made > tells the prover which environment its runs are in, and how the record and the receipt say so [0.06ms]
+(pass) the CI job's environment, for the gate runs on a change already made > sets the variables over the inherited ones for a prover turn on a change, and for no coder or proof-only turn [248.66ms]
+(pass) the CI job's environment, for the gate runs on a change already made > refuses a proved whose record does not name the configured environment, at the head the coder gated [590.40ms]
+
+ 5 pass
+ 153 filtered out
+ 0 fail
+ 58 expect() calls
+Ran 5 tests across 1 file. [877.00ms]
+rc=0
+
+$ bun test skills/fix-github-issue/lib/resume.test.ts -t "names no CI environment"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/resume.test.ts:
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > refuses one whose record names no CI environment where one is configured, even at the head the coder gated [8.08ms]
+
+ 1 pass
+ 46 filtered out
+ 0 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [44.00ms]
+rc=0
+
+$ bun test skills/fix-github-issue/lib/review-freshness.test.ts -t "environment"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/review-freshness.test.ts:
+(pass) which environment the reviewer's own run of the check command is in > is the checkout's own when no CI environment is configured, and the review says it was a local run [0.06ms]
+(pass) which environment the reviewer's own run of the check command is in > is the CI job's when one is configured: the variables by name, checked before the run, and named in the review [0.04ms]
+(pass) which environment the reviewer's own run of the check command is in > reaches the prompt through one placeholder, beside the instruction to run the check command [0.05ms]
+
+ 3 pass
+ 9 filtered out
+ 0 fail
+ 12 expect() calls
+Ran 3 tests across 1 file. [13.00ms]
+rc=0
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t "configured CI environment"
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > gives the reviewer's turn the configured CI environment, and its prompt the names [1.55ms]
+
+ 1 pass
+ 187 filtered out
+ 0 fail
+ 7 expect() calls
+Ran 1 test across 1 file. [20.00ms]
+rc=0
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "prove.md requires the deciding run record"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the lane prompts > prove.md requires the deciding run record and evidence in addition to it [0.10ms]
+
+ 1 pass
+ 157 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 1 test across 1 file. [35.00ms]
+rc=0
+
+# the four whole files; per-test lines are cut, the totals are kept
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/resume.test.ts skills/fix-github-issue/lib/review-freshness.test.ts skills/burn-down-github-issues/lib/pressure.test.ts
+ 405 pass
+ 0 fail
+ 1897 expect() calls
+Ran 405 tests across 4 files. [26.22s]
+rc=0

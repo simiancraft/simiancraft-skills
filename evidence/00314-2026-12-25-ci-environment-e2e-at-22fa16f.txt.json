@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/fix-github-issue/prompts/review.md"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "bash 00314-2026-12-25-ci-environment-e2e-capture.sh <checkout>, which runs 00314-2026-12-25-ci-environment-e2e.sh for scenes I, O, E, and F: the checkout's own loop.ts, unmodified, in a throwaway repository against the stand-in gh 00307-2026-12-25-lift-e2e-stand-in-gh-v2.sh, with fixture seats; at a checkout of the head",
+  "content_hash": "sha256:371f9412c411f998621ea84147077605e5ab2ae2f06e66675a2c9f7cc137184d"
+}

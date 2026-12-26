@@ -1,0 +1,153 @@
+# 00314-2026-12-25-ci-environment-e2e.sh, scenes I, O, E, and F, at 22fa16f538a4aedbe3211b084ccdc0e43b19fb25
+# 2026-12-25T23:58:08Z; bun 1.4.4; git version 2.53.0; the checkout prints as <checkout>, the home directory as <home>
+
+==================================================================
+scene I at 22fa16f538a4aedbe3211b084ccdc0e43b19fb25
+
+the config's project entries for the gate:
+    checkCommand: 'sh check.sh',
+    ciCommand: 'sh check.sh',
+    ciEnvironment: { APP_STAGE_LINK: '{"stage":"test"}', APP_REGION: 'ci-region' },
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; the tracker shows the check build failed on <A>
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn at <A>: APP_STAGE_LINK set to the configured value; APP_REGION set to the configured value; `sh check.sh` exited 1 (FAIL: expected the stage dev, got test)
+    coder turn (a revision), now at <B>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev with no link and test with it)
+    prover turn at <B>: APP_STAGE_LINK set to the configured value; APP_REGION set to the configured value; `sh check.sh` exited 0 (ok: the stage is dev with no link and test with it)
+      the prover's record: {"command":"sh check.sh","sha":"<B>","exitCode":0,"environment":["APP_STAGE_LINK","APP_REGION"]}
+    reviewer turn at <B>: APP_STAGE_LINK set to the configured value; APP_REGION set to the configured value; `sh check.sh` exited 0 (ok: the stage is dev with no link and test with it)
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION, APP_STAGE_LINK)
+    coder-revise on #7 via fixture:<W>/answers/verdict.json in <scope>
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION, APP_STAGE_LINK)
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope> with the CI environment set (APP_REGION, APP_STAGE_LINK)
+
+the driver's lines about the proof, the review, and the landing:
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    | #7  proof refused (attempt 1 of 2); back to coding
+    |   announce #7 not proved at <A>
+    |   running coder-revise on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-coder-revise-<n>.log)
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    |   merge PR #9
+
+end:
+  issue 7: CLOSED, labels ["size: 2","loop/coded-by: fixture","loop/attempts: 1"]
+  pull request 9: MERGED, draft false, head (branch deleted)
+  main on the remote: Merge pull request #9, 1 merge commit(s)
+  seat turns: prover 2, reviewer 1, coder (revision) 1; calls the stand-in did not know: 0
+
+==================================================================
+scene O at 22fa16f538a4aedbe3211b084ccdc0e43b19fb25
+
+the config's project entries for the gate:
+    checkCommand: 'sh check.sh',
+    ciCommand: 'sh check.sh',
+    (no ciEnvironment entry)
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; the tracker shows the check build failed on <A>
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn at <A>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev)
+      the prover's record: {"command":"sh check.sh","sha":"<A>","exitCode":0}
+    reviewer turn at <A>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev)
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope>
+    reviewer on #7 via fixture2:<W>/answers2/review.json in <scope>
+
+the driver's lines about the proof, the review, and the landing:
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    |   running reviewer on #7 via fixture2:<W>/answers2/review.json (log: <W>/lanes/runs/7-reviewer-<n>.log)
+    | #7  review: merge; the fixture reviewer accepts this head
+    | #7  refusing to merge PR #9: checks failed: build (FAILURE)
+    |   send #7 to the landing DLQ
+    | #7  to the landing DLQ: checks failed: build (FAILURE)
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, head <A>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns: prover 1, reviewer 1, coder (revision) 0; calls the stand-in did not know: 0
+
+==================================================================
+scene E at 22fa16f538a4aedbe3211b084ccdc0e43b19fb25
+
+the config's project entries for the gate:
+    checkCommand: 'sh check.sh',
+    ciCommand: 'sh check.sh',
+    ciEnvironment: { APP_STAGE_LINK: '{"stage":"test"}', APP_REGION: 'ci-region' },
+start: issue 7 has pull request 9 (a draft, the driver's own, nobody driving it) at <A>, coded and gated at <A>; the tracker shows the check build failed on <A>
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 0
+
+what each seat turn found in its own shell, in order:
+    prover turn at <A>: APP_STAGE_LINK set to the configured value; APP_REGION set to the configured value; `sh check.sh` exited 1 (FAIL: expected the stage dev, got test)
+    coder turn (a revision), now at <B>: APP_STAGE_LINK unset; APP_REGION set to the driver's own value; `sh check.sh` exited 0 (ok: the stage is dev with no link and test with it)
+    prover turn at <B>: APP_STAGE_LINK set to the configured value; APP_REGION set to the configured value; `sh check.sh` exited 0 (ok: the stage is dev with no link and test with it)
+      the prover's record: {"command":"sh check.sh","sha":"<B>","exitCode":0}
+
+the first line of each seat turn's log, in order:
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION, APP_STAGE_LINK)
+    coder-revise on #7 via fixture:<W>/answers/verdict.json in <scope>
+    prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION, APP_STAGE_LINK)
+
+the driver's lines about the proof, the review, and the landing:
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    | #7  proof refused (attempt 1 of 2); back to coding
+    |   announce #7 not proved at <A>
+    |   running coder-revise on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-coder-revise-<n>.log)
+    |   running prover on #7 via fixture:<W>/answers/verdict.json (log: <W>/lanes/runs/7-prover-<n>.log)
+    | #7  verdict: failed; proved without a passing record of the deciding command `sh check.sh` at <B> in the CI environment (APP_REGION, APP_STAGE_LINK): gateRun is {"command":"sh check.sh","sha":"<B>","exitCode":0}; log ends: <time> prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (APP_REGION, APP_STAGE_LINK) | fixture prover: <W>/answers/verdict.json -> loop-p
+    |   send #7 to the work DLQ
+    | #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 2): on a resume: proved without a passing record of the deciding command `sh check.sh` at <B> in the CI environment (APP_REGION, APP_STAGE_LINK): gateRun is {"command":"sh check.sh","sha":"<B>","exitCode":0}; log ends: <time> prover on #7 via fixture:<W>/answers/verdict.json in <scope> with the CI environment set (
+
+end:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: fixture","loop/dlq: work"]
+  pull request 9: OPEN, draft false, head <B>
+  main on the remote: chore: start, 0 merge commit(s)
+  seat turns: prover 2, reviewer 0, coder (revision) 1; calls the stand-in did not know: 0
+
+==================================================================
+scene F at 22fa16f538a4aedbe3211b084ccdc0e43b19fb25
+
+variant 1, the config holds:    ciEnvironment: {},
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 1
+    | config <W>/seed/burn-down-github-issues.config.ts is invalid:
+    |   - project.ciEnvironment must be a non-empty map of environment variable names to string values when present, and may not name ANTHROPIC_API_KEY or LOOP_ROLE
+  tracker calls made by this start: 0; seat turns started by it: 0
+
+variant 2, the config holds:    ciEnvironment: { APP_STAGE_LINK: 'x', LOOP_ROLE: 'reviewer' },
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 1
+    | config <W>/seed/burn-down-github-issues.config.ts is invalid:
+    |   - project.ciEnvironment must be a non-empty map of environment variable names to string values when present, and may not name ANTHROPIC_API_KEY or LOOP_ROLE
+  tracker calls made by this start: 0; seat turns started by it: 0
+
+variant 3, the config holds:    ciEnvironment: { 'APP-STAGE-LINK': 'x' },
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 1
+    | config <W>/seed/burn-down-github-issues.config.ts is invalid:
+    |   - project.ciEnvironment must be a non-empty map of environment variable names to string values when present, and may not name ANTHROPIC_API_KEY or LOOP_ROLE
+  tracker calls made by this start: 0; seat turns started by it: 0
+
+variant 4, the config holds:    ciEnvironment: { APP_STAGE_LINK: 1 } as never,
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 1
+    | config <W>/seed/burn-down-github-issues.config.ts is invalid:
+    |   - project.ciEnvironment must be a non-empty map of environment variable names to string values when present, and may not name ANTHROPIC_API_KEY or LOOP_ROLE
+  tracker calls made by this start: 0; seat turns started by it: 0
+
+variant 5, the config holds:    ciEnvironment: { ANTHROPIC_API_KEY: 'x' },
+$ APP_REGION=lane-region bun <skills>/burn-down-github-issues/loop.ts --no-appraise --limit 4 --silent   # started in the fixture repository, APP_STAGE_LINK unset
+  the driver exited with status 1
+    | config <W>/seed/burn-down-github-issues.config.ts is invalid:
+    |   - project.ciEnvironment must be a non-empty map of environment variable names to string values when present, and may not name ANTHROPIC_API_KEY or LOOP_ROLE
+  tracker calls made by this start: 0; seat turns started by it: 0
+

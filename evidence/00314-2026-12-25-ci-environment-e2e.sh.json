@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "code",
+    "behaviour",
+    "harness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/fix-github-issue/prompts/review.md"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "written by hand; the scene script the two transcripts below were made with",
+  "content_hash": "sha256:948baa0b1b0d38863245b7b73a404b804c5de341cc8dc0491116ab3ffd679362"
+}

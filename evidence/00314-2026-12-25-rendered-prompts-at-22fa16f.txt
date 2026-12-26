@@ -1,0 +1,59 @@
+# 00314-2026-12-25-rendered-prompts-probe.patch applied to 22fa16f538a4aedbe3211b084ccdc0e43b19fb25; 2026-12-25T23:57:51Z; bun 1.4.4
+# the checkout prints as <checkout>; the test's own temporary directory as <scratch>; the lane's head as <head>
+$ git apply 00314-2026-12-25-rendered-prompts-probe.patch && bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "probe 164"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+
+===== project.ciEnvironment names APP_STAGE_LINK and APP_REGION; the lane is at the head the coder gated =====
+--- prove.md as runProve rendered it, from "## The gate" to the next heading ---
+## The gate
+
+At the lane head `<head>`, run `true`. Then run the deciding command `bun run check` on this head. If any run fails, return `unprovable` with what failed. Record only the deciding command in `gateRun`: command exactly as given, the full SHA it ran at, and the numeric exitCode. The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are `APP_REGION`, `APP_STAGE_LINK`. Before the first run, check that each reached your shell (`printenv APP_REGION APP_STAGE_LINK` exits 0), and leave them as they are; if one did not, return `needs-human` naming it, since a run without it is not in CI's environment. Add `environment` to `gateRun`: `["APP_REGION","APP_STAGE_LINK"]`, the names and never the values. Where the pull request renders the deciding command's receipt, say it ran with those CI variables set, by name and never by value.
+--- prove.md, the verdict file example and the sentences after it about gateRun ---
+  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0, "environment": ["only when the gate section names CI variables: their names"] },
+`gateRun` is required whenever the gate section names a deciding command. Record its command
+exactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit
+code when that run fails. Where the gate section names CI variables the run had set, list their
+names in `environment`; where it names none, leave `environment` out.
+--- review.md rendered with the variables runReviewer passes, the bullet that runs the check command ---
+- Run `bun run check` and `true`. Do not take a claim of green on trust; a claim
+  of green is exactly the kind of claim this gate exists to check. The driver has set the CI job's environment for this turn, so that run sees what CI's will; the variables are `APP_REGION`, `APP_STAGE_LINK`. Check first that each reached your shell (`printenv APP_REGION APP_STAGE_LINK` exits 0), and leave them as they are; if one did not, the run is not in CI's environment, and `confidence` says so and names it. In your review, say the check command ran with those CI variables set, by name and never by value.
+
+===== no project.ciEnvironment; the lane is at the head the coder gated =====
+--- prove.md as runProve rendered it, from "## The gate" to the next heading ---
+## The gate
+
+The coder ran `bun run check` on `<head>`, the head you are proving. Its gate stands and CI is the second opinion; do not run it again.
+--- prove.md, the verdict file example and the sentences after it about gateRun ---
+  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0, "environment": ["only when the gate section names CI variables: their names"] },
+`gateRun` is required whenever the gate section names a deciding command. Record its command
+exactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit
+code when that run fails. Where the gate section names CI variables the run had set, list their
+names in `environment`; where it names none, leave `environment` out.
+--- review.md rendered with the variables runReviewer passes, the bullet that runs the check command ---
+- Run `bun run check` and `true`. Do not take a claim of green on trust; a claim
+  of green is exactly the kind of claim this gate exists to check. That run is in this checkout's own environment, with nothing of the CI job's set for it. In your review, say it was a local run; the pull request's own checks are the run in CI's environment.
+
+===== no project.ciEnvironment; project.ciCommand is set, so a run is owed at the head the coder gated =====
+--- prove.md as runProve rendered it, from "## The gate" to the next heading ---
+## The gate
+
+At the lane head `<head>`, run `true`. Then run the deciding command `bun run test:ci` on this head. If any run fails, return `unprovable` with what failed. Record only the deciding command in `gateRun`: command exactly as given, the full SHA it ran at, and the numeric exitCode. No CI environment is configured, so these runs are in this checkout's own environment. Where the pull request renders the deciding command's receipt, say it was a local run without the CI job's environment: a pass here is not shown to be a pass there.
+--- prove.md, the verdict file example and the sentences after it about gateRun ---
+  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0, "environment": ["only when the gate section names CI variables: their names"] },
+`gateRun` is required whenever the gate section names a deciding command. Record its command
+exactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit
+code when that run fails. Where the gate section names CI variables the run had set, list their
+names in `environment`; where it names none, leave `environment` out.
+--- review.md rendered with the variables runReviewer passes, the bullet that runs the check command ---
+- Run `bun run check` and `true`. Do not take a claim of green on trust; a claim
+  of green is exactly the kind of claim this gate exists to check. That run is in this checkout's own environment, with nothing of the CI job's set for it. In your review, say it was a local run; the pull request's own checks are the run in CI's environment.
+(pass) probe 164: the prompts as rendered > prints the gate section the prover reads and the check instruction the reviewer reads, with and without a CI environment [22.89ms]
+
+ 1 pass
+ 158 filtered out
+ 0 fail
+ 21 expect() calls
+Ran 1 test across 1 file. [63.00ms]
+rc=0

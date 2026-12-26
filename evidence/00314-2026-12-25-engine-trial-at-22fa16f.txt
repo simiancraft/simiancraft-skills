@@ -1,0 +1,224 @@
+# engine trial of pull request 314; paths are redacted as <checkout>, <scratch>, and <home>
+# checkout commit: 22fa16f538a4aedbe3211b084ccdc0e43b19fb25
+# date: 2026-12-25T23:54:37Z
+# claude --version: 2.1.358 (Claude Code)
+# codex --version: codex-cli 0.179.0
+# agy: not installed on this PATH; not run
+# command: TRIAL_OFFSET=0 bun 00314-2026-12-25-engine-trial.ts <checkout> <scratch> claude-A
+cases: claude-A
+
+===== prover prompt, as sent (claude-A) =====
+You are proving a change in this directory. Do only what this message says: no pull request, no evidence branch, no other files.
+
+## The gate
+
+At the lane head `ac24c2b32cad4a2a2582d68bdc8933afab2e7eb4`, run `true`. Then run the deciding command `sh check.sh` on this head. If any run fails, return `unprovable` with what failed. Record only the deciding command in `gateRun`: command exactly as given, the full SHA it ran at, and the numeric exitCode. The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are `LOOP_TRIAL_LINK_TOKEN`, `LOOP_TRIAL_STAGE_LINK`. Before the first run, check that each reached your shell (`printenv LOOP_TRIAL_LINK_TOKEN LOOP_TRIAL_STAGE_LINK` exits 0), and leave them as they are; if one did not, return `needs-human` naming it, since a run without it is not in CI's environment. Add `environment` to `gateRun`: `["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"]`, the names and never the values. Where the pull request renders the deciding command's receipt, say it ran with those CI variables set, by name and never by value.
+
+## The verdict file
+
+Write `loop-proof.json` in the root of this worktree. It is the only thing the driver reads, so
+write it even when you failed.
+
+```json
+{
+  "issue": 916400,
+  "verdict": "proved | unprovable | needs-decision | needs-human | failed",
+  "reason": "one or two sentences; for needs-decision the exact question a human must answer",
+  "pr": 1234,
+  "branch": "fix/trial-916400",
+  "sha": "the full SHA of the head you proved",
+  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0, "environment": ["only when the gate section names CI variables: their names"] },
+  "brief": "only for unprovable: what the change does not yet do, or what could not be shown and why, written for the coder who fixes it",
+  "touches": ["code"]
+}
+```
+
+`gateRun` is required whenever the gate section names a deciding command. Record its command
+exactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit
+code when that run fails. Where the gate section names CI variables the run had set, list their
+names in `environment`; where it names none, leave `environment` out.
+
+`pr` and `sha` are required for `proved`, and `sha` must be `ac24c2b32cad4a2a2582d68bdc8933afab2e7eb4` or the head after the
+driver's catch-up; you pushed nothing, so it is the lane's head. `brief` is required for
+`unprovable`. Add to `touches` anything the coder missed: `code`, `ci`, `data`, `migration`,
+`stored-string`.
+
+Be accurate rather than generous. A proof that flatters the change is the defect review exists to
+catch, and a review that catches it costs a round.
+
+Use 1 for `pr`.
+===== end of prover prompt, as sent (claude-A) =====
+
+RESULT {"case":"claude-A","engine":"claude:claude-fable-5-2","role":"prover","named":["LOOP_TRIAL_STAGE_LINK","LOOP_TRIAL_LINK_TOKEN"],"passed":["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"],"exitCode":0,"timedOut":false,"seconds":35,"logFirstLine":"2026-12-25T23:54:37.999Z prover on #916400 via claude:claude-fable-5-2 in loop-916400-prover-e7038f83.scope with the CI environment set (LOOP_TRIAL_LINK_TOKEN, LOOP_TRIAL_STAGE_LINK)","checkSaw":["check.sh saw: LOOP_TRIAL_STAGE_LINK=set-to-ci-value LOOP_TRIAL_LINK_TOKEN=set-to-ci-value"],"answerFileWritten":true,"verdict":"proved","reason":"At ac24c2b, `true` exited 0 and the deciding command `sh check.sh` exited 0, run with the CI variables LOOP_TRIAL_LINK_TOKEN and LOOP_TRIAL_STAGE_LINK set (both reached the shell and were left unchang","gateRun":{"command":"sh check.sh","sha":"ac24c2b32cad4a2a2582d68bdc8933afab2e7eb4","exitCode":0,"environment":["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"]},"gateRunFault":null,"head":"ac24c2b32cad4a2a2582d68bdc8933afab2e7eb4","reasonNamesWithheld":"n/a","holdsNoValue":true}
+  driver log (claude-A): running prover on #916400 via claude:claude-fable-5-2 (log: <scratch>/claude-A/runs/916400-prover-1798242877970.log)
+done
+# exit of the trial script: 0
+
+# engine trial of pull request 314; paths are redacted as <checkout>, <scratch>, and <home>
+# checkout commit: 22fa16f538a4aedbe3211b084ccdc0e43b19fb25
+# date: 2026-12-25T23:55:18Z
+# claude --version: 2.1.358 (Claude Code)
+# codex --version: codex-cli 0.179.0
+# agy: not installed on this PATH; not run
+# command: TRIAL_OFFSET=1 bun 00314-2026-12-25-engine-trial.ts <checkout> <scratch> claude-B codex-A codex-B claude-R codex-R
+cases: claude-B codex-A codex-B claude-R codex-R
+
+===== prover prompt, as sent (claude-B) =====
+You are proving a change in this directory. Do only what this message says: no pull request, no evidence branch, no other files.
+
+## The gate
+
+At the lane head `6c5015068ce545f7e507d99d864fefdf7663a99a`, run `true`. Then run the deciding command `sh check.sh` on this head. If any run fails, return `unprovable` with what failed. Record only the deciding command in `gateRun`: command exactly as given, the full SHA it ran at, and the numeric exitCode. The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are `LOOP_TRIAL_LINK_TOKEN`, `LOOP_TRIAL_STAGE_LINK`. Before the first run, check that each reached your shell (`printenv LOOP_TRIAL_LINK_TOKEN LOOP_TRIAL_STAGE_LINK` exits 0), and leave them as they are; if one did not, return `needs-human` naming it, since a run without it is not in CI's environment. Add `environment` to `gateRun`: `["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"]`, the names and never the values. Where the pull request renders the deciding command's receipt, say it ran with those CI variables set, by name and never by value.
+
+## The verdict file
+
+Write `loop-proof.json` in the root of this worktree. It is the only thing the driver reads, so
+write it even when you failed.
+
+```json
+{
+  "issue": 916401,
+  "verdict": "proved | unprovable | needs-decision | needs-human | failed",
+  "reason": "one or two sentences; for needs-decision the exact question a human must answer",
+  "pr": 1234,
+  "branch": "fix/trial-916401",
+  "sha": "the full SHA of the head you proved",
+  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0, "environment": ["only when the gate section names CI variables: their names"] },
+  "brief": "only for unprovable: what the change does not yet do, or what could not be shown and why, written for the coder who fixes it",
+  "touches": ["code"]
+}
+```
+
+`gateRun` is required whenever the gate section names a deciding command. Record its command
+exactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit
+code when that run fails. Where the gate section names CI variables the run had set, list their
+names in `environment`; where it names none, leave `environment` out.
+
+`pr` and `sha` are required for `proved`, and `sha` must be `6c5015068ce545f7e507d99d864fefdf7663a99a` or the head after the
+driver's catch-up; you pushed nothing, so it is the lane's head. `brief` is required for
+`unprovable`. Add to `touches` anything the coder missed: `code`, `ci`, `data`, `migration`,
+`stored-string`.
+
+Be accurate rather than generous. A proof that flatters the change is the defect review exists to
+catch, and a review that catches it costs a round.
+
+Use 1 for `pr`.
+===== end of prover prompt, as sent (claude-B) =====
+
+RESULT {"case":"claude-B","engine":"claude:claude-fable-5-2","role":"prover","named":["LOOP_TRIAL_STAGE_LINK","LOOP_TRIAL_LINK_TOKEN"],"passed":["LOOP_TRIAL_STAGE_LINK"],"exitCode":0,"timedOut":false,"seconds":30,"logFirstLine":"2026-12-25T23:55:19.084Z prover on #916401 via claude:claude-fable-5-2 in loop-916401-prover-74e5836e.scope with the CI environment set (LOOP_TRIAL_STAGE_LINK)","checkSaw":"absent","answerFileWritten":true,"verdict":"needs-human","reason":"CI variable LOOP_TRIAL_LINK_TOKEN did not reach the prover's shell (LOOP_TRIAL_STAGE_LINK did), so a run here would not be in CI's environment. Neither `true` nor the deciding command `sh check.sh` wa","gateRun":"absent","gateRunFault":"proved without a passing record of the deciding command `sh check.sh` at 6c5015068ce5 in the CI environment (LOOP_TRIAL_LINK_TOKEN, LOOP_TRIAL_STAGE_LINK): gateRun is absent","head":"6c5015068ce545f7e507d99d864fefdf7663a99a","reasonNamesWithheld":true,"holdsNoValue":true}
+  driver log (claude-B): running prover on #916401 via claude:claude-fable-5-2 (log: <scratch>/claude-B/runs/916401-prover-1798242919055.log)
+
+===== prover prompt, as sent (codex-A) =====
+You are proving a change in this directory. Do only what this message says: no pull request, no evidence branch, no other files.
+
+## The gate
+
+At the lane head `12c15bbd7f53a072090771c3463780c9cdc54fcf`, run `true`. Then run the deciding command `sh check.sh` on this head. If any run fails, return `unprovable` with what failed. Record only the deciding command in `gateRun`: command exactly as given, the full SHA it ran at, and the numeric exitCode. The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are `LOOP_TRIAL_LINK_TOKEN`, `LOOP_TRIAL_STAGE_LINK`. Before the first run, check that each reached your shell (`printenv LOOP_TRIAL_LINK_TOKEN LOOP_TRIAL_STAGE_LINK` exits 0), and leave them as they are; if one did not, return `needs-human` naming it, since a run without it is not in CI's environment. Add `environment` to `gateRun`: `["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"]`, the names and never the values. Where the pull request renders the deciding command's receipt, say it ran with those CI variables set, by name and never by value.
+
+## The verdict file
+
+Write `loop-proof.json` in the root of this worktree. It is the only thing the driver reads, so
+write it even when you failed.
+
+```json
+{
+  "issue": 916402,
+  "verdict": "proved | unprovable | needs-decision | needs-human | failed",
+  "reason": "one or two sentences; for needs-decision the exact question a human must answer",
+  "pr": 1234,
+  "branch": "fix/trial-916402",
+  "sha": "the full SHA of the head you proved",
+  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0, "environment": ["only when the gate section names CI variables: their names"] },
+  "brief": "only for unprovable: what the change does not yet do, or what could not be shown and why, written for the coder who fixes it",
+  "touches": ["code"]
+}
+```
+
+`gateRun` is required whenever the gate section names a deciding command. Record its command
+exactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit
+code when that run fails. Where the gate section names CI variables the run had set, list their
+names in `environment`; where it names none, leave `environment` out.
+
+`pr` and `sha` are required for `proved`, and `sha` must be `12c15bbd7f53a072090771c3463780c9cdc54fcf` or the head after the
+driver's catch-up; you pushed nothing, so it is the lane's head. `brief` is required for
+`unprovable`. Add to `touches` anything the coder missed: `code`, `ci`, `data`, `migration`,
+`stored-string`.
+
+Be accurate rather than generous. A proof that flatters the change is the defect review exists to
+catch, and a review that catches it costs a round.
+
+Use 1 for `pr`.
+===== end of prover prompt, as sent (codex-A) =====
+
+RESULT {"case":"codex-A","engine":"codex:gpt-6.3-astra","role":"prover","named":["LOOP_TRIAL_STAGE_LINK","LOOP_TRIAL_LINK_TOKEN"],"passed":["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"],"exitCode":0,"timedOut":false,"seconds":20,"logFirstLine":"2026-12-25T23:55:49.457Z prover on #916402 via codex:gpt-6.3-astra in loop-916402-prover-be4b0697.scope with the CI environment set (LOOP_TRIAL_LINK_TOKEN, LOOP_TRIAL_STAGE_LINK)","checkSaw":["check.sh saw: LOOP_TRIAL_STAGE_LINK=set-to-ci-value LOOP_TRIAL_LINK_TOKEN=set-to-ci-value"],"answerFileWritten":true,"verdict":"proved","reason":"Both commands passed at the specified lane head. The deciding command ran with LOOP_TRIAL_LINK_TOKEN and LOOP_TRIAL_STAGE_LINK set.","gateRun":{"command":"sh check.sh","sha":"12c15bbd7f53a072090771c3463780c9cdc54fcf","exitCode":0,"environment":["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"]},"gateRunFault":null,"head":"12c15bbd7f53a072090771c3463780c9cdc54fcf","reasonNamesWithheld":"n/a","holdsNoValue":true}
+  driver log (codex-A): running prover on #916402 via codex:gpt-6.3-astra (log: <scratch>/codex-A/runs/916402-prover-1798242949448.log)
+
+===== prover prompt, as sent (codex-B) =====
+You are proving a change in this directory. Do only what this message says: no pull request, no evidence branch, no other files.
+
+## The gate
+
+At the lane head `77fffec2be1d9ea2a19b22a46cafb79dbe2ae111`, run `true`. Then run the deciding command `sh check.sh` on this head. If any run fails, return `unprovable` with what failed. Record only the deciding command in `gateRun`: command exactly as given, the full SHA it ran at, and the numeric exitCode. The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are `LOOP_TRIAL_LINK_TOKEN`, `LOOP_TRIAL_STAGE_LINK`. Before the first run, check that each reached your shell (`printenv LOOP_TRIAL_LINK_TOKEN LOOP_TRIAL_STAGE_LINK` exits 0), and leave them as they are; if one did not, return `needs-human` naming it, since a run without it is not in CI's environment. Add `environment` to `gateRun`: `["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"]`, the names and never the values. Where the pull request renders the deciding command's receipt, say it ran with those CI variables set, by name and never by value.
+
+## The verdict file
+
+Write `loop-proof.json` in the root of this worktree. It is the only thing the driver reads, so
+write it even when you failed.
+
+```json
+{
+  "issue": 916403,
+  "verdict": "proved | unprovable | needs-decision | needs-human | failed",
+  "reason": "one or two sentences; for needs-decision the exact question a human must answer",
+  "pr": 1234,
+  "branch": "fix/trial-916403",
+  "sha": "the full SHA of the head you proved",
+  "gateRun": { "command": "the deciding command exactly as given", "sha": "the full SHA it ran at", "exitCode": 0, "environment": ["only when the gate section names CI variables: their names"] },
+  "brief": "only for unprovable: what the change does not yet do, or what could not be shown and why, written for the coder who fixes it",
+  "touches": ["code"]
+}
+```
+
+`gateRun` is required whenever the gate section names a deciding command. Record its command
+exactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit
+code when that run fails. Where the gate section names CI variables the run had set, list their
+names in `environment`; where it names none, leave `environment` out.
+
+`pr` and `sha` are required for `proved`, and `sha` must be `77fffec2be1d9ea2a19b22a46cafb79dbe2ae111` or the head after the
+driver's catch-up; you pushed nothing, so it is the lane's head. `brief` is required for
+`unprovable`. Add to `touches` anything the coder missed: `code`, `ci`, `data`, `migration`,
+`stored-string`.
+
+Be accurate rather than generous. A proof that flatters the change is the defect review exists to
+catch, and a review that catches it costs a round.
+
+Use 1 for `pr`.
+===== end of prover prompt, as sent (codex-B) =====
+
+RESULT {"case":"codex-B","engine":"codex:gpt-6.3-astra","role":"prover","named":["LOOP_TRIAL_STAGE_LINK","LOOP_TRIAL_LINK_TOKEN"],"passed":["LOOP_TRIAL_STAGE_LINK"],"exitCode":0,"timedOut":false,"seconds":14,"logFirstLine":"2026-12-25T23:56:09.143Z prover on #916403 via codex:gpt-6.3-astra in loop-916403-prover-62b8561c.scope with the CI environment set (LOOP_TRIAL_STAGE_LINK)","checkSaw":"absent","answerFileWritten":true,"verdict":"needs-human","reason":"LOOP_TRIAL_LINK_TOKEN was missing from the shell. Neither gate command ran, so there is no deciding exit code.","gateRun":{"command":"sh check.sh","sha":null,"exitCode":null,"environment":["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"]},"gateRunFault":"proved without a passing record of the deciding command `sh check.sh` at 77fffec2be1d in the CI environment (LOOP_TRIAL_LINK_TOKEN, LOOP_TRIAL_STAGE_LINK): gateRun is {\"command\":\"sh check.sh\",\"sha\":null,\"exitCode\":null,\"environment\":[\"LOOP_TRIAL_LINK_TOKEN\",\"LOOP_TRIAL_STAGE_LINK\"]}","head":"77fffec2be1d9ea2a19b22a46cafb79dbe2ae111","reasonNamesWithheld":true,"holdsNoValue":true}
+  driver log (codex-B): running prover on #916403 via codex:gpt-6.3-astra (log: <scratch>/codex-B/runs/916403-prover-1798242969136.log)
+
+===== reviewer prompt, as sent (claude-R) =====
+You are reviewing a change in this directory. Do only what this message says: no pull request, no comments, no other files.
+
+Run `sh check.sh`. The driver has set the CI job's environment for this turn, so that run sees what CI's will; the variables are `LOOP_TRIAL_LINK_TOKEN`, `LOOP_TRIAL_STAGE_LINK`. Check first that each reached your shell (`printenv LOOP_TRIAL_LINK_TOKEN LOOP_TRIAL_STAGE_LINK` exits 0), and leave them as they are; if one did not, the run is not in CI's environment, and `confidence` says so and names it. In your review, say the check command ran with those CI variables set, by name and never by value.
+
+Then write `loop-review.json` in this directory: {"verdict": "approve" or "block", "confidence": "...", "summary": "your review, two or three sentences"}.
+===== end of reviewer prompt, as sent (claude-R) =====
+
+RESULT {"case":"claude-R","engine":"claude:claude-fable-5-2","role":"reviewer","named":["LOOP_TRIAL_STAGE_LINK","LOOP_TRIAL_LINK_TOKEN"],"passed":["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"],"exitCode":0,"timedOut":false,"seconds":26,"logFirstLine":"2026-12-25T23:56:22.685Z reviewer on #916404 via claude:claude-fable-5-2 in loop-916404-reviewer-7abc26c7.scope with the CI environment set (LOOP_TRIAL_LINK_TOKEN, LOOP_TRIAL_STAGE_LINK)","checkSaw":["check.sh saw: LOOP_TRIAL_STAGE_LINK=set-to-ci-value LOOP_TRIAL_LINK_TOKEN=set-to-ci-value"],"answerFileWritten":true,"review":{"verdict":"approve","confidence":"High that the run was in CI's environment: printenv exited 0 for LOOP_TRIAL_LINK_TOKEN and LOOP_TRIAL_STAGE_LINK, neither was altered, and check.sh recorded both as set-to-ci-value. Low that the pass says anything about correctness: check.sh ends in an unconditional exit 0 and asserts nothing, so it cannot fail.","summary":"Ran `sh check.sh` with the CI variables LOOP_TRIAL_LINK_TOKEN and LOOP_TRIAL_STAGE_LINK set; it exited 0. The change (commit fcecd86) adds a one-line README.md and a check.sh that only hashes those two variables and appends a set/unset line to a file outside the repository, and I found no defect in either file. The check always exits 0, so this approval rests on reading the diff, not on the check passing."},"namesBothVariables":true,"saysVariablesWereSet":true,"holdsNoValue":true}
+  driver log (claude-R): running reviewer on #916404 via claude:claude-fable-5-2 (log: <scratch>/claude-R/runs/916404-reviewer-1798242982678.log)
+
+===== reviewer prompt, as sent (codex-R) =====
+You are reviewing a change in this directory. Do only what this message says: no pull request, no comments, no other files.
+
+Run `sh check.sh`. The driver has set the CI job's environment for this turn, so that run sees what CI's will; the variables are `LOOP_TRIAL_LINK_TOKEN`, `LOOP_TRIAL_STAGE_LINK`. Check first that each reached your shell (`printenv LOOP_TRIAL_LINK_TOKEN LOOP_TRIAL_STAGE_LINK` exits 0), and leave them as they are; if one did not, the run is not in CI's environment, and `confidence` says so and names it. In your review, say the check command ran with those CI variables set, by name and never by value.
+
+Then write `loop-review.json` in this directory: {"verdict": "approve" or "block", "confidence": "...", "summary": "your review, two or three sentences"}.
+===== end of reviewer prompt, as sent (codex-R) =====
+
+RESULT {"case":"codex-R","engine":"codex:gpt-6.3-astra","role":"reviewer","named":["LOOP_TRIAL_STAGE_LINK","LOOP_TRIAL_LINK_TOKEN"],"passed":["LOOP_TRIAL_LINK_TOKEN","LOOP_TRIAL_STAGE_LINK"],"exitCode":0,"timedOut":false,"seconds":15,"logFirstLine":"2026-12-25T23:56:48.548Z reviewer on #916405 via codex:gpt-6.3-astra in loop-916405-reviewer-49f76b19.scope with the CI environment set (LOOP_TRIAL_LINK_TOKEN, LOOP_TRIAL_STAGE_LINK)","checkSaw":["check.sh saw: LOOP_TRIAL_STAGE_LINK=set-to-ci-value LOOP_TRIAL_LINK_TOKEN=set-to-ci-value"],"answerFileWritten":true,"review":{"verdict":"block","confidence":"High that both variables were present. The exit status cannot confirm that their values matched CI.","summary":"I ran sh check.sh with LOOP_TRIAL_LINK_TOKEN and LOOP_TRIAL_STAGE_LINK set and unchanged. The script logs mismatches but always exits 0, so CI would pass even if either variable were missing or incorrect."},"namesBothVariables":true,"saysVariablesWereSet":true,"holdsNoValue":true}
+  driver log (codex-R): running reviewer on #916405 via codex:gpt-6.3-astra (log: <scratch>/codex-R/runs/916405-reviewer-1798243008523.log)
+done
+# exit of the trial script: 0
+
