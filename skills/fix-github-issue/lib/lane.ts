@@ -798,6 +798,65 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
   }
 }
 
+/**
+ * Removes a lane that holds uncommitted work, by the rule every removal uses (`removeLane`), once
+ * that work is kept under a ref (`keepUncommittedWork`). Returns the ref, or null when the lane
+ * stays. A lane removal would keep anyway is refused before anything in it is staged; one whose
+ * work could not be kept stays, since it is the only copy.
+ */
+export function removeDirtyLane(ctx: Context, issue: number, dir: string): string | null {
+  const kept = reuseRefusal(ctx, issue, dir) ?? nestedRefusal(canonicalPath(dir));
+  if (kept) {
+    ctx.log(`  leaving ${dir}: ${kept}`);
+    return null;
+  }
+  let ref: string;
+  try {
+    ref = keepUncommittedWork(ctx, issue, dir);
+  } catch (error) {
+    ctx.log(
+      `  leaving ${dir}: its uncommitted work could not be kept under a ref (${(error as Error).message.split('\n').slice(-1)[0]})`,
+    );
+    return null;
+  }
+  return removeLane(ctx, issue, dir) ? ref : null;
+}
+
+/**
+ * Keeps what a lane holds uncommitted as one commit on its HEAD under refs/loop/rescued, and names
+ * the ref: every edit to a tracked file and every untracked file git does not ignore, which is what
+ * `git status` reports. The commit's parent is the lane's HEAD, so the ref holds the lane's own
+ * commits too. The tree is written through the lane's index: the lane is left with everything
+ * staged and its files as they were. Asked again over the same files on the same HEAD, it names the
+ * ref it wrote the first time. Throws when the work cannot be kept.
+ */
+export function keepUncommittedWork(ctx: Context, issue: number, dir: string): string {
+  sh(ctx, ['git', 'add', '--all'], dir);
+  const tree = sh(ctx, ['git', 'write-tree'], dir);
+  const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
+  const refs = `refs/loop/rescued/issue-${issue}/`;
+  const before = sh(ctx, ['git', 'for-each-ref', '--format=%(refname) %(tree) %(parent)', refs])
+    .split('\n')
+    .find((line) => line.endsWith(` ${tree} ${head}`));
+  if (before) return before.split(' ')[0];
+  const sha = sh(
+    ctx,
+    [
+      'git',
+      'commit-tree',
+      tree,
+      '-p',
+      head,
+      '-m',
+      `rescue: uncommitted work in the lane for #${issue}`,
+    ],
+    dir,
+  );
+  const ref = `${refs}${sha.slice(0, 12)}`;
+  sh(ctx, ['git', 'update-ref', ref, sha], dir);
+  return ref;
+}
+
 /** Why a directory may not be removed for what lies at its root or below it, read from disk, or null. */
 function nestedRefusal(path: string): string | null {
   const nested = nestedCheckout(path);

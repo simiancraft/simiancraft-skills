@@ -583,6 +583,155 @@ describe('reconcile at a loop start', () => {
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
     }
   });
+
+  const rescued = (issue: number) =>
+    git(repo, 'for-each-ref', '--format=%(refname)', `refs/loop/rescued/issue-${issue}/`)
+      .split('\n')
+      .filter(Boolean);
+  const logging = (io: FakeTracker, runId: string, logs: string[]) =>
+    ({ ...ctxWith(io, runId), log: (m: string) => logs.push(m) }) as Context;
+  /** Every `gh` call answers with `stdout`; a spawn `refuse` matches fails; the rest run. */
+  const spawning = (stdout: string, refuse: (args: string[]) => boolean = () => false) => {
+    const original = Bun.spawnSync;
+    return spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (refuse(args))
+        return { exitCode: 128, stdout: Buffer.from(''), stderr: Buffer.from('fatal: refused') };
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from(stdout), stderr: Buffer.from('') };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+  };
+  const discard = (...dirs: string[]) => {
+    for (const dir of dirs)
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+    Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+  };
+
+  it("keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(141, { state: 'CLOSED' })]);
+    const dir = lane(141, true);
+    writeFileSync(join(dir, 'a.txt'), 'an edit nobody committed\n');
+    writeFileSync(join(dir, 'notes-141.txt'), 'untracked, and only here\n');
+    const sibling = join(repo, 'wt', 'issue-141-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const logs: string[] = [];
+    reconcile(logging(io, `${hostname()}-${process.pid}-20`, logs), new Set());
+    expect(existsSync(dir)).toBe(false);
+    expect(existsSync(sibling)).toBe(false);
+    const refs = rescued(141);
+    expect(refs).toHaveLength(1);
+    expect(git(repo, 'show', `${refs[0]}:a.txt`)).toBe('an edit nobody committed');
+    expect(git(repo, 'show', `${refs[0]}:notes-141.txt`)).toBe('untracked, and only here');
+    // The lane's own commit, which no remote has, is the parent: the ref holds it too.
+    expect(git(repo, 'rev-parse', `${refs[0]}^`)).toBe(git(repo, 'rev-parse', 'fix/work-141'));
+    expect(logs.filter((l) => l.includes('#141'))).toEqual([
+      expect.stringMatching(
+        new RegExp(
+          `^reconcile: #141 is closed; kept the uncommitted work in its lane as ${refs[0]} and removed .*issue-141$`,
+        ),
+      ),
+    ]);
+    // The next start has nothing of #141's to find, so it says nothing about it.
+    const again: string[] = [];
+    reconcile(logging(io, `${hostname()}-${process.pid}-21`, again), new Set());
+    expect(again.filter((l) => l.includes('#141'))).toEqual([]);
+    expect(rescued(141)).toEqual(refs);
+  });
+
+  it("still leaves an open issue's dirty lane for inspection, with nothing staged and no ref", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(142)]);
+    const dir = lane(142, false);
+    writeFileSync(join(dir, 'notes-142.txt'), 'untracked, and only here\n');
+    const logs: string[] = [];
+    // The issue already carries its dead letter, so the pass writes nothing.
+    const spy = spawning('OPEN loop/dlq: work');
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-22`, logs), new Set());
+      expect(logs.join('\n')).toContain(
+        '#142 has uncommitted work and no pull request; leaving it for inspection',
+      );
+      expect(git(dir, 'status', '--porcelain')).toBe('?? notes-142.txt');
+      expect(rescued(142)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
+
+  it("keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(143, { state: 'CLOSED' })]);
+    const dir = lane(143, false);
+    writeFileSync(join(dir, 'notes-143.txt'), 'untracked, and only here\n');
+    git(dir, 'init', '-q', '-b', 'main', join(dir, 'nested'));
+    const sibling = join(repo, 'wt', 'issue-143-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const logs: string[] = [];
+    const spy = spawning('CLOSED');
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-23`, logs), new Set());
+      expect(logs.join('\n')).toContain(`it holds the checkout ${join(dir, 'nested')}`);
+      expect(git(dir, 'status', '--porcelain').split('\n').sort()).toEqual([
+        '?? nested/',
+        '?? notes-143.txt',
+      ]);
+      expect(existsSync(sibling)).toBe(true);
+      expect(rescued(143)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(sibling, dir);
+    }
+  });
+
+  it('writes one ref, not one at every start, for a closed issue whose lane git will not remove', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(144, { state: 'CLOSED' })]);
+    const dir = lane(144, false);
+    writeFileSync(join(dir, 'notes-144.txt'), 'untracked, and only here\n');
+    const logs: string[] = [];
+    const spy = spawning(
+      'CLOSED',
+      (args) => args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove',
+    );
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-24`, logs), new Set());
+      const refs = rescued(144);
+      expect(refs).toHaveLength(1);
+      reconcile(logging(io, `${hostname()}-${process.pid}-25`, logs), new Set());
+      expect(rescued(144)).toEqual(refs);
+      expect(git(repo, 'show', `${refs[0]}:notes-144.txt`)).toBe('untracked, and only here');
+      expect(existsSync(join(dir, 'notes-144.txt'))).toBe(true);
+      expect(logs.join('\n')).toContain('git would not remove it');
+      expect(logs.join('\n')).not.toContain('#144 is closed; kept');
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
+
+  it('keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(145, { state: 'CLOSED' })]);
+    const dir = lane(145, false);
+    writeFileSync(join(dir, 'notes-145.txt'), 'untracked, and only here\n');
+    // The claim read answers; the state read after it does not.
+    const view = io.view.bind(io);
+    let reads = 0;
+    io.view = (n: number) => {
+      if (n === 145 && ++reads > 1) throw new Error('the tracker could not be reached');
+      return view(n);
+    };
+    const logs: string[] = [];
+    const spy = spawning('CLOSED');
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-26`, logs), new Set());
+      expect(reads).toBe(2);
+      expect(logs.join('\n')).toContain('#145 has uncommitted work and no pull request');
+      expect(git(dir, 'status', '--porcelain')).toBe('?? notes-145.txt');
+      expect(rescued(145)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
 });
 
 describe('resuming a pull request in its lane', () => {
