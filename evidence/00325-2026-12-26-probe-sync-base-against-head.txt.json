@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["behaviour"],
+  "covered_paths": ["skills/fix-github-issue/lib/labels.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/labels.rate-limit.test.ts", "skills/fix-github-issue/lib/labels.test.ts"],
+  "capture_commit": "89066e9a02cf6b69406f464554c1e5314aa69f62",
+  "capture_method": "diff of the two sync outputs, header lines left out, with the differing scenes listed first",
+  "content_hash": "sha256:c3be58d9321c3d70869b9d267d2807c8af44d0beef76d7b60a3a961dcc6728bb"
+}

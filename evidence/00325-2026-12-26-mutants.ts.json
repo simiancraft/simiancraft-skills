@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/fix-github-issue/lib/labels.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/labels.rate-limit.test.ts", "skills/fix-github-issue/lib/labels.test.ts"],
+  "capture_commit": "89066e9a02cf6b69406f464554c1e5314aa69f62",
+  "capture_method": "script: bun mutants.ts <scratch checkout> <sync probe output at the head>",
+  "content_hash": "sha256:1a77831d92c6e75916a1de7c1fe1ff4d86fc8864daf2706cdaa5521187e7545c"
+}

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/fix-github-issue/lib/labels.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/labels.rate-limit.test.ts", "skills/fix-github-issue/lib/labels.test.ts"],
+  "capture_commit": "89066e9a02cf6b69406f464554c1e5314aa69f62",
+  "capture_method": "script: run-probe.sh <checkout> <sync|waiting>; expects transition-probe.ts and standin/gh beside it",
+  "content_hash": "sha256:f56e5c196cd458b093847d174bb868be5a32930dcd32afb16e4663deb4b68b0a"
+}

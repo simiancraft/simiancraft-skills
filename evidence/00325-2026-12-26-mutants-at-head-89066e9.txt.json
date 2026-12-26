@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test"],
+  "covered_paths": ["skills/fix-github-issue/lib/labels.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/labels.rate-limit.test.ts", "skills/fix-github-issue/lib/labels.test.ts"],
+  "capture_commit": "89066e9a02cf6b69406f464554c1e5314aa69f62",
+  "capture_method": "bun mutants.ts in a scratch checkout of the commit",
+  "content_hash": "sha256:4c98ad72dfe0fd5d1eed60fee4b61e6c3e34eec51c3b467e5f1baa50e5378a69"
+}

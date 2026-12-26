@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/fix-github-issue/lib/labels.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/labels.rate-limit.test.ts", "skills/fix-github-issue/lib/labels.test.ts"],
+  "capture_commit": "89066e9a02cf6b69406f464554c1e5314aa69f62",
+  "capture_method": "script: the stand-in gh executable the probe puts first on PATH (saved as standin/gh)",
+  "content_hash": "sha256:97a12553b93ae6b47e1cfa1e5ca68caf40e5dd9387e430226cae1ef99b156a42"
+}

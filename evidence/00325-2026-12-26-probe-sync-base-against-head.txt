@@ -1,0 +1,45 @@
+# diff of transition-probe.ts sync output, base b8588708b8e2e0451c7bc5b98fcb73977fbc32f7 (<) against head 89066e9a02cf6b69406f464554c1e5314aa69f62 (>), header lines left out
+# scenes printed: base 358, head 358
+# scenes whose text differs: 4
+#   == ensureLabel gh a label named "... already", first with the stop begun, then without
+#   == ensureLabel io a label named "... already", first with the stop begun, then without
+#   == recordCodedBy gh a maker named "not found": clean, then with the stop begun, then clean
+#   == recordCodedBy io a maker named "not found": clean, then with the stop begun, then clean
+
+1398c1398
+<    result: returned undefined
+---
+>    result: THREW RunStopping: the run is stopping; not written: ensure label probe/seen already exists
+1400a1401,1402
+>    1 ok        gh label create probe/seen\ already --color aaaaaa --description A\ probe\ label -R REPO
+>    log:   ensure label probe/seen already exists
+1403c1405
+<    result: THREW RunStopping: the run is stopping; not written: ensure label loop/coded-by: not found exists
+---
+>    result: THREW RunStopping: the run is stopping; not written: mark #7 loop/coded-by: not found
+1408,1409c1410
+<    3 ok        gh label create loop/coded-by:\ not\ found --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R REPO
+<    4 ok        gh issue edit 7 --add-label loop/coded-by:\ not\ found -R REPO
+---
+>    3 ok        gh issue edit 7 --add-label loop/coded-by:\ not\ found -R REPO
+1412d1412
+<    log:   ensure label loop/coded-by: not found exists
+2786c2786
+<    result: returned undefined
+---
+>    result: THREW RunStopping: the run is stopping; not written: ensure label probe/seen already exists
+2788a2789,2790
+>    1 ok        io.write [ensure label probe/seen already exists] gh label create probe/seen already --color aaaaaa --description A probe label
+>    log:   ensure label probe/seen already exists
+2791c2793
+<    result: THREW RunStopping: the run is stopping; not written: ensure label loop/coded-by: not found exists
+---
+>    result: THREW RunStopping: the run is stopping; not written: mark #7 loop/coded-by: not found
+2796,2797c2798
+<    3 ok        io.write [ensure label loop/coded-by: not found exists] gh label create loop/coded-by: not found --color d4c5f9 --description A model from this maker took a coding turn on this issue
+<    4 ok        io.write [mark #7 loop/coded-by: not found] gh issue edit 7 --add-label loop/coded-by: not found
+---
+>    3 ok        io.write [mark #7 loop/coded-by: not found] gh issue edit 7 --add-label loop/coded-by: not found
+2800d2800
+<    log:   ensure label loop/coded-by: not found exists
+# diff exit code: 1

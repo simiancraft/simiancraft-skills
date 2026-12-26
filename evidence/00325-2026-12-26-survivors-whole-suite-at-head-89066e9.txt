@@ -1,0 +1,25 @@
+# survivors.ts suite: the whole `bun test` under each edit the two label test files let through; `none` is the unedited file
+# commit under edit: 89066e9a02cf6b69406f464554c1e5314aa69f62; three scratch checkouts, run side by side
+$ bun survivors.ts <scratch checkout> suite none,B2,D13   |   B5,B4,B8   |   D3,D12
+
+none the unedited file
+     whole suite: 1838 pass, 0 fail (exit 0)
+B2   `unanswered` no longer counts a stop
+     whole suite: 1838 pass, 0 fail (exit 0)
+D13  closeIssue (synchronous): the driver is never told
+     whole suite: 1838 pass, 0 fail (exit 0)
+labels.ts restored: true
+
+B5   coded-by mark: the `not found` catch loses its guard
+     whole suite: 1838 pass, 0 fail (exit 0)
+B4   count mark: the `not found` catch loses its guard
+     whole suite: 1838 pass, 0 fail (exit 0)
+B8   label ensure: a dry run remembers the label
+     whole suite: 1838 pass, 0 fail (exit 0)
+labels.ts restored: true
+
+D3   recordCodedBy: a label gone at the mark is not forgotten before it is ensured again
+     whole suite: 1838 pass, 0 fail (exit 0)
+D12  closeIssue: an announcement on a closed thread counts as pending
+     whole suite: 1838 pass, 0 fail (exit 0)
+labels.ts restored: true

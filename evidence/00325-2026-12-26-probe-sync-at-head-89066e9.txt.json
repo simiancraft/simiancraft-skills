@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["behaviour", "over-the-wire"],
+  "covered_paths": ["skills/fix-github-issue/lib/labels.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/labels.rate-limit.test.ts", "skills/fix-github-issue/lib/labels.test.ts"],
+  "capture_commit": "89066e9a02cf6b69406f464554c1e5314aa69f62",
+  "capture_method": "run-probe.sh <checkout of the commit> sync",
+  "content_hash": "sha256:d65d140901c5f79e82303d2a3d80eae42ee63fc2d84bb2b6b2d47f3faadb11a4"
+}

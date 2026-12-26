@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "behaviour"],
+  "covered_paths": ["skills/fix-github-issue/lib/labels.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/labels.rate-limit.test.ts", "skills/fix-github-issue/lib/labels.test.ts"],
+  "capture_commit": "89066e9a02cf6b69406f464554c1e5314aa69f62",
+  "capture_method": "bun survivors.ts <scratch checkout> probe B2,B3,B4,B5,B8,D3,D12,D13",
+  "content_hash": "sha256:70552a61da9e4345439ef1c4076377776715045ad1a93325b0a1d53eae96b074"
+}

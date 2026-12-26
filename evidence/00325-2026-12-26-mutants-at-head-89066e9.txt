@@ -1,0 +1,179 @@
+# mutants.ts: bun mutants.ts <scratch checkout> <sync probe output at the unedited head>
+# commit under edit: 89066e9a02cf6b69406f464554c1e5314aa69f62
+# the probe was at 612 scenes for this pass; eight scenes were added afterwards (see survivors-under-probe)
+# one edit at a time to skills/fix-github-issue/lib/labels.ts (41 edits)
+# tests: bun test labels.rate-limit.test.ts labels.test.ts; probe: transition-probe.ts waiting, and sync against the unedited head
+
+unedited  tests: 102 pass, 0 fail (exit 0); probe waiting: 612 scenes checked, 612 as expected, 0 not; probe sync: same as the head
+
+A1   waiting driver: a write goes through the synchronous `mutate`
+     committed tests: FAIL (38 failing); probe waiting: 266 of 612 scenes fail; probe sync: same as the head
+       (fail) the loop labels made at start > waits out a refusal at each step, and makes every step once
+       (fail) the loop labels made at start > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 36 more
+A2   waiting driver: a `gh` read goes through the synchronous `sh`
+     committed tests: FAIL (19 failing); probe waiting: 42 of 612 scenes fail; probe sync: same as the head
+       (fail) the loop labels made at start > waits out a refusal at each step, and makes every step once
+       (fail) the loop labels made at start > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 17 more
+A3   waiting driver: an injected tracker's view is not waited on
+     committed tests: FAIL (2 failing); probe waiting: 32 of 612 scenes fail; probe sync: same as the head
+       (fail) a transition that waits on an injected tracker > waits on a refused write and a refused view, and makes each write once
+       (fail) a transition that waits on an injected tracker > closes through a refused view, and tells the driver the time the tracker holds
+A4   waiting driver: a failure is thrown out, not handed back to the transition
+     committed tests: FAIL (3 failing); probe waiting: 17 of 612 scenes fail; probe sync: same as the head
+       (fail) a close > fails as the synchronous transition does on a failure that is no refusal for rate, at each step
+       (fail) a count written by a caller that can wait > ensures afresh a label deleted since it was ensured, once, after waiting out a refusal
+       ... and 1 more
+A5   synchronous driver: a failure is thrown out, not handed back to the transition
+     committed tests: FAIL (4 failing); probe waiting: 13 of 612 scenes fail; probe sync: differs from the head
+       (fail) a close > fails as the synchronous transition does on a failure that is no refusal for rate, at each step
+       (fail) the synchronous close, unchanged > still reads a thread it was refused as one with no announcement, and throws the next refusal
+       ... and 2 more
+A6   waiting driver: a read's answer is not handed back
+     committed tests: FAIL (30 failing); probe waiting: 262 of 612 scenes fail; probe sync: same as the head
+       (fail) the loop labels made at start > makes the commands of the synchronous transition, in its order, when nothing refuses
+       (fail) the loop labels made at start > records the dry run the synchronous transition records, and writes nothing
+       ... and 28 more
+A7   synchronous driver: a read's answer is not handed back
+     committed tests: FAIL (19 failing); probe waiting: 125 of 476 scenes fail; probe sync: differs from the head
+       (fail) the loop labels made at start > makes the commands of the synchronous transition, in its order, when nothing refuses
+       (fail) the loop labels made at start > records the dry run the synchronous transition records, and writes nothing
+       ... and 17 more
+B1   `unanswered` no longer counts an exhausted wait
+     committed tests: FAIL (4 failing); probe waiting: 2 of 612 scenes fail; probe sync: same as the head
+       (fail) a close > ends at a refusal that outlasts every wait, at each step: no later step is made
+       (fail) a label ensured by a caller that can wait > is not remembered as ensured when its create was refused through every wait, whatever its description says
+       ... and 2 more
+B2   `unanswered` no longer counts a stop
+     committed tests: pass (the edit survives); probe waiting: passes; probe sync: differs from the head
+B3   label ensure: the `already exists` catch loses its guard
+     committed tests: FAIL (1 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) a label ensured by a caller that can wait > is not remembered as ensured when its create was refused through every wait, whatever its description says
+B4   count mark: the `not found` catch loses its guard
+     committed tests: pass (the edit survives); probe waiting: passes; probe sync: same as the head
+B5   coded-by mark: the `not found` catch loses its guard
+     committed tests: pass (the edit survives); probe waiting: passes; probe sync: differs from the head
+B6   pending-close read: the catch-all loses its guard
+     committed tests: FAIL (3 failing); probe waiting: 2 of 612 scenes fail; probe sync: same as the head
+       (fail) a close > ends at a refusal that outlasts every wait, at each step: no later step is made
+       (fail) a close made by a caller that can wait > does not tell the driver of a close a refusal ended, at any step, the read-back included
+       ... and 1 more
+B7   label ensure: the label is remembered before its create is made
+     committed tests: FAIL (2 failing); probe waiting: 4 of 612 scenes fail; probe sync: differs from the head
+       (fail) a label ensured by a caller that can wait > is not remembered as ensured when its create was refused through every wait, whatever its description says
+       (fail) the label a count is written as > that cannot be ensured for any other reason throws, writes no count, and is tried again
+B8   label ensure: a dry run remembers the label
+     committed tests: pass (the edit survives); probe waiting: passes; probe sync: same as the head
+C1   ensureLabelsWaiting makes its commands at once
+     committed tests: FAIL (3 failing); probe waiting: 30 of 612 scenes fail; probe sync: same as the head
+       (fail) the loop labels made at start > waits out a refusal at each step, and makes every step once
+       (fail) the loop labels made at start > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 1 more
+C2   ensureLabelWaiting makes its commands at once
+     committed tests: FAIL (1 failing); probe waiting: 14 of 612 scenes fail; probe sync: same as the head
+       (fail) a label ensured by a caller that can wait > is not remembered as ensured when its create was refused through every wait, whatever its description says
+C3   recordCountWaiting makes its commands at once
+     committed tests: FAIL (7 failing); probe waiting: 34 of 612 scenes fail; probe sync: same as the head
+       (fail) a count > waits out a refusal at each step, and makes every step once
+       (fail) a count > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 5 more
+C4   clearCountWaiting makes its commands at once
+     committed tests: FAIL (4 failing); probe waiting: 30 of 612 scenes fail; probe sync: same as the head
+       (fail) a counter taken off > waits out a refusal at each step, and makes every step once
+       (fail) a counter taken off > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 2 more
+C5   recordCodedByWaiting makes its commands at once
+     committed tests: FAIL (3 failing); probe waiting: 20 of 612 scenes fail; probe sync: same as the head
+       (fail) the record of a coder's maker > waits out a refusal at each step, and makes every step once
+       (fail) the record of a coder's maker > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 1 more
+C6   sendToDlqWaiting makes its commands at once
+     committed tests: FAIL (4 failing); probe waiting: 56 of 612 scenes fail; probe sync: same as the head
+       (fail) a dead letter > waits out a refusal at each step, and makes every step once
+       (fail) a dead letter > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 2 more
+C7   liftDlqWaiting makes its commands at once
+     committed tests: FAIL (4 failing); probe waiting: 20 of 612 scenes fail; probe sync: same as the head
+       (fail) a dead letter lifted > waits out a refusal at each step, and makes every step once
+       (fail) a dead letter lifted > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 2 more
+C8   repairDurableStateWaiting makes its commands at once
+     committed tests: FAIL (3 failing); probe waiting: 70 of 612 scenes fail; probe sync: same as the head
+       (fail) the repair of half-written state > waits out a refusal at each step, and makes every step once
+       (fail) the repair of half-written state > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 1 more
+C9   closeIssueWaiting makes its commands at once
+     committed tests: FAIL (9 failing); probe waiting: 48 of 612 scenes fail; probe sync: same as the head
+       (fail) a close > waits out a refusal at each step, and makes every step once
+       (fail) a close > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 7 more
+C10  parkIssueWaiting makes its commands at once
+     committed tests: FAIL (3 failing); probe waiting: 24 of 612 scenes fail; probe sync: same as the head
+       (fail) an issue parked > waits out a refusal at each step, and makes every step once
+       (fail) an issue parked > ends at a refusal that outlasts every wait, at each step: no later step is made
+       ... and 1 more
+D1   recordCount: the old count is left on from 1 to 2
+     committed tests: FAIL (6 failing); probe waiting: passes; probe sync: same as the head
+       (fail) a count > makes the commands of the synchronous transition, in its order, when nothing refuses
+       (fail) a count > fails as the synchronous transition does on a failure that is no refusal for rate, at each step
+       ... and 4 more
+D2   recordCount: a label gone at the mark is not forgotten before it is ensured again
+     committed tests: FAIL (2 failing); probe waiting: 2 of 612 scenes fail; probe sync: differs from the head
+       (fail) a count written by a caller that can wait > ensures afresh a label deleted since it was ensured, once, after waiting out a refusal
+       (fail) the label a count is written as > that was deleted after it was ensured is ensured afresh, and the count is not lost
+D3   recordCodedBy: a label gone at the mark is not forgotten before it is ensured again
+     committed tests: pass (the edit survives); probe waiting: passes; probe sync: differs from the head
+D4   sendToDlq: the phase's counter is not cleared
+     committed tests: FAIL (13 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) a dead letter > makes the commands of the synchronous transition, in its order, when nothing refuses
+       (fail) a dead letter > fails as the synchronous transition does on a failure that is no refusal for rate, at each step
+       ... and 11 more
+D5   clearCount: removes the labels that are not counts
+     committed tests: FAIL (20 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) a counter taken off > makes the commands of the synchronous transition, in its order, when nothing refuses
+       (fail) a counter taken off > fails as the synchronous transition does on a failure that is no refusal for rate, at each step
+       ... and 18 more
+D6   liftDlq: lifts the labels that are not dead letters
+     committed tests: FAIL (7 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) a dead letter lifted > makes the commands of the synchronous transition, in its order, when nothing refuses
+       (fail) a dead letter lifted > fails as the synchronous transition does on a failure that is no refusal for rate, at each step
+       ... and 5 more
+D7   ensureLabels: a label already listed is created again
+     committed tests: FAIL (5 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) the loop labels made at start > makes the commands of the synchronous transition, in its order, when nothing refuses
+       (fail) the loop labels made at start > waits out a refusal at each step, and makes every step once
+       ... and 3 more
+D8   repair: counts are cleared on issues that are not dead-lettered
+     committed tests: FAIL (6 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) the repair of half-written state > makes the commands of the synchronous transition, in its order, when nothing refuses
+       (fail) the repair of half-written state > fails as the synchronous transition does on a failure that is no refusal for rate, at each step
+       ... and 4 more
+D9   closeIssue: a dry run goes on to read the close time
+     committed tests: FAIL (1 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) a close made by a caller that can wait > tells the driver nothing in a dry run, and asks gh nothing
+D10  closeIssue: a dry run reads the thread for a pending announcement
+     committed tests: FAIL (1 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) a close made by a caller that can wait > tells the driver nothing in a dry run, and asks gh nothing
+D11  closeIssue: a pending announcement is posted again
+     committed tests: FAIL (1 failing); probe waiting: 2 of 612 scenes fail; probe sync: differs from the head
+       (fail) a close made by a caller that can wait > finishes an announcement it reads after a refusal, and posts no second one
+D12  closeIssue: an announcement on a closed thread counts as pending
+     committed tests: pass (the edit survives); probe waiting: passes; probe sync: differs from the head
+D13  closeIssue (synchronous): the driver is never told
+     committed tests: pass (the edit survives); probe waiting: 33 of 612 scenes fail; probe sync: differs from the head
+D14  closeIssueWaiting: the driver is never told
+     committed tests: FAIL (3 failing); probe waiting: 33 of 612 scenes fail; probe sync: same as the head
+       (fail) a close made by a caller that can wait > tells the driver once, with the time read back, after waiting at every step
+       (fail) a close made by a caller that can wait > logs a throw of the driver's, and does not pass it on
+       ... and 1 more
+D15  a throw of the driver's `onClosed` is propagated
+     committed tests: FAIL (1 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) a close made by a caller that can wait > logs a throw of the driver's, and does not pass it on
+D16  closeIssue: a close reason of `obsolete` is recorded as completed
+     committed tests: FAIL (1 failing); probe waiting: passes; probe sync: differs from the head
+       (fail) a close > records a superseded child as not planned, so nothing that depends on it reads it as done
+
+41 edits: 34 fail the committed tests, 7 survive them (B2, B4, B5, B8, D3, D12, D13)
+edits neither probe mode sees: B4, B8, D1
+labels.ts restored: true

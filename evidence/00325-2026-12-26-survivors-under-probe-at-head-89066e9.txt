@@ -1,0 +1,36 @@
+# survivors.ts probe: the edits the two label test files let through (and B3), under transition-probe.ts waiting (620 scenes)
+# commit under edit: 89066e9a02cf6b69406f464554c1e5314aa69f62
+$ bun survivors.ts <scratch checkout> probe B2,B3,B4,B5,B8,D3,D12,D13
+
+B2   `unanswered` no longer counts a stop
+     probe waiting: 620 scenes checked, 617 as expected, 3 not
+       FAIL closeIssue gh finishing under a stop, the announcement read refused: nothing announced or closed: asks=4 taken=3 slept=0s
+       FAIL ensureLabel gh a label named "... already", stop begun before the call: thrown, not remembered: asks=0 taken=0 slept=0s
+       FAIL ensureLabel io a label named "... already", stop begun before the call: thrown, not remembered: asks=0 taken=0 slept=0s
+B3   label ensure: the `already exists` catch loses its guard
+     probe waiting: 620 scenes checked, 616 as expected, 4 not
+       FAIL ensureLabel gh a description holding "already exists", refused through every wait: thrown, not remembered: asks=3 taken=0 slept=180s
+       FAIL ensureLabel gh a label named "... already", stop begun before the call: thrown, not remembered: asks=0 taken=0 slept=0s
+       FAIL ensureLabel io a description holding "already exists", refused through every wait: thrown, not remembered: asks=3 taken=0 slept=180s
+       FAIL ensureLabel io a label named "... already", stop begun before the call: thrown, not remembered: asks=0 taken=0 slept=0s
+B4   count mark: the `not found` catch loses its guard
+     probe waiting: 620 scenes checked, 620 as expected, 0 not
+B5   coded-by mark: the `not found` catch loses its guard
+     probe waiting: 620 scenes checked, 618 as expected, 2 not
+       FAIL recordCodedBy gh a maker named "not found", the mark refused through every wait: no later step: asks=7 taken=1 slept=360s
+       FAIL recordCodedBy io a maker named "not found", the mark refused through every wait: no later step: asks=7 taken=1 slept=360s
+B8   label ensure: a dry run remembers the label
+     probe waiting: 620 scenes checked, 620 as expected, 0 not
+D3   recordCodedBy: a label gone at the mark is not forgotten before it is ensured again
+     probe waiting: 620 scenes checked, 620 as expected, 0 not
+D12  closeIssue: an announcement on a closed thread counts as pending
+     probe waiting: 620 scenes checked, 620 as expected, 0 not
+D13  closeIssue (synchronous): the driver is never told
+     probe waiting: 620 scenes checked, 587 as expected, 33 not
+       FAIL closeIssue gh nothing refused, same as synchronous: asks=4 taken=4 slept=0s
+       FAIL closeIssue gh step 1 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+       FAIL closeIssue gh step 1 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+       FAIL closeIssue gh step 1 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+       FAIL closeIssue gh step 1 fails (forbidden), same as synchronous: asks=4 taken=3 slept=0s returned
+       FAIL closeIssue gh step 1 fails (exists), same as synchronous: asks=4 taken=3 slept=0s returned
+labels.ts restored: true

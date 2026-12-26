@@ -1,0 +1,64 @@
+# static checks, base b8588708b8e2e0451c7bc5b98fcb73977fbc32f7, head 89066e9a02cf6b69406f464554c1e5314aa69f62
+
+## 1. files the change touches (git diff --numstat base head)
+594	0	skills/fix-github-issue/lib/labels.rate-limit.test.ts
+350	82	skills/fix-github-issue/lib/labels.ts
+1	1	skills/fix-github-issue/lib/shell.ts
+
+## 2. the existing label suite is the same file at both commits
+base: 6604034b22afac223d5bb6e3e00b886ce5858f5b  skills/fix-github-issue/lib/labels.test.ts
+head: 6604034b22afac223d5bb6e3e00b886ce5858f5b  skills/fix-github-issue/lib/labels.test.ts
+
+## 3. shell.ts: the whole difference
+-async function throughRateLimit<T>(ctx: Context, ask: () => T): Promise<T> {
++export async function throughRateLimit<T>(ctx: Context, ask: () => T): Promise<T> {
+
+## 4. signatures of the ten synchronous transitions, base against head
+same   export function ensureLabels(ctx: Context): void { 
+same   export function ensureLabel(ctx: Context, label: string, color: string, description: string): void { 
+same   export function recordCount(ctx: Context, kind: Counter, issue: number, previous: number): number { 
+same   export function clearCount(ctx: Context, kind: Counter, issue: number): void { 
+same   export function recordCodedBy(ctx: Context, issue: number, maker: string): void { 
+same   export function sendToDlq(ctx: Context, issue: number, phase: DlqPhase, reason: string): void { 
+same   export function liftDlq(ctx: Context, issue: number, labels: Array<{ name: string }>): string[] { 
+same   export function repairDurableState( ctx: Context, all: LabelledIssue[], skipLabels: string[], caps: Partial<Record<Counter, number>> = { reviews: ctx.knobs.maxReviewRounds }, ): void { 
+same   export async function closeIssue( ctx: Context, issue: number, comment: string, event: Omit<CloseEvent, 'issue' | 'closedAt'>, ): Promise<void> { 
+same   export function parkIssue(ctx: Context, issue: number, reason: string): void { 
+10 of 10 signatures are the same text
+
+## 5. exported names of labels.ts: removed and added
+removed: 
+added:   clearCountWaiting closeIssueWaiting ensureLabelWaiting ensureLabelsWaiting liftDlqWaiting parkIssueWaiting recordCodedByWaiting recordCountWaiting repairDurableStateWaiting sendToDlqWaiting 
+
+## 6. files at the head, outside labels.ts and its tests, that name a waiting transition
+(end of list)
+
+## 7. catch blocks in labels.ts at the head
+61:    } catch (error) {
+62-      turn = transition.throw(error);
+63-      continue;
+64-    }
+86:    } catch (error) {
+87-      turn = transition.throw(error);
+88-      continue;
+89-    }
+316:  } catch (error) {
+317-    // Never for a refusal that outlasted the waits or a stop: the message carries the command
+318-    // line, and a description can hold these words.
+319-    if (unanswered(error) || !/already exists/i.test((error as Error).message)) throw error;
+372:  } catch (error) {
+373-    // The label was ensured earlier in this process and may have been deleted since: gh then says
+374-    // `'<label>' not found`. Ensure it afresh and try once more; a second refusal, and any other
+375-    // failure (the issue gone, access lost, a rate limit), is the caller's to know about.
+473:  } catch (error) {
+474-    // As in recordCount: a label deleted since this process ensured it is ensured afresh, once.
+475-    if (unanswered(error) || !/not found/i.test((error as Error).message)) throw error;
+476-    forgetLabel(ctx, label);
+783:  } catch (error) {
+784-    ctx.log(`  onClosed for #${event.issue} threw: ${(error as Error).message}`);
+785-  }
+786-}
+820:    } catch (error) {
+821-      // A thread GitHub would not show for rate, or a stop, is not a thread with no announcement.
+822-      if (unanswered(error)) throw error;
+823-      return false;

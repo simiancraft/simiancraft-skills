@@ -1,0 +1,1252 @@
+# transition-probe.ts waiting
+# commit under test: 89066e9a02cf6b69406f464554c1e5314aa69f62
+# labels.ts blob: 141a84ccaa3f68515e4e8fabd2bc9f48e78270dd  shell.ts blob: 2a80d5a1a4a5467d4e0ea3d603e372bdc8a541ee
+# working tree changes under skills/: 0
+# bun 1.4.4; gh on PATH is the stand-in: <evidence>/standin/gh
+
+
+-- ensureLabels on the stand-in gh
+== ensureLabels gh synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh label list --limit 200 --json name --jq .\[\].name -R REPO
+   2 ok        gh label create loop/deliberating --force --color fbca04 --description A\ panel\ of\ frontier\ models\ is\ weighing\ whether\ a\ person\ must\ decide…
+   3 ok        gh label create spike --force --color 0e8a16 --description Answer\ a\ question\ with\ evidence\;\ no\ pull\ request -R REPO
+PASS ensureLabels gh nothing refused, same as synchronous: asks=3 taken=3 slept=0s
+PASS ensureLabels gh step 1 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels gh step 1 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels gh step 1 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS ensureLabels gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS ensureLabels gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabels gh step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabels gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabels gh step 2 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+== ensureLabels gh step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        gh label list --limit 200 --json name --jq .\[\].name -R REPO
+   2 quick     gh label create loop/deliberating --force --color fbca04 --description A\ panel\ of\ frontier\ models\ is\ weighing\ whether\ a\ person\ must\ decide…
+   3 quick     gh label create loop/deliberating --force --color fbca04 --description A\ panel\ of\ frontier\ models\ is\ weighing\ whether\ a\ person\ must\ decide…
+   4 ok        gh label create loop/deliberating --force --color fbca04 --description A\ panel\ of\ frontier\ models\ is\ weighing\ whether\ a\ person\ must\ decide…
+   5 ok        gh label create spike --force --color 0e8a16 --description Answer\ a\ question\ with\ evidence\;\ no\ pull\ request -R REPO
+PASS ensureLabels gh step 2 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels gh step 2 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== ensureLabels gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighing whether a person must decide | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh label list --limit 200 --json name --jq .\[\].name -R REPO
+   2 quick     gh label create loop/deliberating --force --color fbca04 --description A\ panel\ of\ frontier\ models\ is\ weighing\ whether\ a\ person\ must\ decide…
+   3 quick     gh label create loop/deliberating --force --color fbca04 --description A\ panel\ of\ frontier\ models\ is\ weighing\ whether\ a\ person\ must\ decide…
+   4 quick     gh label create loop/deliberating --force --color fbca04 --description A\ panel\ of\ frontier\ models\ is\ weighing\ whether\ a\ person\ must\ decide…
+PASS ensureLabels gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== ensureLabels gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh label list --limit 200 --json name --jq .\[\].name -R REPO
+   2 quick     gh label create loop/deliberating --force --color fbca04 --description A\ panel\ of\ frontier\ models\ is\ weighing\ whether\ a\ person\ must\ decide…
+PASS ensureLabels gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS ensureLabels gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS ensureLabels gh step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS ensureLabels gh step 3 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels gh step 3 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels gh step 3 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels gh step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS ensureLabels gh step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS ensureLabels gh step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS ensureLabels gh step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS ensureLabels gh step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS ensureLabels gh dry run, same as synchronous: asks=1 taken=1 slept=0s returned
+PASS ensureLabels gh stop begun before the call, same as synchronous: asks=1 taken=1 slept=0s threw
+PASS ensureLabels gh stop begun before the call, finishing, same as synchronous: asks=3 taken=3 slept=0s returned
+
+-- ensureLabel on the stand-in gh
+== ensureLabel gh synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh label create probe/one --color aaaaaa --description A\ probe\ label -R REPO
+PASS ensureLabel gh nothing refused, same as synchronous: asks=1 taken=1 slept=0s
+PASS ensureLabel gh step 1 refused twice (quick), then taken: asks=3 taken=1 slept=180s
+== ensureLabel gh step 1 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 quick     gh label create probe/one --color aaaaaa --description A\ probe\ label -R REPO
+   2 quick     gh label create probe/one --color aaaaaa --description A\ probe\ label -R REPO
+   3 ok        gh label create probe/one --color aaaaaa --description A\ probe\ label -R REPO
+PASS ensureLabel gh step 1 refused twice (secondary), then taken: asks=3 taken=1 slept=180s
+PASS ensureLabel gh step 1 refused twice (primary), then taken: asks=3 taken=1 slept=180s
+PASS ensureLabel gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+== ensureLabel gh step 1 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh label create probe/one --color aaaaaa --description A probe label | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 quick     gh label create probe/one --color aaaaaa --description A\ probe\ label -R REPO
+   2 quick     gh label create probe/one --color aaaaaa --description A\ probe\ label -R REPO
+   3 quick     gh label create probe/one --color aaaaaa --description A\ probe\ label -R REPO
+PASS ensureLabel gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+== ensureLabel gh step 1 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 quick     gh label create probe/one --color aaaaaa --description A\ probe\ label -R REPO
+PASS ensureLabel gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabel gh step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s returned
+PASS ensureLabel gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabel gh dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS ensureLabel gh stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS ensureLabel gh stop begun before the call, finishing, same as synchronous: asks=1 taken=1 slept=0s returned
+
+-- recordCount on the stand-in gh
+== recordCount gh synchronous, nothing refused
+   result: returned 3
+   slept: 0s
+   1 ok        gh label create loop/reviews:\ 3 --color d4c5f9 --description Review\ rounds\ consumed -R REPO
+   2 ok        gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+   3 ok        gh issue edit 7 --remove-label loop/reviews:\ 2 -R REPO
+PASS recordCount gh nothing refused, same as synchronous: asks=3 taken=3 slept=0s
+PASS recordCount gh step 1 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS recordCount gh step 1 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount gh step 1 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS recordCount gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS recordCount gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS recordCount gh step 1 fails (exists), same as synchronous: asks=3 taken=2 slept=0s returned
+PASS recordCount gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS recordCount gh step 2 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+== recordCount gh step 2 refused twice (quick), then taken
+   result: returned 3
+   slept: 180s
+   1 ok        gh label create loop/reviews:\ 3 --color d4c5f9 --description Review\ rounds\ consumed -R REPO
+   2 quick     gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+   3 quick     gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+   4 ok        gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+   5 ok        gh issue edit 7 --remove-label loop/reviews:\ 2 -R REPO
+PASS recordCount gh step 2 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount gh step 2 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== recordCount gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh issue edit 7 --add-label loop/reviews: 3 | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh label create loop/reviews:\ 3 --color d4c5f9 --description Review\ rounds\ consumed -R REPO
+   2 quick     gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+   3 quick     gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+   4 quick     gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+PASS recordCount gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== recordCount gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh label create loop/reviews:\ 3 --color d4c5f9 --description Review\ rounds\ consumed -R REPO
+   2 quick     gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+PASS recordCount gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS recordCount gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS recordCount gh step 2 fails (notfound), same as synchronous: asks=5 taken=4 slept=0s returned
+PASS recordCount gh step 3 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS recordCount gh step 3 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount gh step 3 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount gh step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS recordCount gh step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS recordCount gh step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS recordCount gh step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS recordCount gh step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS recordCount gh dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS recordCount gh stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS recordCount gh stop begun before the call, finishing, same as synchronous: asks=3 taken=3 slept=0s returned
+
+-- clearCount on the stand-in gh
+== clearCount gh synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh issue view 7 --json labels --jq .labels\[\].name -R REPO
+   2 ok        gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+   3 ok        gh issue edit 7 --remove-label loop/reviews:\ 2 -R REPO
+PASS clearCount gh nothing refused, same as synchronous: asks=3 taken=3 slept=0s
+PASS clearCount gh step 1 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS clearCount gh step 1 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount gh step 1 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS clearCount gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS clearCount gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS clearCount gh step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS clearCount gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS clearCount gh step 2 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+== clearCount gh step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        gh issue view 7 --json labels --jq .labels\[\].name -R REPO
+   2 quick     gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+   3 quick     gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+   4 ok        gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+   5 ok        gh issue edit 7 --remove-label loop/reviews:\ 2 -R REPO
+PASS clearCount gh step 2 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount gh step 2 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== clearCount gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh issue edit 7 --remove-label loop/reviews: 1 | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh issue view 7 --json labels --jq .labels\[\].name -R REPO
+   2 quick     gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+   3 quick     gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+   4 quick     gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+PASS clearCount gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== clearCount gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh issue view 7 --json labels --jq .labels\[\].name -R REPO
+   2 quick     gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+PASS clearCount gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS clearCount gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS clearCount gh step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS clearCount gh step 3 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS clearCount gh step 3 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount gh step 3 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount gh step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS clearCount gh step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS clearCount gh step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS clearCount gh step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS clearCount gh step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS clearCount gh dry run, same as synchronous: asks=1 taken=1 slept=0s returned
+PASS clearCount gh stop begun before the call, same as synchronous: asks=1 taken=1 slept=0s threw
+PASS clearCount gh stop begun before the call, finishing, same as synchronous: asks=3 taken=3 slept=0s returned
+
+-- recordCodedBy on the stand-in gh
+== recordCodedBy gh synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh label create loop/coded-by:\ anthropic --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R REPO
+   2 ok        gh issue edit 7 --add-label loop/coded-by:\ anthropic -R REPO
+PASS recordCodedBy gh nothing refused, same as synchronous: asks=2 taken=2 slept=0s
+PASS recordCodedBy gh step 1 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy gh step 1 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy gh step 1 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS recordCodedBy gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS recordCodedBy gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS recordCodedBy gh step 1 fails (exists), same as synchronous: asks=2 taken=1 slept=0s returned
+PASS recordCodedBy gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS recordCodedBy gh step 2 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+== recordCodedBy gh step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        gh label create loop/coded-by:\ anthropic --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R REPO
+   2 quick     gh issue edit 7 --add-label loop/coded-by:\ anthropic -R REPO
+   3 quick     gh issue edit 7 --add-label loop/coded-by:\ anthropic -R REPO
+   4 ok        gh issue edit 7 --add-label loop/coded-by:\ anthropic -R REPO
+PASS recordCodedBy gh step 2 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy gh step 2 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== recordCodedBy gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh issue edit 7 --add-label loop/coded-by: anthropic | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh label create loop/coded-by:\ anthropic --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R REPO
+   2 quick     gh issue edit 7 --add-label loop/coded-by:\ anthropic -R REPO
+   3 quick     gh issue edit 7 --add-label loop/coded-by:\ anthropic -R REPO
+   4 quick     gh issue edit 7 --add-label loop/coded-by:\ anthropic -R REPO
+PASS recordCodedBy gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== recordCodedBy gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh label create loop/coded-by:\ anthropic --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R REPO
+   2 quick     gh issue edit 7 --add-label loop/coded-by:\ anthropic -R REPO
+PASS recordCodedBy gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS recordCodedBy gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS recordCodedBy gh step 2 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s returned
+PASS recordCodedBy gh dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS recordCodedBy gh stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS recordCodedBy gh stop begun before the call, finishing, same as synchronous: asks=2 taken=2 slept=0s returned
+
+-- sendToDlq on the stand-in gh
+== sendToDlq gh synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh issue comment 7 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review ran out of rounds.\n\nRemove the `loop/dlq: revi…
+   2 ok        gh issue edit 7 --add-label loop/dlq:\ review -R REPO
+   3 ok        gh issue view 7 --json labels --jq .labels\[\].name -R REPO
+   4 ok        gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+   5 ok        gh issue edit 7 --remove-label loop/reviews:\ 2 -R REPO
+PASS sendToDlq gh nothing refused, same as synchronous: asks=5 taken=5 slept=0s
+PASS sendToDlq gh step 1 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 1 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 1 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS sendToDlq gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS sendToDlq gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS sendToDlq gh step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS sendToDlq gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS sendToDlq gh step 2 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+== sendToDlq gh step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        gh issue comment 7 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review ran out of rounds.\n\nRemove the `loop/dlq: revi…
+   2 quick     gh issue edit 7 --add-label loop/dlq:\ review -R REPO
+   3 quick     gh issue edit 7 --add-label loop/dlq:\ review -R REPO
+   4 ok        gh issue edit 7 --add-label loop/dlq:\ review -R REPO
+   5 ok        gh issue view 7 --json labels --jq .labels\[\].name -R REPO
+   6 ok        gh issue edit 7 --remove-label loop/reviews:\ 1 -R REPO
+   7 ok        gh issue edit 7 --remove-label loop/reviews:\ 2 -R REPO
+PASS sendToDlq gh step 2 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 2 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== sendToDlq gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh issue edit 7 --add-label loop/dlq: review | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh issue comment 7 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review ran out of rounds.\n\nRemove the `loop/dlq: revi…
+   2 quick     gh issue edit 7 --add-label loop/dlq:\ review -R REPO
+   3 quick     gh issue edit 7 --add-label loop/dlq:\ review -R REPO
+   4 quick     gh issue edit 7 --add-label loop/dlq:\ review -R REPO
+PASS sendToDlq gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== sendToDlq gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh issue comment 7 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review ran out of rounds.\n\nRemove the `loop/dlq: revi…
+   2 quick     gh issue edit 7 --add-label loop/dlq:\ review -R REPO
+PASS sendToDlq gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS sendToDlq gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS sendToDlq gh step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS sendToDlq gh step 3 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 3 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 3 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS sendToDlq gh step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS sendToDlq gh step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS sendToDlq gh step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS sendToDlq gh step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS sendToDlq gh step 4 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 4 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 4 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 4 refused through every wait: asks=6 taken=3 slept=180s
+PASS sendToDlq gh step 4 refused, stop begun 30 s into the wait: asks=4 taken=3 slept=30s
+PASS sendToDlq gh step 4 fails (forbidden), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS sendToDlq gh step 4 fails (exists), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS sendToDlq gh step 4 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS sendToDlq gh step 5 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 5 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 5 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq gh step 5 refused through every wait: asks=7 taken=4 slept=180s
+PASS sendToDlq gh step 5 refused, stop begun 30 s into the wait: asks=5 taken=4 slept=30s
+PASS sendToDlq gh step 5 fails (forbidden), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS sendToDlq gh step 5 fails (exists), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS sendToDlq gh step 5 fails (notfound), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS sendToDlq gh dry run, same as synchronous: asks=1 taken=1 slept=0s returned
+PASS sendToDlq gh stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS sendToDlq gh stop begun before the call, finishing, same as synchronous: asks=5 taken=5 slept=0s returned
+
+-- liftDlq on the stand-in gh
+== liftDlq gh synchronous, nothing refused
+   result: returned ["loop/dlq: review","loop/dlq"]
+   slept: 0s
+   1 ok        gh issue edit 7 --remove-label loop/dlq:\ review -R REPO
+   2 ok        gh issue edit 7 --remove-label loop/dlq -R REPO
+PASS liftDlq gh nothing refused, same as synchronous: asks=2 taken=2 slept=0s
+PASS liftDlq gh step 1 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq gh step 1 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq gh step 1 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS liftDlq gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS liftDlq gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS liftDlq gh step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS liftDlq gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS liftDlq gh step 2 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+== liftDlq gh step 2 refused twice (quick), then taken
+   result: returned ["loop/dlq: review","loop/dlq"]
+   slept: 180s
+   1 ok        gh issue edit 7 --remove-label loop/dlq:\ review -R REPO
+   2 quick     gh issue edit 7 --remove-label loop/dlq -R REPO
+   3 quick     gh issue edit 7 --remove-label loop/dlq -R REPO
+   4 ok        gh issue edit 7 --remove-label loop/dlq -R REPO
+PASS liftDlq gh step 2 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq gh step 2 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== liftDlq gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh issue edit 7 --remove-label loop/dlq | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh issue edit 7 --remove-label loop/dlq:\ review -R REPO
+   2 quick     gh issue edit 7 --remove-label loop/dlq -R REPO
+   3 quick     gh issue edit 7 --remove-label loop/dlq -R REPO
+   4 quick     gh issue edit 7 --remove-label loop/dlq -R REPO
+PASS liftDlq gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== liftDlq gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh issue edit 7 --remove-label loop/dlq:\ review -R REPO
+   2 quick     gh issue edit 7 --remove-label loop/dlq -R REPO
+PASS liftDlq gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS liftDlq gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS liftDlq gh step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS liftDlq gh dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS liftDlq gh stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS liftDlq gh stop begun before the call, finishing, same as synchronous: asks=2 taken=2 slept=0s returned
+
+-- repairDurableState on the stand-in gh
+== repairDurableState gh synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh issue edit 11 --remove-label loop/reviews:\ 2 -R REPO
+   2 ok        gh issue comment 12 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is spent. Completing an ejec…
+   3 ok        gh issue edit 12 --add-label loop/dlq:\ review -R REPO
+   4 ok        gh issue view 12 --json labels --jq .labels\[\].name -R REPO
+   5 ok        gh issue edit 12 --remove-label loop/reviews:\ 3 -R REPO
+   6 ok        gh issue view 13 --json labels --jq .labels\[\].name -R REPO
+   7 ok        gh issue edit 13 --remove-label loop/attempts:\ 3 -R REPO
+PASS repairDurableState gh nothing refused, same as synchronous: asks=7 taken=7 slept=0s
+PASS repairDurableState gh step 1 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 1 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 1 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS repairDurableState gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS repairDurableState gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS repairDurableState gh step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS repairDurableState gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS repairDurableState gh step 2 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+== repairDurableState gh step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        gh issue edit 11 --remove-label loop/reviews:\ 2 -R REPO
+   2 quick     gh issue comment 12 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is spent. Completing an ejec…
+   3 quick     gh issue comment 12 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is spent. Completing an ejec…
+   4 ok        gh issue comment 12 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is spent. Completing an ejec…
+   5 ok        gh issue edit 12 --add-label loop/dlq:\ review -R REPO
+   6 ok        gh issue view 12 --json labels --jq .labels\[\].name -R REPO
+   7 ok        gh issue edit 12 --remove-label loop/reviews:\ 3 -R REPO
+   8 ok        gh issue view 13 --json labels --jq .labels\[\].name -R REPO
+   9 ok        gh issue edit 13 --remove-label loop/attempts:\ 3 -R REPO
+PASS repairDurableState gh step 2 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 2 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== repairDurableState gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh issue comment 12 --body <!-- loop-note --> | Moved to the review dead-letter queue. |  | The review budget of 3 rounds is spent. Completing an ejection an earlier run started and did not finish. |  | Remove the `loop/dlq: review` label, or run the fix command with `--redrive`, to put it back with a fresh budget. | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh issue edit 11 --remove-label loop/reviews:\ 2 -R REPO
+   2 quick     gh issue comment 12 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is spent. Completing an ejec…
+   3 quick     gh issue comment 12 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is spent. Completing an ejec…
+   4 quick     gh issue comment 12 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is spent. Completing an ejec…
+PASS repairDurableState gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== repairDurableState gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh issue edit 11 --remove-label loop/reviews:\ 2 -R REPO
+   2 quick     gh issue comment 12 --body $'<!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is spent. Completing an ejec…
+PASS repairDurableState gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS repairDurableState gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS repairDurableState gh step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS repairDurableState gh step 3 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 3 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 3 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS repairDurableState gh step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS repairDurableState gh step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS repairDurableState gh step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS repairDurableState gh step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS repairDurableState gh step 4 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 4 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 4 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 4 refused through every wait: asks=6 taken=3 slept=180s
+PASS repairDurableState gh step 4 refused, stop begun 30 s into the wait: asks=4 taken=3 slept=30s
+PASS repairDurableState gh step 4 fails (forbidden), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS repairDurableState gh step 4 fails (exists), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS repairDurableState gh step 4 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS repairDurableState gh step 5 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 5 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 5 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 5 refused through every wait: asks=7 taken=4 slept=180s
+PASS repairDurableState gh step 5 refused, stop begun 30 s into the wait: asks=5 taken=4 slept=30s
+PASS repairDurableState gh step 5 fails (forbidden), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS repairDurableState gh step 5 fails (exists), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS repairDurableState gh step 5 fails (notfound), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS repairDurableState gh step 6 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 6 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 6 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 6 refused through every wait: asks=8 taken=5 slept=180s
+PASS repairDurableState gh step 6 refused, stop begun 30 s into the wait: asks=6 taken=5 slept=30s
+PASS repairDurableState gh step 6 fails (forbidden), same as synchronous: asks=6 taken=5 slept=0s threw
+PASS repairDurableState gh step 6 fails (exists), same as synchronous: asks=6 taken=5 slept=0s threw
+PASS repairDurableState gh step 6 fails (notfound), same as synchronous: asks=6 taken=5 slept=0s threw
+PASS repairDurableState gh step 7 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 7 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 7 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState gh step 7 refused through every wait: asks=9 taken=6 slept=180s
+PASS repairDurableState gh step 7 refused, stop begun 30 s into the wait: asks=7 taken=6 slept=30s
+PASS repairDurableState gh step 7 fails (forbidden), same as synchronous: asks=7 taken=6 slept=0s threw
+PASS repairDurableState gh step 7 fails (exists), same as synchronous: asks=7 taken=6 slept=0s threw
+PASS repairDurableState gh step 7 fails (notfound), same as synchronous: asks=7 taken=6 slept=0s threw
+PASS repairDurableState gh dry run, same as synchronous: asks=2 taken=2 slept=0s returned
+PASS repairDurableState gh stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS repairDurableState gh stop begun before the call, finishing, same as synchronous: asks=7 taken=7 slept=0s returned
+
+-- closeIssue on the stand-in gh
+== closeIssue gh synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh issue view 7 --json state\,comments -R REPO
+   2 ok        gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+   3 ok        gh issue close 7 --reason completed -R REPO
+   4 ok        gh issue view 7 --json closedAt --jq .closedAt -R REPO
+   onClosed: {"kind":"merged","pr":99,"mergeSha":"abc123","reason":"merged as abc123","by":"worker","issue":7,"closedAt":"2026-01-02T03:04:05Z"}
+PASS closeIssue gh nothing refused, same as synchronous: asks=4 taken=4 slept=0s
+PASS closeIssue gh step 1 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 1 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 1 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS closeIssue gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS closeIssue gh step 1 fails (forbidden), same as synchronous: asks=4 taken=3 slept=0s returned
+PASS closeIssue gh step 1 fails (exists), same as synchronous: asks=4 taken=3 slept=0s returned
+PASS closeIssue gh step 1 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s returned
+PASS closeIssue gh step 2 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+== closeIssue gh step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        gh issue view 7 --json state\,comments -R REPO
+   2 quick     gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+   3 quick     gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+   4 ok        gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+   5 ok        gh issue close 7 --reason completed -R REPO
+   6 ok        gh issue view 7 --json closedAt --jq .closedAt -R REPO
+   onClosed: {"kind":"merged","pr":99,"mergeSha":"abc123","reason":"merged as abc123","by":"worker","issue":7,"closedAt":"2026-01-02T03:04:05Z"}
+PASS closeIssue gh step 2 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 2 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== closeIssue gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh issue comment 7 --body <!-- loop-close verdict=merged by=worker --> | Merged as abc123. | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh issue view 7 --json state\,comments -R REPO
+   2 quick     gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+   3 quick     gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+   4 quick     gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+PASS closeIssue gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== closeIssue gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh issue view 7 --json state\,comments -R REPO
+   2 quick     gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+PASS closeIssue gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS closeIssue gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS closeIssue gh step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS closeIssue gh step 3 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 3 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 3 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS closeIssue gh step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS closeIssue gh step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS closeIssue gh step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS closeIssue gh step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS closeIssue gh step 4 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 4 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 4 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue gh step 4 refused through every wait: asks=6 taken=3 slept=180s
+PASS closeIssue gh step 4 refused, stop begun 30 s into the wait: asks=4 taken=3 slept=30s
+PASS closeIssue gh step 4 fails (forbidden), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS closeIssue gh step 4 fails (exists), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS closeIssue gh step 4 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS closeIssue gh dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS closeIssue gh stop begun before the call, same as synchronous: asks=1 taken=1 slept=0s threw
+PASS closeIssue gh stop begun before the call, finishing, same as synchronous: asks=4 taken=4 slept=0s returned
+
+-- parkIssue on the stand-in gh
+== parkIssue gh synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh issue comment 7 --body $'<!-- loop-note -->\nHeld: a person must decide.' -R REPO
+   2 ok        gh issue edit 7 --add-label loop/parked -R REPO
+PASS parkIssue gh nothing refused, same as synchronous: asks=2 taken=2 slept=0s
+PASS parkIssue gh step 1 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue gh step 1 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue gh step 1 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue gh step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS parkIssue gh step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS parkIssue gh step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS parkIssue gh step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS parkIssue gh step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS parkIssue gh step 2 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+== parkIssue gh step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        gh issue comment 7 --body $'<!-- loop-note -->\nHeld: a person must decide.' -R REPO
+   2 quick     gh issue edit 7 --add-label loop/parked -R REPO
+   3 quick     gh issue edit 7 --add-label loop/parked -R REPO
+   4 ok        gh issue edit 7 --add-label loop/parked -R REPO
+PASS parkIssue gh step 2 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue gh step 2 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue gh step 2 refused through every wait: asks=4 taken=1 slept=180s
+== parkIssue gh step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: gh issue edit 7 --add-label loop/parked | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh issue comment 7 --body $'<!-- loop-note -->\nHeld: a person must decide.' -R REPO
+   2 quick     gh issue edit 7 --add-label loop/parked -R REPO
+   3 quick     gh issue edit 7 --add-label loop/parked -R REPO
+   4 quick     gh issue edit 7 --add-label loop/parked -R REPO
+PASS parkIssue gh step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== parkIssue gh step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh issue comment 7 --body $'<!-- loop-note -->\nHeld: a person must decide.' -R REPO
+   2 quick     gh issue edit 7 --add-label loop/parked -R REPO
+PASS parkIssue gh step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS parkIssue gh step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS parkIssue gh step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS parkIssue gh dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS parkIssue gh stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS parkIssue gh stop begun before the call, finishing, same as synchronous: asks=2 taken=2 slept=0s returned
+
+-- further scenes on the stand-in gh
+PASS recordCount gh label gone at the mark, its second create refused twice: asks=7 taken=4 slept=180s
+== recordCount gh label gone at the mark, its second create refused twice
+   result: returned 3
+   slept: 180s
+   1 ok        gh label create loop/reviews:\ 3 --color d4c5f9 --description Review\ rounds\ consumed -R REPO
+   2 notfound  gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+   3 quick     gh label create loop/reviews:\ 3 --color d4c5f9 --description Review\ rounds\ consumed -R REPO
+   4 quick     gh label create loop/reviews:\ 3 --color d4c5f9 --description Review\ rounds\ consumed -R REPO
+   5 ok        gh label create loop/reviews:\ 3 --color d4c5f9 --description Review\ rounds\ consumed -R REPO
+   6 ok        gh issue edit 7 --add-label loop/reviews:\ 3 -R REPO
+   7 ok        gh issue edit 7 --remove-label loop/reviews:\ 2 -R REPO
+PASS recordCount gh label gone at the mark, its second create refused through every wait: asks=5 taken=1 slept=180s
+PASS ensureLabel gh refused through every wait is not remembered; taken once is: asks=4 taken=1 slept=180s
+PASS ensureLabel gh cut short by a stop is not remembered; taken once is: asks=2 taken=1 slept=30s
+PASS closeIssue gh announcement pending, the close refused twice: asks=5 taken=3 slept=180s
+== closeIssue gh announcement pending, the close refused twice
+   result: returned undefined
+   slept: 180s
+   1 ok        gh issue view 7 --json state\,comments -R REPO
+   2 quick     gh issue close 7 --reason completed -R REPO
+   3 quick     gh issue close 7 --reason completed -R REPO
+   4 ok        gh issue close 7 --reason completed -R REPO
+   5 ok        gh issue view 7 --json closedAt --jq .closedAt -R REPO
+   onClosed: {"kind":"merged","pr":99,"mergeSha":"abc123","reason":"merged as abc123","by":"worker","issue":7,"closedAt":"2026-01-02T03:04:05Z"}
+== closeIssue gh synchronous, the announcement read refused once
+   result: returned undefined
+   slept: 0s
+   1 quick     gh issue view 7 --json state\,comments -R REPO
+   2 ok        gh issue comment 7 --body $'<!-- loop-close verdict=merged by=worker -->\nMerged as abc123.' -R REPO
+   3 ok        gh issue close 7 --reason completed -R REPO
+   4 ok        gh issue view 7 --json closedAt --jq .closedAt -R REPO
+   onClosed: {"kind":"merged","pr":99,"mergeSha":"abc123","reason":"merged as abc123","by":"worker","issue":7,"closedAt":"2026-01-02T03:04:05Z"}
+PASS closeIssue gh the announcement read refused through every wait: nothing announced or closed: asks=3 taken=0 slept=180s
+PASS closeIssue gh the close-time read refused through every wait: closed, error thrown, onClosed not told: asks=6 taken=3 slept=180s
+PASS closeIssue gh finishing under a stop, the announcement refused: not asked again: asks=2 taken=1 slept=0s
+PASS closeIssue gh finishing under a stop, the announcement read refused: nothing announced or closed: asks=1 taken=0 slept=0s
+PASS ensureLabel gh a description holding "already exists", refused through every wait: thrown, not remembered: asks=4 taken=1 slept=180s
+PASS ensureLabel gh a label named "... already", stop begun before the call: thrown, not remembered: asks=1 taken=1 slept=0s
+PASS recordCodedBy gh a maker named "not found", the mark refused through every wait: no later step: asks=4 taken=1 slept=180s
+PASS sendToDlq gh a second call after an exhausted one posts the reason again (2 comments): asks=9 taken=6 slept=180s
+PASS sendToDlq and parkIssue gh waiting at once, three asks refused: asks=10 taken=7 slept=180s
+
+-- ensureLabels on an injected tracker
+== ensureLabels io synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        gh label list --limit 200 --json name --jq .\[\].name -R REPO
+   2 ok        io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighi…
+   3 ok        io.write [create label spike] gh label create spike --force --color 0e8a16 --description Answer a question with evidence; no pull request
+PASS ensureLabels io nothing refused, same as synchronous: asks=3 taken=3 slept=0s
+PASS ensureLabels io step 1 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels io step 1 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels io step 1 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS ensureLabels io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS ensureLabels io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabels io step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabels io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabels io step 2 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+== ensureLabels io step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        gh label list --limit 200 --json name --jq .\[\].name -R REPO
+   2 quick     io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighi…
+   3 quick     io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighi…
+   4 ok        io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighi…
+   5 ok        io.write [create label spike] gh label create spike --force --color 0e8a16 --description Answer a question with evidence; no pull request
+PASS ensureLabels io step 2 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels io step 2 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== ensureLabels io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighing whether a person must decide | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        gh label list --limit 200 --json name --jq .\[\].name -R REPO
+   2 quick     io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighi…
+   3 quick     io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighi…
+   4 quick     io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighi…
+PASS ensureLabels io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== ensureLabels io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        gh label list --limit 200 --json name --jq .\[\].name -R REPO
+   2 quick     io.write [create label loop/deliberating] gh label create loop/deliberating --force --color fbca04 --description A panel of frontier models is weighi…
+PASS ensureLabels io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS ensureLabels io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS ensureLabels io step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS ensureLabels io step 3 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels io step 3 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels io step 3 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS ensureLabels io step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS ensureLabels io step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS ensureLabels io step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS ensureLabels io step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS ensureLabels io step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS ensureLabels io dry run, same as synchronous: asks=1 taken=1 slept=0s returned
+PASS ensureLabels io stop begun before the call, same as synchronous: asks=1 taken=1 slept=0s threw
+PASS ensureLabels io stop begun before the call, finishing, same as synchronous: asks=3 taken=3 slept=0s returned
+
+-- ensureLabel on an injected tracker
+== ensureLabel io synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label
+PASS ensureLabel io nothing refused, same as synchronous: asks=1 taken=1 slept=0s
+PASS ensureLabel io step 1 refused twice (quick), then taken: asks=3 taken=1 slept=180s
+== ensureLabel io step 1 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 quick     io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label
+   2 quick     io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label
+   3 ok        io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label
+PASS ensureLabel io step 1 refused twice (secondary), then taken: asks=3 taken=1 slept=180s
+PASS ensureLabel io step 1 refused twice (primary), then taken: asks=3 taken=1 slept=180s
+PASS ensureLabel io step 1 refused through every wait: asks=3 taken=0 slept=180s
+== ensureLabel io step 1 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 quick     io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label
+   2 quick     io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label
+   3 quick     io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label
+PASS ensureLabel io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+== ensureLabel io step 1 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 quick     io.write [ensure label probe/one exists] gh label create probe/one --color aaaaaa --description A probe label
+PASS ensureLabel io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabel io step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s returned
+PASS ensureLabel io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS ensureLabel io dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS ensureLabel io stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS ensureLabel io stop begun before the call, finishing, same as synchronous: asks=1 taken=1 slept=0s returned
+
+-- recordCount on an injected tracker
+== recordCount io synchronous, nothing refused
+   result: returned 3
+   slept: 0s
+   1 ok        io.write [ensure label loop/reviews: 3 exists] gh label create loop/reviews: 3 --color d4c5f9 --description Review rounds consumed
+   2 ok        io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+   3 ok        io.write [clear loop/reviews: 2 on #7] gh issue edit 7 --remove-label loop/reviews: 2
+PASS recordCount io nothing refused, same as synchronous: asks=3 taken=3 slept=0s
+PASS recordCount io step 1 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS recordCount io step 1 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount io step 1 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS recordCount io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS recordCount io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS recordCount io step 1 fails (exists), same as synchronous: asks=3 taken=2 slept=0s returned
+PASS recordCount io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS recordCount io step 2 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+== recordCount io step 2 refused twice (quick), then taken
+   result: returned 3
+   slept: 180s
+   1 ok        io.write [ensure label loop/reviews: 3 exists] gh label create loop/reviews: 3 --color d4c5f9 --description Review rounds consumed
+   2 quick     io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+   3 quick     io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+   4 ok        io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+   5 ok        io.write [clear loop/reviews: 2 on #7] gh issue edit 7 --remove-label loop/reviews: 2
+PASS recordCount io step 2 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount io step 2 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== recordCount io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3 | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        io.write [ensure label loop/reviews: 3 exists] gh label create loop/reviews: 3 --color d4c5f9 --description Review rounds consumed
+   2 quick     io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+   3 quick     io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+   4 quick     io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+PASS recordCount io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== recordCount io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        io.write [ensure label loop/reviews: 3 exists] gh label create loop/reviews: 3 --color d4c5f9 --description Review rounds consumed
+   2 quick     io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+PASS recordCount io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS recordCount io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS recordCount io step 2 fails (notfound), same as synchronous: asks=5 taken=4 slept=0s returned
+PASS recordCount io step 3 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS recordCount io step 3 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount io step 3 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS recordCount io step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS recordCount io step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS recordCount io step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS recordCount io step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS recordCount io step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS recordCount io dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS recordCount io stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS recordCount io stop begun before the call, finishing, same as synchronous: asks=3 taken=3 slept=0s returned
+
+-- clearCount on an injected tracker
+== clearCount io synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        io.view 7
+   2 ok        io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+   3 ok        io.write [clear loop/reviews: 2 on #7] gh issue edit 7 --remove-label loop/reviews: 2
+PASS clearCount io nothing refused, same as synchronous: asks=3 taken=3 slept=0s
+PASS clearCount io step 1 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS clearCount io step 1 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount io step 1 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS clearCount io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS clearCount io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS clearCount io step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS clearCount io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS clearCount io step 2 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+== clearCount io step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        io.view 7
+   2 quick     io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+   3 quick     io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+   4 ok        io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+   5 ok        io.write [clear loop/reviews: 2 on #7] gh issue edit 7 --remove-label loop/reviews: 2
+PASS clearCount io step 2 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount io step 2 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== clearCount io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1 | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        io.view 7
+   2 quick     io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+   3 quick     io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+   4 quick     io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+PASS clearCount io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== clearCount io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        io.view 7
+   2 quick     io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+PASS clearCount io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS clearCount io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS clearCount io step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS clearCount io step 3 refused twice (quick), then taken: asks=5 taken=3 slept=180s
+PASS clearCount io step 3 refused twice (secondary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount io step 3 refused twice (primary), then taken: asks=5 taken=3 slept=180s
+PASS clearCount io step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS clearCount io step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS clearCount io step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS clearCount io step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS clearCount io step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS clearCount io dry run, same as synchronous: asks=1 taken=1 slept=0s returned
+PASS clearCount io stop begun before the call, same as synchronous: asks=1 taken=1 slept=0s threw
+PASS clearCount io stop begun before the call, finishing, same as synchronous: asks=3 taken=3 slept=0s returned
+
+-- recordCodedBy on an injected tracker
+== recordCodedBy io synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        io.write [ensure label loop/coded-by: anthropic exists] gh label create loop/coded-by: anthropic --color d4c5f9 --description A model from this maker…
+   2 ok        io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic
+PASS recordCodedBy io nothing refused, same as synchronous: asks=2 taken=2 slept=0s
+PASS recordCodedBy io step 1 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy io step 1 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy io step 1 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS recordCodedBy io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS recordCodedBy io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS recordCodedBy io step 1 fails (exists), same as synchronous: asks=2 taken=1 slept=0s returned
+PASS recordCodedBy io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS recordCodedBy io step 2 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+== recordCodedBy io step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        io.write [ensure label loop/coded-by: anthropic exists] gh label create loop/coded-by: anthropic --color d4c5f9 --description A model from this maker…
+   2 quick     io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic
+   3 quick     io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic
+   4 ok        io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic
+PASS recordCodedBy io step 2 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy io step 2 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS recordCodedBy io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== recordCodedBy io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        io.write [ensure label loop/coded-by: anthropic exists] gh label create loop/coded-by: anthropic --color d4c5f9 --description A model from this maker…
+   2 quick     io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic
+   3 quick     io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic
+   4 quick     io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic
+PASS recordCodedBy io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== recordCodedBy io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        io.write [ensure label loop/coded-by: anthropic exists] gh label create loop/coded-by: anthropic --color d4c5f9 --description A model from this maker…
+   2 quick     io.write [mark #7 loop/coded-by: anthropic] gh issue edit 7 --add-label loop/coded-by: anthropic
+PASS recordCodedBy io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS recordCodedBy io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS recordCodedBy io step 2 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s returned
+PASS recordCodedBy io dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS recordCodedBy io stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS recordCodedBy io stop begun before the call, finishing, same as synchronous: asks=2 taken=2 slept=0s returned
+
+-- sendToDlq on an injected tracker
+== sendToDlq io synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review ran out of rounds.\n\nRem…
+   2 ok        io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review
+   3 ok        io.view 7
+   4 ok        io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+   5 ok        io.write [clear loop/reviews: 2 on #7] gh issue edit 7 --remove-label loop/reviews: 2
+PASS sendToDlq io nothing refused, same as synchronous: asks=5 taken=5 slept=0s
+PASS sendToDlq io step 1 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 1 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 1 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS sendToDlq io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS sendToDlq io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS sendToDlq io step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS sendToDlq io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS sendToDlq io step 2 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+== sendToDlq io step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review ran out of rounds.\n\nRem…
+   2 quick     io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review
+   3 quick     io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review
+   4 ok        io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review
+   5 ok        io.view 7
+   6 ok        io.write [clear loop/reviews: 1 on #7] gh issue edit 7 --remove-label loop/reviews: 1
+   7 ok        io.write [clear loop/reviews: 2 on #7] gh issue edit 7 --remove-label loop/reviews: 2
+PASS sendToDlq io step 2 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 2 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== sendToDlq io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review ran out of rounds.\n\nRem…
+   2 quick     io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review
+   3 quick     io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review
+   4 quick     io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review
+PASS sendToDlq io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== sendToDlq io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review ran out of rounds.\n\nRem…
+   2 quick     io.write [send #7 to the review DLQ] gh issue edit 7 --add-label loop/dlq: review
+PASS sendToDlq io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS sendToDlq io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS sendToDlq io step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS sendToDlq io step 3 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 3 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 3 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS sendToDlq io step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS sendToDlq io step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS sendToDlq io step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS sendToDlq io step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS sendToDlq io step 4 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 4 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 4 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 4 refused through every wait: asks=6 taken=3 slept=180s
+PASS sendToDlq io step 4 refused, stop begun 30 s into the wait: asks=4 taken=3 slept=30s
+PASS sendToDlq io step 4 fails (forbidden), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS sendToDlq io step 4 fails (exists), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS sendToDlq io step 4 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS sendToDlq io step 5 refused twice (quick), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 5 refused twice (secondary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 5 refused twice (primary), then taken: asks=7 taken=5 slept=180s
+PASS sendToDlq io step 5 refused through every wait: asks=7 taken=4 slept=180s
+PASS sendToDlq io step 5 refused, stop begun 30 s into the wait: asks=5 taken=4 slept=30s
+PASS sendToDlq io step 5 fails (forbidden), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS sendToDlq io step 5 fails (exists), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS sendToDlq io step 5 fails (notfound), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS sendToDlq io dry run, same as synchronous: asks=1 taken=1 slept=0s returned
+PASS sendToDlq io stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS sendToDlq io stop begun before the call, finishing, same as synchronous: asks=5 taken=5 slept=0s returned
+
+-- liftDlq on an injected tracker
+== liftDlq io synchronous, nothing refused
+   result: returned ["loop/dlq: review","loop/dlq"]
+   slept: 0s
+   1 ok        io.write [lift loop/dlq: review on #7] gh issue edit 7 --remove-label loop/dlq: review
+   2 ok        io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq
+PASS liftDlq io nothing refused, same as synchronous: asks=2 taken=2 slept=0s
+PASS liftDlq io step 1 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq io step 1 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq io step 1 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS liftDlq io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS liftDlq io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS liftDlq io step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS liftDlq io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS liftDlq io step 2 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+== liftDlq io step 2 refused twice (quick), then taken
+   result: returned ["loop/dlq: review","loop/dlq"]
+   slept: 180s
+   1 ok        io.write [lift loop/dlq: review on #7] gh issue edit 7 --remove-label loop/dlq: review
+   2 quick     io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq
+   3 quick     io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq
+   4 ok        io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq
+PASS liftDlq io step 2 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq io step 2 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS liftDlq io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== liftDlq io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        io.write [lift loop/dlq: review on #7] gh issue edit 7 --remove-label loop/dlq: review
+   2 quick     io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq
+   3 quick     io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq
+   4 quick     io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq
+PASS liftDlq io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== liftDlq io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        io.write [lift loop/dlq: review on #7] gh issue edit 7 --remove-label loop/dlq: review
+   2 quick     io.write [lift loop/dlq on #7] gh issue edit 7 --remove-label loop/dlq
+PASS liftDlq io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS liftDlq io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS liftDlq io step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS liftDlq io dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS liftDlq io stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS liftDlq io stop begun before the call, finishing, same as synchronous: asks=2 taken=2 slept=0s returned
+
+-- repairDurableState on an injected tracker
+== repairDurableState io synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        io.write [repair: clear loop/reviews: 2 on DLQed #11] gh issue edit 11 --remove-label loop/reviews: 2
+   2 ok        io.write [comment on #12] gh issue comment 12 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is s…
+   3 ok        io.write [send #12 to the review DLQ] gh issue edit 12 --add-label loop/dlq: review
+   4 ok        io.view 12
+   5 ok        io.write [clear loop/reviews: 3 on #12] gh issue edit 12 --remove-label loop/reviews: 3
+   6 ok        io.view 13
+   7 ok        io.write [clear loop/attempts: 3 on #13] gh issue edit 13 --remove-label loop/attempts: 3
+PASS repairDurableState io nothing refused, same as synchronous: asks=7 taken=7 slept=0s
+PASS repairDurableState io step 1 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 1 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 1 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS repairDurableState io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS repairDurableState io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS repairDurableState io step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS repairDurableState io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS repairDurableState io step 2 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+== repairDurableState io step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        io.write [repair: clear loop/reviews: 2 on DLQed #11] gh issue edit 11 --remove-label loop/reviews: 2
+   2 quick     io.write [comment on #12] gh issue comment 12 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is s…
+   3 quick     io.write [comment on #12] gh issue comment 12 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is s…
+   4 ok        io.write [comment on #12] gh issue comment 12 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is s…
+   5 ok        io.write [send #12 to the review DLQ] gh issue edit 12 --add-label loop/dlq: review
+   6 ok        io.view 12
+   7 ok        io.write [clear loop/reviews: 3 on #12] gh issue edit 12 --remove-label loop/reviews: 3
+   8 ok        io.view 13
+   9 ok        io.write [clear loop/attempts: 3 on #13] gh issue edit 13 --remove-label loop/attempts: 3
+PASS repairDurableState io step 2 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 2 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== repairDurableState io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [comment on #12] gh issue comment 12 --body <!-- loop-note --> | Moved to the review dead-letter queue. |  | The review budget of 3 rounds is spent. Completing an ejection an earlier run started and did not finish. |  | Remove the `loop/dlq: review` label, or run the fix command with `--redrive`, to put it back with a fresh budget. | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        io.write [repair: clear loop/reviews: 2 on DLQed #11] gh issue edit 11 --remove-label loop/reviews: 2
+   2 quick     io.write [comment on #12] gh issue comment 12 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is s…
+   3 quick     io.write [comment on #12] gh issue comment 12 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is s…
+   4 quick     io.write [comment on #12] gh issue comment 12 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is s…
+PASS repairDurableState io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== repairDurableState io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        io.write [repair: clear loop/reviews: 2 on DLQed #11] gh issue edit 11 --remove-label loop/reviews: 2
+   2 quick     io.write [comment on #12] gh issue comment 12 --body <!-- loop-note -->\nMoved to the review dead-letter queue.\n\nThe review budget of 3 rounds is s…
+PASS repairDurableState io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS repairDurableState io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS repairDurableState io step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS repairDurableState io step 3 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 3 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 3 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS repairDurableState io step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS repairDurableState io step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS repairDurableState io step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS repairDurableState io step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS repairDurableState io step 4 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 4 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 4 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 4 refused through every wait: asks=6 taken=3 slept=180s
+PASS repairDurableState io step 4 refused, stop begun 30 s into the wait: asks=4 taken=3 slept=30s
+PASS repairDurableState io step 4 fails (forbidden), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS repairDurableState io step 4 fails (exists), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS repairDurableState io step 4 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS repairDurableState io step 5 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 5 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 5 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 5 refused through every wait: asks=7 taken=4 slept=180s
+PASS repairDurableState io step 5 refused, stop begun 30 s into the wait: asks=5 taken=4 slept=30s
+PASS repairDurableState io step 5 fails (forbidden), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS repairDurableState io step 5 fails (exists), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS repairDurableState io step 5 fails (notfound), same as synchronous: asks=5 taken=4 slept=0s threw
+PASS repairDurableState io step 6 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 6 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 6 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 6 refused through every wait: asks=8 taken=5 slept=180s
+PASS repairDurableState io step 6 refused, stop begun 30 s into the wait: asks=6 taken=5 slept=30s
+PASS repairDurableState io step 6 fails (forbidden), same as synchronous: asks=6 taken=5 slept=0s threw
+PASS repairDurableState io step 6 fails (exists), same as synchronous: asks=6 taken=5 slept=0s threw
+PASS repairDurableState io step 6 fails (notfound), same as synchronous: asks=6 taken=5 slept=0s threw
+PASS repairDurableState io step 7 refused twice (quick), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 7 refused twice (secondary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 7 refused twice (primary), then taken: asks=9 taken=7 slept=180s
+PASS repairDurableState io step 7 refused through every wait: asks=9 taken=6 slept=180s
+PASS repairDurableState io step 7 refused, stop begun 30 s into the wait: asks=7 taken=6 slept=30s
+PASS repairDurableState io step 7 fails (forbidden), same as synchronous: asks=7 taken=6 slept=0s threw
+PASS repairDurableState io step 7 fails (exists), same as synchronous: asks=7 taken=6 slept=0s threw
+PASS repairDurableState io step 7 fails (notfound), same as synchronous: asks=7 taken=6 slept=0s threw
+PASS repairDurableState io dry run, same as synchronous: asks=2 taken=2 slept=0s returned
+PASS repairDurableState io stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS repairDurableState io stop begun before the call, finishing, same as synchronous: asks=7 taken=7 slept=0s returned
+
+-- closeIssue on an injected tracker
+== closeIssue io synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        io.view 7
+   2 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker -->\nMerged as abc123.
+   3 ok        io.write [close #7] gh issue close 7 --reason completed
+   4 ok        io.view 7
+   onClosed: {"kind":"merged","pr":99,"mergeSha":"abc123","reason":"merged as abc123","by":"worker","issue":7,"closedAt":"2026-01-02T03:04:05Z"}
+PASS closeIssue io nothing refused, same as synchronous: asks=4 taken=4 slept=0s
+PASS closeIssue io step 1 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 1 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 1 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS closeIssue io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS closeIssue io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS closeIssue io step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS closeIssue io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS closeIssue io step 2 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+== closeIssue io step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        io.view 7
+   2 quick     io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker -->\nMerged as abc123.
+   3 quick     io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker -->\nMerged as abc123.
+   4 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker -->\nMerged as abc123.
+   5 ok        io.write [close #7] gh issue close 7 --reason completed
+   6 ok        io.view 7
+   onClosed: {"kind":"merged","pr":99,"mergeSha":"abc123","reason":"merged as abc123","by":"worker","issue":7,"closedAt":"2026-01-02T03:04:05Z"}
+PASS closeIssue io step 2 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 2 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== closeIssue io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker --> | Merged as abc123. | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        io.view 7
+   2 quick     io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker -->\nMerged as abc123.
+   3 quick     io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker -->\nMerged as abc123.
+   4 quick     io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker -->\nMerged as abc123.
+PASS closeIssue io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== closeIssue io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        io.view 7
+   2 quick     io.write [comment on #7] gh issue comment 7 --body <!-- loop-close verdict=merged by=worker -->\nMerged as abc123.
+PASS closeIssue io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS closeIssue io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS closeIssue io step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS closeIssue io step 3 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 3 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 3 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 3 refused through every wait: asks=5 taken=2 slept=180s
+PASS closeIssue io step 3 refused, stop begun 30 s into the wait: asks=3 taken=2 slept=30s
+PASS closeIssue io step 3 fails (forbidden), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS closeIssue io step 3 fails (exists), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS closeIssue io step 3 fails (notfound), same as synchronous: asks=3 taken=2 slept=0s threw
+PASS closeIssue io step 4 refused twice (quick), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 4 refused twice (secondary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 4 refused twice (primary), then taken: asks=6 taken=4 slept=180s
+PASS closeIssue io step 4 refused through every wait: asks=6 taken=3 slept=180s
+PASS closeIssue io step 4 refused, stop begun 30 s into the wait: asks=4 taken=3 slept=30s
+PASS closeIssue io step 4 fails (forbidden), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS closeIssue io step 4 fails (exists), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS closeIssue io step 4 fails (notfound), same as synchronous: asks=4 taken=3 slept=0s threw
+PASS closeIssue io dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS closeIssue io stop begun before the call, same as synchronous: asks=1 taken=1 slept=0s threw
+PASS closeIssue io stop begun before the call, finishing, same as synchronous: asks=4 taken=4 slept=0s returned
+
+-- parkIssue on an injected tracker
+== parkIssue io synchronous, nothing refused
+   result: returned undefined
+   slept: 0s
+   1 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-note -->\nHeld: a person must decide.
+   2 ok        io.write [park #7] gh issue edit 7 --add-label loop/parked
+PASS parkIssue io nothing refused, same as synchronous: asks=2 taken=2 slept=0s
+PASS parkIssue io step 1 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue io step 1 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue io step 1 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue io step 1 refused through every wait: asks=3 taken=0 slept=180s
+PASS parkIssue io step 1 refused, stop begun 30 s into the wait: asks=1 taken=0 slept=30s
+PASS parkIssue io step 1 fails (forbidden), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS parkIssue io step 1 fails (exists), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS parkIssue io step 1 fails (notfound), same as synchronous: asks=1 taken=0 slept=0s threw
+PASS parkIssue io step 2 refused twice (quick), then taken: asks=4 taken=2 slept=180s
+== parkIssue io step 2 refused twice (quick), then taken
+   result: returned undefined
+   slept: 180s
+   1 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-note -->\nHeld: a person must decide.
+   2 quick     io.write [park #7] gh issue edit 7 --add-label loop/parked
+   3 quick     io.write [park #7] gh issue edit 7 --add-label loop/parked
+   4 ok        io.write [park #7] gh issue edit 7 --add-label loop/parked
+PASS parkIssue io step 2 refused twice (secondary), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue io step 2 refused twice (primary), then taken: asks=4 taken=2 slept=180s
+PASS parkIssue io step 2 refused through every wait: asks=4 taken=1 slept=180s
+== parkIssue io step 2 refused through every wait
+   result: THREW RateLimitWaitExhausted: io.write [park #7] gh issue edit 7 --add-label loop/parked | GraphQL: was submitted too quickly (addComment) | still refused for rate after 2 waits (180s)
+   slept: 180s
+   1 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-note -->\nHeld: a person must decide.
+   2 quick     io.write [park #7] gh issue edit 7 --add-label loop/parked
+   3 quick     io.write [park #7] gh issue edit 7 --add-label loop/parked
+   4 quick     io.write [park #7] gh issue edit 7 --add-label loop/parked
+PASS parkIssue io step 2 refused, stop begun 30 s into the wait: asks=2 taken=1 slept=30s
+== parkIssue io step 2 refused, stop begun 30 s into the wait
+   result: THREW RunStopping: the run is stopping; no longer waiting
+   slept: 30s
+   1 ok        io.write [comment on #7] gh issue comment 7 --body <!-- loop-note -->\nHeld: a person must decide.
+   2 quick     io.write [park #7] gh issue edit 7 --add-label loop/parked
+PASS parkIssue io step 2 fails (forbidden), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS parkIssue io step 2 fails (exists), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS parkIssue io step 2 fails (notfound), same as synchronous: asks=2 taken=1 slept=0s threw
+PASS parkIssue io dry run, same as synchronous: asks=0 taken=0 slept=0s returned
+PASS parkIssue io stop begun before the call, same as synchronous: asks=0 taken=0 slept=0s threw
+PASS parkIssue io stop begun before the call, finishing, same as synchronous: asks=2 taken=2 slept=0s returned
+
+-- further scenes on an injected tracker
+PASS recordCount io label gone at the mark, its second create refused twice: asks=7 taken=4 slept=180s
+== recordCount io label gone at the mark, its second create refused twice
+   result: returned 3
+   slept: 180s
+   1 ok        io.write [ensure label loop/reviews: 3 exists] gh label create loop/reviews: 3 --color d4c5f9 --description Review rounds consumed
+   2 notfound  io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+   3 quick     io.write [ensure label loop/reviews: 3 exists] gh label create loop/reviews: 3 --color d4c5f9 --description Review rounds consumed
+   4 quick     io.write [ensure label loop/reviews: 3 exists] gh label create loop/reviews: 3 --color d4c5f9 --description Review rounds consumed
+   5 ok        io.write [ensure label loop/reviews: 3 exists] gh label create loop/reviews: 3 --color d4c5f9 --description Review rounds consumed
+   6 ok        io.write [mark #7 at loop/reviews: 3] gh issue edit 7 --add-label loop/reviews: 3
+   7 ok        io.write [clear loop/reviews: 2 on #7] gh issue edit 7 --remove-label loop/reviews: 2
+PASS recordCount io label gone at the mark, its second create refused through every wait: asks=5 taken=1 slept=180s
+PASS ensureLabel io refused through every wait is not remembered; taken once is: asks=4 taken=1 slept=180s
+PASS ensureLabel io cut short by a stop is not remembered; taken once is: asks=2 taken=1 slept=30s
+PASS closeIssue io announcement pending, the close refused twice: asks=5 taken=3 slept=180s
+== closeIssue io announcement pending, the close refused twice
+   result: returned undefined
+   slept: 180s
+   1 ok        io.view 7
+   2 quick     io.write [close #7] gh issue close 7 --reason completed
+   3 quick     io.write [close #7] gh issue close 7 --reason completed
+   4 ok        io.write [close #7] gh issue close 7 --reason completed
+   5 ok        io.view 7
+   onClosed: {"kind":"merged","pr":99,"mergeSha":"abc123","reason":"merged as abc123","by":"worker","issue":7,"closedAt":"2026-01-02T03:04:05Z"}
+== closeIssue io synchronous, the announcement read refused once
+   result: THREW RateLimited: io.view 7 | GraphQL: was submitted too quickly (addComment)
+   slept: 0s
+   1 quick     io.view 7
+PASS closeIssue io the announcement read refused through every wait: nothing announced or closed: asks=3 taken=0 slept=180s
+PASS closeIssue io the close-time read refused through every wait: closed, error thrown, onClosed not told: asks=6 taken=3 slept=180s
+PASS closeIssue io finishing under a stop, the announcement refused: not asked again: asks=2 taken=1 slept=0s
+PASS closeIssue io finishing under a stop, the announcement read refused: nothing announced or closed: asks=1 taken=0 slept=0s
+PASS ensureLabel io a description holding "already exists", refused through every wait: thrown, not remembered: asks=4 taken=1 slept=180s
+PASS ensureLabel io a label named "... already", stop begun before the call: thrown, not remembered: asks=1 taken=1 slept=0s
+PASS recordCodedBy io a maker named "not found", the mark refused through every wait: no later step: asks=4 taken=1 slept=180s
+PASS sendToDlq io a second call after an exhausted one posts the reason again (2 comments): asks=9 taken=6 slept=180s
+PASS sendToDlq and parkIssue io waiting at once, three asks refused: asks=10 taken=7 slept=180s
+
+620 scenes checked, 620 as expected, 0 not
+
+# exit code: 0
