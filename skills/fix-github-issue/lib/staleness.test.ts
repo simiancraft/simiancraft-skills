@@ -602,6 +602,21 @@ describe('staleAgainstBase: did the base change something that imports the chang
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
   });
 
+  it('falls through a link that never ends to the file the resolver tries next', () => {
+    const { ctx, lane, other, proofHead } = userRepository();
+    mkdirSync(join(other, 'src/loop'));
+    // ./loop tries src/loop.ts, a link to itself, ahead of src/loop/index.ts.
+    land(other, {
+      'src/loop.ts': { to: 'loop.ts' },
+      'src/loop/index.ts': "export * from '../feature';\n",
+      'src/user.ts': "import './loop';\nexport const user = 2;\n",
+    });
+    const consumers = ['src/loop/index.ts', 'src/user.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+  });
+
   it('names a consumer whose import runs through a link to a module the lane deleted', () => {
     const VIA_LINK = "import './alias';\nexport const top = 1;\n";
     const { ctx, lane, other } = userRepository({
@@ -782,6 +797,153 @@ describe('staleAgainstBase: did the base change something that imports the chang
       catchUp(lane);
       expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
     }
+  });
+
+  it('follows a link one name at a time: a `..` climbs out of where the link before it led', () => {
+    const { ctx, lane, other, proofHead } = userRepository();
+    // src/bridge is src by another name, so bridge/.. is the root of the repository, not src.
+    land(other, {
+      'src/bridge': { to: '../src' },
+      'src/alias.ts': { to: 'bridge/../src/direct.ts' },
+      'src/user.ts': VIA_ALIAS,
+    });
+    expect(readFileSync(join(other, 'src/alias.ts'), 'utf8')).toBe(DIRECT);
+    const consumers = ['src/alias.ts', 'src/user.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+  });
+
+  it('follows a `..` to the file the disk reaches, not the one the names alone spell', () => {
+    const seeded = consumerRepository();
+    const { ctx, lane, other } = seeded;
+    mkdirSync(join(other, 'src/nested/inner'), { recursive: true });
+    const REACHING = "export * from '../feature';\n";
+    // src/deep/.. is src/nested. Read as names alone, deep/../shared.ts would be src/shared.ts.
+    land(other, {
+      'src/nested/inner/leaf.ts': 'export const leaf = 1;\n',
+      'src/nested/shared.ts': REACHING,
+      'src/deep': { to: 'nested/inner' },
+      'src/user.ts': USER,
+    });
+    git(lane, 'fetch', '-q', 'origin');
+    catchUp(lane);
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    land(other, { 'src/alias.ts': { to: 'deep/../shared.ts' }, 'src/user.ts': VIA_ALIAS });
+    expect(readFileSync(join(other, 'src/alias.ts'), 'utf8')).toBe(REACHING);
+    const consumers = ['src/alias.ts', 'src/user.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+  });
+
+  it('calls everything the base changed stale when a link cannot be followed among the tracked files', () => {
+    // A `..`, a `.`, or a closing slash asks for a directory: one no tracked file stands beneath, or
+    // a file. The last climbs out of the repository from where src/bridge leads.
+    for (const to of [
+      'absent/../direct.ts',
+      'direct.ts/../direct.ts',
+      'direct.ts/.',
+      'direct.ts/',
+      'bridge/../../outside.ts',
+    ]) {
+      const { ctx, lane, other, proofHead } = userRepository({ 'src/bridge': { to: '../src' } });
+      land(other, {
+        'src/alias.ts': { to },
+        'src/unrelated.ts': 'export const unrelated = 2;\n',
+      });
+      expect(() => readFileSync(join(other, 'src/alias.ts'))).toThrow();
+      const changed = ['src/alias.ts', 'src/unrelated.ts'];
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
+      catchUp(lane);
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
+    }
+  });
+
+  it('reads a file with no source ending as source through a link whose name has one', () => {
+    const { ctx, lane, other, proofHead } = userRepository({ 'src/template': DIRECT });
+    // ./alias finds src/alias.ts, a source name; ./template and ./plain find the same file by names
+    // that are not.
+    land(other, {
+      'src/alias.ts': { to: 'template' },
+      'src/plain': { to: 'template' },
+      'src/user.ts': VIA_ALIAS,
+      'src/unrelated.ts': "import './template';\nimport './plain';\nexport const unrelated = 2;\n",
+    });
+    const consumers = ['src/alias.ts', 'src/user.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+    // The other way about: a link with no source ending to a file whose own name has one.
+    const settled = git(lane, 'rev-parse', 'HEAD');
+    land(other, {
+      'src/current': { to: 'direct.ts' },
+      'src/unrelated.ts': "import './current';\nexport const unrelated = 3;\n",
+    });
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(['src/unrelated.ts']);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(['src/unrelated.ts']);
+  });
+
+  it('ends at what the lane changed beyond a link: a file with no source ending, and a second link', () => {
+    const { ctx, lane, other } = userRepository({ 'src/blank': 'export const blank = 1;\n' });
+    writeFileSync(join(lane, 'src/blank'), 'export const blank = 2;\n');
+    symlinkSync('shared.ts', join(lane, 'src/mine.ts'));
+    git(lane, 'add', '-A');
+    git(lane, 'commit', '-q', '-m', 'edit the blank and add a link');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    // Neither src/blank nor src/shared.ts imports the change; the file and the link are the lane's.
+    land(other, {
+      'src/first.ts': { to: 'blank' },
+      'src/second.ts': { to: 'mine.ts' },
+      'src/user.ts': "import './first';\nexport const user = 2;\n",
+      'src/unrelated.ts': "import './second';\nexport const unrelated = 2;\n",
+    });
+    const consumers = ['src/first.ts', 'src/second.ts', 'src/unrelated.ts', 'src/user.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+  });
+
+  it('knows a directory a `..` climbs out of by the files each end of the base change holds', () => {
+    // The base adds the directory with the link through it: there after, and the link with it. The
+    // root of the repository is a directory whatever it holds: entry.ts names a path from `.` there.
+    const added = userRepository();
+    mkdirSync(join(added.other, 'src/fresh'));
+    land(added.other, {
+      'src/fresh/leaf.ts': 'export const leaf = 1;\n',
+      'src/alias.ts': { to: 'fresh/../direct.ts' },
+      'src/user.ts': VIA_ALIAS,
+      'entry.ts': { to: './src/direct.ts' },
+      'src/unrelated.ts': "import '../entry';\nexport const unrelated = 2;\n",
+    });
+    const consumers = ['entry.ts', 'src/alias.ts', 'src/unrelated.ts', 'src/user.ts'];
+    expect(staleAgainstBase(added.ctx, added.lane, added.proofHead)).toEqual(consumers);
+    catchUp(added.lane);
+    expect(staleAgainstBase(added.ctx, added.lane, added.proofHead)).toEqual(consumers);
+
+    // The base deletes the only file of a directory a standing link climbs out of: after, the link
+    // can be followed nowhere, whatever the lane's tree still holds.
+    const seeded = consumerRepository();
+    const { ctx, lane, other } = seeded;
+    mkdirSync(join(other, 'src/old'));
+    land(other, {
+      'src/old/leaf.ts': 'export const leaf = 1;\n',
+      'src/alias.ts': { to: 'old/../direct.ts' },
+      'src/user.ts': VIA_ALIAS,
+    });
+    git(lane, 'fetch', '-q', 'origin');
+    catchUp(lane);
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    land(other, {
+      'src/old/leaf.ts': null,
+      'src/user.ts': `${VIA_ALIAS}export const more = direct;\n`,
+      'src/unrelated.ts': 'export const unrelated = 2;\n',
+    });
+    const changed = ['src/old/leaf.ts', 'src/unrelated.ts', 'src/user.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
   });
 
   it('takes a submodule HEAD tracks for no file: the import reaches the index inside it', () => {

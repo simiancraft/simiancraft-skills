@@ -337,6 +337,17 @@ function trackedFiles(ctx: Context, cwd: string): Map<string, string> {
   return tracked;
 }
 
+/** Where a path leads through the links of one snapshot. */
+type Way = {
+  /** Each link passed, by where it really is, in the order met. */
+  links: string[];
+  /**
+   * The path with every link on its way followed; null where the links outnumber those one path
+   * may run through.
+   */
+  end: string | null;
+};
+
 /**
  * The lane's tree with every file the base changed as it stood at one end of that change: which
  * files are there, what each imports, and where a link git tracks leads.
@@ -346,15 +357,12 @@ type Snapshot = {
   holds: (file: string) => boolean;
   specifiers: (file: string) => string[];
   /**
-   * The first link on the way to a path, and the path with that link replaced by the destination
-   * it names; null where the path runs through no link.
+   * The path as a file system walks it, one name at a time: a link is replaced by the destination
+   * it names before the next name is read, so a `..` climbs out of the directory a link led into
+   * and not out of the one the link sits in. Throws where that cannot be done among the
+   * snapshot's files.
    */
-  hop: (file: string) => { link: string; to: string } | null;
-  /**
-   * The path, then the path each link on its way leads to in turn, for as many links as one path
-   * may run through.
-   */
-  passes: (file: string) => string[];
+  follow: (file: string) => Way;
 };
 
 /**
@@ -371,8 +379,10 @@ type Snapshot = {
  * resolver tries before the file the import reaches, or a platform variant of any candidate, as
  * `shadowingArrivals` counts them. One tried after that file never won the import.
  *
- * A path that runs through a link is followed to the link's destination, one link at a time, and
- * what the file there imports resolves from where it really is. Null past `CLOSURE_CAP` files.
+ * A path that runs through a link is followed to where its links end, and what the file there
+ * imports resolves from where it really is. That file is read as source where its own name has a
+ * source ending or the name the import used has one: `alias.ts`, a link to `template`, is source
+ * to the import that names it. Null past `CLOSURE_CAP` files.
  */
 function reachingLaneChange(
   ctx: Context,
@@ -389,7 +399,10 @@ function reachingLaneChange(
     return laneChanged.has(file);
   };
   /** The paths of the lane's on a candidate's way through the snapshot's links. */
-  const meets = (candidate: string): string[] => snapshot.passes(candidate).filter(isLanes);
+  const meets = (candidate: string): string[] => {
+    const { links, end } = snapshot.follow(candidate);
+    return (end === null ? links : [...links, end]).filter(isLanes);
+  };
   const reached = (file: string, specifier: string): string[] => {
     const candidates = resolutionCandidates(ctx, file, specifier);
     const found = candidates.findIndex(snapshot.holds);
@@ -400,12 +413,15 @@ function reachingLaneChange(
     ];
   };
   const imported = (file: string): string[] =>
-    isSource(file)
-      ? snapshot.specifiers(file).flatMap((specifier) => reached(file, specifier))
-      : [];
+    snapshot.specifiers(file).flatMap((specifier) => reached(file, specifier));
   const beyond = (file: string): string[] => {
-    const hop = snapshot.hop(file);
-    return hop === null ? imported(file) : [hop.to];
+    const lanes = meets(file);
+    if (lanes.length > 0) return lanes;
+    const { end } = snapshot.follow(file);
+    if (end === file) return isSource(file) ? imported(file) : [];
+    if (end === null) return [];
+    // Through a link: the end's own name says whether it is source, and so does the name used.
+    return isSource(file) && !isSource(end) ? imported(end) : [end];
   };
 
   /**
@@ -464,11 +480,15 @@ function reachingLaneChange(
  * one to that destination among its own files, whether the link stands for a file or for a
  * directory on the way to one, so a link the base added leads somewhere before the merge and one
  * it deleted still does after. Which paths are links, and where each leads, is read from git: the
- * base's end for one the base changed, HEAD for any other. A link that ends at no file is no file.
+ * base's end for one the base changed, HEAD for any other. A path is followed one name at a time,
+ * as a file system does it, so a `..` in a link's destination climbs out of wherever the names
+ * before it led (`bridge/../x` leaves the directory `bridge` is a link to). A link that ends at no
+ * file is no file.
  *
  * Null when a walk could not finish, which the caller reads as stale: more than `CLOSURE_CAP`
- * files in one snapshot, a read that failed, or a link that leaves the repository, where no
- * snapshot can follow it.
+ * files in one snapshot, a read that failed, a link that leaves the repository, or a link whose
+ * destination asks for a directory (a `..`, a `.`, a closing slash) where the snapshot's tracked
+ * files have none. No snapshot can follow those.
  */
 function reverseConsumers(
   ctx: Context,
@@ -516,33 +536,62 @@ function reverseConsumers(
         destinations.set(link, read);
         return read;
       };
-      const hop = (file: string) => {
-        if (links.size === 0) return null;
-        // Shortest first: nothing above the first link found is a link, so its directory is real.
-        for (let slash = file.indexOf('/'); ; slash = file.indexOf('/', slash + 1)) {
-          const link = slash < 0 ? file : file.slice(0, slash);
-          if (links.has(link)) {
-            const text = destination(link);
-            const to = join(dirname(link), text, slash < 0 ? '' : file.slice(slash + 1));
-            if (isAbsolute(text) || to === '..' || to.startsWith('../'))
-              throw new Error(`the link ${link} leaves the repository`);
-            return { link, to };
-          }
-          if (slash < 0) return null;
+      /** Every directory this end's tracked files stand beneath, gathered on first use. */
+      let above: Set<string> | undefined;
+      const isDirectory = (dir: string): boolean => {
+        if (dir === '') return true; // the root of the repository
+        if (above === undefined) {
+          const dirs = new Set<string>();
+          const add = (file: string) => {
+            for (
+              let slash = file.lastIndexOf('/');
+              slash > 0 && !dirs.has(file.slice(0, slash));
+              slash = file.lastIndexOf('/', slash - 1)
+            )
+              dirs.add(file.slice(0, slash));
+          };
+          for (const file of tracked.keys()) if (!changes.has(file)) add(file);
+          for (const [file, change] of changes) if (change.status !== absent) add(file);
+          above = dirs;
         }
+        return above.has(dir);
       };
-      /**
-       * The path, then the path each link on its way leads to in turn; `ends` is false where the
-       * links outnumber those one path may run through.
-       */
-      const followed = (file: string): { passes: string[]; ends: boolean } => {
-        const passes = [file];
-        for (;;) {
-          const next = hop(passes[passes.length - 1]);
-          if (next === null) return { passes, ends: true };
-          if (passes.length > MAX_LINK_HOPS) return { passes, ends: false };
-          passes.push(next.to);
+      /** Whether a link is on the way to a path as written; the first one met always is. */
+      const meetsLink = (file: string): boolean => {
+        if (links.size === 0) return false;
+        for (let slash = file.indexOf('/'); slash >= 0; slash = file.indexOf('/', slash + 1)) {
+          if (links.has(file.slice(0, slash))) return true;
         }
+        return links.has(file);
+      };
+      const follow = (file: string): Way => {
+        if (!meetsLink(file)) return { links: [], end: file };
+        const passed: string[] = [];
+        /** The names of the path so far, none of them a link. */
+        const real: string[] = [];
+        const pending = file.split('/').reverse();
+        for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
+          if (name === '' || name === '.' || name === '..') {
+            // Each asks for a directory where it stands. One this end's tracked files do not stand
+            // beneath may be on disk or may be nowhere, and the snapshot cannot say which.
+            if (!isDirectory(real.join('/')))
+              throw new Error(`no tracked directory at ${real.join('/')} on the way to ${file}`);
+            if (name === '..' && real.pop() === undefined)
+              throw new Error(`a link on the way to ${file} leaves the repository`);
+            continue;
+          }
+          real.push(name);
+          const link = real.join('/');
+          if (!links.has(link)) continue;
+          passed.push(link);
+          if (passed.length > MAX_LINK_HOPS) return { links: passed, end: null };
+          const text = destination(link);
+          if (isAbsolute(text)) throw new Error(`the link ${link} leaves the repository`);
+          // The link's names come next, read from the directory the link is in.
+          real.pop();
+          pending.push(...text.split('/').reverse());
+        }
+        return { links: passed, end: real.join('/') };
       };
       const isFile = (file: string): boolean => {
         const change = changes.get(file);
@@ -552,12 +601,11 @@ function reverseConsumers(
       };
       return {
         holds: (file) => {
-          const { passes, ends } = followed(file);
-          return ends && isFile(passes[passes.length - 1]);
+          const { end } = follow(file);
+          return end !== null && isFile(end);
         },
         specifiers: (file) => (changes.has(file) ? at(rev, file) : untouchedSpecifiers(file)),
-        hop,
-        passes: (file) => followed(file).passes,
+        follow,
       };
     };
 
