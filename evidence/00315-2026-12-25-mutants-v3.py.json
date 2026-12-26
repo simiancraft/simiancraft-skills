@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "2f114c2d1e06788ff8aa6112fcef5c432736ab87",
+  "capture_method": "python3 mutants-v3.py <scratch checkout of the head>",
+  "content_hash": "sha256:ca00055a90f06a311a56b1b74bccc96cdfc83081bc9b87f566ab9e81ef4bf513"
+}

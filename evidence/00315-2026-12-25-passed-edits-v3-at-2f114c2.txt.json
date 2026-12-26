@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "2f114c2d1e06788ff8aa6112fcef5c432736ab87",
+  "capture_method": "passed-edits-v3.py for R4, L3, L12, L14, L38, L41 in a scratch checkout of 2f114c2",
+  "content_hash": "sha256:165a74acef2de1ac0f7d742105c3dd754ef8548b7f6e92d13b135b8be964f749"
+}

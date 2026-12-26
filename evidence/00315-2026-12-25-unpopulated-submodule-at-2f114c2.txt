@@ -1,0 +1,28 @@
+# checkout HEAD: 2f114c2d1e06788ff8aa6112fcef5c432736ab87; lane.ts blob fdfc77ba6435d4fa39fbce420f67d5ee89be1134
+# git 2.53.0, bun 1.4.4; the temporary directory is printed as <tmp>
+
+## a file in the directory of the submodule, and an untracked file at the root
+the lane after git worktree add: vendor/lib holds 0 entr(ies); its index entry: 160000 <commit> 0	vendor/lib
+git status --porcelain: "?? notes.txt"
+git status --porcelain --ignored: "?? notes.txt"
+git ls-files --others: "notes.txt"
+git check-ignore -v vendor/lib/patch-notes.txt: exit 128; stdout ""; stderr "fatal: Pathspec 'vendor/lib/patch-notes.txt' is in submodule 'vendor/lib'"
+git add --dry-run vendor/lib/patch-notes.txt: exit 128; stdout ""; stderr "fatal: Pathspec 'vendor/lib/patch-notes.txt' is in submodule 'vendor/lib'"
+keepUncommittedWork returned refs/loop/rescued/issue-9201/<sha>
+the ref's tree: .gitmodules, a.txt, notes.txt, vendor/lib
+vendor/lib/patch-notes.txt is in the ref's tree: false; in its second parent's tree: false
+git rev-list --objects <ref> names the file's blob (a5a505eb46c0): false
+
+## a file in the directory of the submodule, and nothing else
+the lane after git worktree add: vendor/lib holds 0 entr(ies); its index entry: 160000 <commit> 0	vendor/lib
+git status --porcelain: ""
+git status --porcelain --ignored: ""
+git ls-files --others: ""
+git check-ignore -v vendor/lib/patch-notes.txt: exit 128; stdout ""; stderr "fatal: Pathspec 'vendor/lib/patch-notes.txt' is in submodule 'vendor/lib'"
+git add --dry-run vendor/lib/patch-notes.txt: exit 128; stdout ""; stderr "fatal: Pathspec 'vendor/lib/patch-notes.txt' is in submodule 'vendor/lib'"
+keepUncommittedWork returned refs/loop/rescued/issue-9202/<sha>
+the ref's tree: .gitmodules, a.txt, vendor/lib
+vendor/lib/patch-notes.txt is in the ref's tree: false; in its second parent's tree: false
+git rev-list --objects <ref> names the file's blob (a5a505eb46c0): false
+
+# the lanes were removed; the repositories stay under the temporary directory

@@ -1,0 +1,920 @@
+# checkout HEAD: bb74d092008cbaf355eeff6af959fb3620c294d1
+# production files against HEAD: 
+# lane.ts blob:   d6aca54c390d638198b8e91eb80632c70c5a6448
+# resume.ts blob: acdabb382572c720a7b45c2217c149f9c1bae0d4
+# test file: lane-work.test.ts at b0739f232383f8a5e4156a1f3e03a6523595fd3b plus the probe (f9bd03c8c50a751fb64dcc42fb5bccf08f58b9821c3884f0774395d1938bdfed)
+# git 2.53.0, bun 1.4.4
+bun test v1.4.4 (38afee6c8)
+
+lib/lane-work.test.ts:
+(pass) probe 149 > S01 the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file [80.16ms]
+(pass) probe 149 > S02 closed; a staged edit, then a different edit to the same file in the work tree [67.44ms]
+(pass) probe 149 > S03 closed; a tracked file deleted, not staged [50.11ms]
+(pass) probe 149 > S04 closed; a new file staged, then deleted from the work tree (its text is in the index alone) [60.79ms]
+(pass) probe 149 > S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file [45.94ms]
+(pass) probe 149 > S06 closed; an untracked .gitignore and a file it ignores [48.28ms]
+(pass) probe 149 > S07 closed; stopped in the middle of a merge with a conflict [74.54ms]
+(pass) probe 149 > S08 closed; detached on a commit no ref holds, plus an untracked file [51.93ms]
+(pass) probe 149 > S09 closed; only the driver's own control file (not dirty by the driver's rule) [64.02ms]
+(pass) probe 149 > S10 closed; a control file beside an untracked file [60.49ms]
+(pass) probe 149 > S11 open; an untracked file [47.04ms]
+(pass) probe 149 > S12 closed, but the state read throws; an untracked file [42.97ms]
+(pass) probe 149 > S13 the tracker has no such issue; an untracked file [26.95ms]
+(pass) probe 149 > S14 closed; an untracked file; a person locked the lane with git worktree lock [36.28ms]
+(pass) probe 149 > S15 closed; lane and scratch sibling both dirty, the sibling created first [102.09ms]
+(pass) probe 149 > S16 closed; a dirty scratch sibling whose lane is gone [49.24ms]
+(pass) probe 149 > S17 open; a dirty scratch sibling whose lane is gone [49.74ms]
+(pass) probe 149 > S18 closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling [119.07ms]
+(pass) probe 149 > S19 closed; an untracked file git cannot read (mode 000) beside a readable one [42.29ms]
+(pass) probe 149 > S20 closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third [1165.95ms]
+(pass) probe 149 > S21 closed; an untracked file and a nested repository in the lane [50.99ms]
+(pass) probe 149 > S22 closed; git refuses commit-tree (injected) at two starts [35.35ms]
+(pass) probe 149 > S23 closed, with an open pull request naming the issue; an untracked file [19.58ms]
+(pass) probe 149 > S24 closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD [1153.51ms]
+(pass) probe 149 > S25 closed; a staged edit then another edit, a staged new file then deleted from disk; git refuses commit-tree (injected) at two starts [61.36ms]
+(pass) probe 149 > S26 closed; the staging of the work tree is refused (injected: any git add) at two starts, with a staged edit in the index [65.26ms]
+(pass) probe 149 > S27 closed; a staged rename, a tracked file made executable, a tracked file replaced by a link [64.04ms]
+(pass) probe 149 > S28 closed; a new file marked intent-to-add (git add -N) [47.13ms]
+(pass) probe 149 > S29 closed; an edit to a file marked skip-worktree, an edit to one marked assume-unchanged, and an untracked file [65.25ms]
+(pass) probe 149 > S30 closed; the lane uses a split index (git update-index --split-index); a staged edit then another edit [68.01ms]
+(pass) probe 149 > S31 closed; a scratch directory an earlier, killed rescue left beside the lane's index, and a stale index.lock [64.79ms]
+(pass) probe 149 > S32 closed; a tracked file removed from the index alone (git rm --cached), still on disk [48.85ms]
+(pass) probe 149 > S33 closed; a merge whose conflict was resolved and staged, not committed [79.41ms]
+(pass) probe 149 > S34 closed; a conflict at three starts; resolved and staged before the third [108.80ms]
+(pass) probe 149 > S35 closed; staged work only: a staged edit and a staged new file, the work tree matching the index [52.04ms]
+(pass) probe 149 > S36 closed; git refuses the removal (injected) at three starts with a staged edit then another edit; 1.1 s pass before the second; the staged text changes before the third [1212.02ms]
+(pass) probe 149 > S37 closed; only an edit to a tracked file marked skip-worktree (git status reports nothing) [63.94ms]
+(pass) probe 149 > S38 closed; an edit to one file marked both skip-worktree and assume-unchanged, and an untracked file [53.21ms]
+(pass) probe 149 > S39 closed; a file marked skip-worktree deleted from disk, and an untracked file [65.88ms]
+(pass) probe 149 > S40 closed; a file marked assume-unchanged deleted from disk, and an untracked file [80.38ms]
+(pass) probe 149 > S41 closed; an edit staged, the file then marked skip-worktree and edited again, and an untracked file [78.46ms]
+(pass) probe 149 > S42 closed; git refuses the removal (injected) at three starts with an edit under skip-worktree; 1.1 s pass before the second; the file is edited again before the third [1196.76ms]
+(pass) probe 149 > S43 closed; 1,200 files marked skip-worktree, 600 of them assume-unchanged as well, every one edited, and an untracked file [193.10ms]
+(pass) probe 149 > S44 closed; edits under skip-worktree to files whose names hold a leading space, a space, a line feed, a tab, a leading dash, a quote, letters outside ASCII, and pathspec magic; and an untracked file [71.79ms]
+(pass) probe 149 > S45 closed; a file marked skip-worktree replaced on disk by a directory that holds a file [57.72ms]
+(pass) probe 149 > S46 closed; a file marked skip-worktree whose directory was replaced on disk by a file [59.22ms]
+(pass) probe 149 > S47 closed; a file marked assume-unchanged replaced on disk by a link that points nowhere, and an untracked file [48.65ms]
+(pass) probe 149 > S48 closed; a cone sparse checkout (kept/ only); a file outside the cone written back and edited [69.09ms]
+(pass) probe 149 > S49 closed; a cone sparse checkout (kept/ only); an edit inside the cone and an untracked file, nothing outside the cone on disk [66.54ms]
+(pass) probe 149 > S50 closed; a sparse checkout by patterns, not a cone (everything but apart/); a file under apart/ written back and edited [53.69ms]
+(pass) probe 149 > S51 closed; a cone sparse checkout with a sparse index (kept/ only); a file outside the cone written back and edited, and an edit inside the cone [52.87ms]
+(pass) probe 149 > S52 closed; a cone sparse checkout (kept/ only); an edit inside the cone staged and then edited again, and a file outside the cone written back and edited [93.25ms]
+(pass) probe 149 > S53 closed; a file marked skip-worktree replaced on disk by a directory that holds a file, and an untracked file beside it [48.17ms]
+(pass) probe 149 > S54 closed; a committed submodule entry whose directory holds plain files and no checkout, and an untracked file beside it [58.41ms]
+(pass) probe 149 > S55 closed; a cone sparse checkout (kept/ only); a new untracked file written outside the cone, nothing else [63.25ms]
+(pass) probe 149 > S56 closed; the submodule entry of S54 with plain files in its directory, and nothing else (git status reports nothing) [75.62ms]
+(pass) probe 149 > S57 closed; a file marked assume-unchanged made executable, its text as committed, and an untracked file [47.97ms]
+(pass) probe 149 > S58 closed; an edit under skip-worktree to a file git cannot read (mode 000), and an untracked file [44.71ms]
+(pass) probe 149 > S59 closed; a file excluded by the repository's info/exclude, and an untracked file [51.12ms]
+
+ 59 pass
+ 41 filtered out
+ 0 fail
+Ran 59 tests across 1 file. [8.22s]
+# bun test exit: 0
+## S01 the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file
+before  issue-9001: status [.M.a.txt | ??.notes.txt]; 3 file(s) in the work tree; on fix/work-9001
+start 1 log (1 line(s)):
+    reconcile: #9001 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9001
+after 1  issue-9001: stands; status [.M.a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9001: 0
+after 1  local branch fix/work-9001: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9001 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9001
+after 2  issue-9001: stands; status [.M.a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9001: 0
+
+## S02 closed; a staged edit, then a different edit to the same file in the work tree
+before  issue-9002: status [MM.a.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9002 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9002
+after 1  issue-9002: stands; status [MM.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9002: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+    reconcile: #9002 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9002
+after 2  issue-9002: stands; status [MM.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9002: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S03 closed; a tracked file deleted, not staged
+before  issue-9003: status [.D.a.txt]; 0 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9003 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9003
+after 1  issue-9003: stands; status [.D.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9003: 0
+start 2 log (1 line(s)):
+    reconcile: #9003 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9003
+after 2  issue-9003: stands; status [.D.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9003: 0
+
+## S04 closed; a new file staged, then deleted from the work tree (its text is in the index alone)
+before  issue-9004: status [AD.only-staged.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9004 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9004
+after 1  issue-9004: stands; status [AD.only-staged.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9004: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+    reconcile: #9004 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9004
+after 2  issue-9004: stands; status [AD.only-staged.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9004: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file
+before  issue-9005: status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; 5 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9005 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9005
+after 1  issue-9005: stands; status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9005: 0
+start 2 log (1 line(s)):
+    reconcile: #9005 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9005
+after 2  issue-9005: stands; status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9005: 0
+
+## S06 closed; an untracked .gitignore and a file it ignores
+before  issue-9006: status [??..gitignore]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9006 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9006
+after 1  issue-9006: stands; status [??..gitignore]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9006: 0
+start 2 log (1 line(s)):
+    reconcile: #9006 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9006
+after 2  issue-9006: stands; status [??..gitignore]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9006: 0
+
+## S07 closed; stopped in the middle of a merge with a conflict
+before  issue-9007: status [UU.a.txt]; 2 file(s) in the work tree; on fix/work-9007
+start 1 log (1 line(s)):
+    reconcile: #9007 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9007
+after 1  issue-9007: stands; status [UU.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9007: 0
+after 1  local branch fix/work-9007: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9007 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9007
+after 2  issue-9007: stands; status [UU.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9007: 0
+
+## S08 closed; detached on a commit no ref holds, plus an untracked file
+before  issue-9008: status [??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9008 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9008
+after 1  issue-9008: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9008: 0
+start 2 log (1 line(s)):
+    reconcile: #9008 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9008
+after 2  issue-9008: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9008: 0
+
+## S09 closed; only the driver's own control file (not dirty by the driver's rule)
+before  issue-9009: status [??.loop-code.json]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: retiring the abandoned worktree for #9009
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9009: gone
+after 1  rescue refs for #9009: 0
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9009: gone
+after 2  rescue refs for #9009: 0
+
+## S10 closed; a control file beside an untracked file
+before  issue-9010: status [??.loop-code.json | ??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9010 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9010
+after 1  issue-9010: stands; status [??.loop-code.json | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9010: 0
+start 2 log (1 line(s)):
+    reconcile: #9010 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9010
+after 2  issue-9010: stands; status [??.loop-code.json | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9010: 0
+
+## S11 open; an untracked file
+before  issue-9011: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9011 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9011
+after 1  issue-9011: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9011: 0
+start 2 log (1 line(s)):
+    reconcile: #9011 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9011
+after 2  issue-9011: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9011: 0
+
+## S12 closed, but the state read throws; an untracked file
+before  issue-9012: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9012 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9012
+after 1  issue-9012: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9012: 0
+start 2 log (1 line(s)):
+    reconcile: #9012 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9012
+after 2  issue-9012: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9012: 0
+
+## S13 the tracker has no such issue; an untracked file
+before  issue-9013: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9013 is claimed by an unreadable claim (#9013 does not exist); leaving its worktree in place
+start 1 gh calls: none
+after 1  issue-9013: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9013: 0
+start 2 log (1 line(s)):
+    reconcile: #9013 is claimed by an unreadable claim (#9013 does not exist); leaving its worktree in place
+start 2 gh calls: none
+after 2  issue-9013: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9013: 0
+
+## S14 closed; an untracked file; a person locked the lane with git worktree lock
+before  issue-9014: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9014: git has it locked
+start 1 gh calls: none
+after 1  issue-9014: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9014: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9014: git has it locked
+start 2 gh calls: none
+after 2  issue-9014: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9014: 0
+
+## S15 closed; lane and scratch sibling both dirty, the sibling created first
+before  issue-9015: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+before  issue-9015-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9015 has uncommitted work and no pull request; leaving it for inspection
+    reconcile: #9015 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9015; issue view 9015
+after 1  issue-9015: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  issue-9015-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9015: 0
+start 2 log (2 line(s)):
+    reconcile: #9015 has uncommitted work and no pull request; leaving it for inspection
+    reconcile: #9015 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9015; issue view 9015
+after 2  issue-9015: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  issue-9015-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9015: 0
+
+## S16 closed; a dirty scratch sibling whose lane is gone
+before  issue-9016-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9016 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9016
+after 1  issue-9016-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9016: 0
+start 2 log (1 line(s)):
+    reconcile: #9016 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9016
+after 2  issue-9016-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9016: 0
+
+## S17 open; a dirty scratch sibling whose lane is gone
+before  issue-9017-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9017 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9017
+after 1  issue-9017-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9017: 0
+start 2 log (1 line(s)):
+    reconcile: #9017 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9017
+after 2  issue-9017-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9017: 0
+
+## S18 closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling
+before  issue-9018: status [(clean)]; 1 file(s) in the work tree; on a detached HEAD
+before  issue-9018-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (3 line(s)):
+    reconcile: retiring the abandoned worktree for #9018
+    reconcile: #9018 has uncommitted work and no pull request; leaving it for inspection
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: issue view 9018
+after 1  issue-9018: gone
+after 1  issue-9018-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9018: 0
+start 2 log (1 line(s)):
+    reconcile: #9018 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9018
+after 2  issue-9018: gone
+after 2  issue-9018-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9018: 0
+
+## S19 closed; an untracked file git cannot read (mode 000) beside a readable one
+before  issue-9019: status [??.notes.txt | ??.sealed.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9019 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9019
+after 1  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9019: 0
+start 2 log (1 line(s)):
+    reconcile: #9019 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9019
+after 2  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9019: 0
+
+## S20 closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third
+before  issue-9020: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9020 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9020
+after 1  issue-9020: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9020: 0
+between starts 1 and 2: status [??.notes.txt]
+start 2 log (1 line(s)):
+    reconcile: #9020 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9020
+after 2  issue-9020: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9020: 0
+between starts 2 and 3: status [??.notes.txt]
+start 3 log (1 line(s)):
+    reconcile: #9020 has uncommitted work and no pull request; leaving it for inspection
+start 3 gh calls: issue view 9020
+after 3  issue-9020: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 3  rescue refs for #9020: 0
+
+## S21 closed; an untracked file and a nested repository in the lane
+before  issue-9021: status [??.nested/ | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9021 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9021
+after 1  issue-9021: stands; status [??.nested/ | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9021: 0
+start 2 log (1 line(s)):
+    reconcile: #9021 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9021
+after 2  issue-9021: stands; status [??.nested/ | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9021: 0
+
+## S22 closed; git refuses commit-tree (injected) at two starts
+before  issue-9022: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9022 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9022
+after 1  issue-9022: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9022: 0
+start 2 log (1 line(s)):
+    reconcile: #9022 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9022
+after 2  issue-9022: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9022: 0
+
+## S23 closed, with an open pull request naming the issue; an untracked file
+before  issue-9023: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9023 has an open pull request; leaving its worktree in place
+start 1 gh calls: none
+after 1  issue-9023: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9023: 0
+start 2 log (1 line(s)):
+    reconcile: #9023 has an open pull request; leaving its worktree in place
+start 2 gh calls: none
+after 2  issue-9023: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9023: 0
+
+## S24 closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD
+before  issue-9024: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9024 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9024
+after 1  issue-9024: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9024: 0
+between starts 1 and 2: the lane's HEAD moved to <new head of issue-9024>; status [??.notes.txt]
+between starts 1 and 2: status [??.notes.txt]
+start 2 log (1 line(s)):
+    reconcile: #9024 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9024
+after 2  issue-9024: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9024: 0
+
+## S25 closed; a staged edit then another edit, a staged new file then deleted from disk; git refuses commit-tree (injected) at two starts
+before  issue-9025: status [MM.a.txt | AD.only-staged.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9025 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9025
+after 1  issue-9025: stands; status [MM.a.txt | AD.only-staged.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9025: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+    reconcile: #9025 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9025
+after 2  issue-9025: stands; status [MM.a.txt | AD.only-staged.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9025: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S26 closed; the staging of the work tree is refused (injected: any git add) at two starts, with a staged edit in the index
+before  issue-9026: status [M..a.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9026 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9026
+after 1  issue-9026: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9026: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+    reconcile: #9026 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9026
+after 2  issue-9026: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9026: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S27 closed; a staged rename, a tracked file made executable, a tracked file replaced by a link
+before  issue-9027: status [.M.b.txt | .T.c.txt | R..a.txt.->.renamed.txt]; 4 file(s) in the work tree; on fix/work-9027
+start 1 log (1 line(s)):
+    reconcile: #9027 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9027
+after 1  issue-9027: stands; status [.M.b.txt | .T.c.txt | R..a.txt.->.renamed.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9027: 0
+after 1  local branch fix/work-9027: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9027 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9027
+after 2  issue-9027: stands; status [.M.b.txt | .T.c.txt | R..a.txt.->.renamed.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9027: 0
+
+## S28 closed; a new file marked intent-to-add (git add -N)
+before  issue-9028: status [.A.intended.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9028 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9028
+after 1  issue-9028: stands; status [.A.intended.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9028: 0
+start 2 log (1 line(s)):
+    reconcile: #9028 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9028
+after 2  issue-9028: stands; status [.A.intended.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9028: 0
+
+## S29 closed; an edit to a file marked skip-worktree, an edit to one marked assume-unchanged, and an untracked file
+before  issue-9029: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9029; marks [S "a.txt", h "b.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9029 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9029
+after 1  issue-9029: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9029: 0
+after 1  local branch fix/work-9029: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9029 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9029
+after 2  issue-9029: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9029: 0
+
+## S30 closed; the lane uses a split index (git update-index --split-index); a staged edit then another edit
+before  issue-9030: status [MM.a.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9030 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9030
+after 1  issue-9030: stands; status [MM.a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9030: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+    reconcile: #9030 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9030
+after 2  issue-9030: stands; status [MM.a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9030: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S31 closed; a scratch directory an earlier, killed rescue left beside the lane's index, and a stale index.lock
+before  issue-9031: status [M..a.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9031 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9031
+after 1  issue-9031: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: index.rescue-<random>
+after 1  rescue refs for #9031: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+    reconcile: #9031 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9031
+after 2  issue-9031: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: index.rescue-<random>
+after 2  rescue refs for #9031: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S32 closed; a tracked file removed from the index alone (git rm --cached), still on disk
+before  issue-9032: status [D..a.txt | ??.a.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9032 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9032
+after 1  issue-9032: stands; status [D..a.txt | ??.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9032: 0
+start 2 log (1 line(s)):
+    reconcile: #9032 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9032
+after 2  issue-9032: stands; status [D..a.txt | ??.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9032: 0
+
+## S33 closed; a merge whose conflict was resolved and staged, not committed
+before  issue-9033: status [M..a.txt]; 2 file(s) in the work tree; on fix/work-9033
+start 1 log (1 line(s)):
+    reconcile: #9033 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9033
+after 1  issue-9033: stands; status [M..a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9033: 0
+after 1  local branch fix/work-9033: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9033 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9033
+after 2  issue-9033: stands; status [M..a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9033: 0
+
+## S34 closed; a conflict at three starts; resolved and staged before the third
+before  issue-9034: status [UU.a.txt]; 2 file(s) in the work tree; on fix/work-9034
+start 1 log (1 line(s)):
+    reconcile: #9034 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9034
+after 1  issue-9034: stands; status [UU.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9034: 0
+after 1  local branch fix/work-9034: still there; on the remote: no
+between starts 1 and 2: status [UU.a.txt]
+start 2 log (1 line(s)):
+    reconcile: #9034 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9034
+after 2  issue-9034: stands; status [UU.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9034: 0
+between starts 2 and 3: status [M..a.txt]
+start 3 log (1 line(s)):
+    reconcile: #9034 has uncommitted work and no pull request; leaving it for inspection
+start 3 gh calls: issue view 9034
+after 3  issue-9034: stands; status [M..a.txt]; index entries as before this start; scratch in its git directory: none
+after 3  rescue refs for #9034: 0
+
+## S35 closed; staged work only: a staged edit and a staged new file, the work tree matching the index
+before  issue-9035: status [M..a.txt | A..new.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9035 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9035
+after 1  issue-9035: stands; status [M..a.txt | A..new.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9035: 0
+start 2 log (1 line(s)):
+    reconcile: #9035 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9035
+after 2  issue-9035: stands; status [M..a.txt | A..new.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9035: 0
+
+## S36 closed; git refuses the removal (injected) at three starts with a staged edit then another edit; 1.1 s pass before the second; the staged text changes before the third
+before  issue-9036: status [MM.a.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9036 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9036
+after 1  issue-9036: stands; status [MM.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9036: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+between starts 1 and 2: status [MM.a.txt]
+start 2 log (1 line(s)):
+    reconcile: #9036 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9036
+after 2  issue-9036: stands; status [MM.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9036: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+between starts 2 and 3: status [MM.a.txt]
+start 3 log (1 line(s)):
+    reconcile: #9036 has uncommitted work and no pull request; leaving it for inspection
+start 3 gh calls: issue view 9036
+after 3  issue-9036: stands; status [MM.a.txt]; index entries as before this start; scratch in its git directory: none
+after 3  rescue refs for #9036: 0
+after 3  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs lists it (no ref and no index holds it)
+
+## S37 closed; only an edit to a tracked file marked skip-worktree (git status reports nothing)
+before  issue-9037: status [(clean)]; 1 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: retiring the abandoned worktree for #9037
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9037: gone
+after 1  rescue refs for #9037: 0
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9037: gone
+after 2  rescue refs for #9037: 0
+
+## S38 closed; an edit to one file marked both skip-worktree and assume-unchanged, and an untracked file
+before  issue-9038: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [s "a.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9038 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9038
+after 1  issue-9038: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9038: 0
+start 2 log (1 line(s)):
+    reconcile: #9038 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9038
+after 2  issue-9038: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9038: 0
+
+## S39 closed; a file marked skip-worktree deleted from disk, and an untracked file
+before  issue-9039: status [??.notes.txt]; 3 file(s) in the work tree; on fix/work-9039; marks [S "gone.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9039 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9039
+after 1  issue-9039: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9039: 0
+after 1  local branch fix/work-9039: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9039 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9039
+after 2  issue-9039: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9039: 0
+
+## S40 closed; a file marked assume-unchanged deleted from disk, and an untracked file
+before  issue-9040: status [??.notes.txt]; 3 file(s) in the work tree; on fix/work-9040; marks [h "gone.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9040 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9040
+after 1  issue-9040: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9040: 0
+after 1  local branch fix/work-9040: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9040 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9040
+after 2  issue-9040: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9040: 0
+
+## S41 closed; an edit staged, the file then marked skip-worktree and edited again, and an untracked file
+before  issue-9041: status [M..a.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9041 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9041
+after 1  issue-9041: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9041: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+    reconcile: #9041 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9041
+after 2  issue-9041: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9041: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S42 closed; git refuses the removal (injected) at three starts with an edit under skip-worktree; 1.1 s pass before the second; the file is edited again before the third
+before  issue-9042: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9042 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9042
+after 1  issue-9042: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9042: 0
+between starts 1 and 2: status [??.notes.txt]
+start 2 log (1 line(s)):
+    reconcile: #9042 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9042
+after 2  issue-9042: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9042: 0
+between starts 2 and 3: status [??.notes.txt]
+start 3 log (1 line(s)):
+    reconcile: #9042 has uncommitted work and no pull request; leaving it for inspection
+start 3 gh calls: issue view 9042
+after 3  issue-9042: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 3  rescue refs for #9042: 0
+
+## S43 closed; 1,200 files marked skip-worktree, 600 of them assume-unchanged as well, every one edited, and an untracked file
+before  issue-9043: status [??.notes.txt]; 1203 file(s) in the work tree; on fix/work-9043; marks [600 entr(ies) tagged s, 600 entr(ies) tagged S]
+start 1 log (1 line(s)):
+    reconcile: #9043 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9043
+after 1  issue-9043: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9043: 0
+after 1  local branch fix/work-9043: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9043 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9043
+after 2  issue-9043: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9043: 0
+
+## S44 closed; edits under skip-worktree to files whose names hold a leading space, a space, a line feed, a tab, a leading dash, a quote, letters outside ASCII, and pathspec magic; and an untracked file
+before  issue-9044: status [??.notes.txt]; 11 file(s) in the work tree; on fix/work-9044; marks [S " lead.txt", S "-dash.txt", S ":(top)magic.txt", S "new\nline.txt", S "quote\".txt", S "tab\there.txt", S "two words.txt", S "ünï.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9044 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9044
+after 1  issue-9044: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9044: 0
+after 1  local branch fix/work-9044: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9044 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9044
+after 2  issue-9044: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9044: 0
+
+## S45 closed; a file marked skip-worktree replaced on disk by a directory that holds a file
+before  issue-9045: status [(clean)]; 1 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: retiring the abandoned worktree for #9045
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9045: gone
+after 1  rescue refs for #9045: 0
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9045: gone
+after 2  rescue refs for #9045: 0
+
+## S46 closed; a file marked skip-worktree whose directory was replaced on disk by a file
+before  issue-9046: status [??.deep]; 3 file(s) in the work tree; on fix/work-9046; marks [S "deep/x.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9046 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9046
+after 1  issue-9046: stands; status [??.deep]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9046: 0
+after 1  local branch fix/work-9046: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9046 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9046
+after 2  issue-9046: stands; status [??.deep]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9046: 0
+
+## S47 closed; a file marked assume-unchanged replaced on disk by a link that points nowhere, and an untracked file
+before  issue-9047: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [h "a.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9047 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9047
+after 1  issue-9047: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9047: 0
+start 2 log (1 line(s)):
+    reconcile: #9047 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9047
+after 2  issue-9047: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9047: 0
+
+## S48 closed; a cone sparse checkout (kept/ only); a file outside the cone written back and edited
+before  issue-9048: status [.M.apart/out.txt]; 4 file(s) in the work tree; on fix/work-9048; marks [S "apart/other.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9048 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9048
+after 1  issue-9048: stands; status [.M.apart/out.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9048: 0
+after 1  local branch fix/work-9048: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9048 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9048
+after 2  issue-9048: stands; status [.M.apart/out.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9048: 0
+
+## S49 closed; a cone sparse checkout (kept/ only); an edit inside the cone and an untracked file, nothing outside the cone on disk
+before  issue-9049: status [.M.kept/in.txt | ??.notes.txt]; 4 file(s) in the work tree; on fix/work-9049; marks [S "apart/other.txt" (not on disk), S "apart/out.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9049 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9049
+after 1  issue-9049: stands; status [.M.kept/in.txt | ??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9049: 0
+after 1  local branch fix/work-9049: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9049 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9049
+after 2  issue-9049: stands; status [.M.kept/in.txt | ??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9049: 0
+
+## S50 closed; a sparse checkout by patterns, not a cone (everything but apart/); a file under apart/ written back and edited
+before  issue-9050: status [.M.apart/out.txt]; 4 file(s) in the work tree; on fix/work-9050; marks [S "apart/other.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9050 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9050
+after 1  issue-9050: stands; status [.M.apart/out.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9050: 0
+after 1  local branch fix/work-9050: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9050 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9050
+after 2  issue-9050: stands; status [.M.apart/out.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9050: 0
+
+## S51 closed; a cone sparse checkout with a sparse index (kept/ only); a file outside the cone written back and edited, and an edit inside the cone
+before  issue-9051: status [.M.apart/out.txt | .M.kept/in.txt]; 4 file(s) in the work tree; on fix/work-9051; marks [S "apart/other.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9051 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9051
+after 1  issue-9051: stands; status [.M.apart/out.txt | .M.kept/in.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9051: 0
+after 1  local branch fix/work-9051: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9051 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9051
+after 2  issue-9051: stands; status [.M.apart/out.txt | .M.kept/in.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9051: 0
+
+## S52 closed; a cone sparse checkout (kept/ only); an edit inside the cone staged and then edited again, and a file outside the cone written back and edited
+before  issue-9052: status [.M.apart/out.txt | MM.kept/in.txt]; 4 file(s) in the work tree; on fix/work-9052; marks [S "apart/other.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9052 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9052
+after 1  issue-9052: stands; status [.M.apart/out.txt | MM.kept/in.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9052: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+after 1  local branch fix/work-9052: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9052 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9052
+after 2  issue-9052: stands; status [.M.apart/out.txt | MM.kept/in.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9052: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S53 closed; a file marked skip-worktree replaced on disk by a directory that holds a file, and an untracked file beside it
+before  issue-9053: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9053 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9053
+after 1  issue-9053: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9053: 0
+start 2 log (1 line(s)):
+    reconcile: #9053 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9053
+after 2  issue-9053: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9053: 0
+
+## S54 closed; a committed submodule entry whose directory holds plain files and no checkout, and an untracked file beside it
+before  issue-9054: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9054
+start 1 log (1 line(s)):
+    reconcile: #9054 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9054
+after 1  issue-9054: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9054: 0
+after 1  local branch fix/work-9054: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9054 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9054
+after 2  issue-9054: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9054: 0
+
+## S55 closed; a cone sparse checkout (kept/ only); a new untracked file written outside the cone, nothing else
+before  issue-9055: status [??.apart/new.txt]; 4 file(s) in the work tree; on fix/work-9055; marks [S "apart/other.txt" (not on disk), S "apart/out.txt" (not on disk)]
+start 1 log (1 line(s)):
+    reconcile: #9055 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9055
+after 1  issue-9055: stands; status [??.apart/new.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9055: 0
+after 1  local branch fix/work-9055: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9055 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9055
+after 2  issue-9055: stands; status [??.apart/new.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9055: 0
+
+## S56 closed; the submodule entry of S54 with plain files in its directory, and nothing else (git status reports nothing)
+before  issue-9056: status [(clean)]; 3 file(s) in the work tree; on fix/work-9056
+start 1 log (3 line(s)):
+    reconcile: retiring the abandoned worktree for #9056
+    reconcile: pushed fix/work-9056: this lane held commits that were on no remote, and the lane is about to go
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9056: gone
+after 1  rescue refs for #9056: 0
+after 1  local branch fix/work-9056: still there; on the remote: yes
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9056: gone
+after 2  rescue refs for #9056: 0
+
+## S57 closed; a file marked assume-unchanged made executable, its text as committed, and an untracked file
+before  issue-9057: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [h "a.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9057 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9057
+after 1  issue-9057: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9057: 0
+start 2 log (1 line(s)):
+    reconcile: #9057 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9057
+after 2  issue-9057: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9057: 0
+
+## S58 closed; an edit under skip-worktree to a file git cannot read (mode 000), and an untracked file
+before  issue-9058: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (1 line(s)):
+    reconcile: #9058 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9058
+after 1  issue-9058: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9058: 0
+start 2 log (1 line(s)):
+    reconcile: #9058 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9058
+after 2  issue-9058: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9058: 0
+
+## S59 closed; a file excluded by the repository's info/exclude, and an untracked file
+before  issue-9059: status [??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9059 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9059
+after 1  issue-9059: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9059: 0
+start 2 log (1 line(s)):
+    reconcile: #9059 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9059
+after 2  issue-9059: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9059: 0
+

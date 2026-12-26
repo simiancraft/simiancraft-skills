@@ -1,0 +1,1397 @@
+# checkout HEAD: 2f114c2d1e06788ff8aa6112fcef5c432736ab87
+# production files against HEAD: 
+# lane.ts blob:   fdfc77ba6435d4fa39fbce420f67d5ee89be1134
+# resume.ts blob: b2ae88e961db18f81db31dd3585c687f04cd28ad
+# test file: lane-work.test.ts at 2f114c2d1e06788ff8aa6112fcef5c432736ab87 plus the probe (f9bd03c8c50a751fb64dcc42fb5bccf08f58b9821c3884f0774395d1938bdfed)
+# git 2.53.0, bun 1.4.4
+bun test v1.4.4 (38afee6c8)
+
+lib/lane-work.test.ts:
+(pass) probe 149 > S01 the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file [149.47ms]
+(pass) probe 149 > S02 closed; a staged edit, then a different edit to the same file in the work tree [136.75ms]
+(pass) probe 149 > S03 closed; a tracked file deleted, not staged [115.03ms]
+(pass) probe 149 > S04 closed; a new file staged, then deleted from the work tree (its text is in the index alone) [150.46ms]
+(pass) probe 149 > S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file [122.28ms]
+(pass) probe 149 > S06 closed; an untracked .gitignore and a file it ignores [121.09ms]
+(pass) probe 149 > S07 closed; stopped in the middle of a merge with a conflict [91.60ms]
+(pass) probe 149 > S08 closed; detached on a commit no ref holds, plus an untracked file [118.13ms]
+(pass) probe 149 > S09 closed; only the driver's own control file (not dirty by the driver's rule) [69.59ms]
+(pass) probe 149 > S10 closed; a control file beside an untracked file [107.90ms]
+(pass) probe 149 > S11 open; an untracked file [51.83ms]
+(pass) probe 149 > S12 closed, but the state read throws; an untracked file [41.29ms]
+(pass) probe 149 > S13 the tracker has no such issue; an untracked file [22.83ms]
+(pass) probe 149 > S14 closed; an untracked file; a person locked the lane with git worktree lock [31.38ms]
+(pass) probe 149 > S15 closed; lane and scratch sibling both dirty, the sibling created first [266.83ms]
+(pass) probe 149 > S16 closed; a dirty scratch sibling whose lane is gone [115.73ms]
+(pass) probe 149 > S17 open; a dirty scratch sibling whose lane is gone [52.53ms]
+(pass) probe 149 > S18 closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling [223.58ms]
+(pass) probe 149 > S19 closed; an untracked file git cannot read (mode 000) beside a readable one [88.51ms]
+(pass) probe 149 > S20 closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third [1472.55ms]
+(pass) probe 149 > S21 closed; an untracked file and a nested repository in the lane [67.79ms]
+(pass) probe 149 > S22 closed; git refuses commit-tree (injected) at two starts [102.52ms]
+(pass) probe 149 > S23 closed, with an open pull request naming the issue; an untracked file [29.72ms]
+(pass) probe 149 > S24 closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD [1299.81ms]
+(pass) probe 149 > S25 closed; a staged edit then another edit, a staged new file then deleted from disk; git refuses commit-tree (injected) at two starts [114.88ms]
+(pass) probe 149 > S26 closed; the staging of the work tree is refused (injected: any git add) at two starts, with a staged edit in the index [104.83ms]
+(pass) probe 149 > S27 closed; a staged rename, a tracked file made executable, a tracked file replaced by a link [164.28ms]
+(pass) probe 149 > S28 closed; a new file marked intent-to-add (git add -N) [129.96ms]
+(pass) probe 149 > S29 closed; an edit to a file marked skip-worktree, an edit to one marked assume-unchanged, and an untracked file [154.24ms]
+(pass) probe 149 > S30 closed; the lane uses a split index (git update-index --split-index); a staged edit then another edit [175.53ms]
+(pass) probe 149 > S31 closed; a scratch directory an earlier, killed rescue left beside the lane's index, and a stale index.lock [163.42ms]
+(pass) probe 149 > S32 closed; a tracked file removed from the index alone (git rm --cached), still on disk [140.00ms]
+(pass) probe 149 > S33 closed; a merge whose conflict was resolved and staged, not committed [157.91ms]
+(pass) probe 149 > S34 closed; a conflict at three starts; resolved and staged before the third [238.09ms]
+(pass) probe 149 > S35 closed; staged work only: a staged edit and a staged new file, the work tree matching the index [112.99ms]
+(pass) probe 149 > S36 closed; git refuses the removal (injected) at three starts with a staged edit then another edit; 1.1 s pass before the second; the staged text changes before the third [1522.87ms]
+(pass) probe 149 > S37 closed; only an edit to a tracked file marked skip-worktree (git status reports nothing) [66.61ms]
+(pass) probe 149 > S38 closed; an edit to one file marked both skip-worktree and assume-unchanged, and an untracked file [152.72ms]
+(pass) probe 149 > S39 closed; a file marked skip-worktree deleted from disk, and an untracked file [146.34ms]
+(pass) probe 149 > S40 closed; a file marked assume-unchanged deleted from disk, and an untracked file [145.92ms]
+(pass) probe 149 > S41 closed; an edit staged, the file then marked skip-worktree and edited again, and an untracked file [153.60ms]
+(pass) probe 149 > S42 closed; git refuses the removal (injected) at three starts with an edit under skip-worktree; 1.1 s pass before the second; the file is edited again before the third [1455.29ms]
+(pass) probe 149 > S43 closed; 1,200 files marked skip-worktree, 600 of them assume-unchanged as well, every one edited, and an untracked file [563.00ms]
+(pass) probe 149 > S44 closed; edits under skip-worktree to files whose names hold a leading space, a space, a line feed, a tab, a leading dash, a quote, letters outside ASCII, and pathspec magic; and an untracked file [126.29ms]
+(pass) probe 149 > S45 closed; a file marked skip-worktree replaced on disk by a directory that holds a file [52.28ms]
+(pass) probe 149 > S46 closed; a file marked skip-worktree whose directory was replaced on disk by a file [87.68ms]
+(pass) probe 149 > S47 closed; a file marked assume-unchanged replaced on disk by a link that points nowhere, and an untracked file [107.89ms]
+(pass) probe 149 > S48 closed; a cone sparse checkout (kept/ only); a file outside the cone written back and edited [130.62ms]
+(pass) probe 149 > S49 closed; a cone sparse checkout (kept/ only); an edit inside the cone and an untracked file, nothing outside the cone on disk [142.19ms]
+(pass) probe 149 > S50 closed; a sparse checkout by patterns, not a cone (everything but apart/); a file under apart/ written back and edited [131.50ms]
+(pass) probe 149 > S51 closed; a cone sparse checkout with a sparse index (kept/ only); a file outside the cone written back and edited, and an edit inside the cone [133.55ms]
+(pass) probe 149 > S52 closed; a cone sparse checkout (kept/ only); an edit inside the cone staged and then edited again, and a file outside the cone written back and edited [210.40ms]
+(pass) probe 149 > S53 closed; a file marked skip-worktree replaced on disk by a directory that holds a file, and an untracked file beside it [134.76ms]
+(pass) probe 149 > S54 closed; a committed submodule entry whose directory holds plain files and no checkout, and an untracked file beside it [168.06ms]
+(pass) probe 149 > S55 closed; a cone sparse checkout (kept/ only); a new untracked file written outside the cone, nothing else [135.14ms]
+(pass) probe 149 > S56 closed; the submodule entry of S54 with plain files in its directory, and nothing else (git status reports nothing) [95.67ms]
+(pass) probe 149 > S57 closed; a file marked assume-unchanged made executable, its text as committed, and an untracked file [133.35ms]
+(pass) probe 149 > S58 closed; an edit under skip-worktree to a file git cannot read (mode 000), and an untracked file [103.95ms]
+(pass) probe 149 > S59 closed; a file excluded by the repository's info/exclude, and an untracked file [110.92ms]
+
+ 59 pass
+ 45 filtered out
+ 0 fail
+Ran 59 tests across 1 file. [12.97s]
+# bun test exit: 0
+## S01 the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file
+before  issue-9001: status [.M.a.txt | ??.notes.txt]; 3 file(s) in the work tree; on fix/work-9001
+start 1 log (2 line(s)):
+    reconcile: #9001 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9001/<sha> and removed <repo>/wt/issue-9001
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9001: gone
+after 1  rescue refs for #9001: 1
+    refs/loop/rescued/issue-9001/<sha>: first parent <head of issue-9001>; second parent a commit on <head of issue-9001>, message "rescue: the index of the lane for #9001"; message "rescue: uncommitted work in the lane for #9001"
+      tree: a.txt (100644), notes.txt (100644), work-9001.txt (100644)
+      work tree of issue-9001 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9001 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9001 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte
+after 1  local branch fix/work-9001: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9001: gone
+after 2  rescue refs for #9001: 1
+    refs/loop/rescued/issue-9001/<sha>: first parent <head of issue-9001>; second parent a commit on <head of issue-9001>, message "rescue: the index of the lane for #9001"; message "rescue: uncommitted work in the lane for #9001"
+      tree: a.txt (100644), notes.txt (100644), work-9001.txt (100644)
+      work tree of issue-9001 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9001 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9001 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte
+
+## S02 closed; a staged edit, then a different edit to the same file in the work tree
+before  issue-9002: status [MM.a.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9002 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9002/<sha> and removed <repo>/wt/issue-9002
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9002: gone
+after 1  rescue refs for #9002: 1
+    refs/loop/rescued/issue-9002/<sha>: first parent <head of issue-9002>; second parent a commit on <head of issue-9002>, message "rescue: the index of the lane for #9002"; message "rescue: uncommitted work in the lane for #9002"
+      tree: a.txt (100644)
+      work tree of issue-9002 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      index of issue-9002 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9002 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 1  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9002: gone
+after 2  rescue refs for #9002: 1
+    refs/loop/rescued/issue-9002/<sha>: first parent <head of issue-9002>; second parent a commit on <head of issue-9002>, message "rescue: the index of the lane for #9002"; message "rescue: uncommitted work in the lane for #9002"
+      tree: a.txt (100644)
+      work tree of issue-9002 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      index of issue-9002 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9002 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 2  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S03 closed; a tracked file deleted, not staged
+before  issue-9003: status [.D.a.txt]; 0 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9003 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9003/<sha> and removed <repo>/wt/issue-9003
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9003: gone
+after 1  rescue refs for #9003: 1
+    refs/loop/rescued/issue-9003/<sha>: first parent <head of issue-9003>; second parent a commit on <head of issue-9003>, message "rescue: the index of the lane for #9003"; message "rescue: uncommitted work in the lane for #9003"
+      tree: 
+      work tree of issue-9003 as it stood before start 1: 0 of 0 file(s) held byte for byte
+      index of issue-9003 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9003 as it stood before start 1: stash apply --index exit 0, status then [.D.a.txt]; read-tree exit 0; status as it was; index entries as they were; 0 of 0 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9003: gone
+after 2  rescue refs for #9003: 1
+    refs/loop/rescued/issue-9003/<sha>: first parent <head of issue-9003>; second parent a commit on <head of issue-9003>, message "rescue: the index of the lane for #9003"; message "rescue: uncommitted work in the lane for #9003"
+      tree: 
+      work tree of issue-9003 as it stood before start 1: 0 of 0 file(s) held byte for byte
+      index of issue-9003 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9003 as it stood before start 1: stash apply --index exit 0, status then [.D.a.txt]; read-tree exit 0; status as it was; index entries as they were; 0 of 0 file(s) back byte for byte
+
+## S04 closed; a new file staged, then deleted from the work tree (its text is in the index alone)
+before  issue-9004: status [AD.only-staged.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9004 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9004/<sha> and removed <repo>/wt/issue-9004
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9004: gone
+after 1  rescue refs for #9004: 1
+    refs/loop/rescued/issue-9004/<sha>: first parent <head of issue-9004>; second parent a commit on <head of issue-9004>, message "rescue: the index of the lane for #9004"; message "rescue: uncommitted work in the lane for #9004"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9004 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9004 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9004 as it stood before start 1: stash apply --index exit 0, status then [AD.only-staged.txt | ??.notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 1  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9004: gone
+after 2  rescue refs for #9004: 1
+    refs/loop/rescued/issue-9004/<sha>: first parent <head of issue-9004>; second parent a commit on <head of issue-9004>, message "rescue: the index of the lane for #9004"; message "rescue: uncommitted work in the lane for #9004"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9004 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9004 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9004 as it stood before start 1: stash apply --index exit 0, status then [AD.only-staged.txt | ??.notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 2  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file
+before  issue-9005: status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; 5 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9005 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9005/<sha> and removed <repo>/wt/issue-9005
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9005: gone
+after 1  rescue refs for #9005: 1
+    refs/loop/rescued/issue-9005/<sha>: first parent <head of issue-9005>; second parent a commit on <head of issue-9005>, message "rescue: the index of the lane for #9005"; message "rescue: uncommitted work in the lane for #9005"
+      tree: a.txt (100755), blob.bin (100644), crlf.txt (100644), deep/x/y.txt (100644), link (120000)
+      work tree of issue-9005 as it stood before start 1: 4 of 5 file(s) held byte for byte; not held: crlf.txt: other bytes
+      index of issue-9005 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9005 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..blob.bin | A..crlf.txt | A..deep/x/y.txt | A..link]; read-tree exit 0; status as it was; index entries as they were; 4 of 5 file(s) back byte for byte (crlf.txt: differs)
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9005: gone
+after 2  rescue refs for #9005: 1
+    refs/loop/rescued/issue-9005/<sha>: first parent <head of issue-9005>; second parent a commit on <head of issue-9005>, message "rescue: the index of the lane for #9005"; message "rescue: uncommitted work in the lane for #9005"
+      tree: a.txt (100755), blob.bin (100644), crlf.txt (100644), deep/x/y.txt (100644), link (120000)
+      work tree of issue-9005 as it stood before start 1: 4 of 5 file(s) held byte for byte; not held: crlf.txt: other bytes
+      index of issue-9005 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9005 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..blob.bin | A..crlf.txt | A..deep/x/y.txt | A..link]; read-tree exit 0; status as it was; index entries as they were; 4 of 5 file(s) back byte for byte (crlf.txt: differs)
+
+## S06 closed; an untracked .gitignore and a file it ignores
+before  issue-9006: status [??..gitignore]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9006 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9006/<sha> and removed <repo>/wt/issue-9006
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9006: gone
+after 1  rescue refs for #9006: 1
+    refs/loop/rescued/issue-9006/<sha>: first parent <head of issue-9006>; second parent a commit on <head of issue-9006>, message "rescue: the index of the lane for #9006"; message "rescue: uncommitted work in the lane for #9006"
+      tree: .gitignore (100644), a.txt (100644)
+      work tree of issue-9006 as it stood before start 1: 2 of 3 file(s) held byte for byte; not held: debug.log: absent
+      index of issue-9006 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9006 as it stood before start 1: stash apply --index exit 0, status then [A...gitignore]; read-tree exit 0; status as it was; index entries as they were; 2 of 3 file(s) back byte for byte (debug.log: absent)
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9006: gone
+after 2  rescue refs for #9006: 1
+    refs/loop/rescued/issue-9006/<sha>: first parent <head of issue-9006>; second parent a commit on <head of issue-9006>, message "rescue: the index of the lane for #9006"; message "rescue: uncommitted work in the lane for #9006"
+      tree: .gitignore (100644), a.txt (100644)
+      work tree of issue-9006 as it stood before start 1: 2 of 3 file(s) held byte for byte; not held: debug.log: absent
+      index of issue-9006 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9006 as it stood before start 1: stash apply --index exit 0, status then [A...gitignore]; read-tree exit 0; status as it was; index entries as they were; 2 of 3 file(s) back byte for byte (debug.log: absent)
+
+## S07 closed; stopped in the middle of a merge with a conflict
+before  issue-9007: status [UU.a.txt]; 2 file(s) in the work tree; on fix/work-9007
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9007: its uncommitted work could not be kept under a ref (its index holds an unresolved merge, which no commit can hold)
+start 1 gh calls: none
+after 1  issue-9007: stands; status [UU.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9007: 0
+after 1  local branch fix/work-9007: still there; on the remote: no
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9007: its uncommitted work could not be kept under a ref (its index holds an unresolved merge, which no commit can hold)
+start 2 gh calls: none
+after 2  issue-9007: stands; status [UU.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9007: 0
+
+## S08 closed; detached on a commit no ref holds, plus an untracked file
+before  issue-9008: status [??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9008 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9008/<sha> and removed <repo>/wt/issue-9008
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9008: gone
+after 1  rescue refs for #9008: 1
+    refs/loop/rescued/issue-9008/<sha>: first parent <head of issue-9008>; second parent a commit on <head of issue-9008>, message "rescue: the index of the lane for #9008"; message "rescue: uncommitted work in the lane for #9008"
+      tree: a.txt (100644), lone.txt (100644), notes.txt (100644)
+      work tree of issue-9008 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9008 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9008 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9008: gone
+after 2  rescue refs for #9008: 1
+    refs/loop/rescued/issue-9008/<sha>: first parent <head of issue-9008>; second parent a commit on <head of issue-9008>, message "rescue: the index of the lane for #9008"; message "rescue: uncommitted work in the lane for #9008"
+      tree: a.txt (100644), lone.txt (100644), notes.txt (100644)
+      work tree of issue-9008 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9008 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9008 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte
+
+## S09 closed; only the driver's own control file (not dirty by the driver's rule)
+before  issue-9009: status [??.loop-code.json]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: retiring the abandoned worktree for #9009
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9009: gone
+after 1  rescue refs for #9009: 0
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9009: gone
+after 2  rescue refs for #9009: 0
+
+## S10 closed; a control file beside an untracked file
+before  issue-9010: status [??.loop-code.json | ??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9010 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9010/<sha> and removed <repo>/wt/issue-9010
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9010: gone
+after 1  rescue refs for #9010: 1
+    refs/loop/rescued/issue-9010/<sha>: first parent <head of issue-9010>; second parent a commit on <head of issue-9010>, message "rescue: the index of the lane for #9010"; message "rescue: uncommitted work in the lane for #9010"
+      tree: a.txt (100644), loop-code.json (100644), notes.txt (100644)
+      work tree of issue-9010 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9010 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9010 as it stood before start 1: stash apply --index exit 0, status then [A..loop-code.json | A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9010: gone
+after 2  rescue refs for #9010: 1
+    refs/loop/rescued/issue-9010/<sha>: first parent <head of issue-9010>; second parent a commit on <head of issue-9010>, message "rescue: the index of the lane for #9010"; message "rescue: uncommitted work in the lane for #9010"
+      tree: a.txt (100644), loop-code.json (100644), notes.txt (100644)
+      work tree of issue-9010 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9010 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9010 as it stood before start 1: stash apply --index exit 0, status then [A..loop-code.json | A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte
+
+## S11 open; an untracked file
+before  issue-9011: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9011 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9011
+after 1  issue-9011: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9011: 0
+start 2 log (1 line(s)):
+    reconcile: #9011 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9011
+after 2  issue-9011: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9011: 0
+
+## S12 closed, but the state read throws; an untracked file
+before  issue-9012: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9012 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9012
+after 1  issue-9012: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9012: 0
+start 2 log (1 line(s)):
+    reconcile: #9012 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9012
+after 2  issue-9012: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9012: 0
+
+## S13 the tracker has no such issue; an untracked file
+before  issue-9013: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9013 is claimed by an unreadable claim (#9013 does not exist); leaving its worktree in place
+start 1 gh calls: none
+after 1  issue-9013: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9013: 0
+start 2 log (1 line(s)):
+    reconcile: #9013 is claimed by an unreadable claim (#9013 does not exist); leaving its worktree in place
+start 2 gh calls: none
+after 2  issue-9013: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9013: 0
+
+## S14 closed; an untracked file; a person locked the lane with git worktree lock
+before  issue-9014: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9014: git has it locked
+start 1 gh calls: none
+after 1  issue-9014: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9014: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9014: git has it locked
+start 2 gh calls: none
+after 2  issue-9014: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9014: 0
+
+## S15 closed; lane and scratch sibling both dirty, the sibling created first
+before  issue-9015: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+before  issue-9015-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (3 line(s)):
+    reconcile: #9015 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9015/<sha> and removed <repo>/wt/issue-9015
+    reconcile: #9015 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9015/<sha> and removed <repo>/wt/issue-9015-before
+    reconcile: cleared 2 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9015: gone
+after 1  issue-9015-before: gone
+after 1  rescue refs for #9015: 2
+    refs/loop/rescued/issue-9015/<sha>: first parent <head of issue-9015>; second parent a commit on <head of issue-9015>, message "rescue: the index of the lane for #9015"; message "rescue: uncommitted work in the lane for #9015"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9015 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      work tree of issue-9015-before as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: sibling.txt: absent
+      index of issue-9015 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9015 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+    refs/loop/rescued/issue-9015/<sha>: first parent <head of issue-9015>; second parent a commit on <head of issue-9015>, message "rescue: the index of the lane for #9015"; message "rescue: uncommitted work in the lane for #9015"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9015-before as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9015-before as it stood before start 1: stash apply --index exit 0, status then [A..sibling.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9015: gone
+after 2  issue-9015-before: gone
+after 2  rescue refs for #9015: 2
+    refs/loop/rescued/issue-9015/<sha>: first parent <head of issue-9015>; second parent a commit on <head of issue-9015>, message "rescue: the index of the lane for #9015"; message "rescue: uncommitted work in the lane for #9015"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9015 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      work tree of issue-9015-before as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: sibling.txt: absent
+      index of issue-9015 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9015 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+    refs/loop/rescued/issue-9015/<sha>: first parent <head of issue-9015>; second parent a commit on <head of issue-9015>, message "rescue: the index of the lane for #9015"; message "rescue: uncommitted work in the lane for #9015"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9015-before as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9015-before as it stood before start 1: stash apply --index exit 0, status then [A..sibling.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S16 closed; a dirty scratch sibling whose lane is gone
+before  issue-9016-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9016 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9016/<sha> and removed <repo>/wt/issue-9016-before
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9016-before: gone
+after 1  rescue refs for #9016: 1
+    refs/loop/rescued/issue-9016/<sha>: first parent <head of issue-9016-before>; second parent a commit on <head of issue-9016-before>, message "rescue: the index of the lane for #9016"; message "rescue: uncommitted work in the lane for #9016"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9016-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9016-before as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9016-before as it stood before start 1: stash apply --index exit 0, status then [A..sibling.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9016-before: gone
+after 2  rescue refs for #9016: 1
+    refs/loop/rescued/issue-9016/<sha>: first parent <head of issue-9016-before>; second parent a commit on <head of issue-9016-before>, message "rescue: the index of the lane for #9016"; message "rescue: uncommitted work in the lane for #9016"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9016-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9016-before as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9016-before as it stood before start 1: stash apply --index exit 0, status then [A..sibling.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S17 open; a dirty scratch sibling whose lane is gone
+before  issue-9017-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9017 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9017
+after 1  issue-9017-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9017: 0
+start 2 log (1 line(s)):
+    reconcile: #9017 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9017
+after 2  issue-9017-before: stands; status [??.sibling.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9017: 0
+
+## S18 closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling
+before  issue-9018: status [(clean)]; 1 file(s) in the work tree; on a detached HEAD
+before  issue-9018-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (3 line(s)):
+    reconcile: retiring the abandoned worktree for #9018
+    reconcile: #9018 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9018/<sha> and removed <repo>/wt/issue-9018-before
+    reconcile: cleared 2 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9018: gone
+after 1  issue-9018-before: gone
+after 1  rescue refs for #9018: 1
+    refs/loop/rescued/issue-9018/<sha>: first parent <head of issue-9018>; second parent a commit on <head of issue-9018>, message "rescue: the index of the lane for #9018"; message "rescue: uncommitted work in the lane for #9018"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9018 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      work tree of issue-9018-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9018-before as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9018-before as it stood before start 1: stash apply --index exit 0, status then [A..sibling.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9018: gone
+after 2  issue-9018-before: gone
+after 2  rescue refs for #9018: 1
+    refs/loop/rescued/issue-9018/<sha>: first parent <head of issue-9018>; second parent a commit on <head of issue-9018>, message "rescue: the index of the lane for #9018"; message "rescue: uncommitted work in the lane for #9018"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9018 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      work tree of issue-9018-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9018-before as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9018-before as it stood before start 1: stash apply --index exit 0, status then [A..sibling.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S19 closed; an untracked file git cannot read (mode 000) beside a readable one
+before  issue-9019: status [??.notes.txt | ??.sealed.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9019: its uncommitted work could not be kept under a ref (fatal: adding files failed)
+start 1 gh calls: none
+after 1  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9019: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9019: its uncommitted work could not be kept under a ref (fatal: adding files failed)
+start 2 gh calls: none
+after 2  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9019: 0
+
+## S20 closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third
+before  issue-9020: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9020: git would not remove it (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9020: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9020: 1
+    refs/loop/rescued/issue-9020/<sha>: first parent <head of issue-9020>; second parent a commit on <head of issue-9020>, message "rescue: the index of the lane for #9020"; message "rescue: uncommitted work in the lane for #9020"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9020 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9020 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9020 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+between starts 1 and 2: status [??.notes.txt]
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9020: git would not remove it (fatal: refused by the probe)
+start 2 gh calls: none
+after 2  issue-9020: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9020: 1
+    refs/loop/rescued/issue-9020/<sha>: first parent <head of issue-9020>; second parent a commit on <head of issue-9020>, message "rescue: the index of the lane for #9020"; message "rescue: uncommitted work in the lane for #9020"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9020 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9020 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9020 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+between starts 2 and 3: status [??.notes.txt]
+start 3 log (1 line(s)):
+      leaving <repo>/wt/issue-9020: git would not remove it (fatal: refused by the probe)
+start 3 gh calls: none
+after 3  issue-9020: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 3  rescue refs for #9020: 2
+    refs/loop/rescued/issue-9020/<sha>: first parent <head of issue-9020>; second parent a commit on <head of issue-9020>, message "rescue: the index of the lane for #9020"; message "rescue: uncommitted work in the lane for #9020"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9020 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: other bytes
+      work tree of issue-9020 after the edit made before start 3: 2 of 2 file(s) held byte for byte
+      index of issue-9020 as it stood before start 3: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9020 as it stood before start 3: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+    refs/loop/rescued/issue-9020/<sha>: first parent <head of issue-9020>; second parent a commit on <head of issue-9020>, message "rescue: the index of the lane for #9020"; message "rescue: uncommitted work in the lane for #9020"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9020 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      work tree of issue-9020 after the edit made before start 3: 1 of 2 file(s) held byte for byte
+      index of issue-9020 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9020 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S21 closed; an untracked file and a nested repository in the lane
+before  issue-9021: status [??.nested/ | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9021: it holds the checkout <repo>/wt/issue-9021/nested, which would go with it
+start 1 gh calls: none
+after 1  issue-9021: stands; status [??.nested/ | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9021: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9021: it holds the checkout <repo>/wt/issue-9021/nested, which would go with it
+start 2 gh calls: none
+after 2  issue-9021: stands; status [??.nested/ | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9021: 0
+
+## S22 closed; git refuses commit-tree (injected) at two starts
+before  issue-9022: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9022: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9022: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9022: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9022: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+start 2 gh calls: none
+after 2  issue-9022: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9022: 0
+
+## S23 closed, with an open pull request naming the issue; an untracked file
+before  issue-9023: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9023 has an open pull request; leaving its worktree in place
+start 1 gh calls: none
+after 1  issue-9023: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9023: 0
+start 2 log (1 line(s)):
+    reconcile: #9023 has an open pull request; leaving its worktree in place
+start 2 gh calls: none
+after 2  issue-9023: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9023: 0
+
+## S24 closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD
+before  issue-9024: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9024: git would not remove it (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9024: stands; status [??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9024: 1
+    refs/loop/rescued/issue-9024/<sha>: first parent <head of issue-9024>; second parent a commit on <head of issue-9024>, message "rescue: the index of the lane for #9024"; message "rescue: uncommitted work in the lane for #9024"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9024 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9024 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9024 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+between starts 1 and 2: the lane's HEAD moved to <new head of issue-9024>; status [??.notes.txt]
+between starts 1 and 2: status [??.notes.txt]
+start 2 log (2 line(s)):
+    reconcile: #9024 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9024/<sha> and removed <repo>/wt/issue-9024
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 2 gh calls: none
+after 2  issue-9024: gone
+after 2  rescue refs for #9024: 2
+    refs/loop/rescued/issue-9024/<sha>: first parent <head of issue-9024>; second parent a commit on <head of issue-9024>, message "rescue: the index of the lane for #9024"; message "rescue: uncommitted work in the lane for #9024"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9024 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9024 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9024 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+    refs/loop/rescued/issue-9024/<sha>: first parent <new head of issue-9024>; second parent a commit on <new head of issue-9024>, message "rescue: the index of the lane for #9024"; message "rescue: uncommitted work in the lane for #9024"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9024 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9024 as it stood before start 2: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9024 as it stood before start 2: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S25 closed; a staged edit then another edit, a staged new file then deleted from disk; git refuses commit-tree (injected) at two starts
+before  issue-9025: status [MM.a.txt | AD.only-staged.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9025: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9025: stands; status [MM.a.txt | AD.only-staged.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9025: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9025: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+start 2 gh calls: none
+after 2  issue-9025: stands; status [MM.a.txt | AD.only-staged.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9025: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S26 closed; the staging of the work tree is refused (injected: any git add) at two starts, with a staged edit in the index
+before  issue-9026: status [M..a.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9026: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9026: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9026: 0
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9026: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+start 2 gh calls: none
+after 2  issue-9026: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9026: 0
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S27 closed; a staged rename, a tracked file made executable, a tracked file replaced by a link
+before  issue-9027: status [.M.b.txt | .T.c.txt | R..a.txt.->.renamed.txt]; 4 file(s) in the work tree; on fix/work-9027
+start 1 log (2 line(s)):
+    reconcile: #9027 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9027/<sha> and removed <repo>/wt/issue-9027
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9027: gone
+after 1  rescue refs for #9027: 1
+    refs/loop/rescued/issue-9027/<sha>: first parent <head of issue-9027>; second parent a commit on <head of issue-9027>, message "rescue: the index of the lane for #9027"; message "rescue: uncommitted work in the lane for #9027"
+      tree: b.txt (100755), c.txt (120000), renamed.txt (100644), work-9027.txt (100644)
+      work tree of issue-9027 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9027 as it stood before start 1: 4 of 4 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9027 as it stood before start 1: stash apply --index exit 0, status then [.M.b.txt | .T.c.txt | R..a.txt.->.renamed.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte
+after 1  local branch fix/work-9027: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9027: gone
+after 2  rescue refs for #9027: 1
+    refs/loop/rescued/issue-9027/<sha>: first parent <head of issue-9027>; second parent a commit on <head of issue-9027>, message "rescue: the index of the lane for #9027"; message "rescue: uncommitted work in the lane for #9027"
+      tree: b.txt (100755), c.txt (120000), renamed.txt (100644), work-9027.txt (100644)
+      work tree of issue-9027 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9027 as it stood before start 1: 4 of 4 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9027 as it stood before start 1: stash apply --index exit 0, status then [.M.b.txt | .T.c.txt | R..a.txt.->.renamed.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte
+
+## S28 closed; a new file marked intent-to-add (git add -N)
+before  issue-9028: status [.A.intended.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9028 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9028/<sha> and removed <repo>/wt/issue-9028
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9028: gone
+after 1  rescue refs for #9028: 1
+    refs/loop/rescued/issue-9028/<sha>: first parent <head of issue-9028>; second parent a commit on <head of issue-9028>, message "rescue: the index of the lane for #9028"; message "rescue: uncommitted work in the lane for #9028"
+      tree: a.txt (100644), intended.txt (100644)
+      work tree of issue-9028 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9028 as it stood before start 1: 1 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9028 as it stood before start 1: stash apply --index exit 0, status then [A..intended.txt]; read-tree exit 0; status [??.intended.txt], was [.A.intended.txt]; index entries differ; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9028: gone
+after 2  rescue refs for #9028: 1
+    refs/loop/rescued/issue-9028/<sha>: first parent <head of issue-9028>; second parent a commit on <head of issue-9028>, message "rescue: the index of the lane for #9028"; message "rescue: uncommitted work in the lane for #9028"
+      tree: a.txt (100644), intended.txt (100644)
+      work tree of issue-9028 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9028 as it stood before start 1: 1 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9028 as it stood before start 1: stash apply --index exit 0, status then [A..intended.txt]; read-tree exit 0; status [??.intended.txt], was [.A.intended.txt]; index entries differ; 2 of 2 file(s) back byte for byte
+
+## S29 closed; an edit to a file marked skip-worktree, an edit to one marked assume-unchanged, and an untracked file
+before  issue-9029: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9029; marks [S "a.txt", h "b.txt"]
+start 1 log (2 line(s)):
+    reconcile: #9029 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9029/<sha> and removed <repo>/wt/issue-9029
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9029: gone
+after 1  rescue refs for #9029: 1
+    refs/loop/rescued/issue-9029/<sha>: first parent <head of issue-9029>; second parent a commit on <head of issue-9029>, message "rescue: the index of the lane for #9029"; message "rescue: uncommitted work in the lane for #9029"
+      tree: a.txt (100644), b.txt (100644), notes.txt (100644), work-9029.txt (100644)
+      work tree of issue-9029 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9029 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9029 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | .M.b.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | .M.b.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 4 of 4 file(s) back byte for byte
+after 1  local branch fix/work-9029: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9029: gone
+after 2  rescue refs for #9029: 1
+    refs/loop/rescued/issue-9029/<sha>: first parent <head of issue-9029>; second parent a commit on <head of issue-9029>, message "rescue: the index of the lane for #9029"; message "rescue: uncommitted work in the lane for #9029"
+      tree: a.txt (100644), b.txt (100644), notes.txt (100644), work-9029.txt (100644)
+      work tree of issue-9029 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9029 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9029 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | .M.b.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | .M.b.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 4 of 4 file(s) back byte for byte
+
+## S30 closed; the lane uses a split index (git update-index --split-index); a staged edit then another edit
+before  issue-9030: status [MM.a.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9030 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9030/<sha> and removed <repo>/wt/issue-9030
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9030: gone
+after 1  rescue refs for #9030: 1
+    refs/loop/rescued/issue-9030/<sha>: first parent <head of issue-9030>; second parent a commit on <head of issue-9030>, message "rescue: the index of the lane for #9030"; message "rescue: uncommitted work in the lane for #9030"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9030 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9030 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9030 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt | ??.notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 1  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9030: gone
+after 2  rescue refs for #9030: 1
+    refs/loop/rescued/issue-9030/<sha>: first parent <head of issue-9030>; second parent a commit on <head of issue-9030>, message "rescue: the index of the lane for #9030"; message "rescue: uncommitted work in the lane for #9030"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9030 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9030 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9030 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt | ??.notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 2  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S31 closed; a scratch directory an earlier, killed rescue left beside the lane's index, and a stale index.lock
+before  issue-9031: status [M..a.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9031 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9031/<sha> and removed <repo>/wt/issue-9031
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9031: gone
+after 1  rescue refs for #9031: 1
+    refs/loop/rescued/issue-9031/<sha>: first parent <head of issue-9031>; second parent a commit on <head of issue-9031>, message "rescue: the index of the lane for #9031"; message "rescue: uncommitted work in the lane for #9031"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9031 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9031 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9031 as it stood before start 1: stash apply --index exit 0, status then [M..a.txt | ??.notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 1  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9031: gone
+after 2  rescue refs for #9031: 1
+    refs/loop/rescued/issue-9031/<sha>: first parent <head of issue-9031>; second parent a commit on <head of issue-9031>, message "rescue: the index of the lane for #9031"; message "rescue: uncommitted work in the lane for #9031"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9031 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9031 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9031 as it stood before start 1: stash apply --index exit 0, status then [M..a.txt | ??.notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 2  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S32 closed; a tracked file removed from the index alone (git rm --cached), still on disk
+before  issue-9032: status [D..a.txt | ??.a.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9032 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9032/<sha> and removed <repo>/wt/issue-9032
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9032: gone
+after 1  rescue refs for #9032: 1
+    refs/loop/rescued/issue-9032/<sha>: first parent <head of issue-9032>; second parent a commit on <head of issue-9032>, message "rescue: the index of the lane for #9032"; message "rescue: uncommitted work in the lane for #9032"
+      tree: a.txt (100644)
+      work tree of issue-9032 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      index of issue-9032 as it stood before start 1: 0 of 0 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9032 as it stood before start 1: stash apply --index exit 0, status then [D..a.txt | ??.a.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9032: gone
+after 2  rescue refs for #9032: 1
+    refs/loop/rescued/issue-9032/<sha>: first parent <head of issue-9032>; second parent a commit on <head of issue-9032>, message "rescue: the index of the lane for #9032"; message "rescue: uncommitted work in the lane for #9032"
+      tree: a.txt (100644)
+      work tree of issue-9032 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      index of issue-9032 as it stood before start 1: 0 of 0 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9032 as it stood before start 1: stash apply --index exit 0, status then [D..a.txt | ??.a.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte
+
+## S33 closed; a merge whose conflict was resolved and staged, not committed
+before  issue-9033: status [M..a.txt]; 2 file(s) in the work tree; on fix/work-9033
+start 1 log (2 line(s)):
+    reconcile: #9033 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9033/<sha> and removed <repo>/wt/issue-9033
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9033: gone
+after 1  rescue refs for #9033: 1
+    refs/loop/rescued/issue-9033/<sha>: first parent <head of issue-9033>; second parent a commit on <head of issue-9033>, message "rescue: the index of the lane for #9033"; message "rescue: uncommitted work in the lane for #9033"
+      tree: a.txt (100644), work-9033.txt (100644)
+      work tree of issue-9033 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9033 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9033 as it stood before start 1: stash apply --index exit 0, status then [M..a.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+after 1  local branch fix/work-9033: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9033: gone
+after 2  rescue refs for #9033: 1
+    refs/loop/rescued/issue-9033/<sha>: first parent <head of issue-9033>; second parent a commit on <head of issue-9033>, message "rescue: the index of the lane for #9033"; message "rescue: uncommitted work in the lane for #9033"
+      tree: a.txt (100644), work-9033.txt (100644)
+      work tree of issue-9033 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9033 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9033 as it stood before start 1: stash apply --index exit 0, status then [M..a.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S34 closed; a conflict at three starts; resolved and staged before the third
+before  issue-9034: status [UU.a.txt]; 2 file(s) in the work tree; on fix/work-9034
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9034: its uncommitted work could not be kept under a ref (its index holds an unresolved merge, which no commit can hold)
+start 1 gh calls: none
+after 1  issue-9034: stands; status [UU.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9034: 0
+after 1  local branch fix/work-9034: still there; on the remote: no
+between starts 1 and 2: status [UU.a.txt]
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9034: its uncommitted work could not be kept under a ref (its index holds an unresolved merge, which no commit can hold)
+start 2 gh calls: none
+after 2  issue-9034: stands; status [UU.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9034: 0
+between starts 2 and 3: status [M..a.txt]
+start 3 log (2 line(s)):
+    reconcile: #9034 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9034/<sha> and removed <repo>/wt/issue-9034
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 3 gh calls: none
+after 3  issue-9034: gone
+after 3  rescue refs for #9034: 1
+    refs/loop/rescued/issue-9034/<sha>: first parent <head of issue-9034>; second parent a commit on <head of issue-9034>, message "rescue: the index of the lane for #9034"; message "rescue: uncommitted work in the lane for #9034"
+      tree: a.txt (100644), work-9034.txt (100644)
+      work tree of issue-9034 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: a.txt: other bytes
+      work tree of issue-9034 after the edit made before start 3: 2 of 2 file(s) held byte for byte
+      index of issue-9034 as it stood before start 3: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9034 as it stood before start 3: stash apply --index exit 0, status then [M..a.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S35 closed; staged work only: a staged edit and a staged new file, the work tree matching the index
+before  issue-9035: status [M..a.txt | A..new.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9035 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9035/<sha> and removed <repo>/wt/issue-9035
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9035: gone
+after 1  rescue refs for #9035: 1
+    refs/loop/rescued/issue-9035/<sha>: first parent <head of issue-9035>; second parent a commit on <head of issue-9035>, message "rescue: the index of the lane for #9035"; message "rescue: uncommitted work in the lane for #9035"
+      tree: a.txt (100644), new.txt (100644)
+      work tree of issue-9035 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9035 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9035 as it stood before start 1: stash apply --index exit 0, status then [M..a.txt | A..new.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9035: gone
+after 2  rescue refs for #9035: 1
+    refs/loop/rescued/issue-9035/<sha>: first parent <head of issue-9035>; second parent a commit on <head of issue-9035>, message "rescue: the index of the lane for #9035"; message "rescue: uncommitted work in the lane for #9035"
+      tree: a.txt (100644), new.txt (100644)
+      work tree of issue-9035 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9035 as it stood before start 1: 2 of 2 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9035 as it stood before start 1: stash apply --index exit 0, status then [M..a.txt | A..new.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S36 closed; git refuses the removal (injected) at three starts with a staged edit then another edit; 1.1 s pass before the second; the staged text changes before the third
+before  issue-9036: status [MM.a.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9036: git would not remove it (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9036: stands; status [MM.a.txt]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9036: 1
+    refs/loop/rescued/issue-9036/<sha>: first parent <head of issue-9036>; second parent a commit on <head of issue-9036>, message "rescue: the index of the lane for #9036"; message "rescue: uncommitted work in the lane for #9036"
+      tree: a.txt (100644)
+      work tree of issue-9036 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      index of issue-9036 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9036 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 1  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+between starts 1 and 2: status [MM.a.txt]
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9036: git would not remove it (fatal: refused by the probe)
+start 2 gh calls: none
+after 2  issue-9036: stands; status [MM.a.txt]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9036: 1
+    refs/loop/rescued/issue-9036/<sha>: first parent <head of issue-9036>; second parent a commit on <head of issue-9036>, message "rescue: the index of the lane for #9036"; message "rescue: uncommitted work in the lane for #9036"
+      tree: a.txt (100644)
+      work tree of issue-9036 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      index of issue-9036 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9036 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 2  the text that was in the index alone at the build: in the lane's index; git fsck --unreachable --no-reflogs does not list it
+between starts 2 and 3: status [MM.a.txt]
+start 3 log (1 line(s)):
+      leaving <repo>/wt/issue-9036: git would not remove it (fatal: refused by the probe)
+start 3 gh calls: none
+after 3  issue-9036: stands; status [MM.a.txt]; index entries as before this start; scratch in its git directory: none
+after 3  rescue refs for #9036: 2
+    refs/loop/rescued/issue-9036/<sha>: first parent <head of issue-9036>; second parent a commit on <head of issue-9036>, message "rescue: the index of the lane for #9036"; message "rescue: uncommitted work in the lane for #9036"
+      tree: a.txt (100644)
+      work tree of issue-9036 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      index of issue-9036 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9036 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+    refs/loop/rescued/issue-9036/<sha>: first parent <head of issue-9036>; second parent a commit on <head of issue-9036>, message "rescue: the index of the lane for #9036"; message "rescue: uncommitted work in the lane for #9036"
+      tree: a.txt (100644)
+      work tree of issue-9036 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      index of issue-9036 as it stood before start 3: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9036 as it stood before start 3: stash apply --index exit 0, status then [MM.a.txt]; read-tree exit 0; status as it was; index entries as they were; 1 of 1 file(s) back byte for byte
+      the text that was in the index alone at the build: not reachable from this ref
+after 3  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S37 closed; only an edit to a tracked file marked skip-worktree (git status reports nothing)
+before  issue-9037: status [(clean)]; 1 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: retiring the abandoned worktree for #9037
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9037: gone
+after 1  rescue refs for #9037: 0
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9037: gone
+after 2  rescue refs for #9037: 0
+
+## S38 closed; an edit to one file marked both skip-worktree and assume-unchanged, and an untracked file
+before  issue-9038: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [s "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: #9038 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9038/<sha> and removed <repo>/wt/issue-9038
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9038: gone
+after 1  rescue refs for #9038: 1
+    refs/loop/rescued/issue-9038/<sha>: first parent <head of issue-9038>; second parent a commit on <head of issue-9038>, message "rescue: the index of the lane for #9038"; message "rescue: uncommitted work in the lane for #9038"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9038 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9038 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9038 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9038: gone
+after 2  rescue refs for #9038: 1
+    refs/loop/rescued/issue-9038/<sha>: first parent <head of issue-9038>; second parent a commit on <head of issue-9038>, message "rescue: the index of the lane for #9038"; message "rescue: uncommitted work in the lane for #9038"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9038 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9038 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9038 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S39 closed; a file marked skip-worktree deleted from disk, and an untracked file
+before  issue-9039: status [??.notes.txt]; 3 file(s) in the work tree; on fix/work-9039; marks [S "gone.txt" (not on disk)]
+start 1 log (2 line(s)):
+    reconcile: #9039 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9039/<sha> and removed <repo>/wt/issue-9039
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9039: gone
+after 1  rescue refs for #9039: 1
+    refs/loop/rescued/issue-9039/<sha>: first parent <head of issue-9039>; second parent a commit on <head of issue-9039>, message "rescue: the index of the lane for #9039"; message "rescue: uncommitted work in the lane for #9039"
+      tree: a.txt (100644), gone.txt (100644), notes.txt (100644), work-9039.txt (100644)
+      work tree of issue-9039 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9039 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9039 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte; extra: gone.txt
+after 1  local branch fix/work-9039: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9039: gone
+after 2  rescue refs for #9039: 1
+    refs/loop/rescued/issue-9039/<sha>: first parent <head of issue-9039>; second parent a commit on <head of issue-9039>, message "rescue: the index of the lane for #9039"; message "rescue: uncommitted work in the lane for #9039"
+      tree: a.txt (100644), gone.txt (100644), notes.txt (100644), work-9039.txt (100644)
+      work tree of issue-9039 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9039 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9039 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte; extra: gone.txt
+
+## S40 closed; a file marked assume-unchanged deleted from disk, and an untracked file
+before  issue-9040: status [??.notes.txt]; 3 file(s) in the work tree; on fix/work-9040; marks [h "gone.txt" (not on disk)]
+start 1 log (2 line(s)):
+    reconcile: #9040 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9040/<sha> and removed <repo>/wt/issue-9040
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9040: gone
+after 1  rescue refs for #9040: 1
+    refs/loop/rescued/issue-9040/<sha>: first parent <head of issue-9040>; second parent a commit on <head of issue-9040>, message "rescue: the index of the lane for #9040"; message "rescue: uncommitted work in the lane for #9040"
+      tree: a.txt (100644), gone.txt (100644), notes.txt (100644), work-9040.txt (100644)
+      work tree of issue-9040 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9040 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9040 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte; extra: gone.txt
+after 1  local branch fix/work-9040: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9040: gone
+after 2  rescue refs for #9040: 1
+    refs/loop/rescued/issue-9040/<sha>: first parent <head of issue-9040>; second parent a commit on <head of issue-9040>, message "rescue: the index of the lane for #9040"; message "rescue: uncommitted work in the lane for #9040"
+      tree: a.txt (100644), gone.txt (100644), notes.txt (100644), work-9040.txt (100644)
+      work tree of issue-9040 as it stood before start 1: 3 of 3 file(s) held byte for byte
+      index of issue-9040 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9040 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 3 file(s) back byte for byte; extra: gone.txt
+
+## S41 closed; an edit staged, the file then marked skip-worktree and edited again, and an untracked file
+before  issue-9041: status [M..a.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: #9041 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9041/<sha> and removed <repo>/wt/issue-9041
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9041: gone
+after 1  rescue refs for #9041: 1
+    refs/loop/rescued/issue-9041/<sha>: first parent <head of issue-9041>; second parent a commit on <head of issue-9041>, message "rescue: the index of the lane for #9041"; message "rescue: uncommitted work in the lane for #9041"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9041 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9041 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9041 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt | ??.notes.txt]; read-tree exit 0; status [MM.a.txt | ??.notes.txt], was [M..a.txt | ??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 1  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9041: gone
+after 2  rescue refs for #9041: 1
+    refs/loop/rescued/issue-9041/<sha>: first parent <head of issue-9041>; second parent a commit on <head of issue-9041>, message "rescue: the index of the lane for #9041"; message "rescue: uncommitted work in the lane for #9041"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9041 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9041 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9041 as it stood before start 1: stash apply --index exit 0, status then [MM.a.txt | ??.notes.txt]; read-tree exit 0; status [MM.a.txt | ??.notes.txt], was [M..a.txt | ??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+      the text that was in the index alone at the build: reachable from this ref
+after 2  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S42 closed; git refuses the removal (injected) at three starts with an edit under skip-worktree; 1.1 s pass before the second; the file is edited again before the third
+before  issue-9042: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9042: git would not remove it (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9042: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9042: 1
+    refs/loop/rescued/issue-9042/<sha>: first parent <head of issue-9042>; second parent a commit on <head of issue-9042>, message "rescue: the index of the lane for #9042"; message "rescue: uncommitted work in the lane for #9042"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9042 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9042 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9042 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+between starts 1 and 2: status [??.notes.txt]
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9042: git would not remove it (fatal: refused by the probe)
+start 2 gh calls: none
+after 2  issue-9042: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9042: 1
+    refs/loop/rescued/issue-9042/<sha>: first parent <head of issue-9042>; second parent a commit on <head of issue-9042>, message "rescue: the index of the lane for #9042"; message "rescue: uncommitted work in the lane for #9042"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9042 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9042 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9042 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+between starts 2 and 3: status [??.notes.txt]
+start 3 log (1 line(s)):
+      leaving <repo>/wt/issue-9042: git would not remove it (fatal: refused by the probe)
+start 3 gh calls: none
+after 3  issue-9042: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 3  rescue refs for #9042: 2
+    refs/loop/rescued/issue-9042/<sha>: first parent <head of issue-9042>; second parent a commit on <head of issue-9042>, message "rescue: the index of the lane for #9042"; message "rescue: uncommitted work in the lane for #9042"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9042 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: a.txt: other bytes
+      work tree of issue-9042 after the edit made before start 3: 2 of 2 file(s) held byte for byte
+      index of issue-9042 as it stood before start 3: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9042 as it stood before start 3: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+    refs/loop/rescued/issue-9042/<sha>: first parent <head of issue-9042>; second parent a commit on <head of issue-9042>, message "rescue: the index of the lane for #9042"; message "rescue: uncommitted work in the lane for #9042"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9042 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      work tree of issue-9042 after the edit made before start 3: 1 of 2 file(s) held byte for byte
+      index of issue-9042 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9042 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S43 closed; 1,200 files marked skip-worktree, 600 of them assume-unchanged as well, every one edited, and an untracked file
+before  issue-9043: status [??.notes.txt]; 1203 file(s) in the work tree; on fix/work-9043; marks [600 entr(ies) tagged s, 600 entr(ies) tagged S]
+start 1 log (2 line(s)):
+    reconcile: #9043 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9043/<sha> and removed <repo>/wt/issue-9043
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9043: gone
+after 1  rescue refs for #9043: 1
+    refs/loop/rescued/issue-9043/<sha>: first parent <head of issue-9043>; second parent a commit on <head of issue-9043>, message "rescue: the index of the lane for #9043"; message "rescue: uncommitted work in the lane for #9043"
+      tree: 1203 entries
+      work tree of issue-9043 as it stood before start 1: 1203 of 1203 file(s) held byte for byte
+      index of issue-9043 as it stood before start 1: 1202 of 1202 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9043 as it stood before start 1: stash apply --index exit 0, status then [1201 lines: 1200 of .M, 1 of A.; sha1 of the listing 10bc6dc0d299]; read-tree exit 0; status [1201 lines: 1200 of .M, 1 of ??; sha1 of the listing 323ba57b8fb4], was [??.notes.txt]; index entries as they were; 1203 of 1203 file(s) back byte for byte
+after 1  local branch fix/work-9043: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9043: gone
+after 2  rescue refs for #9043: 1
+    refs/loop/rescued/issue-9043/<sha>: first parent <head of issue-9043>; second parent a commit on <head of issue-9043>, message "rescue: the index of the lane for #9043"; message "rescue: uncommitted work in the lane for #9043"
+      tree: 1203 entries
+      work tree of issue-9043 as it stood before start 1: 1203 of 1203 file(s) held byte for byte
+      index of issue-9043 as it stood before start 1: 1202 of 1202 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9043 as it stood before start 1: stash apply --index exit 0, status then [1201 lines: 1200 of .M, 1 of A.; sha1 of the listing 10bc6dc0d299]; read-tree exit 0; status [1201 lines: 1200 of .M, 1 of ??; sha1 of the listing 323ba57b8fb4], was [??.notes.txt]; index entries as they were; 1203 of 1203 file(s) back byte for byte
+
+## S44 closed; edits under skip-worktree to files whose names hold a leading space, a space, a line feed, a tab, a leading dash, a quote, letters outside ASCII, and pathspec magic; and an untracked file
+before  issue-9044: status [??.notes.txt]; 11 file(s) in the work tree; on fix/work-9044; marks [S " lead.txt", S "-dash.txt", S ":(top)magic.txt", S "new\nline.txt", S "quote\".txt", S "tab\there.txt", S "two words.txt", S "ünï.txt"]
+start 1 log (2 line(s)):
+    reconcile: #9044 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9044/<sha> and removed <repo>/wt/issue-9044
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9044: gone
+after 1  rescue refs for #9044: 1
+    refs/loop/rescued/issue-9044/<sha>: first parent <head of issue-9044>; second parent a commit on <head of issue-9044>, message "rescue: the index of the lane for #9044"; message "rescue: uncommitted work in the lane for #9044"
+      tree: " lead.txt" (100644), -dash.txt (100644), :(top)magic.txt (100644), a.txt (100644), "new\nline.txt" (100644), notes.txt (100644), "quote\".txt" (100644), "tab\there.txt" (100644), two words.txt (100644), work-9044.txt (100644), ünï.txt (100644)
+      work tree of issue-9044 as it stood before start 1: 11 of 11 file(s) held byte for byte
+      index of issue-9044 as it stood before start 1: 10 of 10 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9044 as it stood before start 1: stash apply --index exit 0, status then [.M.".lead.txt" | .M.-dash.txt | .M.:(top)magic.txt | .M."new\nline.txt" | A..notes.txt | .M."quote\".txt" | .M."tab\there.txt" | .M."two.words.txt" | .M."\303\274n\303\257.txt"]; read-tree exit 0; status [.M.".lead.txt" | .M.-dash.txt | .M.:(top)magic.txt | .M."new\nline.txt" | .M."quote\".txt" | .M."tab\there.txt" | .M."two.words.txt" | .M."\303\274n\303\257.txt" | ??.notes.txt], was [??.notes.txt]; index entries as they were; 11 of 11 file(s) back byte for byte
+after 1  local branch fix/work-9044: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9044: gone
+after 2  rescue refs for #9044: 1
+    refs/loop/rescued/issue-9044/<sha>: first parent <head of issue-9044>; second parent a commit on <head of issue-9044>, message "rescue: the index of the lane for #9044"; message "rescue: uncommitted work in the lane for #9044"
+      tree: " lead.txt" (100644), -dash.txt (100644), :(top)magic.txt (100644), a.txt (100644), "new\nline.txt" (100644), notes.txt (100644), "quote\".txt" (100644), "tab\there.txt" (100644), two words.txt (100644), work-9044.txt (100644), ünï.txt (100644)
+      work tree of issue-9044 as it stood before start 1: 11 of 11 file(s) held byte for byte
+      index of issue-9044 as it stood before start 1: 10 of 10 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9044 as it stood before start 1: stash apply --index exit 0, status then [.M.".lead.txt" | .M.-dash.txt | .M.:(top)magic.txt | .M."new\nline.txt" | A..notes.txt | .M."quote\".txt" | .M."tab\there.txt" | .M."two.words.txt" | .M."\303\274n\303\257.txt"]; read-tree exit 0; status [.M.".lead.txt" | .M.-dash.txt | .M.:(top)magic.txt | .M."new\nline.txt" | .M."quote\".txt" | .M."tab\there.txt" | .M."two.words.txt" | .M."\303\274n\303\257.txt" | ??.notes.txt], was [??.notes.txt]; index entries as they were; 11 of 11 file(s) back byte for byte
+
+## S45 closed; a file marked skip-worktree replaced on disk by a directory that holds a file
+before  issue-9045: status [(clean)]; 1 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: retiring the abandoned worktree for #9045
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9045: gone
+after 1  rescue refs for #9045: 0
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9045: gone
+after 2  rescue refs for #9045: 0
+
+## S46 closed; a file marked skip-worktree whose directory was replaced on disk by a file
+before  issue-9046: status [??.deep]; 3 file(s) in the work tree; on fix/work-9046; marks [S "deep/x.txt" (not on disk)]
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9046: its uncommitted work could not be kept under a ref (ENOTDIR: not a directory, lstat '<repo>/wt/issue-9046/deep/x.txt')
+start 1 gh calls: none
+after 1  issue-9046: stands; status [??.deep]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9046: 0
+after 1  local branch fix/work-9046: still there; on the remote: no
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9046: its uncommitted work could not be kept under a ref (ENOTDIR: not a directory, lstat '<repo>/wt/issue-9046/deep/x.txt')
+start 2 gh calls: none
+after 2  issue-9046: stands; status [??.deep]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9046: 0
+
+## S47 closed; a file marked assume-unchanged replaced on disk by a link that points nowhere, and an untracked file
+before  issue-9047: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [h "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: #9047 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9047/<sha> and removed <repo>/wt/issue-9047
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9047: gone
+after 1  rescue refs for #9047: 1
+    refs/loop/rescued/issue-9047/<sha>: first parent <head of issue-9047>; second parent a commit on <head of issue-9047>, message "rescue: the index of the lane for #9047"; message "rescue: uncommitted work in the lane for #9047"
+      tree: a.txt (120000), notes.txt (100644)
+      work tree of issue-9047 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9047 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9047 as it stood before start 1: stash apply --index exit 0, status then [.T.a.txt | A..notes.txt]; read-tree exit 0; status [.T.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9047: gone
+after 2  rescue refs for #9047: 1
+    refs/loop/rescued/issue-9047/<sha>: first parent <head of issue-9047>; second parent a commit on <head of issue-9047>, message "rescue: the index of the lane for #9047"; message "rescue: uncommitted work in the lane for #9047"
+      tree: a.txt (120000), notes.txt (100644)
+      work tree of issue-9047 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9047 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9047 as it stood before start 1: stash apply --index exit 0, status then [.T.a.txt | A..notes.txt]; read-tree exit 0; status [.T.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S48 closed; a cone sparse checkout (kept/ only); a file outside the cone written back and edited
+before  issue-9048: status [.M.apart/out.txt]; 4 file(s) in the work tree; on fix/work-9048; marks [S "apart/other.txt" (not on disk)]
+start 1 log (2 line(s)):
+    reconcile: #9048 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9048/<sha> and removed <repo>/wt/issue-9048
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9048: gone
+after 1  rescue refs for #9048: 1
+    refs/loop/rescued/issue-9048/<sha>: first parent <head of issue-9048>; second parent a commit on <head of issue-9048>, message "rescue: the index of the lane for #9048"; message "rescue: uncommitted work in the lane for #9048"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9048.txt (100644)
+      work tree of issue-9048 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9048 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9048 as it stood before start 1: stash apply --index exit 0, status then [.M.apart/out.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt
+after 1  local branch fix/work-9048: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9048: gone
+after 2  rescue refs for #9048: 1
+    refs/loop/rescued/issue-9048/<sha>: first parent <head of issue-9048>; second parent a commit on <head of issue-9048>, message "rescue: the index of the lane for #9048"; message "rescue: uncommitted work in the lane for #9048"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9048.txt (100644)
+      work tree of issue-9048 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9048 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9048 as it stood before start 1: stash apply --index exit 0, status then [.M.apart/out.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt
+
+## S49 closed; a cone sparse checkout (kept/ only); an edit inside the cone and an untracked file, nothing outside the cone on disk
+before  issue-9049: status [.M.kept/in.txt | ??.notes.txt]; 4 file(s) in the work tree; on fix/work-9049; marks [S "apart/other.txt" (not on disk), S "apart/out.txt" (not on disk)]
+start 1 log (2 line(s)):
+    reconcile: #9049 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9049/<sha> and removed <repo>/wt/issue-9049
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9049: gone
+after 1  rescue refs for #9049: 1
+    refs/loop/rescued/issue-9049/<sha>: first parent <head of issue-9049>; second parent a commit on <head of issue-9049>, message "rescue: the index of the lane for #9049"; message "rescue: uncommitted work in the lane for #9049"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), notes.txt (100644), work-9049.txt (100644)
+      work tree of issue-9049 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9049 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9049 as it stood before start 1: stash apply --index exit 0, status then [.M.kept/in.txt | A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt, apart/out.txt
+after 1  local branch fix/work-9049: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9049: gone
+after 2  rescue refs for #9049: 1
+    refs/loop/rescued/issue-9049/<sha>: first parent <head of issue-9049>; second parent a commit on <head of issue-9049>, message "rescue: the index of the lane for #9049"; message "rescue: uncommitted work in the lane for #9049"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), notes.txt (100644), work-9049.txt (100644)
+      work tree of issue-9049 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9049 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9049 as it stood before start 1: stash apply --index exit 0, status then [.M.kept/in.txt | A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt, apart/out.txt
+
+## S50 closed; a sparse checkout by patterns, not a cone (everything but apart/); a file under apart/ written back and edited
+before  issue-9050: status [.M.apart/out.txt]; 4 file(s) in the work tree; on fix/work-9050; marks [S "apart/other.txt" (not on disk)]
+start 1 log (2 line(s)):
+    reconcile: #9050 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9050/<sha> and removed <repo>/wt/issue-9050
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9050: gone
+after 1  rescue refs for #9050: 1
+    refs/loop/rescued/issue-9050/<sha>: first parent <head of issue-9050>; second parent a commit on <head of issue-9050>, message "rescue: the index of the lane for #9050"; message "rescue: uncommitted work in the lane for #9050"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9050.txt (100644)
+      work tree of issue-9050 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9050 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9050 as it stood before start 1: stash apply --index exit 0, status then [.M.apart/out.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt
+after 1  local branch fix/work-9050: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9050: gone
+after 2  rescue refs for #9050: 1
+    refs/loop/rescued/issue-9050/<sha>: first parent <head of issue-9050>; second parent a commit on <head of issue-9050>, message "rescue: the index of the lane for #9050"; message "rescue: uncommitted work in the lane for #9050"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9050.txt (100644)
+      work tree of issue-9050 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9050 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9050 as it stood before start 1: stash apply --index exit 0, status then [.M.apart/out.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt
+
+## S51 closed; a cone sparse checkout with a sparse index (kept/ only); a file outside the cone written back and edited, and an edit inside the cone
+before  issue-9051: status [.M.apart/out.txt | .M.kept/in.txt]; 4 file(s) in the work tree; on fix/work-9051; marks [S "apart/other.txt" (not on disk)]
+start 1 log (2 line(s)):
+    reconcile: #9051 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9051/<sha> and removed <repo>/wt/issue-9051
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9051: gone
+after 1  rescue refs for #9051: 1
+    refs/loop/rescued/issue-9051/<sha>: first parent <head of issue-9051>; second parent a commit on <head of issue-9051>, message "rescue: the index of the lane for #9051"; message "rescue: uncommitted work in the lane for #9051"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9051.txt (100644)
+      work tree of issue-9051 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9051 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9051 as it stood before start 1: stash apply --index exit 0, status then [.M.apart/out.txt | .M.kept/in.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt
+after 1  local branch fix/work-9051: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9051: gone
+after 2  rescue refs for #9051: 1
+    refs/loop/rescued/issue-9051/<sha>: first parent <head of issue-9051>; second parent a commit on <head of issue-9051>, message "rescue: the index of the lane for #9051"; message "rescue: uncommitted work in the lane for #9051"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9051.txt (100644)
+      work tree of issue-9051 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9051 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9051 as it stood before start 1: stash apply --index exit 0, status then [.M.apart/out.txt | .M.kept/in.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt
+
+## S52 closed; a cone sparse checkout (kept/ only); an edit inside the cone staged and then edited again, and a file outside the cone written back and edited
+before  issue-9052: status [.M.apart/out.txt | MM.kept/in.txt]; 4 file(s) in the work tree; on fix/work-9052; marks [S "apart/other.txt" (not on disk)]
+start 1 log (2 line(s)):
+    reconcile: #9052 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9052/<sha> and removed <repo>/wt/issue-9052
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9052: gone
+after 1  rescue refs for #9052: 1
+    refs/loop/rescued/issue-9052/<sha>: first parent <head of issue-9052>; second parent a commit on <head of issue-9052>, message "rescue: the index of the lane for #9052"; message "rescue: uncommitted work in the lane for #9052"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9052.txt (100644)
+      work tree of issue-9052 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9052 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9052 as it stood before start 1: stash apply --index exit 0, status then [.M.apart/out.txt | MM.kept/in.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt
+      the text that was in the index alone at the build: reachable from this ref
+after 1  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+after 1  local branch fix/work-9052: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9052: gone
+after 2  rescue refs for #9052: 1
+    refs/loop/rescued/issue-9052/<sha>: first parent <head of issue-9052>; second parent a commit on <head of issue-9052>, message "rescue: the index of the lane for #9052"; message "rescue: uncommitted work in the lane for #9052"
+      tree: a.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9052.txt (100644)
+      work tree of issue-9052 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9052 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9052 as it stood before start 1: stash apply --index exit 0, status then [.M.apart/out.txt | MM.kept/in.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt
+      the text that was in the index alone at the build: reachable from this ref
+after 2  the text that was in the index alone at the build: in no lane's index; git fsck --unreachable --no-reflogs does not list it
+
+## S53 closed; a file marked skip-worktree replaced on disk by a directory that holds a file, and an untracked file beside it
+before  issue-9053: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: #9053 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9053/<sha> and removed <repo>/wt/issue-9053
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9053: gone
+after 1  rescue refs for #9053: 1
+    refs/loop/rescued/issue-9053/<sha>: first parent <head of issue-9053>; second parent a commit on <head of issue-9053>, message "rescue: the index of the lane for #9053"; message "rescue: uncommitted work in the lane for #9053"
+      tree: a.txt/inner.txt (100644), notes.txt (100644)
+      work tree of issue-9053 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9053 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9053 as it stood before start 1: stash apply --index exit 0, status then [D..a.txt | A..a.txt/inner.txt | A..notes.txt]; read-tree exit 0; status [.D.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9053: gone
+after 2  rescue refs for #9053: 1
+    refs/loop/rescued/issue-9053/<sha>: first parent <head of issue-9053>; second parent a commit on <head of issue-9053>, message "rescue: the index of the lane for #9053"; message "rescue: uncommitted work in the lane for #9053"
+      tree: a.txt/inner.txt (100644), notes.txt (100644)
+      work tree of issue-9053 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9053 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9053 as it stood before start 1: stash apply --index exit 0, status then [D..a.txt | A..a.txt/inner.txt | A..notes.txt]; read-tree exit 0; status [.D.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S54 closed; a committed submodule entry whose directory holds plain files and no checkout, and an untracked file beside it
+before  issue-9054: status [??.notes.txt]; 4 file(s) in the work tree; on fix/work-9054
+start 1 log (2 line(s)):
+    reconcile: #9054 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9054/<sha> and removed <repo>/wt/issue-9054
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9054: gone
+after 1  rescue refs for #9054: 1
+    refs/loop/rescued/issue-9054/<sha>: first parent <head of issue-9054>; second parent a commit on <head of issue-9054>, message "rescue: the index of the lane for #9054"; message "rescue: uncommitted work in the lane for #9054"
+      tree: a.txt (100644), notes.txt (100644), sub (160000), work-9054.txt (100644)
+      work tree of issue-9054 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/inside.txt: absent
+      index of issue-9054 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9054 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/inside.txt: absent)
+after 1  local branch fix/work-9054: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9054: gone
+after 2  rescue refs for #9054: 1
+    refs/loop/rescued/issue-9054/<sha>: first parent <head of issue-9054>; second parent a commit on <head of issue-9054>, message "rescue: the index of the lane for #9054"; message "rescue: uncommitted work in the lane for #9054"
+      tree: a.txt (100644), notes.txt (100644), sub (160000), work-9054.txt (100644)
+      work tree of issue-9054 as it stood before start 1: 3 of 4 file(s) held byte for byte; not held: sub/inside.txt: absent
+      index of issue-9054 as it stood before start 1: 3 of 3 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9054 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 3 of 4 file(s) back byte for byte (sub/inside.txt: absent)
+
+## S55 closed; a cone sparse checkout (kept/ only); a new untracked file written outside the cone, nothing else
+before  issue-9055: status [??.apart/new.txt]; 4 file(s) in the work tree; on fix/work-9055; marks [S "apart/other.txt" (not on disk), S "apart/out.txt" (not on disk)]
+start 1 log (2 line(s)):
+    reconcile: #9055 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9055/<sha> and removed <repo>/wt/issue-9055
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9055: gone
+after 1  rescue refs for #9055: 1
+    refs/loop/rescued/issue-9055/<sha>: first parent <head of issue-9055>; second parent a commit on <head of issue-9055>, message "rescue: the index of the lane for #9055"; message "rescue: uncommitted work in the lane for #9055"
+      tree: a.txt (100644), apart/new.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9055.txt (100644)
+      work tree of issue-9055 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9055 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9055 as it stood before start 1: stash apply --index exit 0, status then [A..apart/new.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt, apart/out.txt
+after 1  local branch fix/work-9055: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9055: gone
+after 2  rescue refs for #9055: 1
+    refs/loop/rescued/issue-9055/<sha>: first parent <head of issue-9055>; second parent a commit on <head of issue-9055>, message "rescue: the index of the lane for #9055"; message "rescue: uncommitted work in the lane for #9055"
+      tree: a.txt (100644), apart/new.txt (100644), apart/other.txt (100644), apart/out.txt (100644), kept/in.txt (100644), work-9055.txt (100644)
+      work tree of issue-9055 as it stood before start 1: 4 of 4 file(s) held byte for byte
+      index of issue-9055 as it stood before start 1: 5 of 5 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9055 as it stood before start 1: stash apply --index exit 0, status then [A..apart/new.txt]; read-tree exit 0; status as it was; index entries as they were; 4 of 4 file(s) back byte for byte; extra: apart/other.txt, apart/out.txt
+
+## S56 closed; the submodule entry of S54 with plain files in its directory, and nothing else (git status reports nothing)
+before  issue-9056: status [(clean)]; 3 file(s) in the work tree; on fix/work-9056
+start 1 log (3 line(s)):
+    reconcile: retiring the abandoned worktree for #9056
+    reconcile: pushed fix/work-9056: this lane held commits that were on no remote, and the lane is about to go
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9056: gone
+after 1  rescue refs for #9056: 0
+after 1  local branch fix/work-9056: still there; on the remote: yes
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9056: gone
+after 2  rescue refs for #9056: 0
+
+## S57 closed; a file marked assume-unchanged made executable, its text as committed, and an untracked file
+before  issue-9057: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [h "a.txt"]
+start 1 log (2 line(s)):
+    reconcile: #9057 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9057/<sha> and removed <repo>/wt/issue-9057
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9057: gone
+after 1  rescue refs for #9057: 1
+    refs/loop/rescued/issue-9057/<sha>: first parent <head of issue-9057>; second parent a commit on <head of issue-9057>, message "rescue: the index of the lane for #9057"; message "rescue: uncommitted work in the lane for #9057"
+      tree: a.txt (100755), notes.txt (100644)
+      work tree of issue-9057 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9057 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9057 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9057: gone
+after 2  rescue refs for #9057: 1
+    refs/loop/rescued/issue-9057/<sha>: first parent <head of issue-9057>; second parent a commit on <head of issue-9057>, message "rescue: the index of the lane for #9057"; message "rescue: uncommitted work in the lane for #9057"
+      tree: a.txt (100755), notes.txt (100644)
+      work tree of issue-9057 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      index of issue-9057 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9057 as it stood before start 1: stash apply --index exit 0, status then [.M.a.txt | A..notes.txt]; read-tree exit 0; status [.M.a.txt | ??.notes.txt], was [??.notes.txt]; index entries as they were; 2 of 2 file(s) back byte for byte
+
+## S58 closed; an edit under skip-worktree to a file git cannot read (mode 000), and an untracked file
+before  issue-9058: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD; marks [S "a.txt"]
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9058: its uncommitted work could not be kept under a ref (fatal: updating files failed)
+start 1 gh calls: none
+after 1  issue-9058: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 1  rescue refs for #9058: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9058: its uncommitted work could not be kept under a ref (fatal: updating files failed)
+start 2 gh calls: none
+after 2  issue-9058: stands; status [??.notes.txt]; index entries as before this start, their marks as before this start; scratch in its git directory: none
+after 2  rescue refs for #9058: 0
+
+## S59 closed; a file excluded by the repository's info/exclude, and an untracked file
+before  issue-9059: status [??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9059 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9059/<sha> and removed <repo>/wt/issue-9059
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9059: gone
+after 1  rescue refs for #9059: 1
+    refs/loop/rescued/issue-9059/<sha>: first parent <head of issue-9059>; second parent a commit on <head of issue-9059>, message "rescue: the index of the lane for #9059"; message "rescue: uncommitted work in the lane for #9059"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9059 as it stood before start 1: 2 of 3 file(s) held byte for byte; not held: local-only-9059.txt: absent
+      index of issue-9059 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9059 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 3 file(s) back byte for byte (local-only-9059.txt: absent)
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9059: gone
+after 2  rescue refs for #9059: 1
+    refs/loop/rescued/issue-9059/<sha>: first parent <head of issue-9059>; second parent a commit on <head of issue-9059>, message "rescue: the index of the lane for #9059"; message "rescue: uncommitted work in the lane for #9059"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9059 as it stood before start 1: 2 of 3 file(s) held byte for byte; not held: local-only-9059.txt: absent
+      index of issue-9059 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9059 as it stood before start 1: stash apply --index exit 0, status then [A..notes.txt]; read-tree exit 0; status as it was; index entries as they were; 2 of 3 file(s) back byte for byte (local-only-9059.txt: absent)
+

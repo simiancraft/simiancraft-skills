@@ -1,0 +1,174 @@
+# checkout HEAD: 2f114c2d1e06788ff8aa6112fcef5c432736ab87; each edit is applied to lib/lane.ts or lib/resume.ts, then:
+$ cd skills/fix-github-issue && bun test lib/lane-work.test.ts
+unedited: exit 0, 0 failing test(s)
+R1 failed 1 test(s): drop `judged === dir`: a sibling judged through a standing parent is rescued too
+      - reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it
+R2 failed 11 test(s): rescue when the state is anything but CLOSED
+      - reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it
+      - reconcile at a loop start > keeps a closed issue's lane stopped on a merge conflict, its index as the merge left it
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+      - reconcile at a loop start > still leaves an open issue's dirty lane for inspection, with nothing staged and no ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+R3 failed 1 test(s): a state read that throws counts as closed
+      - reconcile at a loop start > keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane
+R4 PASSED (no test noticed): do not count the removed lane as cleared
+R5 failed 1 test(s): no `continue` after the closed branch: fall through to the inspection line and the dead letter
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+R6 failed 1 test(s): log the kept-and-removed line even when the lane stayed
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+R7 failed 2 test(s): every dirty lane counts as closed
+      - reconcile at a loop start > keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane
+      - reconcile at a loop start > still leaves an open issue's dirty lane for inspection, with nothing staged and no ref
+L1 failed 1 test(s): removeDirtyLane: no refusal check before staging
+      - reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it
+L2 failed 1 test(s): removeDirtyLane: check the lane's ownership only, not a nested checkout
+      - reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it
+L3 PASSED (no test noticed): removeDirtyLane: check a nested checkout only, not the lane's ownership
+L4 failed 1 test(s): removeDirtyLane: return the ref even when git refused the removal
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L5 failed 3 test(s): removeDirtyLane: remove the lane even when the work could not be kept
+      - reconcile at a loop start > keeps a closed issue's lane stopped on a merge conflict, its index as the merge left it
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+L6 failed 5 test(s): keepUncommittedWork: stage tracked files only (`git add --update`)
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L7 failed 8 test(s): keepUncommittedWork: stage nothing, so the work tree commit holds the index
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L8 failed 6 test(s): keepUncommittedWork: the work tree commit has the index commit as its only parent
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L9 failed 1 test(s): keepUncommittedWork: never reuse an earlier ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L10 failed 1 test(s): keepUncommittedWork: reuse any earlier ref of the issue
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L11 failed 1 test(s): keepUncommittedWork: reuse ignores HEAD
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L12 PASSED (no test noticed): keepUncommittedWork: reuse ignores the work tree's tree
+L13 failed 7 test(s): keepUncommittedWork: write no ref
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L14 PASSED (no test noticed): keepUncommittedWork: look for earlier refs of every issue
+L15 failed 1 test(s): keepUncommittedWork: reuse ignores the index's tree
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L16 failed 2 test(s): keepUncommittedWork: both trees written through the lane's own index
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L17 failed 6 test(s): keepUncommittedWork: the index commit is given the work tree's tree
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L18 failed 1 test(s): keepUncommittedWork: no check for an unresolved merge
+      - reconcile at a loop start > keeps a closed issue's lane stopped on a merge conflict, its index as the merge left it
+L19 failed 2 test(s): keepUncommittedWork: the scratch copy of the index is left behind
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+L20 failed 3 test(s): keepUncommittedWork: the index commit has no parent
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L21 failed 6 test(s): keepUncommittedWork: the index's tree is read after the work tree is staged
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L22 failed 5 test(s): keepUncommittedWork: the parents are swapped (the index commit first, HEAD second)
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L23 failed 7 test(s): keepUncommittedWork: the lane's index is not copied (the trees start from an empty index)
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L24 failed 1 test(s): keepUncommittedWork: the scratch copy is removed only when the trees were written
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+L25 failed 1 test(s): removeDirtyLane: the log line gives the first line of the failure, not the last
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+L27 failed 7 test(s): keepUncommittedWork: no work tree commit is made; the ref points at the index commit
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L28 failed 1 test(s): keepUncommittedWork: the assume-unchanged mark is never taken off in the copy
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+L29 failed 1 test(s): keepUncommittedWork: the skip-worktree mark is never taken off in the copy
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+L30 failed 2 test(s): keepUncommittedWork: the marks come off for a file that is not on disk too
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+L31 failed 1 test(s): keepUncommittedWork: skip-worktree is not taken off an entry that carries both marks (tag `s`)
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+L32 failed 1 test(s): keepUncommittedWork: assume-unchanged is not taken off an entry that carries both marks (tag `s`)
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+L33 failed 1 test(s): keepUncommittedWork: `git add --all` without `--sparse`
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+L34 failed 1 test(s): keepUncommittedWork: the copy of the index keeps the time it was made
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+L35 failed 1 test(s): keepUncommittedWork: no refusal when staging leaves a path out
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+L36 failed 8 test(s): keepUncommittedWork: the check after staging reads the first status column, not the second
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L37 failed 1 test(s): keepUncommittedWork: the check after staging passes over untracked paths
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+L38 PASSED (no test noticed): keepUncommittedWork: each call of 500 paths drops its last one
+L39 failed 1 test(s): keepUncommittedWork: only lowercase tags count as marked (a plain skip-worktree entry, tag `S`, does not)
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+L40 failed 1 test(s): keepUncommittedWork: git's output in the copy is read trimmed
+      - reconcile at a loop start > keeps a closed issue's lane when staging its files leaves one of them out of the commit
+L41 PASSED (no test noticed): present: a path that cannot be inspected counts as absent, whatever the reason
+L42 failed 8 test(s): keepUncommittedWork: the marks come off in the copy, but the files are staged through the lane's own index
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > keeps a file edited in the second it was staged, which only an index as old as the lane's own shows
+      - reconcile at a loop start > keeps a staged addition whose file was then deleted from disk, read back through the logged ref
+      - reconcile at a loop start > keeps a staged edit and the different edit made after it, each read back through the logged ref
+      - reconcile at a loop start > keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold
+      - reconcile at a loop start > keeps edits to files git was told not to look at, each read back through the logged ref
+      - reconcile at a loop start > leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+42 of 48 edits failed at least one test

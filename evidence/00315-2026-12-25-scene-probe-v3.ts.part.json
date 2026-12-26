@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts",
+    "skills/burn-down-github-issues/references/operating.md"
+  ],
+  "capture_commit": "2f114c2d1e06788ff8aa6112fcef5c432736ab87",
+  "capture_method": "appended to lane-work.test.ts by 00315-2026-12-25-scene-probe.sh <checkout> <part> <commit> <out>; 59 dirty-lane scenes through reconcile",
+  "content_hash": "sha256:f9bd03c8c50a751fb64dcc42fb5bccf08f58b9821c3884f0774395d1938bdfed"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "2f114c2d1e06788ff8aa6112fcef5c432736ab87",
+  "capture_method": "bun same-second-index.ts 6 in a checkout of 2f114c2",
+  "content_hash": "sha256:020fe970ea9fddd08ff58f9b0b81d25d5caa748c7d5ca903b1c111ecb9335207"
+}

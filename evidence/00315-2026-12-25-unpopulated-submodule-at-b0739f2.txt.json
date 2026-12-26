@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "b0739f232383f8a5e4156a1f3e03a6523595fd3b",
+  "capture_method": "bun unpopulated-submodule.ts in a checkout of b0739f2",
+  "content_hash": "sha256:bf1d5d527ddec77d8a9b168564728c0eda3880e00aadfca10c008dc2fc57eb81"
+}
