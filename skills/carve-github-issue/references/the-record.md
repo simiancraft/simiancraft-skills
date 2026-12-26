@@ -83,6 +83,8 @@ Transitions, one row per event:
 
 A revisit's ledger is built from the newest record's, never from an older record's inventory. A criterion the thread retracted therefore stays in the ledger as `withdrawn` rather than leaving it: a row that left would be found again in an older record at the next revisit. The validator rejects a revisit answer whose inventory lacks a criterion the revisited record carries as `withdrawn`.
 
+The driver checks only that what a withdrawal cites still exists; whether it retracts the criterion is the carver's and the confirmer's reading. A recorded withdrawal whose cite does not retract the criterion does not hold: the row may not stay `withdrawn` and unowned, and an `amend` makes it `open` under an owner with no new request on the thread. A withdrawal that holds keeps its row unowned until the thread asks for the criterion again. Both seats read the trunk with `gh issue view --json body,comments`, which returns the body and each comment's `id`; a comment cite is that `id`.
+
 ## The fingerprint
 
 What the record saw: the trunk's title, body hash, size, non-loop labels, hold labels, parent, and the people's comments (id and body hash); each child's number, state, reason, title, body hash, labels, blockers, people's comments, and record time; each blocker's number, state, and reason. Arrays are sorted before hashing so two reads of one state compare equal. The sweep compares the current fingerprint with the newest record's `seen` field by field; the first difference names the revisit's trigger. A released record is never compared.

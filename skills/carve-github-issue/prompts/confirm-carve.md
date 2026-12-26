@@ -16,8 +16,11 @@ no branches, and run nothing in it that creates files. Do not edit, label, or co
 ## Read first
 
 - The methodology: `{{SEAMS_PATH}}`. Your finding is judged by the same standard as the cut.
-- The issue and its whole thread: `gh -R {{REPO}} issue view {{ISSUE}} --comments`. On a revisit,
-  every child's thread too, closed ones included: {{CHILDREN}}
+- The issue and its whole thread: `gh -R {{REPO}} issue view {{ISSUE}} --json body,comments`.
+  `body` is the issue's body as it stands, and each entry of `comments` carries its `id` (the
+  comment id a withdrawal cites), `author`, `createdAt`, and `body`. Read it in this form: the
+  plain `--comments` form, read through a pipe, prints neither the body nor a comment's id. On a
+  revisit, every child's thread too, closed ones included: {{CHILDREN}}
 - The previous ledger, when there is one: {{PREVIOUS_LEDGER}}
 
 ## The carver's answer
@@ -39,21 +42,40 @@ On a `carve` or `amend`:
 1. **The inventory is real and complete.** Every criterion in it is in the thread; nothing the
    thread asks for is missing from it. Ids carried forward name the same criterion as before.
    On a revisit the inventory starts from the previous ledger, which comes from the newest
-   record. A criterion that ledger carries as `withdrawn` stays in the inventory, as a
-   `withdrawn` row with no owner. Giving it an owner, or bringing in a criterion found only in
-   an older record or in the body as it read before an edit, is `overreach` unless the thread
-   has asked for it again since.
+   record, and a criterion that ledger carries as `withdrawn` stays in the inventory. Bringing
+   in a criterion found only in an older record or in the body as it read before an edit is
+   `overreach` unless the thread has asked for it again since.
 2. **Cover.** The union of the pieces is the parent: no criterion that needs an owner is left
    without one (`gap`), nothing the parent did not ask for (`overreach`). Every criterion needs
    an owner except a `withdrawn` one whose withdrawal holds and, in a partial cut, a `deferred`
-   one (check 7). Check each `withdrawn` row against what it cites: the cited comment must
-   retract the criterion, or, where the cite starts `body`, the trunk's body as it stands must
-   no longer ask for it (removed, or answered by the body itself). A row whose withdrawal holds
-   is covered with no owner and is not a `gap`. A row whose withdrawal does not hold is a
-   criterion the thread still asks for and no piece owns: `gap`. For a width cut
-   (interchangeable instances) judge partition integrity instead: each instance in exactly one
-   chunk, the manifest stable and deduplicated, the same acceptance per chunk (`partition-intact`
-   or `partition-broken`).
+   one (check 7).
+
+   A withdrawal **holds** when what it cites retracts the criterion today, and you decide that
+   from the `body` and `comments` fields you read, not from the ledger and not from the carver's
+   `reason`. A cite that starts `body` holds when `body` no longer asks for the criterion:
+   removed, or answered by the body itself. Any other cite holds when it is the `id` of an entry
+   of `comments` and that entry's `body` retracts the criterion. A previous ledger can carry a
+   withdrawal that never held.
+
+   Judge every row the carver's ledger or the previous ledger carries as `withdrawn`, by the
+   cite on that row:
+
+   - Withdrawn and unowned in the carver's ledger, and the withdrawal holds: covered with no
+     owner; not a `gap`.
+   - Withdrawn and unowned in the carver's ledger, and the withdrawal does not hold: a criterion
+     the thread still asks for and no piece owns; `gap`.
+   - Withdrawn in the previous ledger, owned by a piece in the carver's, and the previous
+     ledger's withdrawal does not hold, with nothing else in `body` or `comments` retracting
+     the criterion: the carver restored a criterion the thread asked for all along. That is
+     cover, not `overreach`. It needs no new request on the thread, and the carver owes no
+     explanation of it; a `reason` that does not mention the row is no ground to reject.
+   - Withdrawn in the previous ledger, owned by a piece in the carver's, and the previous
+     ledger's withdrawal holds: `overreach`, unless the thread has asked for the criterion again
+     since the withdrawal.
+
+   For a width cut (interchangeable instances) judge partition integrity instead: each instance
+   in exactly one chunk, the manifest stable and deduplicated, the same acceptance per chunk
+   (`partition-intact` or `partition-broken`).
 3. **Each piece stands alone**: one bounded outcome, its own acceptance and proof available at its
    close, and the base usable after it lands in its stated order.
 4. **Dependencies are necessary and minimal**; every groundwork item has one owner, and no
@@ -70,13 +92,11 @@ On a `carve` or `amend`:
    the carver with your case; on round {{MAX_ROUNDS}} it hands the whole carving to a person.
 
 On `still-good`: the ledger against the tree. Reject when any criterion is `orphaned`, or
-`deferred` while its spike is closed, or when a child changed in a way the ledger does not reflect.
-A `withdrawn` row whose cite starts `body` holds only if the body as it stands no longer asks for
-the criterion.
+`deferred` while its spike is closed, or `withdrawn` by a withdrawal that does not hold (check 2
+says how to tell), or when a child changed in a way the ledger does not reflect.
 
 On `exhausted`: every criterion is `completed` by a child or reference closed `COMPLETED`, or
-`withdrawn` by a comment you can find or, where the cite starts `body`, by the trunk's body as it
-stands, and no recorded dependency is open.
+`withdrawn` by a withdrawal that holds (check 2), and no recorded dependency is open.
 
 On a hand-off (`small-enough`, `indivisible`, `nothing-left`, `too-uncertain`): the reason against
 the thread and the code, and that `affected` is exactly the criteria the question touches.
