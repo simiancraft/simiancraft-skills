@@ -393,6 +393,11 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
   A killed run leaves its lock behind, and the next run reclaims it once the pid the reason names is
   gone. If that pid has since been reused by another process the lane stays kept out; clear it by
   hand with `git worktree unlock <lane>`.
+- An issue's scratch folder, `<worktreeRoot>/tmp/issue-<n>`, is not the lane's and does not go with
+  it. It is removed when the loop closes the issue (merged, closed, or answered), and kept while the
+  issue is open, a parked or dead-lettered one included, so what an agent left there can be read.
+  One whose issue was closed by anything else (a person, or a run killed between the close and the
+  removal) stays until it is deleted by hand.
 - Local branches from lanes that never merged are left behind. They are cheap refs rather than
   checkouts, so they cost little, but they accumulate. Prune the ones whose upstream is gone:
 

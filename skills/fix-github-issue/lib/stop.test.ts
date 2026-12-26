@@ -29,7 +29,7 @@ import { createContext } from '${join(HERE, 'context.ts')}';
 import { catchUp, fixIssue } from '${join(HERE, 'pipeline.ts')}';
 import { refillingPool } from '${join(HERE, 'pool.ts')}';
 const io = new FakeTracker('loop-bot', [fakeIssue(1)]);
-const ctx = { botLogin: 'loop-bot', runId: 'host-1-1', dryRun: false, dryRunLog: [], project: { repo: 'o/r' }, log: () => {}, io } as never;
+const ctx = { botLogin: 'loop-bot', runId: 'host-1-1', dryRun: false, dryRunLog: [], project: { repo: 'o/r', worktreeRoot: 'wt' }, log: () => {}, io } as never;
 installStopHandler((m) => console.log('LOG ' + m), () => console.log('BEFORE-EXIT'));
 const handle = await claim(ctx, io, 1, 'working');
 if (handle === 'busy') throw new Error('busy');

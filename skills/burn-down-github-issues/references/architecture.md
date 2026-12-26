@@ -229,6 +229,11 @@ Worktrees are created under the configured `worktreeRoot`, a sibling outside the
 walks the working tree has to be told to ignore them. Agent logs land in
 `<worktreeRoot>/runs/`, and cleanup collects scratch worktrees an agent leaves behind.
 
+Every agent on an issue is started with `TMPDIR` set to `<worktreeRoot>/tmp/issue-<n>`, made before
+the launch, and the prompts send scratch work there, never to a literal `/tmp` path: on a host whose
+`/tmp` is a tmpfs that work would sit in memory. The folder is kept while the issue is open and
+removed when the loop closes it.
+
 Because lanes interleave, every per-issue line on the console is prefixed with its issue number.
 
 A step that throws (a failed fetch, a rejected push, a merge the retries could not save) fails only

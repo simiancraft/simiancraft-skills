@@ -25,6 +25,14 @@ it. Before you write the verdict, run `git status --porcelain` here. Apart from 
 `loop-*` files in the root, which you leave alone, it must list nothing: move to the staging
 directory, or delete, whatever of yours it lists.
 
+**Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
+to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
+temporary directory land there. Work too large to stage, or worth keeping for a later turn on this
+issue without being evidence (a copy of the tree, a tool install, a sample project, a script a
+second proof would run again), goes there too, in a directory of your own. Where a skill's
+instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your turn, and
+the driver removes it when the issue closes.
+
 ## You are not alone
 
 - **The evidence branch is shared.** `{{EVIDENCE_BRANCH}}` takes writes from every agent at once.

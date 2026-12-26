@@ -2692,6 +2692,8 @@ describe("the CI job's environment, for the gate runs on a change already made",
       { '': 'x' },
       { STAGE: 'test', LOOP_ROLE: 'reviewer' },
       { ANTHROPIC_API_KEY: 'k' },
+      // The driver sets it for every seat itself, to the issue's scratch folder.
+      { STAGE: 'test', TMPDIR: '/elsewhere' },
     ])
       expect(ciEnvironmentFault(value), JSON.stringify(value)).toContain('project.ciEnvironment');
   });
@@ -3216,6 +3218,30 @@ describe('the lane prompts', () => {
       expect(text).toContain('The driver deletes the staging directory when your turn ends');
     }
   });
+  it('every seat that works in a lane is told to put scratch work under $TMPDIR, never under a literal /tmp path', () => {
+    const read = (skill: string, file: string) =>
+      readFileSync(join(import.meta.dir, '..', '..', skill, 'prompts', file), 'utf8');
+    const working = {
+      'code.md': prompts.code,
+      'prove.md': prompts.prove,
+      'prove-only.md': read('prove-github-issue', 'prove-only.md'),
+      'review.md': read('fix-github-issue', 'review.md'),
+    };
+    for (const [name, wrapped] of Object.entries(working)) {
+      // Each prompt wraps the rule at its own column.
+      const text = wrapped.replace(/\s+/g, ' ');
+      expect(text, name).toContain(
+        'Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.',
+      );
+      expect(text, name).toContain('a folder on disk that belongs to this issue');
+      expect(text, name).toContain(
+        "Where a skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place.",
+      );
+      // The only literal /tmp a prompt names is the one it forbids.
+      const literal = text.match(/`\/tmp[^`]*`/g) ?? [];
+      expect(new Set(literal), name).toEqual(new Set(['`/tmp`']));
+    }
+  });
   it('code.md never asks its seat to prove or open a pull request, and prove.md never to push to the branch', () => {
     expect(prompts.code).not.toContain('gh pr create');
     expect(prompts.code).not.toContain('prove-work-on-github');
@@ -3564,6 +3590,88 @@ describe('a proof-only issue: nothing to code, so the prover takes it with no br
     );
     expect(bare.verdict).toBe('failed');
     expect(bare.reason).toContain('proved a proof-only issue without the proof to post');
+  });
+
+  describe("the issue's scratch folder, over a whole run of the pipeline", () => {
+    const folder = (n: number) => join(repo, 'wt', 'tmp', `issue-${n}`);
+    const seen = (n: number, seat: string) => join(scratch, `scratch-seen-${n}-${seat}`);
+    /** What a seat's turn writes down: its TMPDIR, where `mktemp -d` put a directory, and `os.tmpdir()`. */
+    const report = (n: number, seat: string) =>
+      `{ printf '%s\\n' "$TMPDIR"; mktemp -d; '${process.execPath}' -e 'console.log(require("node:os").tmpdir())'; } > '${seen(n, seat)}'`;
+    const found = (n: number, seat: string) => {
+      const [variable, made, os] = readFileSync(seen(n, seat), 'utf8').trim().split('\n');
+      return { variable, made: dirname(made), os };
+    };
+    /** The coder leaves a file in the folder; the prover, a later seat on the issue, reads it back. */
+    const work = (n: number) => ({
+      coder: `${report(n, 'coder')}\nprintf 'a probe\\n' > "$TMPDIR/left-by-the-coder"`,
+      prover: `${report(n, 'prover')}\ncat "$TMPDIR/left-by-the-coder" > '${seen(n, 'handed-on')}'`,
+    });
+    const everySeatWasGiven = (n: number, seats: string[]) => {
+      for (const seat of seats)
+        expect(found(n, seat), seat).toEqual({
+          variable: folder(n),
+          made: folder(n),
+          os: folder(n),
+        });
+    };
+
+    it('is the TMPDIR of every seat on the issue, and is gone once the issue is closed', async () => {
+      // The confirmer is a third seat, on another engine, in a scratch directory that is not a lane.
+      writeFileSync(
+        join(scratch, 'proof-only-confirm-540.confirmer.sh'),
+        `${report(540, 'confirmer')}\ntest -f "$TMPDIR/left-by-the-coder"`,
+      );
+      const { outcome, io } = await fix(
+        540,
+        { issue: 540, ...PROVED, closeComment: PROOF },
+        true,
+        work(540),
+      );
+      expect(outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
+      expect(io.view(540)?.state).toBe('CLOSED');
+      everySeatWasGiven(540, ['coder', 'prover', 'confirmer']);
+      expect(readFileSync(seen(540, 'handed-on'), 'utf8')).toBe('a probe\n');
+      expect(existsSync(folder(540))).toBe(false);
+      // The folder went alone: the directory the folders of open issues sit in is still there.
+      expect(existsSync(join(repo, 'wt', 'tmp'))).toBe(true);
+    }, 30_000);
+
+    it('is kept for an issue the run leaves open: dead-lettered, returned to Ready, or held for a person', async () => {
+      const dead = await fix(
+        541,
+        { issue: 541, verdict: 'failed', reason: 'the pass crashed midway' },
+        true,
+        { ...work(541), attempts: 2 },
+      );
+      expect(dead.outcome.outcome).toBe('dlq');
+      expect(labels(dead.io, 541)).toContain('loop/dlq: work');
+
+      const again = await fix(
+        542,
+        { issue: 542, verdict: 'failed', reason: 'the pass crashed midway' },
+        true,
+        work(542),
+      );
+      expect(again.outcome.outcome).toBe('failed');
+
+      const held = await fix(543, { issue: 543, ...PROVED, closeComment: PROOF }, false, work(543));
+      expect(held.outcome.outcome).toBe('handed-off');
+
+      for (const [n, io] of [
+        [541, dead.io],
+        [542, again.io],
+        [543, held.io],
+      ] as const) {
+        expect(io.view(n)?.state, `#${n}`).toBe('OPEN');
+        everySeatWasGiven(n, ['coder', 'prover']);
+        // The lane is gone and the folder is not: what the seats left can still be read.
+        expect(existsSync(join(repo, 'wt', `issue-${n}`)), `#${n}`).toBe(false);
+        expect(readFileSync(join(folder(n), 'left-by-the-coder'), 'utf8'), `#${n}`).toBe(
+          'a probe\n',
+        );
+      }
+    }, 90_000);
   });
 
   it("renders the proof confirmer's prompt with the proof and no placeholder left", async () => {

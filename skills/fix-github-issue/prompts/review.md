@@ -17,6 +17,12 @@ finish. Before you stop, restore this worktree to how you found it: undo every r
 you performed, so HEAD and the working files are exactly the commit you started on. A revision
 worker inherits this tree after you, and a moved HEAD reads downstream as a branch nobody reviewed.
 
+Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path. The driver set `$TMPDIR` to a
+folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a temporary
+directory land there; a probe script, a copy of a file, or captured output goes there too, in a
+directory of your own. Where a skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its
+place.
+
 Other agents are working other issues against this same repository and machine at the same time, so
 re-checking has limits you must respect. This worktree has its own `node_modules`; install into it
 freely, and never into any directory outside it. {{SHARED_SERVICES}} are shared:

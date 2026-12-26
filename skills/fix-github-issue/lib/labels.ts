@@ -9,6 +9,7 @@
 
 import type { CloseEvent, Context } from './context.ts';
 import { loopNote } from './note.ts';
+import { removeIssueScratch } from './scratch.ts';
 import { mutate, sh } from './shell.ts';
 
 /** The shape every function here reads. Callers carry richer issues; these only need the labels. */
@@ -476,8 +477,8 @@ export function closeMarker(verdict: string, by: CloseEvent['by']): string {
 
 /**
  * Closes an issue: posts the explanation carrying its `loop-close` marker (the close intent), then
- * closes, then reads the close time back and tells the driver. Every close in the collection goes
- * through here, so a driver's `onClosed` hook sees all of them.
+ * closes, removes the issue's scratch folder, then reads the close time back and tells the driver.
+ * Every close in the collection goes through here, so a driver's `onClosed` hook sees all of them.
  *
  * An unfinished close announcement on the same issue by this account, younger than thirty minutes,
  * is finished rather than repeated; older than that it is stale, and a person may have acted since,
@@ -509,6 +510,8 @@ export async function closeIssue(
       : 'completed';
   mutate(ctx, `close #${issue}`, ['gh', 'issue', 'close', String(issue), '--reason', stateReason]);
   if (ctx.dryRun) return;
+  // Finished: no seat runs on a closed issue, and what its scratch was for is on the tracker by now.
+  removeIssueScratch(ctx, issue);
   const viewed = ctx.io?.view?.(issue) as { closedAt?: string | null } | null | undefined;
   const closedAt =
     (ctx.io?.view
