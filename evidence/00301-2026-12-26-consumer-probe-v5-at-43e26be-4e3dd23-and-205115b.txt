@@ -1,0 +1,1533 @@
+consumer-probe-v5.ts at three commits, each from the root of a detached checkout of that commit:
+  bun <evidence>/00301-2026-12-26-consumer-probe-v5.ts
+Commits: main is 43e26be98e970ad81f7931be6e3f3df87b559a34; the earlier module is 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 (the reviewed ec757b4 merged with that main;
+skills/fix-github-issue/lib/staleness.ts is blob adcb8ea at both ec757b4 and 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46); the head is 205115b13111328af14e38ed508c5f445ff8d2be.
+Checkout paths are printed as <checkout>. Scenes 01 to 120 are the fourth version's; 121 on are new.
+
+===== at 43e26be98e970ad81f7931be6e3f3df87b559a34 =====
+scenes: 154
+01 a direct consumer is edited
+01   before the catch-up: []
+01   after the catch-up:  []
+02 a transitive consumer is edited (through an unchanged middle file)
+02   before the catch-up: []
+02   after the catch-up:  []
+03 a consumer drops its import of the provider (removed edge)
+03   before the catch-up: []
+03   after the catch-up:  []
+04 an unrelated file is edited
+04   before the catch-up: []
+04   after the catch-up:  []
+05 all four at once
+05   before the catch-up: []
+05   after the catch-up:  []
+06 forward: the base edits a file the provider imports
+06   before the catch-up: ["src/shared.ts"]
+06   after the catch-up:  ["src/shared.ts"]
+07 forward: the base edits the lockfile and a direct consumer
+07   before the catch-up: ["bun.lock"]
+07   after the catch-up:  ["bun.lock"]
+08 the base adds a file that imports only what the provider imports
+08   before the catch-up: []
+08   after the catch-up:  []
+09 the base adds a consumer
+09   before the catch-up: []
+09   after the catch-up:  []
+10 an unrelated file gains an import of the provider
+10   before the catch-up: []
+10   after the catch-up:  []
+11 the base deletes a direct consumer
+11   before the catch-up: []
+11   after the catch-up:  []
+12 the base edits the middle file and the transitive consumer
+12   before the catch-up: []
+12   after the catch-up:  []
+13 the consumer sits forty imports away from the provider
+13   before the catch-up: []
+13   after the catch-up:  []
+14 a cycle of three that does not reach the provider
+14   before the catch-up: []
+14   after the catch-up:  []
+15 a cycle of three where one file imports the provider
+15   before the catch-up: []
+15   after the catch-up:  []
+16 the consumer and the provider import each other
+16   before the catch-up: ["src/direct.ts"]
+16   after the catch-up:  ["src/direct.ts"]
+17 the specifier is written ./feature.js
+17   before the catch-up: []
+17   after the catch-up:  []
+18 the specifier uses a path alias (~/feature)
+18   before the catch-up: []
+18   after the catch-up:  []
+19 a dynamic import with a literal specifier
+19   before the catch-up: []
+19   after the catch-up:  []
+20 a require call
+20   before the catch-up: []
+20   after the catch-up:  []
+21 a type-only import
+21   before the catch-up: []
+21   after the catch-up:  []
+22 the provider is a directory index (./widget reaching src/widget/index.ts)
+22   before the catch-up: []
+22   after the catch-up:  []
+23 the provider is a platform variant (./button reaching src/button.ios.ts)
+23   before the catch-up: []
+23   after the catch-up:  []
+24 the provider is a JSON file the lane edited
+24   before the catch-up: []
+24   after the catch-up:  []
+25 the consumer has a space and a non-ASCII letter in its name
+25   before the catch-up: []
+25   after the catch-up:  []
+26 the consumer is a Markdown file that quotes an import
+26   before the catch-up: []
+26   after the catch-up:  []
+27 the import of the provider is inside a comment
+27   before the catch-up: []
+27   after the catch-up:  []
+28 the lane deleted the provider; the base edits a file that still imports it
+28   before the catch-up: []
+28   after the catch-up:  []
+29 the lane moved the provider; the base adds a file that imports the old path
+29   before the catch-up: []
+29   after the catch-up:  []
+30 the lane changed nothing (an empty commit); the base edits a consumer
+30   before the catch-up: []
+30   after the catch-up:  []
+31 a release artifact imports the provider and is edited
+31   before the catch-up: []
+31   after the catch-up:  []
+32 a consumer edited by the base reaches the provider through a release artifact
+32   before the catch-up: []
+32   after the catch-up:  []
+33 limit: an edited file reaches the provider only through a file the base adds
+33   before the catch-up: []
+33   after the catch-up:  []
+34 limit: the base deletes a file that shadowed the provider (src/thing.ts ahead of src/thing/index.ts)
+34   before the catch-up: []
+34   after the catch-up:  []
+35 the base deletes a direct consumer and edits an unrelated file
+35   before the catch-up: []
+35   after the catch-up:  []
+36 the base renames an unrelated file and a consumer drops its import
+36   before the catch-up: []
+36   after the catch-up:  []
+37 the consumer reaches the provider only through a file without a source extension (./legacy.js)
+37   before the catch-up: []
+37   after the catch-up:  []
+38 the middle file drops its import of the provider as an unrelated file starts importing the middle file
+38   before the catch-up: []
+38   after the catch-up:  []
+39 the base deletes the middle file as the transitive consumer drops its import of it
+39   before the catch-up: []
+39   after the catch-up:  []
+40 one file drops its import of a second as the second gains an import of the provider
+40   before the catch-up: []
+40   after the catch-up:  []
+41 the base renames the middle file and the transitive consumer follows the new name
+41   before the catch-up: []
+41   after the catch-up:  []
+42 the base adds a file that shadows the provider (src/thing.ts ahead of src/thing/index.ts) and edits the consumer
+42   before the catch-up: []
+42   after the catch-up:  []
+43 an edited file reaches the provider only through an index file the base adds, by a path alias (~/pkg)
+43   before the catch-up: []
+43   after the catch-up:  []
+44 the base deletes two files of a chain as the consumer above them drops its import (top, upper, lower, provider)
+44   before the catch-up: []
+44   after the catch-up:  []
+45 the middle file is tracked, unchanged, and missing from disk; the base edits the transitive consumer
+45   before the catch-up: []
+45   after the catch-up:  []
+46 the same, and the middle file cannot be read from git either
+46   before the catch-up: []
+46   after the catch-up:  no merge was made (error: invalid object 100644 7a3e491c0119a1c9b9b5d84dcb39c7b)
+47 the middle file is on disk with an uncommitted edit that drops its import of the provider
+47   before the catch-up: []
+47   after the catch-up:  []
+48 an untracked file on disk stands between an edited file and the provider
+48   before the catch-up: []
+48   after the catch-up:  []
+49 forward: the provider imports a tracked file missing from disk, and the base edits what that file imports
+49   before the catch-up: []
+49   after the catch-up:  []
+50 a symbolic link HEAD tracks stands between an edited file and the provider (src/alias.ts linking to direct.ts)
+50   before the catch-up: []
+50   after the catch-up:  []
+51 the same symbolic link, missing from disk
+51   before the catch-up: []
+51   after the catch-up:  []
+52 the base adds a link (src/alias.ts to direct.ts) and edits a file to import it; direct.ts imports the provider
+52   before the catch-up: []
+52   after the catch-up:  []
+53 the base adds a link to a file that does not reach the provider, and edits a file to import it
+53   before the catch-up: []
+53   after the catch-up:  []
+54 a tracked link to a tracked link to a consumer (alias.ts to ./second.ts to direct.ts); the base edits the file that imports the first
+54   before the catch-up: []
+54   after the catch-up:  []
+55 the base adds a link to a directory (src/dir to real) and edits a file to import ./dir; real/index.ts imports the provider
+55   before the catch-up: []
+55   after the catch-up:  []
+56 a tracked link to a directory elsewhere (src/impl to ../lib/deep/impl); the file beneath it imports the provider relative to where it really is
+56   before the catch-up: []
+56   after the catch-up:  []
+57 a tracked link to a file elsewhere (src/alias.ts to ../lib/deep/direct.ts), which imports the provider relative to where it really is
+57   before the catch-up: []
+57   after the catch-up:  []
+58 a path through a directory link to a link that climbs with .. (src/dir/up.ts, dir to ../lib/deep/impl, up.ts to ../../direct.ts)
+58   before the catch-up: []
+58   after the catch-up:  []
+58   on the lane's disk:  src/dir/up.ts is readable
+59 the base points a link at a consumer that pointed at an unrelated file (alias.ts: unrelated.ts to direct.ts), and changes nothing else
+59   before the catch-up: []
+59   after the catch-up:  []
+60 the base points a link away from a consumer (alias.ts: direct.ts to unrelated.ts), and changes nothing else
+60   before the catch-up: []
+60   after the catch-up:  []
+61 the base replaces a consumer with a link to an unrelated file (src/direct.ts becomes a link)
+61   before the catch-up: []
+61   after the catch-up:  []
+62 the base replaces a link to an unrelated file with a file that imports the provider
+62   before the catch-up: []
+62   after the catch-up:  []
+63 the base deletes a link to a consumer as the file above it drops its import of the link
+63   before the catch-up: []
+63   after the catch-up:  []
+64 limit: the base points a directory link at a directory whose index imports the provider (src/dir: other to real); an untouched file imports ./dir
+64   before the catch-up: []
+64   after the catch-up:  []
+65 the lane adds a link (src/alias.ts to unrelated.ts); the base edits a file to import it, and edits an unrelated file
+65   before the catch-up: []
+65   after the catch-up:  []
+66 the lane points a directory link elsewhere (src/dir: other to real) and changes nothing else; the base edits a file that imports ./dir/index
+66   before the catch-up: []
+66   after the catch-up:  []
+67 the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir
+67   before the catch-up: []
+67   after the catch-up:  []
+68 the same, and the file imports ./dir/index
+68   before the catch-up: []
+68   after the catch-up:  []
+69 the base adds a link that names no file (alias.ts to nowhere.ts) and edits a file to import it
+69   before the catch-up: []
+69   after the catch-up:  []
+70 the base adds a link that names itself (alias.ts to alias.ts) and edits a file to import it
+70   before the catch-up: []
+70   after the catch-up:  []
+71 the base adds a link with an absolute destination (alias.ts to /etc/hostname), edits a file to import it, and edits an unrelated file
+71   before the catch-up: []
+71   after the catch-up:  []
+72 a tracked link climbs out of the repository (src/out.ts to ../../elsewhere.ts); the base edits a file that imports it, and an unrelated file
+72   before the catch-up: []
+72   after the catch-up:  []
+73 a tracked link with an absolute destination that nothing imports; the base edits a direct consumer and an unrelated file
+73   before the catch-up: []
+73   after the catch-up:  []
+74 the base adds a link with an absolute destination that nothing imports, and edits an unrelated file
+74   before the catch-up: []
+74   after the catch-up:  []
+75 src/widget.ts and src/widget/index.ts both there; the lane deletes the index; the base edits a file that imports ./widget
+75   before the catch-up: []
+75   after the catch-up:  []
+76 the same, and the lane deletes src/widget.ts instead
+76   before the catch-up: []
+76   after the catch-up:  []
+77 src/button.ts and src/button/index.ios.ts both there; the lane deletes the platform index; the base edits a file that imports ./button
+77   before the catch-up: []
+77   after the catch-up:  []
+78 src/widget.js and src/widget.ts both there; the lane deletes widget.js; the base edits a file that imports ./widget.js
+78   before the catch-up: []
+78   after the catch-up:  []
+79 the same two files; the lane deletes widget.ts; the base edits a file that imports ./widget.js
+79   before the catch-up: []
+79   after the catch-up:  []
+80 scene 50 with core.symlinks=false: the tracked link is a plain file on disk holding the text direct.ts
+80   before the catch-up: []
+80   after the catch-up:  []
+81 an untracked link on disk stands between an edited file and the provider (src/loose.ts to direct.ts)
+81   before the catch-up: []
+81   after the catch-up:  []
+82 scene 50 with the tracked link pointed at an unrelated file on disk and never committed
+82   before the catch-up: []
+82   after the catch-up:  []
+83 limit: a file imports ./dir/index, which no file answers; the base adds the link src/dir to real (real/index.ts imports the provider) and the file drops the import
+83   before the catch-up: []
+83   after the catch-up:  []
+84 a chain of 40 tracked links ends at a consumer (hop01.ts to hop02.ts ... hop40.ts to direct.ts); the base edits the file that imports hop01
+84   before the catch-up: []
+84   after the catch-up:  []
+84   on the lane's disk:  src/hop01.ts is readable
+85 the same with 41 links
+85   before the catch-up: []
+85   after the catch-up:  []
+85   on the lane's disk:  src/hop01.ts gives ELOOP
+86 a tracked link to the provider itself (src/alias.ts to feature.ts); the base edits a file that imports the link
+86   before the catch-up: []
+86   after the catch-up:  []
+87 limit: the base points a link whose name has no source ending at a consumer (src/current: unrelated.ts to direct.ts); an untouched file imports ./current
+87   before the catch-up: []
+87   after the catch-up:  []
+88 a tracked link to the provider (src/alias.ts to feature.ts); the lane deletes the provider and leaves the link; the base edits a file that imports the link
+88   before the catch-up: []
+88   after the catch-up:  []
+89 the same link; the lane moves the provider to src/renamed.ts and points the link there; the base edits a file that imports the link
+89   before the catch-up: []
+89   after the catch-up:  []
+90 a tracked link to a tracked link to the provider (alias.ts to second.ts to feature.ts); the lane deletes the provider; the base edits a file that imports the first link
+90   before the catch-up: []
+90   after the catch-up:  []
+91 a tracked directory link (src/dir to real); the lane deletes real/index.ts; the base edits a file that imports ./dir
+91   before the catch-up: []
+91   after the catch-up:  []
+92 the same, and the file imports ./dir/index
+92   before the catch-up: []
+92   after the catch-up:  []
+93 a tracked link to a path beneath a directory link (alias.ts to dir/x.ts, src/dir to real); the lane deletes the directory link; the base edits a file that imports ./alias
+93   before the catch-up: []
+93   after the catch-up:  []
+94 a directory link to a directory link (src/outer to dir, src/dir to real); the lane deletes src/dir; the base edits a file that imports ./outer/index
+94   before the catch-up: []
+94   after the catch-up:  []
+95 src/widget.ts a file and src/widget/index.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./widget
+95   before the catch-up: []
+95   after the catch-up:  []
+96 the other way: src/widget.ts a link to the provider and src/widget/index.ts a file; the lane deletes the provider; the base edits a file that imports ./widget
+96   before the catch-up: []
+96   after the catch-up:  []
+97 platforms .ios and .android: src/button.ts a file and src/button.ios.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./button
+97   before the catch-up: []
+97   after the catch-up:  []
+98 a path alias (@/ to src): a tracked link to the provider (src/alias.ts); the lane deletes the provider; the base edits a file that imports @/alias
+98   before the catch-up: []
+98   after the catch-up:  []
+99 a transitive consumer: the base edits top.ts, which imports an untouched file, which imports ./alias, a tracked link to the provider; the lane deletes the provider
+99   before the catch-up: []
+99   after the catch-up:  []
+100 a link whose name has no source ending (src/current to feature.ts); the lane deletes the provider; the base edits a file that imports ./current
+100   before the catch-up: []
+100   after the catch-up:  []
+101 a link in another directory that climbs with .. (lib/deep/alias.ts to ../../src/feature.ts); the lane deletes the provider; the base edits a file beside the link that imports it
+101   before the catch-up: []
+101   after the catch-up:  []
+102 a link written with a leading ./ (alias.ts to ./feature.ts); the lane moves the provider to src/renamed.ts and leaves the link; the base edits a file that imports the link
+102   before the catch-up: []
+102   after the catch-up:  []
+103 control: the lane deletes the provider; a tracked link leads to an unrelated file (alias.ts to unrelated.ts); the base edits a file that imports the link
+103   before the catch-up: []
+103   after the catch-up:  []
+104 the lane deletes the provider; the base adds a link to it (alias.ts to feature.ts) and edits a file to import the link
+104   before the catch-up: []
+104   after the catch-up:  []
+105 the lane deletes the provider; the base points a link at it (alias.ts: unrelated.ts to feature.ts) and changes nothing else
+105   before the catch-up: []
+105   after the catch-up:  []
+106 the lane deletes the provider; the base deletes a link to it (alias.ts) and changes nothing else
+106   before the catch-up: []
+106   after the catch-up:  []
+107 the lane adds a module (src/added.ts); the base adds a link to that path (alias.ts to added.ts) and edits a file to import the link
+107   before the catch-up: []
+107   after the catch-up:  []
+108 the lane edits a file with no source ending (src/data); the base edits a file that imports ./data/thing, which no tree holds
+108   before the catch-up: []
+108   after the catch-up:  []
+109 control: the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir.config, a file beside where the link was
+109   before the catch-up: []
+109   after the catch-up:  []
+110 a submodule (vendor/lib) the lane moves to a new commit, checked out on the lane's disk; the base edits a file that imports ../vendor/lib/index
+110   before the catch-up: []
+110   after the catch-up:  []
+111 the lane replaces a directory with a link (src/dir, once a directory, to real); the base adds src/dir/new.ts and edits a file to import it
+111   before the catch-up: []
+111   after the catch-up:  no merge was made (git merge failed)
+112 a chain of 40 tracked links ends at the provider (hop01.ts ... hop40.ts to feature.ts); the lane deletes the provider; the base edits the file that imports hop01
+112   before the catch-up: []
+112   after the catch-up:  []
+113 the same with 41 links
+113   before the catch-up: []
+113   after the catch-up:  []
+114 the lane deletes a directory link (src/dir to real) and changes nothing else; the base edits a file that imports ./dir/deep/x, two levels beneath it
+114   before the catch-up: []
+114   after the catch-up:  []
+115 a chain of 41 tracked links ends at an unrelated file; the lane points the 20th link at the provider; the base edits the file that imports hop01
+115   before the catch-up: []
+115   after the catch-up:  []
+116 a tracked link to the provider (src/alias.ts); the lane deletes the provider; the base edits a file that imports ./alias.js, the name the compiler will emit
+116   before the catch-up: []
+116   after the catch-up:  []
+117 a tracked directory link (src/dir to real); the lane edits real/index.ts and deletes nothing; the base edits a file that imports ./dir
+117   before the catch-up: []
+117   after the catch-up:  []
+118 an index that is a link to the provider (src/widget/index.ts to ../feature.ts) and no src/widget.ts; the lane deletes the provider; the base edits a file that imports ./widget
+118   before the catch-up: []
+118   after the catch-up:  []
+119 scene 88 with core.symlinks=false: the link to the deleted provider is a plain file on disk
+119   before the catch-up: []
+119   after the catch-up:  []
+120 scene 88 with the link missing from the lane's disk and never committed
+120   before the catch-up: []
+120   after the catch-up:  []
+121 review point 1: the base adds a directory link (src/bridge to ../src) and a link through it (src/alias.ts to bridge/../src/direct.ts), and a file starts importing ./alias
+121   before the catch-up: []
+121   after the catch-up:  []
+121   on the lane's disk:  src/alias.ts is readable
+121   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+122 point 1 with both links standing from the first commit; the base only makes the file import ./alias
+122   before the catch-up: []
+122   after the catch-up:  []
+122   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+123 point 1 with core.symlinks=false on the lane: each link is a plain file on its disk
+123   before the catch-up: []
+123   after the catch-up:  []
+124 point 1 straight to the provider (src/alias.ts to bridge/../src/feature.ts); the base adds the links and a file that imports ./alias
+124   before the catch-up: []
+124   after the catch-up:  []
+124   the forward walk from src/user.ts holds [] of the lane's change
+125 the same, and the lane deletes the provider
+125   before the catch-up: []
+125   after the catch-up:  []
+126 a `..` the disk and the names read differently: src/deep is a link to nested/inner and src/alias.ts to deep/../where.ts; src/nested/where.ts imports the provider, src/where.ts does not; the base makes a file import ./alias
+126   before the catch-up: []
+126   after the catch-up:  []
+126   the forward walk from src/user.ts holds [] of the lane's change
+127 the other way round: src/where.ts imports the provider and src/nested/where.ts, where the disk arrives, does not
+127   before the catch-up: []
+127   after the catch-up:  []
+127   the forward walk from src/user.ts holds [] of the lane's change
+128 a link that sits beneath a directory link and climbs out of it (src/dir to real, src/real/alias.ts to ../direct.ts); the base makes a file import ./dir/alias
+128   before the catch-up: []
+128   after the catch-up:  []
+128   the forward walk from src/user.ts holds [] of the lane's change
+129 review point 2: src/template holds a consumer's text; the base adds a link to it (src/alias.ts to template) and a file starts importing ./alias
+129   before the catch-up: []
+129   after the catch-up:  []
+129   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+130 point 2 with the link standing from the first commit; the base only makes the file import ./alias
+130   before the catch-up: []
+130   after the catch-up:  []
+130   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+131 point 2, and the lane deletes the provider
+131   before the catch-up: []
+131   after the catch-up:  []
+132 point 2 through two links (src/alias.ts to mid, src/mid to template), both added by the base
+132   before the catch-up: []
+132   after the catch-up:  []
+132   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+133 only a link in the middle has a source ending (src/plain to mid.ts, src/mid.ts to template); the base makes a file import ./plain
+133   before the catch-up: []
+133   after the catch-up:  []
+133   the forward walk from src/user.ts holds [] of the lane's change
+134 point 2 by the name the compiler will emit: the file imports ./alias.js
+134   before the catch-up: []
+134   after the catch-up:  []
+134   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+135 point 2 with the file in another directory, its import written from there (lib/template imports ../src/feature; src/alias.ts to ../lib/template)
+135   before the catch-up: []
+135   after the catch-up:  []
+135   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+136 the same with the import written as from the link's directory (lib/template imports ./feature, and there is no lib/feature.ts)
+136   before the catch-up: []
+136   after the catch-up:  []
+136   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+137 the base points a standing link with a source ending from one file with none to another (src/alias.ts: plain to template); an untouched file imports ./alias
+137   before the catch-up: []
+137   after the catch-up:  []
+137   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+138 the base deletes a link with a source ending that led to a consumer's text (src/alias.ts to template)
+138   before the catch-up: []
+138   after the catch-up:  []
+139 the base rewrites src/template to import the provider and edits a file that imports ./alias; the link (src/alias.ts to template) is untouched
+139   before the catch-up: []
+139   after the catch-up:  []
+139   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+140 limit: the base rewrites src/template to import the provider and changes nothing else; the link and the file that imports ./alias are untouched
+140   before the catch-up: []
+140   after the catch-up:  []
+140   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+140   the forward walk from src/template holds [] of the lane's change
+141 the base adds src/alias.ts to absent/../direct.ts (no such directory), a file that imports ./alias, and an edit to an unrelated file
+141   before the catch-up: []
+141   after the catch-up:  []
+141   on the lane's disk:  src/alias.ts gives ENOENT
+142 the same with direct.ts/../direct.ts (a `..` out of a file)
+142   before the catch-up: []
+142   after the catch-up:  []
+142   on the lane's disk:  src/alias.ts gives ENOTDIR
+143 the same with direct.ts/ (a closing slash after a file)
+143   before the catch-up: []
+143   after the catch-up:  []
+143   on the lane's disk:  src/alias.ts gives ENOTDIR
+144 the same with bridge/../../outside.ts, src/bridge a link to ../src (leaves the repository)
+144   before the catch-up: []
+144   after the catch-up:  []
+144   on the lane's disk:  src/alias.ts gives ENOENT
+145 the same with loose/../direct.ts, src/loose a directory of untracked files on the lane's disk
+145   before the catch-up: []
+145   after the catch-up:  []
+145   on the lane's disk:  src/alias.ts is readable
+146 a standing link that cannot be followed (src/broken.ts to absent/../direct.ts) that nothing imports; the base edits a direct consumer and an unrelated file
+146   before the catch-up: []
+146   after the catch-up:  []
+147 the same standing link; the base makes the unrelated file import ./broken and edits src/shared.ts, which the provider imports
+147   before the catch-up: []
+147   after the catch-up:  []
+148 a directory that holds nothing but a link (src/only/inner to ../direct.ts); the base adds it with src/alias.ts to only/../direct.ts and a file that imports ./alias, and edits an unrelated file
+148   before the catch-up: []
+148   after the catch-up:  []
+148   on the lane's disk:  src/alias.ts is readable
+149 a directory the lane adds (src/added/new.ts); the base adds src/alias.ts to added/../direct.ts and a file that imports ./alias, and edits an unrelated file
+149   before the catch-up: []
+149   after the catch-up:  []
+149   on the lane's disk:  src/alias.ts is readable
+150 a directory whose only file the lane deletes (src/old/gone.ts); the base adds src/alias.ts to old/../direct.ts and a file that imports ./alias, and edits an unrelated file; the emptied directory is still on its disk
+150   before the catch-up: []
+150   after the catch-up:  []
+150   on the lane's disk:  src/alias.ts is readable
+151 a directory whose only file the base deletes (src/old/gone.ts) while it adds src/alias.ts to old/../direct.ts and a file that imports ./alias, and edits an unrelated file
+151   before the catch-up: []
+151   after the catch-up:  []
+151   on the lane's disk:  src/alias.ts gives ENOENT
+152 a destination a file system also follows (src/alias.ts to .//direct.ts); the base adds it, a file that imports ./alias, and an edit to an unrelated file
+152   before the catch-up: []
+152   after the catch-up:  []
+152   on the lane's disk:  src/alias.ts is readable
+153 a directory link with a closing slash (src/dir to real/); the base makes a file import ./dir, whose index imports the provider
+153   before the catch-up: []
+153   after the catch-up:  []
+153   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+154 a link at the root that climbs into a directory and back (entry.ts to src/../src/direct.ts); the base adds it and a root file that imports ./entry
+154   before the catch-up: []
+154   after the catch-up:  []
+154   the forward walk from main.ts holds [] of the lane's change
+
+===== at 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 =====
+scenes: 154
+01 a direct consumer is edited
+01   before the catch-up: ["src/direct.ts"]
+01   after the catch-up:  ["src/direct.ts"]
+02 a transitive consumer is edited (through an unchanged middle file)
+02   before the catch-up: ["src/transitive.ts"]
+02   after the catch-up:  ["src/transitive.ts"]
+03 a consumer drops its import of the provider (removed edge)
+03   before the catch-up: ["src/leaving.ts"]
+03   after the catch-up:  ["src/leaving.ts"]
+04 an unrelated file is edited
+04   before the catch-up: []
+04   after the catch-up:  []
+05 all four at once
+05   before the catch-up: ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+05   after the catch-up:  ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+06 forward: the base edits a file the provider imports
+06   before the catch-up: ["src/shared.ts"]
+06   after the catch-up:  ["src/shared.ts"]
+07 forward: the base edits the lockfile and a direct consumer
+07   before the catch-up: ["bun.lock"]
+07   after the catch-up:  ["bun.lock"]
+08 the base adds a file that imports only what the provider imports
+08   before the catch-up: []
+08   after the catch-up:  []
+09 the base adds a consumer
+09   before the catch-up: ["src/arriving.ts"]
+09   after the catch-up:  ["src/arriving.ts"]
+10 an unrelated file gains an import of the provider
+10   before the catch-up: ["src/unrelated.ts"]
+10   after the catch-up:  ["src/unrelated.ts"]
+11 the base deletes a direct consumer
+11   before the catch-up: ["src/direct.ts"]
+11   after the catch-up:  ["src/direct.ts"]
+12 the base edits the middle file and the transitive consumer
+12   before the catch-up: ["src/middle.ts","src/transitive.ts"]
+12   after the catch-up:  ["src/middle.ts","src/transitive.ts"]
+13 the consumer sits forty imports away from the provider
+13   before the catch-up: ["src/link39.ts"]
+13   after the catch-up:  ["src/link39.ts"]
+14 a cycle of three that does not reach the provider
+14   before the catch-up: []
+14   after the catch-up:  []
+15 a cycle of three where one file imports the provider
+15   before the catch-up: ["src/ring-a.ts","src/ring-b.ts","src/ring-c.ts"]
+15   after the catch-up:  ["src/ring-a.ts","src/ring-b.ts","src/ring-c.ts"]
+16 the consumer and the provider import each other
+16   before the catch-up: ["src/direct.ts"]
+16   after the catch-up:  ["src/direct.ts"]
+17 the specifier is written ./feature.js
+17   before the catch-up: ["src/direct.ts"]
+17   after the catch-up:  ["src/direct.ts"]
+18 the specifier uses a path alias (~/feature)
+18   before the catch-up: ["app/direct.ts"]
+18   after the catch-up:  ["app/direct.ts"]
+19 a dynamic import with a literal specifier
+19   before the catch-up: ["src/direct.ts"]
+19   after the catch-up:  ["src/direct.ts"]
+20 a require call
+20   before the catch-up: ["src/direct.ts"]
+20   after the catch-up:  ["src/direct.ts"]
+21 a type-only import
+21   before the catch-up: ["src/direct.ts"]
+21   after the catch-up:  ["src/direct.ts"]
+22 the provider is a directory index (./widget reaching src/widget/index.ts)
+22   before the catch-up: ["src/direct.ts"]
+22   after the catch-up:  ["src/direct.ts"]
+23 the provider is a platform variant (./button reaching src/button.ios.ts)
+23   before the catch-up: ["src/direct.ts"]
+23   after the catch-up:  ["src/direct.ts"]
+24 the provider is a JSON file the lane edited
+24   before the catch-up: ["src/direct.ts"]
+24   after the catch-up:  ["src/direct.ts"]
+25 the consumer has a space and a non-ASCII letter in its name
+25   before the catch-up: ["src/café menu.ts"]
+25   after the catch-up:  ["src/café menu.ts"]
+26 the consumer is a Markdown file that quotes an import
+26   before the catch-up: []
+26   after the catch-up:  []
+27 the import of the provider is inside a comment
+27   before the catch-up: ["src/direct.ts"]
+27   after the catch-up:  ["src/direct.ts"]
+28 the lane deleted the provider; the base edits a file that still imports it
+28   before the catch-up: ["src/direct.ts"]
+28   after the catch-up:  ["src/direct.ts"]
+29 the lane moved the provider; the base adds a file that imports the old path
+29   before the catch-up: ["src/arriving.ts"]
+29   after the catch-up:  ["src/arriving.ts"]
+30 the lane changed nothing (an empty commit); the base edits a consumer
+30   before the catch-up: []
+30   after the catch-up:  []
+31 a release artifact imports the provider and is edited
+31   before the catch-up: []
+31   after the catch-up:  []
+32 a consumer edited by the base reaches the provider through a release artifact
+32   before the catch-up: ["src/transitive.ts"]
+32   after the catch-up:  ["src/transitive.ts"]
+33 limit: an edited file reaches the provider only through a file the base adds
+33   before the catch-up: ["src/added.ts","src/top.ts"]
+33   after the catch-up:  ["src/added.ts","src/top.ts"]
+34 limit: the base deletes a file that shadowed the provider (src/thing.ts ahead of src/thing/index.ts)
+34   before the catch-up: ["src/direct.ts"]
+34   after the catch-up:  ["src/direct.ts"]
+35 the base deletes a direct consumer and edits an unrelated file
+35   before the catch-up: ["src/direct.ts"]
+35   after the catch-up:  ["src/direct.ts"]
+36 the base renames an unrelated file and a consumer drops its import
+36   before the catch-up: ["src/leaving.ts"]
+36   after the catch-up:  ["src/leaving.ts"]
+37 the consumer reaches the provider only through a file without a source extension (./legacy.js)
+37   before the catch-up: []
+37   after the catch-up:  []
+38 the middle file drops its import of the provider as an unrelated file starts importing the middle file
+38   before the catch-up: ["src/middle.ts"]
+38   after the catch-up:  ["src/middle.ts"]
+39 the base deletes the middle file as the transitive consumer drops its import of it
+39   before the catch-up: ["src/middle.ts","src/transitive.ts"]
+39   after the catch-up:  ["src/middle.ts","src/transitive.ts"]
+40 one file drops its import of a second as the second gains an import of the provider
+40   before the catch-up: ["src/second.ts"]
+40   after the catch-up:  ["src/second.ts"]
+41 the base renames the middle file and the transitive consumer follows the new name
+41   before the catch-up: ["src/middle.ts","src/middle2.ts","src/transitive.ts"]
+41   after the catch-up:  ["src/middle.ts","src/middle2.ts","src/transitive.ts"]
+42 the base adds a file that shadows the provider (src/thing.ts ahead of src/thing/index.ts) and edits the consumer
+42   before the catch-up: ["src/direct.ts"]
+42   after the catch-up:  ["src/direct.ts"]
+43 an edited file reaches the provider only through an index file the base adds, by a path alias (~/pkg)
+43   before the catch-up: ["app/top.ts","src/pkg/index.ts"]
+43   after the catch-up:  ["app/top.ts","src/pkg/index.ts"]
+44 the base deletes two files of a chain as the consumer above them drops its import (top, upper, lower, provider)
+44   before the catch-up: ["src/lower.ts","src/top.ts","src/upper.ts"]
+44   after the catch-up:  ["src/lower.ts","src/top.ts","src/upper.ts"]
+45 the middle file is tracked, unchanged, and missing from disk; the base edits the transitive consumer
+45   before the catch-up: ["src/transitive.ts"]
+45   after the catch-up:  ["src/transitive.ts"]
+46 the same, and the middle file cannot be read from git either
+46   before the catch-up: ["src/transitive.ts","src/unrelated.ts"]
+46   after the catch-up:  no merge was made (error: invalid object 100644 7a3e491c0119a1c9b9b5d84dcb39c7b)
+47 the middle file is on disk with an uncommitted edit that drops its import of the provider
+47   before the catch-up: []
+47   after the catch-up:  []
+48 an untracked file on disk stands between an edited file and the provider
+48   before the catch-up: ["src/top.ts"]
+48   after the catch-up:  ["src/top.ts"]
+49 forward: the provider imports a tracked file missing from disk, and the base edits what that file imports
+49   before the catch-up: []
+49   after the catch-up:  []
+50 a symbolic link HEAD tracks stands between an edited file and the provider (src/alias.ts linking to direct.ts)
+50   before the catch-up: ["src/top.ts"]
+50   after the catch-up:  ["src/top.ts"]
+51 the same symbolic link, missing from disk
+51   before the catch-up: ["src/top.ts"]
+51   after the catch-up:  ["src/top.ts"]
+52 the base adds a link (src/alias.ts to direct.ts) and edits a file to import it; direct.ts imports the provider
+52   before the catch-up: ["src/alias.ts","src/user.ts"]
+52   after the catch-up:  ["src/alias.ts","src/user.ts"]
+53 the base adds a link to a file that does not reach the provider, and edits a file to import it
+53   before the catch-up: []
+53   after the catch-up:  []
+54 a tracked link to a tracked link to a consumer (alias.ts to ./second.ts to direct.ts); the base edits the file that imports the first
+54   before the catch-up: ["src/top.ts"]
+54   after the catch-up:  ["src/top.ts"]
+55 the base adds a link to a directory (src/dir to real) and edits a file to import ./dir; real/index.ts imports the provider
+55   before the catch-up: ["src/user.ts"]
+55   after the catch-up:  ["src/user.ts"]
+56 a tracked link to a directory elsewhere (src/impl to ../lib/deep/impl); the file beneath it imports the provider relative to where it really is
+56   before the catch-up: ["src/top.ts"]
+56   after the catch-up:  ["src/top.ts"]
+57 a tracked link to a file elsewhere (src/alias.ts to ../lib/deep/direct.ts), which imports the provider relative to where it really is
+57   before the catch-up: ["src/top.ts"]
+57   after the catch-up:  ["src/top.ts"]
+58 a path through a directory link to a link that climbs with .. (src/dir/up.ts, dir to ../lib/deep/impl, up.ts to ../../direct.ts)
+58   before the catch-up: ["src/top.ts"]
+58   after the catch-up:  ["src/top.ts"]
+58   on the lane's disk:  src/dir/up.ts is readable
+59 the base points a link at a consumer that pointed at an unrelated file (alias.ts: unrelated.ts to direct.ts), and changes nothing else
+59   before the catch-up: ["src/alias.ts"]
+59   after the catch-up:  ["src/alias.ts"]
+60 the base points a link away from a consumer (alias.ts: direct.ts to unrelated.ts), and changes nothing else
+60   before the catch-up: ["src/alias.ts"]
+60   after the catch-up:  ["src/alias.ts"]
+61 the base replaces a consumer with a link to an unrelated file (src/direct.ts becomes a link)
+61   before the catch-up: ["src/direct.ts"]
+61   after the catch-up:  ["src/direct.ts"]
+62 the base replaces a link to an unrelated file with a file that imports the provider
+62   before the catch-up: ["src/alias.ts"]
+62   after the catch-up:  ["src/alias.ts"]
+63 the base deletes a link to a consumer as the file above it drops its import of the link
+63   before the catch-up: ["src/alias.ts","src/top.ts"]
+63   after the catch-up:  ["src/alias.ts","src/top.ts"]
+64 limit: the base points a directory link at a directory whose index imports the provider (src/dir: other to real); an untouched file imports ./dir
+64   before the catch-up: []
+64   after the catch-up:  []
+65 the lane adds a link (src/alias.ts to unrelated.ts); the base edits a file to import it, and edits an unrelated file
+65   before the catch-up: ["src/top.ts"]
+65   after the catch-up:  ["src/top.ts"]
+66 the lane points a directory link elsewhere (src/dir: other to real) and changes nothing else; the base edits a file that imports ./dir/index
+66   before the catch-up: ["src/user.ts"]
+66   after the catch-up:  ["src/user.ts"]
+67 the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir
+67   before the catch-up: ["src/user.ts"]
+67   after the catch-up:  ["src/user.ts"]
+68 the same, and the file imports ./dir/index
+68   before the catch-up: ["src/user.ts"]
+68   after the catch-up:  ["src/user.ts"]
+69 the base adds a link that names no file (alias.ts to nowhere.ts) and edits a file to import it
+69   before the catch-up: []
+69   after the catch-up:  []
+70 the base adds a link that names itself (alias.ts to alias.ts) and edits a file to import it
+70   before the catch-up: []
+70   after the catch-up:  []
+71 the base adds a link with an absolute destination (alias.ts to /etc/hostname), edits a file to import it, and edits an unrelated file
+71   before the catch-up: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+71   after the catch-up:  ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+72 a tracked link climbs out of the repository (src/out.ts to ../../elsewhere.ts); the base edits a file that imports it, and an unrelated file
+72   before the catch-up: ["src/top.ts","src/unrelated.ts"]
+72   after the catch-up:  ["src/top.ts","src/unrelated.ts"]
+73 a tracked link with an absolute destination that nothing imports; the base edits a direct consumer and an unrelated file
+73   before the catch-up: ["src/direct.ts"]
+73   after the catch-up:  ["src/direct.ts"]
+74 the base adds a link with an absolute destination that nothing imports, and edits an unrelated file
+74   before the catch-up: ["src/out.ts","src/unrelated.ts"]
+74   after the catch-up:  ["src/out.ts","src/unrelated.ts"]
+75 src/widget.ts and src/widget/index.ts both there; the lane deletes the index; the base edits a file that imports ./widget
+75   before the catch-up: []
+75   after the catch-up:  []
+76 the same, and the lane deletes src/widget.ts instead
+76   before the catch-up: ["src/user.ts"]
+76   after the catch-up:  ["src/user.ts"]
+77 src/button.ts and src/button/index.ios.ts both there; the lane deletes the platform index; the base edits a file that imports ./button
+77   before the catch-up: ["src/user.ts"]
+77   after the catch-up:  ["src/user.ts"]
+78 src/widget.js and src/widget.ts both there; the lane deletes widget.js; the base edits a file that imports ./widget.js
+78   before the catch-up: ["src/user.ts"]
+78   after the catch-up:  ["src/user.ts"]
+79 the same two files; the lane deletes widget.ts; the base edits a file that imports ./widget.js
+79   before the catch-up: []
+79   after the catch-up:  []
+80 scene 50 with core.symlinks=false: the tracked link is a plain file on disk holding the text direct.ts
+80   before the catch-up: ["src/top.ts"]
+80   after the catch-up:  ["src/top.ts"]
+81 an untracked link on disk stands between an edited file and the provider (src/loose.ts to direct.ts)
+81   before the catch-up: ["src/top.ts"]
+81   after the catch-up:  ["src/top.ts"]
+82 scene 50 with the tracked link pointed at an unrelated file on disk and never committed
+82   before the catch-up: ["src/top.ts"]
+82   after the catch-up:  ["src/top.ts"]
+83 limit: a file imports ./dir/index, which no file answers; the base adds the link src/dir to real (real/index.ts imports the provider) and the file drops the import
+83   before the catch-up: []
+83   after the catch-up:  ["src/user.ts"]
+84 a chain of 40 tracked links ends at a consumer (hop01.ts to hop02.ts ... hop40.ts to direct.ts); the base edits the file that imports hop01
+84   before the catch-up: ["src/top.ts"]
+84   after the catch-up:  ["src/top.ts"]
+84   on the lane's disk:  src/hop01.ts is readable
+85 the same with 41 links
+85   before the catch-up: []
+85   after the catch-up:  []
+85   on the lane's disk:  src/hop01.ts gives ELOOP
+86 a tracked link to the provider itself (src/alias.ts to feature.ts); the base edits a file that imports the link
+86   before the catch-up: ["src/top.ts"]
+86   after the catch-up:  ["src/top.ts"]
+87 limit: the base points a link whose name has no source ending at a consumer (src/current: unrelated.ts to direct.ts); an untouched file imports ./current
+87   before the catch-up: []
+87   after the catch-up:  []
+88 a tracked link to the provider (src/alias.ts to feature.ts); the lane deletes the provider and leaves the link; the base edits a file that imports the link
+88   before the catch-up: ["src/top.ts"]
+88   after the catch-up:  ["src/top.ts"]
+89 the same link; the lane moves the provider to src/renamed.ts and points the link there; the base edits a file that imports the link
+89   before the catch-up: ["src/top.ts"]
+89   after the catch-up:  ["src/top.ts"]
+90 a tracked link to a tracked link to the provider (alias.ts to second.ts to feature.ts); the lane deletes the provider; the base edits a file that imports the first link
+90   before the catch-up: ["src/top.ts"]
+90   after the catch-up:  ["src/top.ts"]
+91 a tracked directory link (src/dir to real); the lane deletes real/index.ts; the base edits a file that imports ./dir
+91   before the catch-up: ["src/user.ts"]
+91   after the catch-up:  ["src/user.ts"]
+92 the same, and the file imports ./dir/index
+92   before the catch-up: ["src/user.ts"]
+92   after the catch-up:  ["src/user.ts"]
+93 a tracked link to a path beneath a directory link (alias.ts to dir/x.ts, src/dir to real); the lane deletes the directory link; the base edits a file that imports ./alias
+93   before the catch-up: ["src/top.ts"]
+93   after the catch-up:  ["src/top.ts"]
+94 a directory link to a directory link (src/outer to dir, src/dir to real); the lane deletes src/dir; the base edits a file that imports ./outer/index
+94   before the catch-up: ["src/user.ts"]
+94   after the catch-up:  ["src/user.ts"]
+95 src/widget.ts a file and src/widget/index.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./widget
+95   before the catch-up: []
+95   after the catch-up:  []
+96 the other way: src/widget.ts a link to the provider and src/widget/index.ts a file; the lane deletes the provider; the base edits a file that imports ./widget
+96   before the catch-up: ["src/user.ts"]
+96   after the catch-up:  ["src/user.ts"]
+97 platforms .ios and .android: src/button.ts a file and src/button.ios.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./button
+97   before the catch-up: ["src/user.ts"]
+97   after the catch-up:  ["src/user.ts"]
+98 a path alias (@/ to src): a tracked link to the provider (src/alias.ts); the lane deletes the provider; the base edits a file that imports @/alias
+98   before the catch-up: ["src/user.ts"]
+98   after the catch-up:  ["src/user.ts"]
+99 a transitive consumer: the base edits top.ts, which imports an untouched file, which imports ./alias, a tracked link to the provider; the lane deletes the provider
+99   before the catch-up: ["src/top.ts"]
+99   after the catch-up:  ["src/top.ts"]
+100 a link whose name has no source ending (src/current to feature.ts); the lane deletes the provider; the base edits a file that imports ./current
+100   before the catch-up: ["src/user.ts"]
+100   after the catch-up:  ["src/user.ts"]
+101 a link in another directory that climbs with .. (lib/deep/alias.ts to ../../src/feature.ts); the lane deletes the provider; the base edits a file beside the link that imports it
+101   before the catch-up: ["lib/deep/user.ts"]
+101   after the catch-up:  ["lib/deep/user.ts"]
+102 a link written with a leading ./ (alias.ts to ./feature.ts); the lane moves the provider to src/renamed.ts and leaves the link; the base edits a file that imports the link
+102   before the catch-up: ["src/top.ts"]
+102   after the catch-up:  ["src/top.ts"]
+103 control: the lane deletes the provider; a tracked link leads to an unrelated file (alias.ts to unrelated.ts); the base edits a file that imports the link
+103   before the catch-up: []
+103   after the catch-up:  []
+104 the lane deletes the provider; the base adds a link to it (alias.ts to feature.ts) and edits a file to import the link
+104   before the catch-up: ["src/alias.ts","src/top.ts"]
+104   after the catch-up:  ["src/alias.ts","src/top.ts"]
+105 the lane deletes the provider; the base points a link at it (alias.ts: unrelated.ts to feature.ts) and changes nothing else
+105   before the catch-up: ["src/alias.ts"]
+105   after the catch-up:  ["src/alias.ts"]
+106 the lane deletes the provider; the base deletes a link to it (alias.ts) and changes nothing else
+106   before the catch-up: ["src/alias.ts"]
+106   after the catch-up:  ["src/alias.ts"]
+107 the lane adds a module (src/added.ts); the base adds a link to that path (alias.ts to added.ts) and edits a file to import the link
+107   before the catch-up: ["src/alias.ts","src/top.ts"]
+107   after the catch-up:  ["src/alias.ts","src/top.ts"]
+108 the lane edits a file with no source ending (src/data); the base edits a file that imports ./data/thing, which no tree holds
+108   before the catch-up: ["src/user.ts"]
+108   after the catch-up:  ["src/user.ts"]
+109 control: the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir.config, a file beside where the link was
+109   before the catch-up: []
+109   after the catch-up:  []
+110 a submodule (vendor/lib) the lane moves to a new commit, checked out on the lane's disk; the base edits a file that imports ../vendor/lib/index
+110   before the catch-up: ["src/user.ts"]
+110   after the catch-up:  ["src/user.ts"]
+111 the lane replaces a directory with a link (src/dir, once a directory, to real); the base adds src/dir/new.ts and edits a file to import it
+111   before the catch-up: ["src/dir/new.ts","src/user.ts"]
+111   after the catch-up:  no merge was made (git merge failed)
+112 a chain of 40 tracked links ends at the provider (hop01.ts ... hop40.ts to feature.ts); the lane deletes the provider; the base edits the file that imports hop01
+112   before the catch-up: ["src/top.ts"]
+112   after the catch-up:  ["src/top.ts"]
+113 the same with 41 links
+113   before the catch-up: []
+113   after the catch-up:  []
+114 the lane deletes a directory link (src/dir to real) and changes nothing else; the base edits a file that imports ./dir/deep/x, two levels beneath it
+114   before the catch-up: ["src/user.ts"]
+114   after the catch-up:  ["src/user.ts"]
+115 a chain of 41 tracked links ends at an unrelated file; the lane points the 20th link at the provider; the base edits the file that imports hop01
+115   before the catch-up: ["src/top.ts"]
+115   after the catch-up:  ["src/top.ts"]
+116 a tracked link to the provider (src/alias.ts); the lane deletes the provider; the base edits a file that imports ./alias.js, the name the compiler will emit
+116   before the catch-up: ["src/user.ts"]
+116   after the catch-up:  ["src/user.ts"]
+117 a tracked directory link (src/dir to real); the lane edits real/index.ts and deletes nothing; the base edits a file that imports ./dir
+117   before the catch-up: ["src/user.ts"]
+117   after the catch-up:  ["src/user.ts"]
+118 an index that is a link to the provider (src/widget/index.ts to ../feature.ts) and no src/widget.ts; the lane deletes the provider; the base edits a file that imports ./widget
+118   before the catch-up: ["src/user.ts"]
+118   after the catch-up:  ["src/user.ts"]
+119 scene 88 with core.symlinks=false: the link to the deleted provider is a plain file on disk
+119   before the catch-up: ["src/top.ts"]
+119   after the catch-up:  ["src/top.ts"]
+120 scene 88 with the link missing from the lane's disk and never committed
+120   before the catch-up: ["src/top.ts"]
+120   after the catch-up:  ["src/top.ts"]
+121 review point 1: the base adds a directory link (src/bridge to ../src) and a link through it (src/alias.ts to bridge/../src/direct.ts), and a file starts importing ./alias
+121   before the catch-up: []
+121   after the catch-up:  []
+121   on the lane's disk:  src/alias.ts is readable
+121   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+122 point 1 with both links standing from the first commit; the base only makes the file import ./alias
+122   before the catch-up: []
+122   after the catch-up:  []
+122   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+123 point 1 with core.symlinks=false on the lane: each link is a plain file on its disk
+123   before the catch-up: []
+123   after the catch-up:  []
+124 point 1 straight to the provider (src/alias.ts to bridge/../src/feature.ts); the base adds the links and a file that imports ./alias
+124   before the catch-up: []
+124   after the catch-up:  []
+124   the forward walk from src/user.ts holds [] of the lane's change
+125 the same, and the lane deletes the provider
+125   before the catch-up: []
+125   after the catch-up:  []
+126 a `..` the disk and the names read differently: src/deep is a link to nested/inner and src/alias.ts to deep/../where.ts; src/nested/where.ts imports the provider, src/where.ts does not; the base makes a file import ./alias
+126   before the catch-up: []
+126   after the catch-up:  []
+126   the forward walk from src/user.ts holds [] of the lane's change
+127 the other way round: src/where.ts imports the provider and src/nested/where.ts, where the disk arrives, does not
+127   before the catch-up: ["src/user.ts"]
+127   after the catch-up:  ["src/user.ts"]
+127   the forward walk from src/user.ts holds [] of the lane's change
+128 a link that sits beneath a directory link and climbs out of it (src/dir to real, src/real/alias.ts to ../direct.ts); the base makes a file import ./dir/alias
+128   before the catch-up: ["src/user.ts"]
+128   after the catch-up:  ["src/user.ts"]
+128   the forward walk from src/user.ts holds [] of the lane's change
+129 review point 2: src/template holds a consumer's text; the base adds a link to it (src/alias.ts to template) and a file starts importing ./alias
+129   before the catch-up: []
+129   after the catch-up:  []
+129   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+130 point 2 with the link standing from the first commit; the base only makes the file import ./alias
+130   before the catch-up: []
+130   after the catch-up:  []
+130   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+131 point 2, and the lane deletes the provider
+131   before the catch-up: []
+131   after the catch-up:  []
+132 point 2 through two links (src/alias.ts to mid, src/mid to template), both added by the base
+132   before the catch-up: []
+132   after the catch-up:  []
+132   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+133 only a link in the middle has a source ending (src/plain to mid.ts, src/mid.ts to template); the base makes a file import ./plain
+133   before the catch-up: []
+133   after the catch-up:  []
+133   the forward walk from src/user.ts holds [] of the lane's change
+134 point 2 by the name the compiler will emit: the file imports ./alias.js
+134   before the catch-up: []
+134   after the catch-up:  []
+134   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+135 point 2 with the file in another directory, its import written from there (lib/template imports ../src/feature; src/alias.ts to ../lib/template)
+135   before the catch-up: []
+135   after the catch-up:  []
+135   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+136 the same with the import written as from the link's directory (lib/template imports ./feature, and there is no lib/feature.ts)
+136   before the catch-up: []
+136   after the catch-up:  []
+136   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+137 the base points a standing link with a source ending from one file with none to another (src/alias.ts: plain to template); an untouched file imports ./alias
+137   before the catch-up: []
+137   after the catch-up:  []
+137   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+138 the base deletes a link with a source ending that led to a consumer's text (src/alias.ts to template)
+138   before the catch-up: []
+138   after the catch-up:  []
+139 the base rewrites src/template to import the provider and edits a file that imports ./alias; the link (src/alias.ts to template) is untouched
+139   before the catch-up: []
+139   after the catch-up:  []
+139   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+140 limit: the base rewrites src/template to import the provider and changes nothing else; the link and the file that imports ./alias are untouched
+140   before the catch-up: []
+140   after the catch-up:  []
+140   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+140   the forward walk from src/template holds [] of the lane's change
+141 the base adds src/alias.ts to absent/../direct.ts (no such directory), a file that imports ./alias, and an edit to an unrelated file
+141   before the catch-up: ["src/alias.ts","src/user.ts"]
+141   after the catch-up:  ["src/alias.ts","src/user.ts"]
+141   on the lane's disk:  src/alias.ts gives ENOENT
+142 the same with direct.ts/../direct.ts (a `..` out of a file)
+142   before the catch-up: ["src/alias.ts","src/user.ts"]
+142   after the catch-up:  ["src/alias.ts","src/user.ts"]
+142   on the lane's disk:  src/alias.ts gives ENOTDIR
+143 the same with direct.ts/ (a closing slash after a file)
+143   before the catch-up: []
+143   after the catch-up:  []
+143   on the lane's disk:  src/alias.ts gives ENOTDIR
+144 the same with bridge/../../outside.ts, src/bridge a link to ../src (leaves the repository)
+144   before the catch-up: []
+144   after the catch-up:  []
+144   on the lane's disk:  src/alias.ts gives ENOENT
+145 the same with loose/../direct.ts, src/loose a directory of untracked files on the lane's disk
+145   before the catch-up: ["src/alias.ts","src/user.ts"]
+145   after the catch-up:  ["src/alias.ts","src/user.ts"]
+145   on the lane's disk:  src/alias.ts is readable
+146 a standing link that cannot be followed (src/broken.ts to absent/../direct.ts) that nothing imports; the base edits a direct consumer and an unrelated file
+146   before the catch-up: ["src/direct.ts"]
+146   after the catch-up:  ["src/direct.ts"]
+147 the same standing link; the base makes the unrelated file import ./broken and edits src/shared.ts, which the provider imports
+147   before the catch-up: ["src/unrelated.ts"]
+147   after the catch-up:  ["src/unrelated.ts"]
+148 a directory that holds nothing but a link (src/only/inner to ../direct.ts); the base adds it with src/alias.ts to only/../direct.ts and a file that imports ./alias, and edits an unrelated file
+148   before the catch-up: ["src/alias.ts","src/user.ts"]
+148   after the catch-up:  ["src/alias.ts","src/user.ts"]
+148   on the lane's disk:  src/alias.ts is readable
+149 a directory the lane adds (src/added/new.ts); the base adds src/alias.ts to added/../direct.ts and a file that imports ./alias, and edits an unrelated file
+149   before the catch-up: ["src/alias.ts","src/user.ts"]
+149   after the catch-up:  ["src/alias.ts","src/user.ts"]
+149   on the lane's disk:  src/alias.ts is readable
+150 a directory whose only file the lane deletes (src/old/gone.ts); the base adds src/alias.ts to old/../direct.ts and a file that imports ./alias, and edits an unrelated file; the emptied directory is still on its disk
+150   before the catch-up: ["src/alias.ts","src/user.ts"]
+150   after the catch-up:  ["src/alias.ts","src/user.ts"]
+150   on the lane's disk:  src/alias.ts is readable
+151 a directory whose only file the base deletes (src/old/gone.ts) while it adds src/alias.ts to old/../direct.ts and a file that imports ./alias, and edits an unrelated file
+151   before the catch-up: ["src/alias.ts","src/user.ts"]
+151   after the catch-up:  ["src/alias.ts","src/user.ts"]
+151   on the lane's disk:  src/alias.ts gives ENOENT
+152 a destination a file system also follows (src/alias.ts to .//direct.ts); the base adds it, a file that imports ./alias, and an edit to an unrelated file
+152   before the catch-up: ["src/alias.ts","src/user.ts"]
+152   after the catch-up:  ["src/alias.ts","src/user.ts"]
+152   on the lane's disk:  src/alias.ts is readable
+153 a directory link with a closing slash (src/dir to real/); the base makes a file import ./dir, whose index imports the provider
+153   before the catch-up: ["src/user.ts"]
+153   after the catch-up:  ["src/user.ts"]
+153   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+154 a link at the root that climbs into a directory and back (entry.ts to src/../src/direct.ts); the base adds it and a root file that imports ./entry
+154   before the catch-up: ["entry.ts","main.ts"]
+154   after the catch-up:  ["entry.ts","main.ts"]
+154   the forward walk from main.ts holds [] of the lane's change
+
+===== at 205115b13111328af14e38ed508c5f445ff8d2be =====
+scenes: 154
+01 a direct consumer is edited
+01   before the catch-up: ["src/direct.ts"]
+01   after the catch-up:  ["src/direct.ts"]
+02 a transitive consumer is edited (through an unchanged middle file)
+02   before the catch-up: ["src/transitive.ts"]
+02   after the catch-up:  ["src/transitive.ts"]
+03 a consumer drops its import of the provider (removed edge)
+03   before the catch-up: ["src/leaving.ts"]
+03   after the catch-up:  ["src/leaving.ts"]
+04 an unrelated file is edited
+04   before the catch-up: []
+04   after the catch-up:  []
+05 all four at once
+05   before the catch-up: ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+05   after the catch-up:  ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+06 forward: the base edits a file the provider imports
+06   before the catch-up: ["src/shared.ts"]
+06   after the catch-up:  ["src/shared.ts"]
+07 forward: the base edits the lockfile and a direct consumer
+07   before the catch-up: ["bun.lock"]
+07   after the catch-up:  ["bun.lock"]
+08 the base adds a file that imports only what the provider imports
+08   before the catch-up: []
+08   after the catch-up:  []
+09 the base adds a consumer
+09   before the catch-up: ["src/arriving.ts"]
+09   after the catch-up:  ["src/arriving.ts"]
+10 an unrelated file gains an import of the provider
+10   before the catch-up: ["src/unrelated.ts"]
+10   after the catch-up:  ["src/unrelated.ts"]
+11 the base deletes a direct consumer
+11   before the catch-up: ["src/direct.ts"]
+11   after the catch-up:  ["src/direct.ts"]
+12 the base edits the middle file and the transitive consumer
+12   before the catch-up: ["src/middle.ts","src/transitive.ts"]
+12   after the catch-up:  ["src/middle.ts","src/transitive.ts"]
+13 the consumer sits forty imports away from the provider
+13   before the catch-up: ["src/link39.ts"]
+13   after the catch-up:  ["src/link39.ts"]
+14 a cycle of three that does not reach the provider
+14   before the catch-up: []
+14   after the catch-up:  []
+15 a cycle of three where one file imports the provider
+15   before the catch-up: ["src/ring-a.ts","src/ring-b.ts","src/ring-c.ts"]
+15   after the catch-up:  ["src/ring-a.ts","src/ring-b.ts","src/ring-c.ts"]
+16 the consumer and the provider import each other
+16   before the catch-up: ["src/direct.ts"]
+16   after the catch-up:  ["src/direct.ts"]
+17 the specifier is written ./feature.js
+17   before the catch-up: ["src/direct.ts"]
+17   after the catch-up:  ["src/direct.ts"]
+18 the specifier uses a path alias (~/feature)
+18   before the catch-up: ["app/direct.ts"]
+18   after the catch-up:  ["app/direct.ts"]
+19 a dynamic import with a literal specifier
+19   before the catch-up: ["src/direct.ts"]
+19   after the catch-up:  ["src/direct.ts"]
+20 a require call
+20   before the catch-up: ["src/direct.ts"]
+20   after the catch-up:  ["src/direct.ts"]
+21 a type-only import
+21   before the catch-up: ["src/direct.ts"]
+21   after the catch-up:  ["src/direct.ts"]
+22 the provider is a directory index (./widget reaching src/widget/index.ts)
+22   before the catch-up: ["src/direct.ts"]
+22   after the catch-up:  ["src/direct.ts"]
+23 the provider is a platform variant (./button reaching src/button.ios.ts)
+23   before the catch-up: ["src/direct.ts"]
+23   after the catch-up:  ["src/direct.ts"]
+24 the provider is a JSON file the lane edited
+24   before the catch-up: ["src/direct.ts"]
+24   after the catch-up:  ["src/direct.ts"]
+25 the consumer has a space and a non-ASCII letter in its name
+25   before the catch-up: ["src/café menu.ts"]
+25   after the catch-up:  ["src/café menu.ts"]
+26 the consumer is a Markdown file that quotes an import
+26   before the catch-up: []
+26   after the catch-up:  []
+27 the import of the provider is inside a comment
+27   before the catch-up: ["src/direct.ts"]
+27   after the catch-up:  ["src/direct.ts"]
+28 the lane deleted the provider; the base edits a file that still imports it
+28   before the catch-up: ["src/direct.ts"]
+28   after the catch-up:  ["src/direct.ts"]
+29 the lane moved the provider; the base adds a file that imports the old path
+29   before the catch-up: ["src/arriving.ts"]
+29   after the catch-up:  ["src/arriving.ts"]
+30 the lane changed nothing (an empty commit); the base edits a consumer
+30   before the catch-up: []
+30   after the catch-up:  []
+31 a release artifact imports the provider and is edited
+31   before the catch-up: []
+31   after the catch-up:  []
+32 a consumer edited by the base reaches the provider through a release artifact
+32   before the catch-up: ["src/transitive.ts"]
+32   after the catch-up:  ["src/transitive.ts"]
+33 limit: an edited file reaches the provider only through a file the base adds
+33   before the catch-up: ["src/added.ts","src/top.ts"]
+33   after the catch-up:  ["src/added.ts","src/top.ts"]
+34 limit: the base deletes a file that shadowed the provider (src/thing.ts ahead of src/thing/index.ts)
+34   before the catch-up: ["src/direct.ts"]
+34   after the catch-up:  ["src/direct.ts"]
+35 the base deletes a direct consumer and edits an unrelated file
+35   before the catch-up: ["src/direct.ts"]
+35   after the catch-up:  ["src/direct.ts"]
+36 the base renames an unrelated file and a consumer drops its import
+36   before the catch-up: ["src/leaving.ts"]
+36   after the catch-up:  ["src/leaving.ts"]
+37 the consumer reaches the provider only through a file without a source extension (./legacy.js)
+37   before the catch-up: []
+37   after the catch-up:  []
+38 the middle file drops its import of the provider as an unrelated file starts importing the middle file
+38   before the catch-up: ["src/middle.ts"]
+38   after the catch-up:  ["src/middle.ts"]
+39 the base deletes the middle file as the transitive consumer drops its import of it
+39   before the catch-up: ["src/middle.ts","src/transitive.ts"]
+39   after the catch-up:  ["src/middle.ts","src/transitive.ts"]
+40 one file drops its import of a second as the second gains an import of the provider
+40   before the catch-up: ["src/second.ts"]
+40   after the catch-up:  ["src/second.ts"]
+41 the base renames the middle file and the transitive consumer follows the new name
+41   before the catch-up: ["src/middle.ts","src/middle2.ts","src/transitive.ts"]
+41   after the catch-up:  ["src/middle.ts","src/middle2.ts","src/transitive.ts"]
+42 the base adds a file that shadows the provider (src/thing.ts ahead of src/thing/index.ts) and edits the consumer
+42   before the catch-up: ["src/direct.ts"]
+42   after the catch-up:  ["src/direct.ts"]
+43 an edited file reaches the provider only through an index file the base adds, by a path alias (~/pkg)
+43   before the catch-up: ["app/top.ts","src/pkg/index.ts"]
+43   after the catch-up:  ["app/top.ts","src/pkg/index.ts"]
+44 the base deletes two files of a chain as the consumer above them drops its import (top, upper, lower, provider)
+44   before the catch-up: ["src/lower.ts","src/top.ts","src/upper.ts"]
+44   after the catch-up:  ["src/lower.ts","src/top.ts","src/upper.ts"]
+45 the middle file is tracked, unchanged, and missing from disk; the base edits the transitive consumer
+45   before the catch-up: ["src/transitive.ts"]
+45   after the catch-up:  ["src/transitive.ts"]
+46 the same, and the middle file cannot be read from git either
+46   before the catch-up: ["src/transitive.ts","src/unrelated.ts"]
+46   after the catch-up:  no merge was made (error: invalid object 100644 7a3e491c0119a1c9b9b5d84dcb39c7b)
+47 the middle file is on disk with an uncommitted edit that drops its import of the provider
+47   before the catch-up: []
+47   after the catch-up:  []
+48 an untracked file on disk stands between an edited file and the provider
+48   before the catch-up: ["src/top.ts"]
+48   after the catch-up:  ["src/top.ts"]
+49 forward: the provider imports a tracked file missing from disk, and the base edits what that file imports
+49   before the catch-up: []
+49   after the catch-up:  []
+50 a symbolic link HEAD tracks stands between an edited file and the provider (src/alias.ts linking to direct.ts)
+50   before the catch-up: ["src/top.ts"]
+50   after the catch-up:  ["src/top.ts"]
+51 the same symbolic link, missing from disk
+51   before the catch-up: ["src/top.ts"]
+51   after the catch-up:  ["src/top.ts"]
+52 the base adds a link (src/alias.ts to direct.ts) and edits a file to import it; direct.ts imports the provider
+52   before the catch-up: ["src/alias.ts","src/user.ts"]
+52   after the catch-up:  ["src/alias.ts","src/user.ts"]
+53 the base adds a link to a file that does not reach the provider, and edits a file to import it
+53   before the catch-up: []
+53   after the catch-up:  []
+54 a tracked link to a tracked link to a consumer (alias.ts to ./second.ts to direct.ts); the base edits the file that imports the first
+54   before the catch-up: ["src/top.ts"]
+54   after the catch-up:  ["src/top.ts"]
+55 the base adds a link to a directory (src/dir to real) and edits a file to import ./dir; real/index.ts imports the provider
+55   before the catch-up: ["src/user.ts"]
+55   after the catch-up:  ["src/user.ts"]
+56 a tracked link to a directory elsewhere (src/impl to ../lib/deep/impl); the file beneath it imports the provider relative to where it really is
+56   before the catch-up: ["src/top.ts"]
+56   after the catch-up:  ["src/top.ts"]
+57 a tracked link to a file elsewhere (src/alias.ts to ../lib/deep/direct.ts), which imports the provider relative to where it really is
+57   before the catch-up: ["src/top.ts"]
+57   after the catch-up:  ["src/top.ts"]
+58 a path through a directory link to a link that climbs with .. (src/dir/up.ts, dir to ../lib/deep/impl, up.ts to ../../direct.ts)
+58   before the catch-up: ["src/top.ts"]
+58   after the catch-up:  ["src/top.ts"]
+58   on the lane's disk:  src/dir/up.ts is readable
+59 the base points a link at a consumer that pointed at an unrelated file (alias.ts: unrelated.ts to direct.ts), and changes nothing else
+59   before the catch-up: ["src/alias.ts"]
+59   after the catch-up:  ["src/alias.ts"]
+60 the base points a link away from a consumer (alias.ts: direct.ts to unrelated.ts), and changes nothing else
+60   before the catch-up: ["src/alias.ts"]
+60   after the catch-up:  ["src/alias.ts"]
+61 the base replaces a consumer with a link to an unrelated file (src/direct.ts becomes a link)
+61   before the catch-up: ["src/direct.ts"]
+61   after the catch-up:  ["src/direct.ts"]
+62 the base replaces a link to an unrelated file with a file that imports the provider
+62   before the catch-up: ["src/alias.ts"]
+62   after the catch-up:  ["src/alias.ts"]
+63 the base deletes a link to a consumer as the file above it drops its import of the link
+63   before the catch-up: ["src/alias.ts","src/top.ts"]
+63   after the catch-up:  ["src/alias.ts","src/top.ts"]
+64 limit: the base points a directory link at a directory whose index imports the provider (src/dir: other to real); an untouched file imports ./dir
+64   before the catch-up: []
+64   after the catch-up:  []
+65 the lane adds a link (src/alias.ts to unrelated.ts); the base edits a file to import it, and edits an unrelated file
+65   before the catch-up: ["src/top.ts"]
+65   after the catch-up:  ["src/top.ts"]
+66 the lane points a directory link elsewhere (src/dir: other to real) and changes nothing else; the base edits a file that imports ./dir/index
+66   before the catch-up: ["src/user.ts"]
+66   after the catch-up:  ["src/user.ts"]
+67 the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir
+67   before the catch-up: ["src/user.ts"]
+67   after the catch-up:  ["src/user.ts"]
+68 the same, and the file imports ./dir/index
+68   before the catch-up: ["src/user.ts"]
+68   after the catch-up:  ["src/user.ts"]
+69 the base adds a link that names no file (alias.ts to nowhere.ts) and edits a file to import it
+69   before the catch-up: []
+69   after the catch-up:  []
+70 the base adds a link that names itself (alias.ts to alias.ts) and edits a file to import it
+70   before the catch-up: []
+70   after the catch-up:  []
+71 the base adds a link with an absolute destination (alias.ts to /etc/hostname), edits a file to import it, and edits an unrelated file
+71   before the catch-up: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+71   after the catch-up:  ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+72 a tracked link climbs out of the repository (src/out.ts to ../../elsewhere.ts); the base edits a file that imports it, and an unrelated file
+72   before the catch-up: ["src/top.ts","src/unrelated.ts"]
+72   after the catch-up:  ["src/top.ts","src/unrelated.ts"]
+73 a tracked link with an absolute destination that nothing imports; the base edits a direct consumer and an unrelated file
+73   before the catch-up: ["src/direct.ts"]
+73   after the catch-up:  ["src/direct.ts"]
+74 the base adds a link with an absolute destination that nothing imports, and edits an unrelated file
+74   before the catch-up: ["src/out.ts","src/unrelated.ts"]
+74   after the catch-up:  ["src/out.ts","src/unrelated.ts"]
+75 src/widget.ts and src/widget/index.ts both there; the lane deletes the index; the base edits a file that imports ./widget
+75   before the catch-up: []
+75   after the catch-up:  []
+76 the same, and the lane deletes src/widget.ts instead
+76   before the catch-up: ["src/user.ts"]
+76   after the catch-up:  ["src/user.ts"]
+77 src/button.ts and src/button/index.ios.ts both there; the lane deletes the platform index; the base edits a file that imports ./button
+77   before the catch-up: ["src/user.ts"]
+77   after the catch-up:  ["src/user.ts"]
+78 src/widget.js and src/widget.ts both there; the lane deletes widget.js; the base edits a file that imports ./widget.js
+78   before the catch-up: ["src/user.ts"]
+78   after the catch-up:  ["src/user.ts"]
+79 the same two files; the lane deletes widget.ts; the base edits a file that imports ./widget.js
+79   before the catch-up: []
+79   after the catch-up:  []
+80 scene 50 with core.symlinks=false: the tracked link is a plain file on disk holding the text direct.ts
+80   before the catch-up: ["src/top.ts"]
+80   after the catch-up:  ["src/top.ts"]
+81 an untracked link on disk stands between an edited file and the provider (src/loose.ts to direct.ts)
+81   before the catch-up: ["src/top.ts"]
+81   after the catch-up:  ["src/top.ts"]
+82 scene 50 with the tracked link pointed at an unrelated file on disk and never committed
+82   before the catch-up: ["src/top.ts"]
+82   after the catch-up:  ["src/top.ts"]
+83 limit: a file imports ./dir/index, which no file answers; the base adds the link src/dir to real (real/index.ts imports the provider) and the file drops the import
+83   before the catch-up: []
+83   after the catch-up:  ["src/user.ts"]
+84 a chain of 40 tracked links ends at a consumer (hop01.ts to hop02.ts ... hop40.ts to direct.ts); the base edits the file that imports hop01
+84   before the catch-up: ["src/top.ts"]
+84   after the catch-up:  ["src/top.ts"]
+84   on the lane's disk:  src/hop01.ts is readable
+85 the same with 41 links
+85   before the catch-up: []
+85   after the catch-up:  []
+85   on the lane's disk:  src/hop01.ts gives ELOOP
+86 a tracked link to the provider itself (src/alias.ts to feature.ts); the base edits a file that imports the link
+86   before the catch-up: ["src/top.ts"]
+86   after the catch-up:  ["src/top.ts"]
+87 limit: the base points a link whose name has no source ending at a consumer (src/current: unrelated.ts to direct.ts); an untouched file imports ./current
+87   before the catch-up: []
+87   after the catch-up:  []
+88 a tracked link to the provider (src/alias.ts to feature.ts); the lane deletes the provider and leaves the link; the base edits a file that imports the link
+88   before the catch-up: ["src/top.ts"]
+88   after the catch-up:  ["src/top.ts"]
+89 the same link; the lane moves the provider to src/renamed.ts and points the link there; the base edits a file that imports the link
+89   before the catch-up: ["src/top.ts"]
+89   after the catch-up:  ["src/top.ts"]
+90 a tracked link to a tracked link to the provider (alias.ts to second.ts to feature.ts); the lane deletes the provider; the base edits a file that imports the first link
+90   before the catch-up: ["src/top.ts"]
+90   after the catch-up:  ["src/top.ts"]
+91 a tracked directory link (src/dir to real); the lane deletes real/index.ts; the base edits a file that imports ./dir
+91   before the catch-up: ["src/user.ts"]
+91   after the catch-up:  ["src/user.ts"]
+92 the same, and the file imports ./dir/index
+92   before the catch-up: ["src/user.ts"]
+92   after the catch-up:  ["src/user.ts"]
+93 a tracked link to a path beneath a directory link (alias.ts to dir/x.ts, src/dir to real); the lane deletes the directory link; the base edits a file that imports ./alias
+93   before the catch-up: ["src/top.ts"]
+93   after the catch-up:  ["src/top.ts"]
+94 a directory link to a directory link (src/outer to dir, src/dir to real); the lane deletes src/dir; the base edits a file that imports ./outer/index
+94   before the catch-up: ["src/user.ts"]
+94   after the catch-up:  ["src/user.ts"]
+95 src/widget.ts a file and src/widget/index.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./widget
+95   before the catch-up: []
+95   after the catch-up:  []
+96 the other way: src/widget.ts a link to the provider and src/widget/index.ts a file; the lane deletes the provider; the base edits a file that imports ./widget
+96   before the catch-up: ["src/user.ts"]
+96   after the catch-up:  ["src/user.ts"]
+97 platforms .ios and .android: src/button.ts a file and src/button.ios.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./button
+97   before the catch-up: ["src/user.ts"]
+97   after the catch-up:  ["src/user.ts"]
+98 a path alias (@/ to src): a tracked link to the provider (src/alias.ts); the lane deletes the provider; the base edits a file that imports @/alias
+98   before the catch-up: ["src/user.ts"]
+98   after the catch-up:  ["src/user.ts"]
+99 a transitive consumer: the base edits top.ts, which imports an untouched file, which imports ./alias, a tracked link to the provider; the lane deletes the provider
+99   before the catch-up: ["src/top.ts"]
+99   after the catch-up:  ["src/top.ts"]
+100 a link whose name has no source ending (src/current to feature.ts); the lane deletes the provider; the base edits a file that imports ./current
+100   before the catch-up: ["src/user.ts"]
+100   after the catch-up:  ["src/user.ts"]
+101 a link in another directory that climbs with .. (lib/deep/alias.ts to ../../src/feature.ts); the lane deletes the provider; the base edits a file beside the link that imports it
+101   before the catch-up: ["lib/deep/user.ts"]
+101   after the catch-up:  ["lib/deep/user.ts"]
+102 a link written with a leading ./ (alias.ts to ./feature.ts); the lane moves the provider to src/renamed.ts and leaves the link; the base edits a file that imports the link
+102   before the catch-up: ["src/top.ts"]
+102   after the catch-up:  ["src/top.ts"]
+103 control: the lane deletes the provider; a tracked link leads to an unrelated file (alias.ts to unrelated.ts); the base edits a file that imports the link
+103   before the catch-up: []
+103   after the catch-up:  []
+104 the lane deletes the provider; the base adds a link to it (alias.ts to feature.ts) and edits a file to import the link
+104   before the catch-up: ["src/alias.ts","src/top.ts"]
+104   after the catch-up:  ["src/alias.ts","src/top.ts"]
+105 the lane deletes the provider; the base points a link at it (alias.ts: unrelated.ts to feature.ts) and changes nothing else
+105   before the catch-up: ["src/alias.ts"]
+105   after the catch-up:  ["src/alias.ts"]
+106 the lane deletes the provider; the base deletes a link to it (alias.ts) and changes nothing else
+106   before the catch-up: ["src/alias.ts"]
+106   after the catch-up:  ["src/alias.ts"]
+107 the lane adds a module (src/added.ts); the base adds a link to that path (alias.ts to added.ts) and edits a file to import the link
+107   before the catch-up: ["src/alias.ts","src/top.ts"]
+107   after the catch-up:  ["src/alias.ts","src/top.ts"]
+108 the lane edits a file with no source ending (src/data); the base edits a file that imports ./data/thing, which no tree holds
+108   before the catch-up: ["src/user.ts"]
+108   after the catch-up:  ["src/user.ts"]
+109 control: the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir.config, a file beside where the link was
+109   before the catch-up: []
+109   after the catch-up:  []
+110 a submodule (vendor/lib) the lane moves to a new commit, checked out on the lane's disk; the base edits a file that imports ../vendor/lib/index
+110   before the catch-up: ["src/user.ts"]
+110   after the catch-up:  ["src/user.ts"]
+111 the lane replaces a directory with a link (src/dir, once a directory, to real); the base adds src/dir/new.ts and edits a file to import it
+111   before the catch-up: ["src/dir/new.ts","src/user.ts"]
+111   after the catch-up:  no merge was made (git merge failed)
+112 a chain of 40 tracked links ends at the provider (hop01.ts ... hop40.ts to feature.ts); the lane deletes the provider; the base edits the file that imports hop01
+112   before the catch-up: ["src/top.ts"]
+112   after the catch-up:  ["src/top.ts"]
+113 the same with 41 links
+113   before the catch-up: []
+113   after the catch-up:  []
+114 the lane deletes a directory link (src/dir to real) and changes nothing else; the base edits a file that imports ./dir/deep/x, two levels beneath it
+114   before the catch-up: ["src/user.ts"]
+114   after the catch-up:  ["src/user.ts"]
+115 a chain of 41 tracked links ends at an unrelated file; the lane points the 20th link at the provider; the base edits the file that imports hop01
+115   before the catch-up: ["src/top.ts"]
+115   after the catch-up:  ["src/top.ts"]
+116 a tracked link to the provider (src/alias.ts); the lane deletes the provider; the base edits a file that imports ./alias.js, the name the compiler will emit
+116   before the catch-up: ["src/user.ts"]
+116   after the catch-up:  ["src/user.ts"]
+117 a tracked directory link (src/dir to real); the lane edits real/index.ts and deletes nothing; the base edits a file that imports ./dir
+117   before the catch-up: ["src/user.ts"]
+117   after the catch-up:  ["src/user.ts"]
+118 an index that is a link to the provider (src/widget/index.ts to ../feature.ts) and no src/widget.ts; the lane deletes the provider; the base edits a file that imports ./widget
+118   before the catch-up: ["src/user.ts"]
+118   after the catch-up:  ["src/user.ts"]
+119 scene 88 with core.symlinks=false: the link to the deleted provider is a plain file on disk
+119   before the catch-up: ["src/top.ts"]
+119   after the catch-up:  ["src/top.ts"]
+120 scene 88 with the link missing from the lane's disk and never committed
+120   before the catch-up: ["src/top.ts"]
+120   after the catch-up:  ["src/top.ts"]
+121 review point 1: the base adds a directory link (src/bridge to ../src) and a link through it (src/alias.ts to bridge/../src/direct.ts), and a file starts importing ./alias
+121   before the catch-up: ["src/alias.ts","src/user.ts"]
+121   after the catch-up:  ["src/alias.ts","src/user.ts"]
+121   on the lane's disk:  src/alias.ts is readable
+121   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+122 point 1 with both links standing from the first commit; the base only makes the file import ./alias
+122   before the catch-up: ["src/user.ts"]
+122   after the catch-up:  ["src/user.ts"]
+122   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+123 point 1 with core.symlinks=false on the lane: each link is a plain file on its disk
+123   before the catch-up: ["src/alias.ts","src/user.ts"]
+123   after the catch-up:  ["src/alias.ts","src/user.ts"]
+124 point 1 straight to the provider (src/alias.ts to bridge/../src/feature.ts); the base adds the links and a file that imports ./alias
+124   before the catch-up: ["src/alias.ts","src/user.ts"]
+124   after the catch-up:  ["src/alias.ts","src/user.ts"]
+124   the forward walk from src/user.ts holds [] of the lane's change
+125 the same, and the lane deletes the provider
+125   before the catch-up: ["src/alias.ts","src/user.ts"]
+125   after the catch-up:  ["src/alias.ts","src/user.ts"]
+126 a `..` the disk and the names read differently: src/deep is a link to nested/inner and src/alias.ts to deep/../where.ts; src/nested/where.ts imports the provider, src/where.ts does not; the base makes a file import ./alias
+126   before the catch-up: ["src/user.ts"]
+126   after the catch-up:  ["src/user.ts"]
+126   the forward walk from src/user.ts holds [] of the lane's change
+127 the other way round: src/where.ts imports the provider and src/nested/where.ts, where the disk arrives, does not
+127   before the catch-up: []
+127   after the catch-up:  []
+127   the forward walk from src/user.ts holds [] of the lane's change
+128 a link that sits beneath a directory link and climbs out of it (src/dir to real, src/real/alias.ts to ../direct.ts); the base makes a file import ./dir/alias
+128   before the catch-up: ["src/user.ts"]
+128   after the catch-up:  ["src/user.ts"]
+128   the forward walk from src/user.ts holds [] of the lane's change
+129 review point 2: src/template holds a consumer's text; the base adds a link to it (src/alias.ts to template) and a file starts importing ./alias
+129   before the catch-up: ["src/alias.ts","src/user.ts"]
+129   after the catch-up:  ["src/alias.ts","src/user.ts"]
+129   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+130 point 2 with the link standing from the first commit; the base only makes the file import ./alias
+130   before the catch-up: ["src/user.ts"]
+130   after the catch-up:  ["src/user.ts"]
+130   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+131 point 2, and the lane deletes the provider
+131   before the catch-up: ["src/alias.ts","src/user.ts"]
+131   after the catch-up:  ["src/alias.ts","src/user.ts"]
+132 point 2 through two links (src/alias.ts to mid, src/mid to template), both added by the base
+132   before the catch-up: ["src/alias.ts","src/user.ts"]
+132   after the catch-up:  ["src/alias.ts","src/user.ts"]
+132   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+133 only a link in the middle has a source ending (src/plain to mid.ts, src/mid.ts to template); the base makes a file import ./plain
+133   before the catch-up: ["src/mid.ts"]
+133   after the catch-up:  ["src/mid.ts"]
+133   the forward walk from src/user.ts holds [] of the lane's change
+134 point 2 by the name the compiler will emit: the file imports ./alias.js
+134   before the catch-up: ["src/alias.ts","src/user.ts"]
+134   after the catch-up:  ["src/alias.ts","src/user.ts"]
+134   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+135 point 2 with the file in another directory, its import written from there (lib/template imports ../src/feature; src/alias.ts to ../lib/template)
+135   before the catch-up: ["src/alias.ts","src/user.ts"]
+135   after the catch-up:  ["src/alias.ts","src/user.ts"]
+135   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+136 the same with the import written as from the link's directory (lib/template imports ./feature, and there is no lib/feature.ts)
+136   before the catch-up: []
+136   after the catch-up:  []
+136   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+137 the base points a standing link with a source ending from one file with none to another (src/alias.ts: plain to template); an untouched file imports ./alias
+137   before the catch-up: ["src/alias.ts"]
+137   after the catch-up:  ["src/alias.ts"]
+137   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+138 the base deletes a link with a source ending that led to a consumer's text (src/alias.ts to template)
+138   before the catch-up: ["src/alias.ts"]
+138   after the catch-up:  ["src/alias.ts"]
+139 the base rewrites src/template to import the provider and edits a file that imports ./alias; the link (src/alias.ts to template) is untouched
+139   before the catch-up: ["src/user.ts"]
+139   after the catch-up:  ["src/user.ts"]
+139   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+140 limit: the base rewrites src/template to import the provider and changes nothing else; the link and the file that imports ./alias are untouched
+140   before the catch-up: []
+140   after the catch-up:  []
+140   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+140   the forward walk from src/template holds [] of the lane's change
+141 the base adds src/alias.ts to absent/../direct.ts (no such directory), a file that imports ./alias, and an edit to an unrelated file
+141   before the catch-up: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+141   after the catch-up:  ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+141   on the lane's disk:  src/alias.ts gives ENOENT
+142 the same with direct.ts/../direct.ts (a `..` out of a file)
+142   before the catch-up: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+142   after the catch-up:  ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+142   on the lane's disk:  src/alias.ts gives ENOTDIR
+143 the same with direct.ts/ (a closing slash after a file)
+143   before the catch-up: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+143   after the catch-up:  ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+143   on the lane's disk:  src/alias.ts gives ENOTDIR
+144 the same with bridge/../../outside.ts, src/bridge a link to ../src (leaves the repository)
+144   before the catch-up: ["src/alias.ts","src/bridge","src/unrelated.ts","src/user.ts"]
+144   after the catch-up:  ["src/alias.ts","src/bridge","src/unrelated.ts","src/user.ts"]
+144   on the lane's disk:  src/alias.ts gives ENOENT
+145 the same with loose/../direct.ts, src/loose a directory of untracked files on the lane's disk
+145   before the catch-up: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+145   after the catch-up:  ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+145   on the lane's disk:  src/alias.ts is readable
+146 a standing link that cannot be followed (src/broken.ts to absent/../direct.ts) that nothing imports; the base edits a direct consumer and an unrelated file
+146   before the catch-up: ["src/direct.ts"]
+146   after the catch-up:  ["src/direct.ts"]
+147 the same standing link; the base makes the unrelated file import ./broken and edits src/shared.ts, which the provider imports
+147   before the catch-up: ["src/other.ts","src/unrelated.ts"]
+147   after the catch-up:  ["src/other.ts","src/unrelated.ts"]
+148 a directory that holds nothing but a link (src/only/inner to ../direct.ts); the base adds it with src/alias.ts to only/../direct.ts and a file that imports ./alias, and edits an unrelated file
+148   before the catch-up: ["src/alias.ts","src/user.ts"]
+148   after the catch-up:  ["src/alias.ts","src/user.ts"]
+148   on the lane's disk:  src/alias.ts is readable
+149 a directory the lane adds (src/added/new.ts); the base adds src/alias.ts to added/../direct.ts and a file that imports ./alias, and edits an unrelated file
+149   before the catch-up: ["src/alias.ts","src/user.ts"]
+149   after the catch-up:  ["src/alias.ts","src/user.ts"]
+149   on the lane's disk:  src/alias.ts is readable
+150 a directory whose only file the lane deletes (src/old/gone.ts); the base adds src/alias.ts to old/../direct.ts and a file that imports ./alias, and edits an unrelated file; the emptied directory is still on its disk
+150   before the catch-up: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+150   after the catch-up:  ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+150   on the lane's disk:  src/alias.ts is readable
+151 a directory whose only file the base deletes (src/old/gone.ts) while it adds src/alias.ts to old/../direct.ts and a file that imports ./alias, and edits an unrelated file
+151   before the catch-up: ["src/alias.ts","src/old/gone.ts","src/unrelated.ts","src/user.ts"]
+151   after the catch-up:  ["src/alias.ts","src/old/gone.ts","src/unrelated.ts","src/user.ts"]
+151   on the lane's disk:  src/alias.ts gives ENOENT
+152 a destination a file system also follows (src/alias.ts to .//direct.ts); the base adds it, a file that imports ./alias, and an edit to an unrelated file
+152   before the catch-up: ["src/alias.ts","src/user.ts"]
+152   after the catch-up:  ["src/alias.ts","src/user.ts"]
+152   on the lane's disk:  src/alias.ts is readable
+153 a directory link with a closing slash (src/dir to real/); the base makes a file import ./dir, whose index imports the provider
+153   before the catch-up: ["src/user.ts"]
+153   after the catch-up:  ["src/user.ts"]
+153   the forward walk from src/user.ts holds ["src/feature.ts"] of the lane's change
+154 a link at the root that climbs into a directory and back (entry.ts to src/../src/direct.ts); the base adds it and a root file that imports ./entry
+154   before the catch-up: ["entry.ts","main.ts"]
+154   after the catch-up:  ["entry.ts","main.ts"]
+154   the forward walk from main.ts holds [] of the lane's change
+
+===== scenes whose answers differ, 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 against 205115b13111328af14e38ed508c5f445ff8d2be =====
+<captures>/consumer-probe-v5-at-prev.txt against <captures>/consumer-probe-v5-at-head.txt: 154 scenes, 25 differ; among 01 to 51: 0 (); among 52 to 89: 0 (); among 90 on: 25 (121 122 123 124 125 126 127 129 130 131 132 133 134 135 137 138 139 141 142 143 144 145 147 150 151)
+  121 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  122 | [] / [] => ["src/user.ts"] / ["src/user.ts"]
+  123 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  124 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  125 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  126 | [] / [] => ["src/user.ts"] / ["src/user.ts"]
+  127 | ["src/user.ts"] / ["src/user.ts"] => [] / []
+  129 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  130 | [] / [] => ["src/user.ts"] / ["src/user.ts"]
+  131 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  132 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  133 | [] / [] => ["src/mid.ts"] / ["src/mid.ts"]
+  134 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  135 | [] / [] => ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"]
+  137 | [] / [] => ["src/alias.ts"] / ["src/alias.ts"]
+  138 | [] / [] => ["src/alias.ts"] / ["src/alias.ts"]
+  139 | [] / [] => ["src/user.ts"] / ["src/user.ts"]
+  141 | ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"] => ["src/alias.ts","src/unrelated.ts","src/user.ts"] / ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+  142 | ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"] => ["src/alias.ts","src/unrelated.ts","src/user.ts"] / ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+  143 | [] / [] => ["src/alias.ts","src/unrelated.ts","src/user.ts"] / ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+  144 | [] / [] => ["src/alias.ts","src/bridge","src/unrelated.ts","src/user.ts"] / ["src/alias.ts","src/bridge","src/unrelated.ts","src/user.ts"]
+  145 | ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"] => ["src/alias.ts","src/unrelated.ts","src/user.ts"] / ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+  147 | ["src/unrelated.ts"] / ["src/unrelated.ts"] => ["src/other.ts","src/unrelated.ts"] / ["src/other.ts","src/unrelated.ts"]
+  150 | ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"] => ["src/alias.ts","src/unrelated.ts","src/user.ts"] / ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+  151 | ["src/alias.ts","src/user.ts"] / ["src/alias.ts","src/user.ts"] => ["src/alias.ts","src/old/gone.ts","src/unrelated.ts","src/user.ts"] / ["src/alias.ts","src/old/gone.ts","src/unrelated.ts","src/user.ts"]
+
+===== lines that differ among scenes 001 to 120, 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 against 205115b13111328af14e38ed508c5f445ff8d2be =====
+0
+
+===== scenes whose answers differ, 43e26be98e970ad81f7931be6e3f3df87b559a34 against 205115b13111328af14e38ed508c5f445ff8d2be =====
+<captures>/consumer-probe-v5-at-main.txt against <captures>/consumer-probe-v5-at-head.txt: 154 scenes, 127 differ; among 01 to 51: 39 (01 02 03 05 09 10 11 12 13 15 17 18 19 20 21 22 23 24 25 27 28 29 32 33 34 35 36 38 39 40 41 42 43 44 45 46 48 50 51); among 52 to 89: 30 (52 54 55 56 57 58 59 60 61 62 63 65 66 67 68 71 72 73 74 76 77 78 80 81 82 83 84 86 88 89); among 90 on: 58 (90 91 92 93 94 96 97 98 99 100 101 102 104 105 106 107 108 110 111 112 114 115 116 117 118 119 120 121 122 123 124 125 126 128 129 130 131 132 133 134 135 137 138 139 141 142 143 144 145 146 147 148 149 150 151 152 153 154)

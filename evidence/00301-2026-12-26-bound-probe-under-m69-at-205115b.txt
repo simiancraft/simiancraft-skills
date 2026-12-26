@@ -1,0 +1,26 @@
+bound-probe.ts (stored 2026-12-25, unchanged) in a scratch checkout of the head 205115b13111328af14e38ed508c5f445ff8d2be with edit m69 of
+00301-2026-12-26-mutants-v5.ts applied by hand to skills/fix-github-issue/lib/staleness.ts, then the file restored:
+  bun <evidence>/00301-2026-12-25-bound-probe.ts
+
+===== under the edit =====
+scenes: 3
+01 a chain of 41 tracked links ends at an unrelated file; the lane rewrites the 20th link to the same destination (./hop21.ts); the base edits the file that imports hop01
+01   before the catch-up: []
+01   after the catch-up:  []
+01   on the lane's disk:  src/hop01.ts gives ELOOP
+02 the same with 40 links
+02   before the catch-up: ["src/top.ts"]
+02   after the catch-up:  ["src/top.ts"]
+02   on the lane's disk:  src/hop01.ts is readable
+03 control: the chain of 41 links with no link changed; the lane edits the provider
+03   before the catch-up: []
+03   after the catch-up:  []
+03   on the lane's disk:  src/hop01.ts gives ELOOP
+
+===== diff, the unedited head against the edit =====
+3,4c3,4
+< 01   before the catch-up: ["src/top.ts"]
+< 01   after the catch-up:  ["src/top.ts"]
+---
+> 01   before the catch-up: []
+> 01   after the catch-up:  []

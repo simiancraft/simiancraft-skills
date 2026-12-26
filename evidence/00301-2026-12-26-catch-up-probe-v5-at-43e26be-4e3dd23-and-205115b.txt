@@ -1,0 +1,745 @@
+catch-up-probe-v5.ts at three commits, each from the root of a detached checkout of that commit:
+  bun <evidence>/00301-2026-12-26-catch-up-probe-v5.ts
+Commits: main is 43e26be98e970ad81f7931be6e3f3df87b559a34; the earlier module is 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 (the reviewed ec757b4 merged with that main;
+skills/fix-github-issue/lib/staleness.ts is blob adcb8ea at both ec757b4 and 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46); the head is 205115b13111328af14e38ed508c5f445ff8d2be.
+Scenes 01 to 24 are the fourth version's; 25 on are new.
+
+===== at 43e26be98e970ad81f7931be6e3f3df87b559a34 =====
+scenes: 30
+01 an unrelated file is edited
+01   said: the base moved (src/unrelated.ts); catching up probe
+01   returned overlap: []
+01   returned netChangeIntact: true
+01   the proved head is the returned before: true
+01   lane head moved: true; merged the base: true
+01   remote branch is the lane head: true
+01   board lanes: ["F2"]
+02 a direct consumer is edited
+02   said: the base moved (src/direct.ts); catching up probe
+02   returned overlap: []
+02   returned netChangeIntact: true
+02   the proved head is the returned before: true
+02   lane head moved: true; merged the base: true
+02   remote branch is the lane head: true
+02   board lanes: ["F2"]
+03 a transitive consumer is edited
+03   said: the base moved (src/transitive.ts); catching up probe
+03   returned overlap: []
+03   returned netChangeIntact: true
+03   the proved head is the returned before: true
+03   lane head moved: true; merged the base: true
+03   remote branch is the lane head: true
+03   board lanes: ["F2"]
+04 a consumer drops its import of the provider
+04   said: the base moved (src/leaving.ts); catching up probe
+04   returned overlap: []
+04   returned netChangeIntact: true
+04   the proved head is the returned before: true
+04   lane head moved: true; merged the base: true
+04   remote branch is the lane head: true
+04   board lanes: ["F2"]
+05 all four at once
+05   said: the base moved (src/direct.ts, src/leaving.ts, src/transitive.ts, and 1 more); catching up probe
+05   returned overlap: []
+05   returned netChangeIntact: true
+05   the proved head is the returned before: true
+05   lane head moved: true; merged the base: true
+05   remote branch is the lane head: true
+05   board lanes: ["F2"]
+06 forward: the base edits a file the provider imports
+06   said: the base moved (src/shared.ts); catching up probe
+06   returned overlap: ["src/shared.ts"]
+06   returned netChangeIntact: true
+06   the proved head is the returned before: true
+06   lane head moved: true; merged the base: true
+06   remote branch is the lane head: true
+06   board lanes: ["F2"]
+07 an edited file reaches the provider only through a file the base adds
+07   said: the base moved (src/added.ts, src/top.ts); catching up probe
+07   returned overlap: []
+07   returned netChangeIntact: true
+07   the proved head is the returned before: true
+07   lane head moved: true; merged the base: true
+07   remote branch is the lane head: true
+07   board lanes: ["F2"]
+08 the base deletes a file that shadowed the provider, and edits its consumer
+08   said: the base moved (src/direct.ts, src/thing.ts); catching up probe
+08   returned overlap: []
+08   returned netChangeIntact: true
+08   the proved head is the returned before: true
+08   lane head moved: true; merged the base: true
+08   remote branch is the lane head: true
+08   board lanes: ["F2"]
+09 a release artifact that imports the provider is edited (as review asks)
+09   said: the base moved (src/direct.ts); catching up probe
+09   returned overlap: []
+09   returned netChangeIntact: true
+09   the proved head is the returned before: true
+09   lane head moved: true; merged the base: true
+09   remote branch is the lane head: true
+09   board lanes: ["F2"]
+10 a release artifact that imports the provider is edited (as a landing asks, skipNoise)
+10   said: the base moved only by release noise (src/direct.ts); the merge brings it in, so no catch-up
+10   returned: null
+10   lane head moved: false; merged the base: false
+10   remote branch is the lane head: true
+10   board lanes: []
+11 the middle file drops its import of the provider as an unrelated file starts importing the middle file
+11   said: the base moved (src/middle.ts, src/unrelated.ts); catching up probe
+11   returned overlap: []
+11   returned netChangeIntact: true
+11   the proved head is the returned before: true
+11   lane head moved: true; merged the base: true
+11   remote branch is the lane head: true
+11   board lanes: ["F2"]
+12 the base deletes the middle file as the transitive consumer drops its import of it
+12   said: the base moved (src/middle.ts, src/transitive.ts); catching up probe
+12   returned overlap: []
+12   returned netChangeIntact: true
+12   the proved head is the returned before: true
+12   lane head moved: true; merged the base: true
+12   remote branch is the lane head: true
+12   board lanes: ["F2"]
+13 the base adds a file that shadows the provider, and edits its consumer
+13   said: the base moved (src/direct.ts, src/thing.ts); catching up probe
+13   returned overlap: []
+13   returned netChangeIntact: true
+13   the proved head is the returned before: true
+13   lane head moved: true; merged the base: true
+13   remote branch is the lane head: true
+13   board lanes: ["F2"]
+14 the middle file is tracked, unchanged, and missing from the worktree; the base edits the transitive consumer
+14   said: the base moved (src/transitive.ts); catching up probe
+14   returned overlap: []
+14   returned netChangeIntact: true
+14   the proved head is the returned before: true
+14   lane head moved: true; merged the base: true
+14   remote branch is the lane head: true
+14   board lanes: ["F2"]
+15 the base adds a link (src/alias.ts to direct.ts) and edits a file to import it; direct.ts imports the provider
+15   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+15   returned overlap: []
+15   returned netChangeIntact: true
+15   the proved head is the returned before: true
+15   lane head moved: true; merged the base: true
+15   remote branch is the lane head: true
+15   board lanes: ["F2"]
+16 a tracked link to a consumer is missing from the worktree; the base edits the file that imports it
+16   said: the base moved (src/top.ts); catching up probe
+16   returned overlap: []
+16   returned netChangeIntact: true
+16   the proved head is the returned before: true
+16   lane head moved: true; merged the base: true
+16   remote branch is the lane head: true
+16   board lanes: ["F2"]
+17 src/widget.ts and src/widget/index.ts both there; the lane deletes the index; the base edits a file that imports ./widget
+17   said: the base moved (src/user.ts); catching up probe
+17   returned overlap: []
+17   returned netChangeIntact: true
+17   the proved head is the returned before: true
+17   lane head moved: true; merged the base: true
+17   remote branch is the lane head: true
+17   board lanes: ["F2"]
+18 the same, and the lane deletes src/widget.ts instead
+18   said: the base moved (src/user.ts); catching up probe
+18   returned overlap: []
+18   returned netChangeIntact: true
+18   the proved head is the returned before: true
+18   lane head moved: true; merged the base: true
+18   remote branch is the lane head: true
+18   board lanes: ["F2"]
+19 the base adds a link with an absolute destination (alias.ts to /etc/hostname), edits a file to import it, and edits an unrelated file
+19   said: the base moved (src/alias.ts, src/unrelated.ts, src/user.ts); catching up probe
+19   returned overlap: []
+19   returned netChangeIntact: true
+19   the proved head is the returned before: true
+19   lane head moved: true; merged the base: true
+19   remote branch is the lane head: true
+19   board lanes: ["F2"]
+20 a tracked link to the provider (src/alias.ts to feature.ts); the lane deletes the provider and leaves the link; the base edits a file that imports the link
+20   said: the base moved (src/top.ts); catching up probe
+20   returned overlap: []
+20   returned netChangeIntact: true
+20   the proved head is the returned before: true
+20   lane head moved: true; merged the base: true
+20   remote branch is the lane head: true
+20   board lanes: ["F2"]
+21 the lane deletes a directory link (src/dir to real) and changes nothing else; the base edits a file that imports ./dir/index
+21   said: the base moved (src/user.ts); catching up probe
+21   returned overlap: []
+21   returned netChangeIntact: true
+21   the proved head is the returned before: true
+21   lane head moved: true; merged the base: true
+21   remote branch is the lane head: true
+21   board lanes: ["F2"]
+22 the lane deletes the provider; the base adds a link to it (alias.ts to feature.ts) and edits a file to import the link
+22   said: the base moved (src/alias.ts, src/top.ts); catching up probe
+22   returned overlap: []
+22   returned netChangeIntact: true
+22   the proved head is the returned before: true
+22   lane head moved: true; merged the base: true
+22   remote branch is the lane head: true
+22   board lanes: ["F2"]
+23 control: src/widget.ts a file and src/widget/index.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./widget
+23   said: the base moved (src/user.ts); catching up probe
+23   returned overlap: []
+23   returned netChangeIntact: true
+23   the proved head is the returned before: true
+23   lane head moved: true; merged the base: true
+23   remote branch is the lane head: true
+23   board lanes: ["F2"]
+24 control: the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir.config, a file beside where the link was
+24   said: the base moved (src/user.ts); catching up probe
+24   returned overlap: []
+24   returned netChangeIntact: true
+24   the proved head is the returned before: true
+24   lane head moved: true; merged the base: true
+24   remote branch is the lane head: true
+24   board lanes: ["F2"]
+25 the base adds a directory link (src/bridge to ../src), a link through it (src/alias.ts to bridge/../src/direct.ts), and makes a file import ./alias
+25   said: the base moved (src/alias.ts, src/bridge, src/user.ts); catching up probe
+25   returned overlap: []
+25   returned netChangeIntact: true
+25   the proved head is the returned before: true
+25   lane head moved: true; merged the base: true
+25   remote branch is the lane head: true
+25   board lanes: ["F2"]
+26 control: the same links to a file that does not reach the provider (src/alias.ts to bridge/../src/plain.ts)
+26   said: the base moved (src/alias.ts, src/bridge, src/user.ts); catching up probe
+26   returned overlap: []
+26   returned netChangeIntact: true
+26   the proved head is the returned before: true
+26   lane head moved: true; merged the base: true
+26   remote branch is the lane head: true
+26   board lanes: ["F2"]
+27 src/template holds a consumer's text under a name with no source ending; the base adds a link to it (src/alias.ts to template) and makes a file import ./alias
+27   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+27   returned overlap: []
+27   returned netChangeIntact: true
+27   the proved head is the returned before: true
+27   lane head moved: true; merged the base: true
+27   remote branch is the lane head: true
+27   board lanes: ["F2"]
+28 control: the same with a template that imports nothing
+28   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+28   returned overlap: []
+28   returned netChangeIntact: true
+28   the proved head is the returned before: true
+28   lane head moved: true; merged the base: true
+28   remote branch is the lane head: true
+28   board lanes: ["F2"]
+29 the base adds a link that cannot be followed among the tracked files (src/alias.ts to absent/../direct.ts), makes a file import ./alias, and edits an unrelated file
+29   said: the base moved (src/alias.ts, src/unrelated.ts, src/user.ts); catching up probe
+29   returned overlap: []
+29   returned netChangeIntact: true
+29   the proved head is the returned before: true
+29   lane head moved: true; merged the base: true
+29   remote branch is the lane head: true
+29   board lanes: ["F2"]
+30 limit: the base rewrites src/template to import the provider and changes nothing else; a standing link (src/alias.ts to template) and the file that imports ./alias are untouched
+30   said: the base moved (src/template); catching up probe
+30   returned overlap: []
+30   returned netChangeIntact: true
+30   the proved head is the returned before: true
+30   lane head moved: true; merged the base: true
+30   remote branch is the lane head: true
+30   board lanes: ["F2"]
+tracker writes during the scenes: 0
+
+===== at 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 =====
+scenes: 30
+01 an unrelated file is edited
+01   said: the base moved (src/unrelated.ts); catching up probe
+01   returned overlap: []
+01   returned netChangeIntact: true
+01   the proved head is the returned before: true
+01   lane head moved: true; merged the base: true
+01   remote branch is the lane head: true
+01   board lanes: ["F2"]
+02 a direct consumer is edited
+02   said: the base moved (src/direct.ts); catching up probe
+02   returned overlap: ["src/direct.ts"]
+02   returned netChangeIntact: true
+02   the proved head is the returned before: true
+02   lane head moved: true; merged the base: true
+02   remote branch is the lane head: true
+02   board lanes: ["F2"]
+03 a transitive consumer is edited
+03   said: the base moved (src/transitive.ts); catching up probe
+03   returned overlap: ["src/transitive.ts"]
+03   returned netChangeIntact: true
+03   the proved head is the returned before: true
+03   lane head moved: true; merged the base: true
+03   remote branch is the lane head: true
+03   board lanes: ["F2"]
+04 a consumer drops its import of the provider
+04   said: the base moved (src/leaving.ts); catching up probe
+04   returned overlap: ["src/leaving.ts"]
+04   returned netChangeIntact: true
+04   the proved head is the returned before: true
+04   lane head moved: true; merged the base: true
+04   remote branch is the lane head: true
+04   board lanes: ["F2"]
+05 all four at once
+05   said: the base moved (src/direct.ts, src/leaving.ts, src/transitive.ts, and 1 more); catching up probe
+05   returned overlap: ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+05   returned netChangeIntact: true
+05   the proved head is the returned before: true
+05   lane head moved: true; merged the base: true
+05   remote branch is the lane head: true
+05   board lanes: ["F2"]
+06 forward: the base edits a file the provider imports
+06   said: the base moved (src/shared.ts); catching up probe
+06   returned overlap: ["src/shared.ts"]
+06   returned netChangeIntact: true
+06   the proved head is the returned before: true
+06   lane head moved: true; merged the base: true
+06   remote branch is the lane head: true
+06   board lanes: ["F2"]
+07 an edited file reaches the provider only through a file the base adds
+07   said: the base moved (src/added.ts, src/top.ts); catching up probe
+07   returned overlap: ["src/added.ts","src/top.ts"]
+07   returned netChangeIntact: true
+07   the proved head is the returned before: true
+07   lane head moved: true; merged the base: true
+07   remote branch is the lane head: true
+07   board lanes: ["F2"]
+08 the base deletes a file that shadowed the provider, and edits its consumer
+08   said: the base moved (src/direct.ts, src/thing.ts); catching up probe
+08   returned overlap: ["src/direct.ts"]
+08   returned netChangeIntact: true
+08   the proved head is the returned before: true
+08   lane head moved: true; merged the base: true
+08   remote branch is the lane head: true
+08   board lanes: ["F2"]
+09 a release artifact that imports the provider is edited (as review asks)
+09   said: the base moved (src/direct.ts); catching up probe
+09   returned overlap: []
+09   returned netChangeIntact: true
+09   the proved head is the returned before: true
+09   lane head moved: true; merged the base: true
+09   remote branch is the lane head: true
+09   board lanes: ["F2"]
+10 a release artifact that imports the provider is edited (as a landing asks, skipNoise)
+10   said: the base moved only by release noise (src/direct.ts); the merge brings it in, so no catch-up
+10   returned: null
+10   lane head moved: false; merged the base: false
+10   remote branch is the lane head: true
+10   board lanes: []
+11 the middle file drops its import of the provider as an unrelated file starts importing the middle file
+11   said: the base moved (src/middle.ts, src/unrelated.ts); catching up probe
+11   returned overlap: ["src/middle.ts"]
+11   returned netChangeIntact: true
+11   the proved head is the returned before: true
+11   lane head moved: true; merged the base: true
+11   remote branch is the lane head: true
+11   board lanes: ["F2"]
+12 the base deletes the middle file as the transitive consumer drops its import of it
+12   said: the base moved (src/middle.ts, src/transitive.ts); catching up probe
+12   returned overlap: ["src/middle.ts","src/transitive.ts"]
+12   returned netChangeIntact: true
+12   the proved head is the returned before: true
+12   lane head moved: true; merged the base: true
+12   remote branch is the lane head: true
+12   board lanes: ["F2"]
+13 the base adds a file that shadows the provider, and edits its consumer
+13   said: the base moved (src/direct.ts, src/thing.ts); catching up probe
+13   returned overlap: ["src/direct.ts"]
+13   returned netChangeIntact: true
+13   the proved head is the returned before: true
+13   lane head moved: true; merged the base: true
+13   remote branch is the lane head: true
+13   board lanes: ["F2"]
+14 the middle file is tracked, unchanged, and missing from the worktree; the base edits the transitive consumer
+14   said: the base moved (src/transitive.ts); catching up probe
+14   returned overlap: ["src/transitive.ts"]
+14   returned netChangeIntact: true
+14   the proved head is the returned before: true
+14   lane head moved: true; merged the base: true
+14   remote branch is the lane head: true
+14   board lanes: ["F2"]
+15 the base adds a link (src/alias.ts to direct.ts) and edits a file to import it; direct.ts imports the provider
+15   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+15   returned overlap: ["src/alias.ts","src/user.ts"]
+15   returned netChangeIntact: true
+15   the proved head is the returned before: true
+15   lane head moved: true; merged the base: true
+15   remote branch is the lane head: true
+15   board lanes: ["F2"]
+16 a tracked link to a consumer is missing from the worktree; the base edits the file that imports it
+16   said: the base moved (src/top.ts); catching up probe
+16   returned overlap: ["src/top.ts"]
+16   returned netChangeIntact: true
+16   the proved head is the returned before: true
+16   lane head moved: true; merged the base: true
+16   remote branch is the lane head: true
+16   board lanes: ["F2"]
+17 src/widget.ts and src/widget/index.ts both there; the lane deletes the index; the base edits a file that imports ./widget
+17   said: the base moved (src/user.ts); catching up probe
+17   returned overlap: []
+17   returned netChangeIntact: true
+17   the proved head is the returned before: true
+17   lane head moved: true; merged the base: true
+17   remote branch is the lane head: true
+17   board lanes: ["F2"]
+18 the same, and the lane deletes src/widget.ts instead
+18   said: the base moved (src/user.ts); catching up probe
+18   returned overlap: ["src/user.ts"]
+18   returned netChangeIntact: true
+18   the proved head is the returned before: true
+18   lane head moved: true; merged the base: true
+18   remote branch is the lane head: true
+18   board lanes: ["F2"]
+19 the base adds a link with an absolute destination (alias.ts to /etc/hostname), edits a file to import it, and edits an unrelated file
+19   said: the base moved (src/alias.ts, src/unrelated.ts, src/user.ts); catching up probe
+19   returned overlap: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+19   returned netChangeIntact: true
+19   the proved head is the returned before: true
+19   lane head moved: true; merged the base: true
+19   remote branch is the lane head: true
+19   board lanes: ["F2"]
+20 a tracked link to the provider (src/alias.ts to feature.ts); the lane deletes the provider and leaves the link; the base edits a file that imports the link
+20   said: the base moved (src/top.ts); catching up probe
+20   returned overlap: ["src/top.ts"]
+20   returned netChangeIntact: true
+20   the proved head is the returned before: true
+20   lane head moved: true; merged the base: true
+20   remote branch is the lane head: true
+20   board lanes: ["F2"]
+21 the lane deletes a directory link (src/dir to real) and changes nothing else; the base edits a file that imports ./dir/index
+21   said: the base moved (src/user.ts); catching up probe
+21   returned overlap: ["src/user.ts"]
+21   returned netChangeIntact: true
+21   the proved head is the returned before: true
+21   lane head moved: true; merged the base: true
+21   remote branch is the lane head: true
+21   board lanes: ["F2"]
+22 the lane deletes the provider; the base adds a link to it (alias.ts to feature.ts) and edits a file to import the link
+22   said: the base moved (src/alias.ts, src/top.ts); catching up probe
+22   returned overlap: ["src/alias.ts","src/top.ts"]
+22   returned netChangeIntact: true
+22   the proved head is the returned before: true
+22   lane head moved: true; merged the base: true
+22   remote branch is the lane head: true
+22   board lanes: ["F2"]
+23 control: src/widget.ts a file and src/widget/index.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./widget
+23   said: the base moved (src/user.ts); catching up probe
+23   returned overlap: []
+23   returned netChangeIntact: true
+23   the proved head is the returned before: true
+23   lane head moved: true; merged the base: true
+23   remote branch is the lane head: true
+23   board lanes: ["F2"]
+24 control: the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir.config, a file beside where the link was
+24   said: the base moved (src/user.ts); catching up probe
+24   returned overlap: []
+24   returned netChangeIntact: true
+24   the proved head is the returned before: true
+24   lane head moved: true; merged the base: true
+24   remote branch is the lane head: true
+24   board lanes: ["F2"]
+25 the base adds a directory link (src/bridge to ../src), a link through it (src/alias.ts to bridge/../src/direct.ts), and makes a file import ./alias
+25   said: the base moved (src/alias.ts, src/bridge, src/user.ts); catching up probe
+25   returned overlap: []
+25   returned netChangeIntact: true
+25   the proved head is the returned before: true
+25   lane head moved: true; merged the base: true
+25   remote branch is the lane head: true
+25   board lanes: ["F2"]
+26 control: the same links to a file that does not reach the provider (src/alias.ts to bridge/../src/plain.ts)
+26   said: the base moved (src/alias.ts, src/bridge, src/user.ts); catching up probe
+26   returned overlap: []
+26   returned netChangeIntact: true
+26   the proved head is the returned before: true
+26   lane head moved: true; merged the base: true
+26   remote branch is the lane head: true
+26   board lanes: ["F2"]
+27 src/template holds a consumer's text under a name with no source ending; the base adds a link to it (src/alias.ts to template) and makes a file import ./alias
+27   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+27   returned overlap: []
+27   returned netChangeIntact: true
+27   the proved head is the returned before: true
+27   lane head moved: true; merged the base: true
+27   remote branch is the lane head: true
+27   board lanes: ["F2"]
+28 control: the same with a template that imports nothing
+28   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+28   returned overlap: []
+28   returned netChangeIntact: true
+28   the proved head is the returned before: true
+28   lane head moved: true; merged the base: true
+28   remote branch is the lane head: true
+28   board lanes: ["F2"]
+29 the base adds a link that cannot be followed among the tracked files (src/alias.ts to absent/../direct.ts), makes a file import ./alias, and edits an unrelated file
+29   said: the base moved (src/alias.ts, src/unrelated.ts, src/user.ts); catching up probe
+29   returned overlap: ["src/alias.ts","src/user.ts"]
+29   returned netChangeIntact: true
+29   the proved head is the returned before: true
+29   lane head moved: true; merged the base: true
+29   remote branch is the lane head: true
+29   board lanes: ["F2"]
+30 limit: the base rewrites src/template to import the provider and changes nothing else; a standing link (src/alias.ts to template) and the file that imports ./alias are untouched
+30   said: the base moved (src/template); catching up probe
+30   returned overlap: []
+30   returned netChangeIntact: true
+30   the proved head is the returned before: true
+30   lane head moved: true; merged the base: true
+30   remote branch is the lane head: true
+30   board lanes: ["F2"]
+tracker writes during the scenes: 0
+
+===== at 205115b13111328af14e38ed508c5f445ff8d2be =====
+scenes: 30
+01 an unrelated file is edited
+01   said: the base moved (src/unrelated.ts); catching up probe
+01   returned overlap: []
+01   returned netChangeIntact: true
+01   the proved head is the returned before: true
+01   lane head moved: true; merged the base: true
+01   remote branch is the lane head: true
+01   board lanes: ["F2"]
+02 a direct consumer is edited
+02   said: the base moved (src/direct.ts); catching up probe
+02   returned overlap: ["src/direct.ts"]
+02   returned netChangeIntact: true
+02   the proved head is the returned before: true
+02   lane head moved: true; merged the base: true
+02   remote branch is the lane head: true
+02   board lanes: ["F2"]
+03 a transitive consumer is edited
+03   said: the base moved (src/transitive.ts); catching up probe
+03   returned overlap: ["src/transitive.ts"]
+03   returned netChangeIntact: true
+03   the proved head is the returned before: true
+03   lane head moved: true; merged the base: true
+03   remote branch is the lane head: true
+03   board lanes: ["F2"]
+04 a consumer drops its import of the provider
+04   said: the base moved (src/leaving.ts); catching up probe
+04   returned overlap: ["src/leaving.ts"]
+04   returned netChangeIntact: true
+04   the proved head is the returned before: true
+04   lane head moved: true; merged the base: true
+04   remote branch is the lane head: true
+04   board lanes: ["F2"]
+05 all four at once
+05   said: the base moved (src/direct.ts, src/leaving.ts, src/transitive.ts, and 1 more); catching up probe
+05   returned overlap: ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+05   returned netChangeIntact: true
+05   the proved head is the returned before: true
+05   lane head moved: true; merged the base: true
+05   remote branch is the lane head: true
+05   board lanes: ["F2"]
+06 forward: the base edits a file the provider imports
+06   said: the base moved (src/shared.ts); catching up probe
+06   returned overlap: ["src/shared.ts"]
+06   returned netChangeIntact: true
+06   the proved head is the returned before: true
+06   lane head moved: true; merged the base: true
+06   remote branch is the lane head: true
+06   board lanes: ["F2"]
+07 an edited file reaches the provider only through a file the base adds
+07   said: the base moved (src/added.ts, src/top.ts); catching up probe
+07   returned overlap: ["src/added.ts","src/top.ts"]
+07   returned netChangeIntact: true
+07   the proved head is the returned before: true
+07   lane head moved: true; merged the base: true
+07   remote branch is the lane head: true
+07   board lanes: ["F2"]
+08 the base deletes a file that shadowed the provider, and edits its consumer
+08   said: the base moved (src/direct.ts, src/thing.ts); catching up probe
+08   returned overlap: ["src/direct.ts"]
+08   returned netChangeIntact: true
+08   the proved head is the returned before: true
+08   lane head moved: true; merged the base: true
+08   remote branch is the lane head: true
+08   board lanes: ["F2"]
+09 a release artifact that imports the provider is edited (as review asks)
+09   said: the base moved (src/direct.ts); catching up probe
+09   returned overlap: []
+09   returned netChangeIntact: true
+09   the proved head is the returned before: true
+09   lane head moved: true; merged the base: true
+09   remote branch is the lane head: true
+09   board lanes: ["F2"]
+10 a release artifact that imports the provider is edited (as a landing asks, skipNoise)
+10   said: the base moved only by release noise (src/direct.ts); the merge brings it in, so no catch-up
+10   returned: null
+10   lane head moved: false; merged the base: false
+10   remote branch is the lane head: true
+10   board lanes: []
+11 the middle file drops its import of the provider as an unrelated file starts importing the middle file
+11   said: the base moved (src/middle.ts, src/unrelated.ts); catching up probe
+11   returned overlap: ["src/middle.ts"]
+11   returned netChangeIntact: true
+11   the proved head is the returned before: true
+11   lane head moved: true; merged the base: true
+11   remote branch is the lane head: true
+11   board lanes: ["F2"]
+12 the base deletes the middle file as the transitive consumer drops its import of it
+12   said: the base moved (src/middle.ts, src/transitive.ts); catching up probe
+12   returned overlap: ["src/middle.ts","src/transitive.ts"]
+12   returned netChangeIntact: true
+12   the proved head is the returned before: true
+12   lane head moved: true; merged the base: true
+12   remote branch is the lane head: true
+12   board lanes: ["F2"]
+13 the base adds a file that shadows the provider, and edits its consumer
+13   said: the base moved (src/direct.ts, src/thing.ts); catching up probe
+13   returned overlap: ["src/direct.ts"]
+13   returned netChangeIntact: true
+13   the proved head is the returned before: true
+13   lane head moved: true; merged the base: true
+13   remote branch is the lane head: true
+13   board lanes: ["F2"]
+14 the middle file is tracked, unchanged, and missing from the worktree; the base edits the transitive consumer
+14   said: the base moved (src/transitive.ts); catching up probe
+14   returned overlap: ["src/transitive.ts"]
+14   returned netChangeIntact: true
+14   the proved head is the returned before: true
+14   lane head moved: true; merged the base: true
+14   remote branch is the lane head: true
+14   board lanes: ["F2"]
+15 the base adds a link (src/alias.ts to direct.ts) and edits a file to import it; direct.ts imports the provider
+15   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+15   returned overlap: ["src/alias.ts","src/user.ts"]
+15   returned netChangeIntact: true
+15   the proved head is the returned before: true
+15   lane head moved: true; merged the base: true
+15   remote branch is the lane head: true
+15   board lanes: ["F2"]
+16 a tracked link to a consumer is missing from the worktree; the base edits the file that imports it
+16   said: the base moved (src/top.ts); catching up probe
+16   returned overlap: ["src/top.ts"]
+16   returned netChangeIntact: true
+16   the proved head is the returned before: true
+16   lane head moved: true; merged the base: true
+16   remote branch is the lane head: true
+16   board lanes: ["F2"]
+17 src/widget.ts and src/widget/index.ts both there; the lane deletes the index; the base edits a file that imports ./widget
+17   said: the base moved (src/user.ts); catching up probe
+17   returned overlap: []
+17   returned netChangeIntact: true
+17   the proved head is the returned before: true
+17   lane head moved: true; merged the base: true
+17   remote branch is the lane head: true
+17   board lanes: ["F2"]
+18 the same, and the lane deletes src/widget.ts instead
+18   said: the base moved (src/user.ts); catching up probe
+18   returned overlap: ["src/user.ts"]
+18   returned netChangeIntact: true
+18   the proved head is the returned before: true
+18   lane head moved: true; merged the base: true
+18   remote branch is the lane head: true
+18   board lanes: ["F2"]
+19 the base adds a link with an absolute destination (alias.ts to /etc/hostname), edits a file to import it, and edits an unrelated file
+19   said: the base moved (src/alias.ts, src/unrelated.ts, src/user.ts); catching up probe
+19   returned overlap: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+19   returned netChangeIntact: true
+19   the proved head is the returned before: true
+19   lane head moved: true; merged the base: true
+19   remote branch is the lane head: true
+19   board lanes: ["F2"]
+20 a tracked link to the provider (src/alias.ts to feature.ts); the lane deletes the provider and leaves the link; the base edits a file that imports the link
+20   said: the base moved (src/top.ts); catching up probe
+20   returned overlap: ["src/top.ts"]
+20   returned netChangeIntact: true
+20   the proved head is the returned before: true
+20   lane head moved: true; merged the base: true
+20   remote branch is the lane head: true
+20   board lanes: ["F2"]
+21 the lane deletes a directory link (src/dir to real) and changes nothing else; the base edits a file that imports ./dir/index
+21   said: the base moved (src/user.ts); catching up probe
+21   returned overlap: ["src/user.ts"]
+21   returned netChangeIntact: true
+21   the proved head is the returned before: true
+21   lane head moved: true; merged the base: true
+21   remote branch is the lane head: true
+21   board lanes: ["F2"]
+22 the lane deletes the provider; the base adds a link to it (alias.ts to feature.ts) and edits a file to import the link
+22   said: the base moved (src/alias.ts, src/top.ts); catching up probe
+22   returned overlap: ["src/alias.ts","src/top.ts"]
+22   returned netChangeIntact: true
+22   the proved head is the returned before: true
+22   lane head moved: true; merged the base: true
+22   remote branch is the lane head: true
+22   board lanes: ["F2"]
+23 control: src/widget.ts a file and src/widget/index.ts a link to the provider; the lane deletes the provider; the base edits a file that imports ./widget
+23   said: the base moved (src/user.ts); catching up probe
+23   returned overlap: []
+23   returned netChangeIntact: true
+23   the proved head is the returned before: true
+23   lane head moved: true; merged the base: true
+23   remote branch is the lane head: true
+23   board lanes: ["F2"]
+24 control: the lane deletes a directory link (src/dir) and changes nothing else; the base edits a file that imports ./dir.config, a file beside where the link was
+24   said: the base moved (src/user.ts); catching up probe
+24   returned overlap: []
+24   returned netChangeIntact: true
+24   the proved head is the returned before: true
+24   lane head moved: true; merged the base: true
+24   remote branch is the lane head: true
+24   board lanes: ["F2"]
+25 the base adds a directory link (src/bridge to ../src), a link through it (src/alias.ts to bridge/../src/direct.ts), and makes a file import ./alias
+25   said: the base moved (src/alias.ts, src/bridge, src/user.ts); catching up probe
+25   returned overlap: ["src/alias.ts","src/user.ts"]
+25   returned netChangeIntact: true
+25   the proved head is the returned before: true
+25   lane head moved: true; merged the base: true
+25   remote branch is the lane head: true
+25   board lanes: ["F2"]
+26 control: the same links to a file that does not reach the provider (src/alias.ts to bridge/../src/plain.ts)
+26   said: the base moved (src/alias.ts, src/bridge, src/user.ts); catching up probe
+26   returned overlap: []
+26   returned netChangeIntact: true
+26   the proved head is the returned before: true
+26   lane head moved: true; merged the base: true
+26   remote branch is the lane head: true
+26   board lanes: ["F2"]
+27 src/template holds a consumer's text under a name with no source ending; the base adds a link to it (src/alias.ts to template) and makes a file import ./alias
+27   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+27   returned overlap: ["src/alias.ts","src/user.ts"]
+27   returned netChangeIntact: true
+27   the proved head is the returned before: true
+27   lane head moved: true; merged the base: true
+27   remote branch is the lane head: true
+27   board lanes: ["F2"]
+28 control: the same with a template that imports nothing
+28   said: the base moved (src/alias.ts, src/user.ts); catching up probe
+28   returned overlap: []
+28   returned netChangeIntact: true
+28   the proved head is the returned before: true
+28   lane head moved: true; merged the base: true
+28   remote branch is the lane head: true
+28   board lanes: ["F2"]
+29 the base adds a link that cannot be followed among the tracked files (src/alias.ts to absent/../direct.ts), makes a file import ./alias, and edits an unrelated file
+29   said: the base moved (src/alias.ts, src/unrelated.ts, src/user.ts); catching up probe
+29   returned overlap: ["src/alias.ts","src/unrelated.ts","src/user.ts"]
+29   returned netChangeIntact: true
+29   the proved head is the returned before: true
+29   lane head moved: true; merged the base: true
+29   remote branch is the lane head: true
+29   board lanes: ["F2"]
+30 limit: the base rewrites src/template to import the provider and changes nothing else; a standing link (src/alias.ts to template) and the file that imports ./alias are untouched
+30   said: the base moved (src/template); catching up probe
+30   returned overlap: []
+30   returned netChangeIntact: true
+30   the proved head is the returned before: true
+30   lane head moved: true; merged the base: true
+30   remote branch is the lane head: true
+30   board lanes: ["F2"]
+tracker writes during the scenes: 0
+
+===== diff, 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 against 205115b13111328af14e38ed508c5f445ff8d2be =====
+194c194
+< 25   returned overlap: []
+---
+> 25   returned overlap: ["src/alias.ts","src/user.ts"]
+210c210
+< 27   returned overlap: []
+---
+> 27   returned overlap: ["src/alias.ts","src/user.ts"]
+226c226
+< 29   returned overlap: ["src/alias.ts","src/user.ts"]
+---
+> 29   returned overlap: ["src/alias.ts","src/unrelated.ts","src/user.ts"]

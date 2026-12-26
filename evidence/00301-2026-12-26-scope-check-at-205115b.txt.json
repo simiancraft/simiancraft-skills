@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "205115b13111328af14e38ed508c5f445ff8d2be",
+  "capture_method": "bun 00301-2026-12-25-scope-check.ts 4e3dd23 205115b; git diff 4e3dd23 205115b -- skills/fix-github-issue/lib/staleness.ts",
+  "content_hash": "sha256:c3dd1fe35d1647c170c43628179f33d1ccefc7d72764571c659a8a0afdcb3821"
+}

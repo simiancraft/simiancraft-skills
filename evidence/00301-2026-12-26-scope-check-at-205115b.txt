@@ -1,0 +1,75 @@
+scope-check.ts (stored 2026-12-25, unchanged), from a checkout of the repository:
+  bun <evidence>/00301-2026-12-25-scope-check.ts 4e3dd23 205115b
+The script hashes each top-level function or constant together with the text up to the next one, so the new
+type Way, which the revision adds directly after trackedFiles, is counted under trackedFiles. The diff after
+the script's output shows no line of trackedFiles itself changed.
+
+base 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46
+head 205115b13111328af14e38ed508c5f445ff8d2be
+commits in the range: 1
+
+files changed (added lines, removed lines, path):
+162	0	skills/fix-github-issue/lib/staleness.test.ts
+95	47	skills/fix-github-issue/lib/staleness.ts
+10	3	skills/prove-work-on-github/references/freshness-and-reproof.md
+
+same blob    skills/fix-github-issue/lib/pipeline.ts
+same blob    skills/fix-github-issue/lib/lane.ts
+same blob    skills/fix-github-issue/lib/shell.ts
+same blob    skills/fix-github-issue/lib/config.ts
+same blob    burn-down-github-issues.config.ts
+same blob    .github/workflows/ci.yml
+same blob    package.json
+
+top-level declarations of skills/fix-github-issue/lib/staleness.ts, with the comment above each:
+same text  matchesPath  0641e20705ff 0641e20705ff
+same text  MAX_BASE_REFRESHES  2fec94adf966 2fec94adf966
+same text  CLOSURE_CAP  97ca1673371a 97ca1673371a
+same text  TYPESCRIPT_TWINS  21e9e3894db1 21e9e3894db1
+same text  resolutionCandidates  e959252b1c7a e959252b1c7a
+same text  isFileIn  60afe12d178a 60afe12d178a
+same text  platformVariants  3e53ce743d00 3e53ce743d00
+same text  resolveSpecifier  e829ddb45129 e829ddb45129
+same text  resolveSpecifierOnEveryPlatform  142ed6e8c204 142ed6e8c204
+same text  resolveOnEveryPlatform  cf2289f46d10 cf2289f46d10
+same text  specifiersIn  72c0e37c303b 72c0e37c303b
+same text  importSpecifiers  ed0dc9615279 ed0dc9615279
+same text  importClosure  5e84d387b87d 5e84d387b87d
+same text  shadowingArrivals  b600c81a68a9 b600c81a68a9
+same text  manifestAt  0699e2c6e4b3 0699e2c6e4b3
+same text  PRERELEASE_ID  0f716c2ab81c 0f716c2ab81c
+same text  SEMVER  fda8ded4bf24 fda8ded4bf24
+same text  isVersion  b262f8a1feab b262f8a1feab
+same text  isVersionOnlyPackageJsonBump  151b81556c15 151b81556c15
+same text  diffPaths  465976ac080f 465976ac080f
+same text  LINK_MODE  63d7d9d3e93f 63d7d9d3e93f
+same text  MAX_LINK_HOPS  e660912b2001 e660912b2001
+same text  baseChanges  519bc8b1e032 519bc8b1e032
+CHANGED    trackedFiles  3b60fe54d57c d6aa2d2bbbbc
+CHANGED    reachingLaneChange  af3cdf7c4a20 24e16577b120
+CHANGED    reverseConsumers  934fe0382acf b90df98f313d
+same text  fetchBase  77d809f18eb4 77d809f18eb4
+same text  behindBase  b693573293d7 b693573293d7
+same text  behindBeyondNoise  cc0d76436fe5 cc0d76436fe5
+same text  staleAgainstBase  d2548fc69518 d2548fc69518
+
+===== git diff 4e3dd23 205115b -- skills/fix-github-issue/lib/staleness.ts, the hunk at trackedFiles =====
+@@ -337,6 +337,17 @@ function trackedFiles(ctx: Context, cwd: string): Map<string, string> {
+   return tracked;
+ }
+ 
++/** Where a path leads through the links of one snapshot. */
++type Way = {
++  /** Each link passed, by where it really is, in the order met. */
++  links: string[];
++  /**
++   * The path with every link on its way followed; null where the links outnumber those one path
++   * may run through.
++   */
++  end: string | null;
++};
++
+ /**
+  * The lane's tree with every file the base changed as it stood at one end of that change: which
+  * files are there, what each imports, and where a link git tracks leads.
+@@ -346,15 +357,12 @@ type Snapshot = {

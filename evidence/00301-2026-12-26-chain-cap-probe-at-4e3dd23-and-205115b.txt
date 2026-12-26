@@ -1,0 +1,24 @@
+chain-cap-probe.ts at two commits, each from the root of a detached checkout of that commit:
+  bun <evidence>/00301-2026-12-26-chain-cap-probe.ts
+Commits: main is 43e26be98e970ad81f7931be6e3f3df87b559a34; the earlier module is 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 (the reviewed ec757b4 merged with that main;
+skills/fix-github-issue/lib/staleness.ts is blob adcb8ea at both ec757b4 and 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46); the head is 205115b13111328af14e38ed508c5f445ff8d2be.
+
+===== at 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 =====
+K = 2957 modules beside a chain of 40 links: before the catch-up []; after []
+K = 2958 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]
+K = 2959 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]
+K = 2960 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]
+K = 2995 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]
+K = 2996 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]
+K = 2997 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]
+K = 2998 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]
+
+===== at 205115b13111328af14e38ed508c5f445ff8d2be =====
+K = 2957 modules beside a chain of 40 links: before the catch-up []; after []
+K = 2958 modules beside a chain of 40 links: before the catch-up []; after []
+K = 2959 modules beside a chain of 40 links: before the catch-up []; after []
+K = 2960 modules beside a chain of 40 links: before the catch-up []; after []
+K = 2995 modules beside a chain of 40 links: before the catch-up []; after []
+K = 2996 modules beside a chain of 40 links: before the catch-up []; after []
+K = 2997 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]
+K = 2998 modules beside a chain of 40 links: before the catch-up ["src/unrelated.ts","src/wide.ts"]; after ["src/unrelated.ts","src/wide.ts"]

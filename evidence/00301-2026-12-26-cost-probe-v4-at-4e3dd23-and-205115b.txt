@@ -1,0 +1,42 @@
+cost-probe-v4.ts at two commits, one after the other, each from the root of a
+detached checkout of that commit:   bun <evidence>/00301-2026-12-26-cost-probe-v4.ts
+Commits: main is 43e26be98e970ad81f7931be6e3f3df87b559a34; the earlier module is 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 (the reviewed ec757b4 merged with that main;
+skills/fix-github-issue/lib/staleness.ts is blob adcb8ea at both ec757b4 and 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46); the head is 205115b13111328af14e38ed508c5f445ff8d2be.
+The host is shared; its load average at the end of each run is in the last two lines.
+
+===== at 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46 =====
+no link                   the base edits  100 consumers:  100 named stale, one call took 0.25 s
+one link nobody imports   the base edits  100 consumers:  100 named stale, one call took 0.26 s
+through a link            the base edits  100 consumers:  100 named stale, one call took 0.21 s
+a link, platforms, misses the base edits  100 consumers:  100 named stale, one call took 0.33 s
+a link that climbs        the base edits  100 consumers:  100 named stale, one call took 0.21 s
+no link                   the base edits 1000 consumers: 1000 named stale, one call took 2.25 s
+one link nobody imports   the base edits 1000 consumers: 1000 named stale, one call took 2.24 s
+through a link            the base edits 1000 consumers: 1000 named stale, one call took 2.15 s
+a link, platforms, misses the base edits 1000 consumers: 1000 named stale, one call took 3.55 s
+a link that climbs        the base edits 1000 consumers: 1000 named stale, one call took 2.17 s
+no link                   the base edits 2998 consumers: 2998 named stale, one call took 7.03 s
+one link nobody imports   the base edits 2998 consumers: 2998 named stale, one call took 7.04 s
+through a link            the base edits 2998 consumers: 2998 named stale, one call took 6.94 s
+a link, platforms, misses the base edits 2998 consumers: 2998 named stale, one call took 11.12 s
+a link that climbs        the base edits 2998 consumers: 2998 named stale, one call took 6.97 s
+
+===== at 205115b13111328af14e38ed508c5f445ff8d2be =====
+no link                   the base edits  100 consumers:  100 named stale, one call took 0.22 s
+one link nobody imports   the base edits  100 consumers:  100 named stale, one call took 0.22 s
+through a link            the base edits  100 consumers:  100 named stale, one call took 0.24 s
+a link, platforms, misses the base edits  100 consumers:  100 named stale, one call took 0.31 s
+a link that climbs        the base edits  100 consumers:  100 named stale, one call took 0.22 s
+no link                   the base edits 1000 consumers: 1000 named stale, one call took 2.11 s
+one link nobody imports   the base edits 1000 consumers: 1000 named stale, one call took 2.09 s
+through a link            the base edits 1000 consumers: 1000 named stale, one call took 2.25 s
+a link, platforms, misses the base edits 1000 consumers: 1000 named stale, one call took 3.40 s
+a link that climbs        the base edits 1000 consumers: 1000 named stale, one call took 2.11 s
+no link                   the base edits 2998 consumers: 2998 named stale, one call took 7.11 s
+one link nobody imports   the base edits 2998 consumers: 2998 named stale, one call took 7.19 s
+through a link            the base edits 2998 consumers: 2998 named stale, one call took 7.11 s
+a link, platforms, misses the base edits 2998 consumers: 2998 named stale, one call took 11.68 s
+a link that climbs        the base edits 2998 consumers: 2998 named stale, one call took 7.43 s
+
+cost-probe-v4 at 4e3dd23d2880cc7f0e5e64f9f6596f3526ef2c46: exit 0, load average: 39.48, 37.47, 35.85
+cost-probe-v4 at 205115b13111328af14e38ed508c5f445ff8d2be: exit 0, load average: 40.51, 38.26, 36.23

@@ -1,0 +1,30 @@
+real-load-through-link.sh, from any directory:   bash <evidence>/00301-2026-12-26-real-load-through-link.sh
+It reads nothing of the repository. Its temporary directory is printed as <tmp>.
+
+bun 1.4.4; node v22.22.1
+A (template beside the link, imports ./feature) under bun: exit 0
+    src/feature ran
+    template ran
+    src/user ran
+B (template in lib, imports ./feature, no lib/feature) under bun: exit 1
+    error: Cannot find module './feature.ts' from '<tmp>/B-ts/lib/template'
+    Bun v1.4.4 (Linux x64)
+C (template in lib, imports ./feature, lib/feature exists) under bun: exit 0
+    lib/feature ran
+    template ran
+    src/user ran
+A (template beside the link, imports ./feature) under node: exit 0
+    src/feature ran
+    template ran
+    src/user ran
+B (template in lib, imports ./feature, no lib/feature) under node: exit 1
+    node:internal/modules/esm/resolve:275
+        throw new ERR_MODULE_NOT_FOUND(
+              ^
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<tmp>/B-mjs/lib/feature.mjs' imported from <tmp>/B-mjs/lib/template
+        at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+        at moduleResolve (node:internal/modules/esm/resolve:861:10)
+C (template in lib, imports ./feature, lib/feature exists) under node: exit 0
+    lib/feature ran
+    template ran
+    src/user ran

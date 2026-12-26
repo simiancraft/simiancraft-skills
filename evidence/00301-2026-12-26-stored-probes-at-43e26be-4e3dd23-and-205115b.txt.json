@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "205115b13111328af14e38ed508c5f445ff8d2be",
+  "capture_method": "bun 00301-2026-12-25-<probe>.ts for consumer-probe-v4, catch-up-probe-v4, cap-probe, bound-probe, and ends-probe, from the root of a checkout of 43e26be, 4e3dd23, and 205115b; diff and sha256sum over the outputs",
+  "content_hash": "sha256:27de514d993d875cef523ad9cc41d7a10879c7e03752aa1f2d3ba9332704179e"
+}

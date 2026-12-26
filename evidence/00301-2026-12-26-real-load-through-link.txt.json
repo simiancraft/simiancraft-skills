@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "205115b13111328af14e38ed508c5f445ff8d2be",
+  "capture_method": "bash 00301-2026-12-26-real-load-through-link.sh",
+  "content_hash": "sha256:b7a23fbe5c73dc857cae184e95de0bad15f702eca3c5d8b13d02f56fa7c22577"
+}
