@@ -1,0 +1,171 @@
+# focused tests
+# commit checked out: 4b4c8fedd1ca104052bc57ab08285e79483d1c76; git status --porcelain prints 0 line(s)
+# bun 1.4.4; captured 2026-12-26T03:49:59Z
+# the checkout's absolute path is printed as <checkout>
+
+$ bun test skills/burn-down-github-issues/loop.opening.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/loop.opening.test.ts:
+(pass) the start of a run > works a card already Ready while the sweep is still running, and to the end of its lane [6.27ms]
+(pass) the start of a run > sweeps the backlog it read before any lane started [3.10ms]
+(pass) the start of a run > asks for no refill while the sweep and the sizing stage run, then one for the lanes that settled beside them [12.85ms]
+(pass) the start of a run > works what the sizing stage left Ready once it is done, after a pull request with no driver [7.14ms]
+(pass) the start of a run > never runs more lanes than the concurrency, whichever batch they came from [7.28ms]
+(pass) the start of a run > does not take a card the first batch worked again, though the later placement still shows it Ready [2.68ms]
+(pass) the start of a run > with nothing Ready at the start, sweeps and sizes first, then works what that made Ready [2.63ms]
+(pass) the start of a run > counts the first batch against --limit before the second, and names what the limit left out [5.32ms]
+(pass) the start of a run > cuts the first batch to --limit, and names the Ready card the limit left out [2.67ms]
+(pass) the start of a run > starts no lane on a card carrying a claim label, though its card sits in Ready, and resumes its pull request once the sweep has cleared the claim [4.98ms]
+(pass) the start of a run > spends none of --limit in the first batch on a card carrying a claim label [2.60ms]
+(pass) the start of a run > holds a card carrying loop/carving back the same way, and works it once the sweep has cleared the claim [2.62ms]
+(pass) the start of a run > makes the first selection quietly, and the one after the sizing stage aloud [2.47ms]
+(pass) the start of a run > says nothing is Ready only when the whole run handed nothing to a worker [2.84ms]
+(pass) a sweep that throws beside working lanes > lets the work already handed out finish, admits nothing more, and ends the run on the error [5.11ms]
+(pass) a sweep that throws beside working lanes > takes a throw from a stopping sweep as the stop, not as a failure of the sweep [5.90ms]
+(pass) a sweep that throws beside working lanes > ends a run that had nothing Ready on the error too, without calling it idle [0.48ms]
+(pass) the selection made after the sizing stage > passes over a card this run already handed to a worker, whatever lane it is in now [0.54ms]
+(pass) the selection made after the sizing stage > under --only, writes no line for a card the first batch is working or has closed [0.21ms]
+(pass) the selection made after the sizing stage > under --only with nothing handed out, names every card it leaves, as before [0.16ms]
+
+ 20 pass
+ 0 fail
+ 71 expect() calls
+Ran 20 tests across 1 file. [83.00ms]
+[exit 0]
+
+$ bun test skills/fix-github-issue/lib/pool.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pool.test.ts:
+(pass) refillingPool > works an item a settle made eligible, in the same pool [2.81ms]
+(pass) refillingPool > works a chain that frees one item at a time, then ends [5.49ms]
+(pass) refillingPool > never runs more items at once than its size, refills included [15.74ms]
+(pass) refillingPool > asks once more when idle, so the last settle is never missed [1.23ms]
+(pass) refillingPool > starts nothing and asks for nothing once the run is stopping, and waits for items in flight [3.29ms]
+(pass) refillingPool > starts nothing a refill returned if the run began stopping while the refill was running [1.19ms]
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+(pass) refillingPool > treats a refill that throws as an empty answer and still ends [0.07ms]
+(pass) refillingPool > works nothing and asks once when it starts empty [0.05ms]
+(pass) refillingPool with an opening > starts the items while the opening runs, and works its answer when it arrives [0.18ms]
+(pass) refillingPool with an opening > does not end while the opening runs, even with nothing to work [10.21ms]
+(pass) refillingPool with an opening > asks for no refill while the opening runs, and for one after it when an item settled meanwhile [8.43ms]
+(pass) refillingPool with an opening > starts the opening's answer before the refill a settle is owed [21.49ms]
+(pass) refillingPool with an opening > asks only the idle check after an opening no item settled beside [0.14ms]
+(pass) refillingPool with an opening > never runs more items at once than its size, the opening and its answer included [10.31ms]
+(pass) refillingPool with an opening > treats an opening that throws as an empty answer, and goes on to the refill [0.31ms]
+(pass) refillingPool with an opening > starts nothing the opening returned if the run began stopping while it ran, and asks for nothing after [5.18ms]
+(pass) refillingPool with an opening > does not ask a stopping run for its opening [0.12ms]
+
+ 17 pass
+ 0 fail
+ 25 expect() calls
+Ran 17 tests across 1 file. [91.00ms]
+[exit 0]
+
+$ bun test skills/burn-down-github-issues/lib/admission.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/admission.test.ts:
+(pass) mid-run admission > works a dependent in the run that merged its blocker [4.35ms]
+(pass) mid-run admission > appraises an unsized dependent once its blocker closes, then works it [2.57ms]
+(pass) mid-run admission > leaves a freed dependent over the ceiling for the knife [1.39ms]
+(pass) mid-run admission > sizes and works what the knife carved out of a freed card, two levels down, before the run ends [2.68ms]
+(pass) mid-run admission > frees a dependent only when every blocker has closed [2.48ms]
+(pass) mid-run admission > works a chain in one run, and counts every admission against the limit [8.55ms]
+(pass) mid-run admission > does not take an issue again when its lane settled without closing it [1.48ms]
+(pass) mid-run admission > says once that a dependent waits on a blocker closed not planned, and does not admit it [1.40ms]
+(pass) mid-run admission > sizes nothing mid-run while another process holds the appraisal lock [1.21ms]
+(pass) mid-run admission > keeps one appraisal budget across the run [2.29ms]
+(pass) mid-run admission > admits nothing once the run is stopping [1.20ms]
+(pass) a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles [3.56ms]
+(pass) a dead letter a person lifts during the run > leaves a dead letter nobody lifted where it is [1.25ms]
+(pass) a dead letter a person lifts during the run > resumes a letter that was dead when the run started and is lifted before the first refill [2.41ms]
+(pass) a dead letter a person lifts during the run > does not resume a pull request with no driver that never was a dead letter in this run [1.59ms]
+(pass) a dead letter a person lifts during the run > resumes once for a lift: a resume that settles with nothing held is not taken again [4.67ms]
+(pass) a dead letter a person lifts during the run > resumes again when the resume is itself dead-lettered and that letter is lifted [5.71ms]
+(pass) a dead letter a person lifts during the run > spends the lift on a pull request the selection refuses, so it is asked about once [3.44ms]
+(pass) a dead letter a person lifts during the run > resumes a letter lifted while the refill sizes, when only the placement before the sizing showed it [0.19ms]
+(pass) a dead letter a person lifts during the run > resumes a letter that only a placement between two rounds of sizing showed [0.12ms]
+(pass) a dead letter a person lifts during the run > judges a lift by the newest placement: a letter written again under the sizing is not resumed [0.07ms]
+(pass) a dead letter a person lifts during the run > puts nothing to the selection for a lifted card the newest placement no longer holds [0.07ms]
+(pass) a dead letter a person lifts during the run > counts a resume against the limit, and says so when the limit leaves one out [7.84ms]
+(pass) the start's second batch, taken beside the lanes the first one started > takes what the first batch did not, in the order offered, and a refill repeats neither batch [0.20ms]
+(pass) the start's second batch, taken beside the lanes the first one started > counts both batches against the limit, and returns what only the limit left out [0.06ms]
+(pass) the start's second batch, taken beside the lanes the first one started > leaves the limit a later refill has, and counts what it took [0.08ms]
+(pass) the start's second batch, taken beside the lanes the first one started > takes an issue once, however often it is offered [0.04ms]
+(pass) the start's second batch, taken beside the lanes the first one started > takes nothing when the first batch spent the limit [0.02ms]
+
+ 28 pass
+ 0 fail
+ 77 expect() calls
+Ran 28 tests across 1 file. [67.00ms]
+[exit 0]
+
+$ bun test skills/burn-down-github-issues/loop.source.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/loop.source.test.ts:
+(pass) --only bounds every pass that can land work > refreshes descendant membership before every backlog consumer reads the shared set [0.14ms]
+(pass) --only bounds every pass that can land work > restricts startup resumption to the --only issues [0.02ms]
+(pass) a liveness-only floor probe > seats the callback alone, so only its CLI has to be installed [0.03ms]
+(pass) a liveness-only floor probe > still builds the floor without a walker, and hands the knife no seat it never chose [0.01ms]
+(pass) an unreadable thread at startup > costs one issue its pass in the loop, never the run [0.02ms]
+(pass) resume dispatch owns automatic redrive > calls redriveIssue only inside resumePull, which the pool uses [0.78ms]
+(pass) drivers drain the board before moving on or exiting > uses the bounded wait in every stop handler [0.10ms]
+(pass) drivers drain the board before moving on or exiting > waits without a bound before normal lock release and exit [0.10ms]
+(pass) the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission [0.04ms]
+(pass) the work phase takes on what the run made eligible > records the start batch before any lane runs, and reads the same placement and selection [0.04ms]
+(pass) the work phase takes on what the run made eligible > calls a run with nothing Ready idle only after the pool, whose last refill works children carved during startup sizing [0.03ms]
+(pass) the work phase takes on what the run made eligible > counts the start-of-run appraisals in the run budget
+(pass) the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses [0.06ms]
+(pass) the start works Ready cards beside the sweep and the sizing stage > selects and records the cards already Ready before the sweep is asked for [0.01ms]
+(pass) the start works Ready cards beside the sweep and the sizing stage > runs the sweep, the sizing stage, and the selection after them only as the pool opening [0.07ms]
+(pass) the start works Ready cards beside the sweep and the sizing stage > passes over what the first batch was handed when it selects again, without a line for each [0.06ms]
+(pass) the start works Ready cards beside the sweep and the sizing stage > ends on an opening that threw only once the pool and the finish are done [0.01ms]
+(pass) --concurrency overrides the config for one run > is a known option the usage names [0.02ms]
+(pass) --concurrency overrides the config for one run > falls back to the config, and refuses a value that is not a positive integer [0.03ms]
+(pass) --concurrency overrides the config for one run > is what every worker pool is sized by; the config is read only as the fallback [0.04ms]
+(pass) --concurrency overrides the config for one run > leaves the appraisers on the config, since they hold no worktree [0.02ms]
+(pass) the starting skill commit > records HERE in the context before the floor copies it [0.01ms]
+(pass) the starting skill commit > logs the recorded commit or one unknown-commit line in the run header [0.03ms]
+(pass) the starting skill commit > leaves standalone drivers without a recorded commit [0.07ms]
+(pass) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch [0.10ms]
+(pass) finish admission stays at each worker item > has no stop mutation or child cancellation in the line policy [0.05ms]
+
+ 26 pass
+ 0 fail
+ 96 expect() calls
+Ran 26 tests across 1 file. [8.00ms]
+[exit 0]
+
+$ bun test skills/burn-down-github-issues/lib/preflight.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/preflight.test.ts:
+(pass) landing preflight > protection only [0.34ms]
+(pass) landing preflight > config only [0.02ms]
+(pass) landing preflight > overlapping union [0.02ms]
+(pass) landing preflight > names the empty list and both remedies in required mode [0.04ms]
+(pass) landing preflight > uses the landing fallback when protection is unavailable [0.03ms]
+(pass) landing preflight > reports none mode without the required-mode warning [0.02ms]
+(pass) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page [0.27ms]
+(pass) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request [0.10ms]
+(pass) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice [0.04ms]
+(pass) idle check-suite app candidates > scans in none mode too, after the disabled-gate line [0.04ms]
+(pass) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates [0.05ms]
+(pass) idle check-suite app candidates > reports a failed pull request read as unavailable, not as a scan with no candidates [0.01ms]
+(pass) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates [0.01ms]
+(pass) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates [0.01ms]
+(pass) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates [0.11ms]
+(pass) the command reports before selection, including an empty backlog, without mutations or seats [2.89ms]
+
+ 16 pass
+ 0 fail
+ 126 expect() calls
+Ran 16 tests across 1 file. [18.00ms]
+[exit 0]
+

@@ -1,0 +1,95 @@
+# what the revision 4b4c8fe changes on top of cb82ebd, and what it leaves as it was
+# captured 2026-12-26T03:50:38Z; git version 2.53.0
+
+$ git log --format="%H %P%n  %s" bb74d092008cbaf355eeff6af959fb3620c294d1..4b4c8fedd1ca104052bc57ab08285e79483d1c76
+4b4c8fedd1ca104052bc57ab08285e79483d1c76 cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2
+  fix(burndown): keep cards carrying a claim label out of the first batch
+cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2 8838d956fd53690e4ec7b1165dfb3934cbb8ccf7
+  test(burndown): order the opening cases by held promises, not timers
+8838d956fd53690e4ec7b1165dfb3934cbb8ccf7 bb74d092008cbaf355eeff6af959fb3620c294d1
+  fix(burndown): start Ready lanes beside the startup sweep and sizing
+
+$ git diff --numstat cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2 4b4c8fedd1ca104052bc57ab08285e79483d1c76
+9	2	skills/burn-down-github-issues/lib/preflight.test.ts
+97	2	skills/burn-down-github-issues/loop.opening.test.ts
+16	5	skills/burn-down-github-issues/loop.ts
+4	0	skills/burn-down-github-issues/references/architecture.md
+
+$ git diff --numstat bb74d092008cbaf355eeff6af959fb3620c294d1 4b4c8fedd1ca104052bc57ab08285e79483d1c76
+13	7	skills/burn-down-github-issues/SKILL.md
+68	0	skills/burn-down-github-issues/lib/admission.test.ts
+32	0	skills/burn-down-github-issues/lib/admission.ts
+20	3	skills/burn-down-github-issues/lib/preflight.test.ts
+630	0	skills/burn-down-github-issues/loop.opening.test.ts
+64	8	skills/burn-down-github-issues/loop.source.test.ts
+135	85	skills/burn-down-github-issues/loop.ts
+31	3	skills/burn-down-github-issues/references/architecture.md
+12	2	skills/burn-down-github-issues/references/operating.md
+235	1	skills/fix-github-issue/lib/pool.test.ts
+39	3	skills/fix-github-issue/lib/pool.ts
+
+# blob of each file the change touches, at cb82ebd and at 4b4c8fe
+same blob  a2018ff807ae a2018ff807ae  skills/burn-down-github-issues/SKILL.md
+same blob  7ffaee49f051 7ffaee49f051  skills/burn-down-github-issues/lib/admission.test.ts
+same blob  7d2e74ed98d7 7d2e74ed98d7  skills/burn-down-github-issues/lib/admission.ts
+DIFFERENT  3202e0c2cae4 79ff87dd7e1a  skills/burn-down-github-issues/lib/preflight.test.ts
+DIFFERENT  a9ffb74bad6b 8780bdeb3af5  skills/burn-down-github-issues/loop.opening.test.ts
+same blob  5eebc56b78f4 5eebc56b78f4  skills/burn-down-github-issues/loop.source.test.ts
+DIFFERENT  6ed4d4a52d67 87745a3bcff9  skills/burn-down-github-issues/loop.ts
+DIFFERENT  06b001d21b17 4c8e042f6b4c  skills/burn-down-github-issues/references/architecture.md
+same blob  9bc8fd6d7719 9bc8fd6d7719  skills/burn-down-github-issues/references/operating.md
+same blob  a120e0064e80 a120e0064e80  skills/fix-github-issue/lib/pool.test.ts
+same blob  12430a45af7f 12430a45af7f  skills/fix-github-issue/lib/pool.ts
+
+$ git merge-base --is-ancestor cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2 4b4c8fedd1ca104052bc57ab08285e79483d1c76; echo $?
+0
+
+# lines beginning it( or describe( in the test files the revision touches, cb82ebd against 4b4c8fe (a line in a loop declares more than one case)
+skills/burn-down-github-issues/lib/preflight.test.ts: 10 it( line(s) at cb82ebd, 10 at 4b4c8fe; titles added:
+  titles removed:
+skills/burn-down-github-issues/loop.opening.test.ts: 17 it( line(s) at cb82ebd, 20 at 4b4c8fe; titles added:
+    > it('holds a card carrying loop/carving back the same way, and works it once the sweep has cleared the claim', async () => {
+    > it('spends none of --limit in the first batch on a card carrying a claim label', async () => {
+    > it('starts no lane on a card carrying a claim label, though its card sits in Ready, and resumes its pull request once the sweep has cleared the claim', async () => {
+  titles removed:
+
+$ git diff cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2 4b4c8fedd1ca104052bc57ab08285e79483d1c76 -- '*.ts' ':!*.test.ts'    # every production line the revision changes
+diff --git a/skills/burn-down-github-issues/loop.ts b/skills/burn-down-github-issues/loop.ts
+index 6ed4d4a..87745a3 100644
+--- a/skills/burn-down-github-issues/loop.ts
++++ b/skills/burn-down-github-issues/loop.ts
+@@ -1024,7 +1024,8 @@ type Placement = Map<
+  * lane differs are written, straight to the board rather than the console, so a large backlog
+  * costs one read and a line per move. An issue carrying a claim label is left where it is. The
+  * run's first placement is made before the sweep, so a dead claim keeps its card there until the
+- * placement after the sweep, which has cleared it.
++ * placement after the sweep, which has cleared it; the lanes started from that first placement
++ * take no card carrying a claim label.
+  */
+ async function placeBacklog(all: Issue[]): Promise<Placement> {
+   const placement: Placement = new Map();
+@@ -1736,10 +1737,20 @@ async function main(): Promise<void> {
+   // lane reads its issue again through the live gate before it claims, so a close, an edit, or a
+   // hold made outside the loop is still seen. This selection is quiet; the one after the sizing
+   // stage says what was left out, and why.
+-  const first: Awaited<ReturnType<typeof ADMISSION.admit>> = selectCandidates(
+-    await placeBacklog(backlog),
+-    { quiet: true },
+-  )
++  //
++  // A card carrying a claim label is not among them, whatever column it is in. The placement left
++  // it where its board card was, which can be Ready, and a claim a dead run left reads the same
++  // here as a live one. Only the sweep tells them apart, so the card waits for the placement after
++  // it: one with a pull request is resumed from there, not begun again from here.
++  const unclaimed: Placement = new Map(
++    [...(await placeBacklog(backlog))].filter(
++      ([, { issue }]) =>
++        !issue.labels.some(({ name }) => name === 'loop/working' || name === 'loop/carving'),
++    ),
++  );
++  const first: Awaited<ReturnType<typeof ADMISSION.admit>> = selectCandidates(unclaimed, {
++    quiet: true,
++  })
+     .slice(0, LIMIT)
+     .map((issue) => ({ issue }));
+   // Recorded before any lane runs, so the refill neither repeats this batch nor leaves it out of `--limit`.

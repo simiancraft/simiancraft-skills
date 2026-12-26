@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "flow",
+    "driver"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/lib/carving.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pool.ts"
+  ],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "SCENES=\"labelled-ready\" PREFIX=opening-e2e-v3-labelled-ready bash 00317-2026-12-25-opening-e2e-capture-v3.sh <output directory> base <checkout of bb74d09> head <checkout of 4b4c8fe>",
+  "content_hash": "sha256:34dbc3ca4bb3580abda57f97d61cd9c1881e51fbec0d5ec9028270392928b2d8"
+}

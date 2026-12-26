@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.ts",
+    "skills/burn-down-github-issues/lib/lanes.ts"
+  ],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:1158087c33dac3f02900cff9db558c5bab7a2d9519929e7f30e4b054b86d6caf"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "diff"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/burn-down-github-issues/lib/preflight.test.ts",
+    "skills/burn-down-github-issues/references/architecture.md"
+  ],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "bash 00317-2026-12-25-revision-check.sh bb74d09 cb82ebd 4b4c8fe, from any clone",
+  "content_hash": "sha256:e6f5d61b7458cbcad7a9425125a75386653ce67be92fb207705da37ea74b4cfb"
+}

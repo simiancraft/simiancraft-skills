@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "flow",
+    "driver"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/lib/carving.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pool.ts"
+  ],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "bash 00317-2026-12-25-e2e-compare.sh 00317-2026-12-25-opening-e2e-v3-at-head-4b4c8fe.txt 00317-2026-12-25-opening-e2e-at-head-cb82ebd.txt 00317-2026-12-25-opening-e2e-v2-added-scenes-at-head-cb82ebd.txt, in a directory holding the three transcripts",
+  "content_hash": "sha256:1ecace955d99cbb292390058864e7670152b8114947d46e382859bde11b8e14c"
+}

@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:881ef56779d0d43a9c8cda6516a7486eb6707ba5b13b6f97ff868de49f267ce4"
+}

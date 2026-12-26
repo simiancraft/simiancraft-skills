@@ -1,0 +1,18 @@
+# scene transcripts compared, run-to-run values apart
+# later:   00317-2026-12-25-opening-e2e-v3-at-head-4b4c8fe.txt (4b4c8fedd1ca104052bc57ab08285e79483d1c76)
+# earlier: 00317-2026-12-25-opening-e2e-at-head-cb82ebd.txt (cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2)
+# earlier: 00317-2026-12-25-opening-e2e-v2-added-scenes-at-head-cb82ebd.txt (cb82ebdaa9ed024847bd8d6cf4bff1fdda5b42c2)
+
+sizing: the same 29 lines
+carve: the same 40 lines
+limit: the same 17 lines
+limit-ready: the same 18 lines
+shared: the same 23 lines
+idle: the same 19 lines
+empty: the same 13 lines
+stop: the same 35 lines
+refused: 80 lines earlier, 80 later; lines that differ (< earlier, > later):
+    <     |       at <skills>/burn-down-github-issues/loop.ts:1765:40
+    >     |       at <skills>/burn-down-github-issues/loop.ts:1776:40
+stale-claim: the same 28 lines
+held-meanwhile: the same 27 lines

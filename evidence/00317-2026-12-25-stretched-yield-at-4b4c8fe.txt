@@ -1,0 +1,28 @@
+# the pool's yield stretched to N ms, at 4b4c8fedd1ca104052bc57ab08285e79483d1c76
+# bun 1.4.4; captured 2026-12-26T03:43:37Z; 128 processors; load average at the start: 40.92 31.42 29.46
+# the copy of the tree is printed as <copy>; each file is run 5 time(s) per N
+# lines of yieldToStop that read 'await Bun.sleep(0);' in the commit: 1
+
+N = 0   (yieldToStop now reads: await Bun.sleep(0);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 0 of 5
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 0 of 5
+
+N = 1   (yieldToStop now reads: await Bun.sleep(1);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 0 of 5
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 0 of 5
+
+N = 2   (yieldToStop now reads: await Bun.sleep(2);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 0 of 5
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 0 of 5
+
+N = 5   (yieldToStop now reads: await Bun.sleep(5);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 5 of 5
+          5 (fail) refillingPool > never runs more items at once than its size, refills included
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 0 of 5
+
+N = 20   (yieldToStop now reads: await Bun.sleep(20);)
+  skills/fix-github-issue/lib/pool.test.ts: runs that failed: 5 of 5
+          5 (fail) refillingPool > never runs more items at once than its size, refills included
+  skills/burn-down-github-issues/loop.opening.test.ts: runs that failed: 0 of 5
+
+# load average at the end: 45.55 33.38 30.17

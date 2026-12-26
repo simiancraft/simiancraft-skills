@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "flow",
+    "driver"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/lib/carving.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pool.ts"
+  ],
+  "capture_commit": "bb74d092008cbaf355eeff6af959fb3620c294d1",
+  "capture_method": "SCENES=\"sizing carve limit limit-ready shared idle empty stop refused stale-claim held-meanwhile\" PREFIX=opening-e2e-v3 bash 00317-2026-12-25-opening-e2e-capture-v3.sh <output directory> base <checkout of bb74d09> head <checkout of 4b4c8fe>",
+  "content_hash": "sha256:e3e77848d7a86e933f8b96f6472908774fa27291085575f0821e025441d867e7"
+}

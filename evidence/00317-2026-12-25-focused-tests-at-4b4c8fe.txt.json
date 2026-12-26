@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/burn-down-github-issues/lib/preflight.test.ts"
+  ],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "env -u CLAUDECODE bash 00317-2026-12-25-focused-tests-v2.sh, from the root of a checkout of 4b4c8fe",
+  "content_hash": "sha256:47fef6bd473a72c9529a3e3aeb81b41793b1403d43cde1f5dd2d920b7638d279"
+}

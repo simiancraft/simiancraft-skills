@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts",
+    "skills/fix-github-issue/lib/pool.test.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "written by hand; 00317-2026-12-25-mutants-v2.ts with two edits found by the new text, eight edits added, and an --apply mode",
+  "content_hash": "sha256:fcfbbde19396919512d0e5d8850a5d79574af05f9d68aa512972f79934616484"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/fix-github-issue/lib/pool.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/burn-down-github-issues/loop.opening.test.ts"
+  ],
+  "capture_commit": "4b4c8fedd1ca104052bc57ab08285e79483d1c76",
+  "capture_method": "bash 00317-2026-12-25-test-file-under-contention.sh 200 109 skills/burn-down-github-issues/loop.opening.test.ts, from the root of a checkout of 4b4c8fe",
+  "content_hash": "sha256:c08bc0ddd23793aec5566999b09e78173d5a1cec842a7887491de0430caef964"
+}

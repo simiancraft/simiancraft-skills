@@ -1,0 +1,17 @@
+# skills/burn-down-github-issues/loop.opening.test.ts, repeated 200 times per row, nothing edited
+# commit checked out: 4b4c8fedd1ca104052bc57ab08285e79483d1c76; git status --porcelain prints 0 line(s)
+# bun 1.4.4; captured 2026-12-26T03:43:32Z; 128 processors; load average at the start: 40.83 31.24 29.39
+
+unpinned
+  runs that failed: 0 of 200
+
+pinned to processor 109
+  runs that failed: 0 of 200
+
+pinned to processor 109 beside 2 spinning shells on it
+  runs that failed: 0 of 200
+
+pinned to processor 109 beside 8 spinning shells on it
+  runs that failed: 0 of 200
+
+# load average at the end: 53.34 40.45 33.14
