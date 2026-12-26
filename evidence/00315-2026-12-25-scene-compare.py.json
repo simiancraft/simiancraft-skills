@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "reads the two scene-probe outputs and prints one row a scene",
+  "content_hash": "sha256:9ca80f0f3b1875130724612a35f14c29b7353adf1122386b0de57bfe16ea5096"
+}

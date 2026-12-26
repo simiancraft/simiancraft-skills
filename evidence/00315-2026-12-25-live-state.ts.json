@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "asks the checkout's production tracker for an issue's state; reads only",
+  "content_hash": "sha256:ca2602fb57e10d3e429f50dfa1fdbb6ff525e707a2c326d246523633fcbc4cdb"
+}

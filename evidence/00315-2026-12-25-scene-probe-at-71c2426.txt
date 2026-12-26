@@ -1,0 +1,481 @@
+# checkout HEAD: 71c2426701352e1eb00f7c1e8200d28213cb95aa
+# production files against HEAD: 
+# lane.ts blob:   1f98b16955f48cc139aea47c3d1cc2527c8671c1
+# resume.ts blob: b2ae88e961db18f81db31dd3585c687f04cd28ad
+# test file: lane-work.test.ts at 71c2426701352e1eb00f7c1e8200d28213cb95aa plus the probe (c99bb63ce9c1b607bbc49dc080b82174d9c29cbfb7bd4bd168d06f2b18ab6c4a)
+# git 2.53.0, bun 1.4.4
+bun test v1.4.4 (38afee6c8)
+
+lib/lane-work.test.ts:
+(pass) probe 149 > S01 the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file [53.73ms]
+(pass) probe 149 > S02 closed; a staged edit, then a different edit to the same file in the work tree [47.53ms]
+(pass) probe 149 > S03 closed; a tracked file deleted, not staged [45.85ms]
+(pass) probe 149 > S04 closed; a new file staged, then deleted from the work tree (its text is in the index alone) [48.52ms]
+(pass) probe 149 > S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file [43.33ms]
+(pass) probe 149 > S06 closed; an untracked .gitignore and a file it ignores [40.86ms]
+(pass) probe 149 > S07 closed; stopped in the middle of a merge with a conflict [79.05ms]
+(pass) probe 149 > S08 closed; detached on a commit no ref holds, plus an untracked file [50.15ms]
+(pass) probe 149 > S09 closed; only the driver's own control file (not dirty by the driver's rule) [46.26ms]
+(pass) probe 149 > S10 closed; a control file beside an untracked file [46.97ms]
+(pass) probe 149 > S11 open; an untracked file [28.35ms]
+(pass) probe 149 > S12 closed, but the state read throws; an untracked file [28.03ms]
+(pass) probe 149 > S13 the tracker has no such issue; an untracked file [13.59ms]
+(pass) probe 149 > S14 closed; an untracked file; a person locked the lane with git worktree lock [19.35ms]
+(pass) probe 149 > S15 closed; lane and scratch sibling both dirty, the sibling created first [85.39ms]
+(pass) probe 149 > S16 closed; a dirty scratch sibling whose lane is gone [47.52ms]
+(pass) probe 149 > S17 open; a dirty scratch sibling whose lane is gone [31.20ms]
+(pass) probe 149 > S18 closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling [84.44ms]
+(pass) probe 149 > S19 closed; an untracked file git cannot read (mode 000) beside a readable one [46.89ms]
+(pass) probe 149 > S20 closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third [1203.58ms]
+(pass) probe 149 > S21 closed; an untracked file and a nested repository in the lane [48.99ms]
+(pass) probe 149 > S22 closed; git refuses commit-tree (injected) at two starts [48.68ms]
+(pass) probe 149 > S23 closed, with an open pull request naming the issue; an untracked file [11.63ms]
+(pass) probe 149 > S24 closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD [1185.73ms]
+
+ 24 pass
+ 37 filtered out
+ 0 fail
+Ran 24 tests across 1 file. [3.42s]
+# bun test exit: 0
+
+# ---- the scenes as the probe printed them ----
+## S01 the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file
+before  issue-9001: status [.M.a.txt | ??.notes.txt]; 3 file(s) in the work tree; on fix/work-9001
+start 1 log (2 line(s)):
+    reconcile: #9001 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9001/<sha> and removed <repo>/wt/issue-9001
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9001: gone
+after 1  rescue refs for #9001: 1
+    refs/loop/rescued/issue-9001/<sha>: parent(s) <head of issue-9001>; message "rescue: uncommitted work in the lane for #9001"
+      tree: a.txt (100644), notes.txt (100644), work-9001.txt (100644)
+      work tree of issue-9001 as it stood before start 1: 3 of 3 file(s) held byte for byte
+after 1  local branch fix/work-9001: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9001: gone
+after 2  rescue refs for #9001: 1
+    refs/loop/rescued/issue-9001/<sha>: parent(s) <head of issue-9001>; message "rescue: uncommitted work in the lane for #9001"
+      tree: a.txt (100644), notes.txt (100644), work-9001.txt (100644)
+      work tree of issue-9001 as it stood before start 1: 3 of 3 file(s) held byte for byte
+
+## S02 closed; a staged edit, then a different edit to the same file in the work tree
+before  issue-9002: status [MM.a.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9002 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9002/<sha> and removed <repo>/wt/issue-9002
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9002: gone
+after 1  rescue refs for #9002: 1
+    refs/loop/rescued/issue-9002/<sha>: parent(s) <head of issue-9002>; message "rescue: uncommitted work in the lane for #9002"
+      tree: a.txt (100644)
+      work tree of issue-9002 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      the text that was in the index alone: not in this tree; as an object in the repository: present, held by no ref
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9002: gone
+after 2  rescue refs for #9002: 1
+    refs/loop/rescued/issue-9002/<sha>: parent(s) <head of issue-9002>; message "rescue: uncommitted work in the lane for #9002"
+      tree: a.txt (100644)
+      work tree of issue-9002 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      the text that was in the index alone: not in this tree; as an object in the repository: present, held by no ref
+
+## S03 closed; a tracked file deleted, not staged
+before  issue-9003: status [.D.a.txt]; 0 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9003 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9003/<sha> and removed <repo>/wt/issue-9003
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9003: gone
+after 1  rescue refs for #9003: 1
+    refs/loop/rescued/issue-9003/<sha>: parent(s) <head of issue-9003>; message "rescue: uncommitted work in the lane for #9003"
+      tree: 
+      work tree of issue-9003 as it stood before start 1: 0 of 0 file(s) held byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9003: gone
+after 2  rescue refs for #9003: 1
+    refs/loop/rescued/issue-9003/<sha>: parent(s) <head of issue-9003>; message "rescue: uncommitted work in the lane for #9003"
+      tree: 
+      work tree of issue-9003 as it stood before start 1: 0 of 0 file(s) held byte for byte
+
+## S04 closed; a new file staged, then deleted from the work tree (its text is in the index alone)
+before  issue-9004: status [AD.only-staged.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9004 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9004/<sha> and removed <repo>/wt/issue-9004
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9004: gone
+after 1  rescue refs for #9004: 1
+    refs/loop/rescued/issue-9004/<sha>: parent(s) <head of issue-9004>; message "rescue: uncommitted work in the lane for #9004"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9004 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      the text that was in the index alone: not in this tree; as an object in the repository: present, held by no ref
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9004: gone
+after 2  rescue refs for #9004: 1
+    refs/loop/rescued/issue-9004/<sha>: parent(s) <head of issue-9004>; message "rescue: uncommitted work in the lane for #9004"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9004 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      the text that was in the index alone: not in this tree; as an object in the repository: present, held by no ref
+
+## S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file
+before  issue-9005: status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; 5 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9005 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9005/<sha> and removed <repo>/wt/issue-9005
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9005: gone
+after 1  rescue refs for #9005: 1
+    refs/loop/rescued/issue-9005/<sha>: parent(s) <head of issue-9005>; message "rescue: uncommitted work in the lane for #9005"
+      tree: a.txt (100755), blob.bin (100644), crlf.txt (100644), deep/x/y.txt (100644), link (120000)
+      work tree of issue-9005 as it stood before start 1: 4 of 5 file(s) held byte for byte; not held: crlf.txt: other bytes
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9005: gone
+after 2  rescue refs for #9005: 1
+    refs/loop/rescued/issue-9005/<sha>: parent(s) <head of issue-9005>; message "rescue: uncommitted work in the lane for #9005"
+      tree: a.txt (100755), blob.bin (100644), crlf.txt (100644), deep/x/y.txt (100644), link (120000)
+      work tree of issue-9005 as it stood before start 1: 4 of 5 file(s) held byte for byte; not held: crlf.txt: other bytes
+
+## S06 closed; an untracked .gitignore and a file it ignores
+before  issue-9006: status [??..gitignore]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9006 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9006/<sha> and removed <repo>/wt/issue-9006
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9006: gone
+after 1  rescue refs for #9006: 1
+    refs/loop/rescued/issue-9006/<sha>: parent(s) <head of issue-9006>; message "rescue: uncommitted work in the lane for #9006"
+      tree: .gitignore (100644), a.txt (100644)
+      work tree of issue-9006 as it stood before start 1: 2 of 3 file(s) held byte for byte; not held: debug.log: absent
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9006: gone
+after 2  rescue refs for #9006: 1
+    refs/loop/rescued/issue-9006/<sha>: parent(s) <head of issue-9006>; message "rescue: uncommitted work in the lane for #9006"
+      tree: .gitignore (100644), a.txt (100644)
+      work tree of issue-9006 as it stood before start 1: 2 of 3 file(s) held byte for byte; not held: debug.log: absent
+
+## S07 closed; stopped in the middle of a merge with a conflict
+before  issue-9007: status [UU.a.txt]; 2 file(s) in the work tree; on fix/work-9007
+start 1 log (2 line(s)):
+    reconcile: #9007 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9007/<sha> and removed <repo>/wt/issue-9007
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9007: gone
+after 1  rescue refs for #9007: 1
+    refs/loop/rescued/issue-9007/<sha>: parent(s) <head of issue-9007>; message "rescue: uncommitted work in the lane for #9007"
+      tree: a.txt (100644), work-9007.txt (100644)
+      work tree of issue-9007 as it stood before start 1: 2 of 2 file(s) held byte for byte
+after 1  local branch fix/work-9007: still there; on the remote: no
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9007: gone
+after 2  rescue refs for #9007: 1
+    refs/loop/rescued/issue-9007/<sha>: parent(s) <head of issue-9007>; message "rescue: uncommitted work in the lane for #9007"
+      tree: a.txt (100644), work-9007.txt (100644)
+      work tree of issue-9007 as it stood before start 1: 2 of 2 file(s) held byte for byte
+
+## S08 closed; detached on a commit no ref holds, plus an untracked file
+before  issue-9008: status [??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9008 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9008/<sha> and removed <repo>/wt/issue-9008
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9008: gone
+after 1  rescue refs for #9008: 1
+    refs/loop/rescued/issue-9008/<sha>: parent(s) <head of issue-9008>; message "rescue: uncommitted work in the lane for #9008"
+      tree: a.txt (100644), lone.txt (100644), notes.txt (100644)
+      work tree of issue-9008 as it stood before start 1: 3 of 3 file(s) held byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9008: gone
+after 2  rescue refs for #9008: 1
+    refs/loop/rescued/issue-9008/<sha>: parent(s) <head of issue-9008>; message "rescue: uncommitted work in the lane for #9008"
+      tree: a.txt (100644), lone.txt (100644), notes.txt (100644)
+      work tree of issue-9008 as it stood before start 1: 3 of 3 file(s) held byte for byte
+
+## S09 closed; only the driver's own control file (not dirty by the driver's rule)
+before  issue-9009: status [??.loop-code.json]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: retiring the abandoned worktree for #9009
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9009: gone
+after 1  rescue refs for #9009: 0
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9009: gone
+after 2  rescue refs for #9009: 0
+
+## S10 closed; a control file beside an untracked file
+before  issue-9010: status [??.loop-code.json | ??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9010 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9010/<sha> and removed <repo>/wt/issue-9010
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9010: gone
+after 1  rescue refs for #9010: 1
+    refs/loop/rescued/issue-9010/<sha>: parent(s) <head of issue-9010>; message "rescue: uncommitted work in the lane for #9010"
+      tree: a.txt (100644), loop-code.json (100644), notes.txt (100644)
+      work tree of issue-9010 as it stood before start 1: 3 of 3 file(s) held byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9010: gone
+after 2  rescue refs for #9010: 1
+    refs/loop/rescued/issue-9010/<sha>: parent(s) <head of issue-9010>; message "rescue: uncommitted work in the lane for #9010"
+      tree: a.txt (100644), loop-code.json (100644), notes.txt (100644)
+      work tree of issue-9010 as it stood before start 1: 3 of 3 file(s) held byte for byte
+
+## S11 open; an untracked file
+before  issue-9011: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9011 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9011
+after 1  issue-9011: stands; status [??.notes.txt]
+after 1  rescue refs for #9011: 0
+start 2 log (1 line(s)):
+    reconcile: #9011 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9011
+after 2  issue-9011: stands; status [??.notes.txt]
+after 2  rescue refs for #9011: 0
+
+## S12 closed, but the state read throws; an untracked file
+before  issue-9012: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9012 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9012
+after 1  issue-9012: stands; status [??.notes.txt]
+after 1  rescue refs for #9012: 0
+start 2 log (1 line(s)):
+    reconcile: #9012 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9012
+after 2  issue-9012: stands; status [??.notes.txt]
+after 2  rescue refs for #9012: 0
+
+## S13 the tracker has no such issue; an untracked file
+before  issue-9013: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9013 is claimed by an unreadable claim (#9013 does not exist); leaving its worktree in place
+start 1 gh calls: none
+after 1  issue-9013: stands; status [??.notes.txt]
+after 1  rescue refs for #9013: 0
+start 2 log (1 line(s)):
+    reconcile: #9013 is claimed by an unreadable claim (#9013 does not exist); leaving its worktree in place
+start 2 gh calls: none
+after 2  issue-9013: stands; status [??.notes.txt]
+after 2  rescue refs for #9013: 0
+
+## S14 closed; an untracked file; a person locked the lane with git worktree lock
+before  issue-9014: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9014: git has it locked
+start 1 gh calls: none
+after 1  issue-9014: stands; status [??.notes.txt]
+after 1  rescue refs for #9014: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9014: git has it locked
+start 2 gh calls: none
+after 2  issue-9014: stands; status [??.notes.txt]
+after 2  rescue refs for #9014: 0
+
+## S15 closed; lane and scratch sibling both dirty, the sibling created first
+before  issue-9015: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+before  issue-9015-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (3 line(s)):
+    reconcile: #9015 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9015/<sha> and removed <repo>/wt/issue-9015
+    reconcile: #9015 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9015/<sha> and removed <repo>/wt/issue-9015-before
+    reconcile: cleared 2 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9015: gone
+after 1  issue-9015-before: gone
+after 1  rescue refs for #9015: 2
+    refs/loop/rescued/issue-9015/<sha>: parent(s) <head of issue-9015>; message "rescue: uncommitted work in the lane for #9015"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9015 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      work tree of issue-9015-before as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: sibling.txt: absent
+    refs/loop/rescued/issue-9015/<sha>: parent(s) <head of issue-9015>; message "rescue: uncommitted work in the lane for #9015"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9015: gone
+after 2  issue-9015-before: gone
+after 2  rescue refs for #9015: 2
+    refs/loop/rescued/issue-9015/<sha>: parent(s) <head of issue-9015>; message "rescue: uncommitted work in the lane for #9015"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9015 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      work tree of issue-9015-before as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: sibling.txt: absent
+    refs/loop/rescued/issue-9015/<sha>: parent(s) <head of issue-9015>; message "rescue: uncommitted work in the lane for #9015"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+
+## S16 closed; a dirty scratch sibling whose lane is gone
+before  issue-9016-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9016 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9016/<sha> and removed <repo>/wt/issue-9016-before
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9016-before: gone
+after 1  rescue refs for #9016: 1
+    refs/loop/rescued/issue-9016/<sha>: parent(s) <head of issue-9016-before>; message "rescue: uncommitted work in the lane for #9016"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9016-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9016-before: gone
+after 2  rescue refs for #9016: 1
+    refs/loop/rescued/issue-9016/<sha>: parent(s) <head of issue-9016-before>; message "rescue: uncommitted work in the lane for #9016"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9016-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+
+## S17 open; a dirty scratch sibling whose lane is gone
+before  issue-9017-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9017 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9017
+after 1  issue-9017-before: stands; status [??.sibling.txt]
+after 1  rescue refs for #9017: 0
+start 2 log (1 line(s)):
+    reconcile: #9017 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9017
+after 2  issue-9017-before: stands; status [??.sibling.txt]
+after 2  rescue refs for #9017: 0
+
+## S18 closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling
+before  issue-9018: status [(clean)]; 1 file(s) in the work tree; on a detached HEAD
+before  issue-9018-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (3 line(s)):
+    reconcile: retiring the abandoned worktree for #9018
+    reconcile: #9018 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9018/<sha> and removed <repo>/wt/issue-9018-before
+    reconcile: cleared 2 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9018: gone
+after 1  issue-9018-before: gone
+after 1  rescue refs for #9018: 1
+    refs/loop/rescued/issue-9018/<sha>: parent(s) <head of issue-9018>; message "rescue: uncommitted work in the lane for #9018"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9018 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      work tree of issue-9018-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9018: gone
+after 2  issue-9018-before: gone
+after 2  rescue refs for #9018: 1
+    refs/loop/rescued/issue-9018/<sha>: parent(s) <head of issue-9018>; message "rescue: uncommitted work in the lane for #9018"
+      tree: a.txt (100644), sibling.txt (100644)
+      work tree of issue-9018 as it stood before start 1: 1 of 1 file(s) held byte for byte
+      work tree of issue-9018-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+
+## S19 closed; an untracked file git cannot read (mode 000) beside a readable one
+before  issue-9019: status [??.notes.txt | ??.sealed.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9019: its uncommitted work could not be kept under a ref (fatal: adding files failed)
+start 1 gh calls: none
+after 1  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]
+after 1  rescue refs for #9019: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9019: its uncommitted work could not be kept under a ref (fatal: adding files failed)
+start 2 gh calls: none
+after 2  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]
+after 2  rescue refs for #9019: 0
+
+## S20 closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third
+before  issue-9020: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9020: git would not remove it (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9020: stands; status [A..notes.txt]
+after 1  rescue refs for #9020: 1
+    refs/loop/rescued/issue-9020/<sha>: parent(s) <head of issue-9020>; message "rescue: uncommitted work in the lane for #9020"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9020 as it stood before start 1: 2 of 2 file(s) held byte for byte
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9020: git would not remove it (fatal: refused by the probe)
+start 2 gh calls: none
+after 2  issue-9020: stands; status [A..notes.txt]
+after 2  rescue refs for #9020: 1
+    refs/loop/rescued/issue-9020/<sha>: parent(s) <head of issue-9020>; message "rescue: uncommitted work in the lane for #9020"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9020 as it stood before start 1: 2 of 2 file(s) held byte for byte
+start 3 log (1 line(s)):
+      leaving <repo>/wt/issue-9020: git would not remove it (fatal: refused by the probe)
+start 3 gh calls: none
+after 3  issue-9020: stands; status [A..notes.txt]
+after 3  rescue refs for #9020: 2
+    refs/loop/rescued/issue-9020/<sha>: parent(s) <head of issue-9020>; message "rescue: uncommitted work in the lane for #9020"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9020 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: other bytes
+      work tree of issue-9020 after the edit made before start 3: 2 of 2 file(s) held byte for byte
+    refs/loop/rescued/issue-9020/<sha>: parent(s) <head of issue-9020>; message "rescue: uncommitted work in the lane for #9020"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9020 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      work tree of issue-9020 after the edit made before start 3: 1 of 2 file(s) held byte for byte
+
+## S21 closed; an untracked file and a nested repository in the lane
+before  issue-9021: status [??.nested/ | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9021: it holds the checkout <repo>/wt/issue-9021/nested, which would go with it
+start 1 gh calls: none
+after 1  issue-9021: stands; status [??.nested/ | ??.notes.txt]
+after 1  rescue refs for #9021: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9021: it holds the checkout <repo>/wt/issue-9021/nested, which would go with it
+start 2 gh calls: none
+after 2  issue-9021: stands; status [??.nested/ | ??.notes.txt]
+after 2  rescue refs for #9021: 0
+
+## S22 closed; git refuses commit-tree (injected) at two starts
+before  issue-9022: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9022: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9022: stands; status [A..notes.txt]
+after 1  rescue refs for #9022: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9022: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+start 2 gh calls: none
+after 2  issue-9022: stands; status [A..notes.txt]
+after 2  rescue refs for #9022: 0
+
+## S23 closed, with an open pull request naming the issue; an untracked file
+before  issue-9023: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9023 has an open pull request; leaving its worktree in place
+start 1 gh calls: none
+after 1  issue-9023: stands; status [??.notes.txt]
+after 1  rescue refs for #9023: 0
+start 2 log (1 line(s)):
+    reconcile: #9023 has an open pull request; leaving its worktree in place
+start 2 gh calls: none
+after 2  issue-9023: stands; status [??.notes.txt]
+after 2  rescue refs for #9023: 0
+
+## S24 closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD
+before  issue-9024: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9024: git would not remove it (fatal: refused by the probe)
+start 1 gh calls: none
+after 1  issue-9024: stands; status [A..notes.txt]
+after 1  rescue refs for #9024: 1
+    refs/loop/rescued/issue-9024/<sha>: parent(s) <head of issue-9024>; message "rescue: uncommitted work in the lane for #9024"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9024 as it stood before start 1: 2 of 2 file(s) held byte for byte
+between starts 1 and 2: the lane's HEAD moved to <new head of issue-9024>; status [??.notes.txt]
+start 2 log (2 line(s)):
+    reconcile: #9024 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9024/<sha> and removed <repo>/wt/issue-9024
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 2 gh calls: none
+after 2  issue-9024: gone
+after 2  rescue refs for #9024: 2
+    refs/loop/rescued/issue-9024/<sha>: parent(s) <head of issue-9024>; message "rescue: uncommitted work in the lane for #9024"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9024 as it stood before start 1: 2 of 2 file(s) held byte for byte
+    refs/loop/rescued/issue-9024/<sha>: parent(s) <new head of issue-9024>; message "rescue: uncommitted work in the lane for #9024"
+      tree: a.txt (100644), notes.txt (100644)
+      work tree of issue-9024 as it stood before start 1: 2 of 2 file(s) held byte for byte
+

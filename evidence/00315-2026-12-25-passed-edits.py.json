@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "runs the scene probe under each edit no committed test noticed",
+  "content_hash": "sha256:899e71ffbccd32c5fa0d156a7b34eb544d7ab074ab507289253ab964edce43cb"
+}

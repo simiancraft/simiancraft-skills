@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "backend",
+    "git"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "python3 00315-2026-12-25-scene-compare.py <over main> <at the head>",
+  "content_hash": "sha256:7737a4280da8a17a1b62cb9c8f4d14f9afe2b979bc09fb02ee91a6171a817082"
+}

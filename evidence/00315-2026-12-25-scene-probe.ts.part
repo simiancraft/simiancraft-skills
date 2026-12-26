@@ -1,0 +1,591 @@
+
+// ---------------------------------------------------------------------------------------------
+// probe 149: dirty-lane scenes through `reconcile`, printed. Appended to lane-work.test.ts so it
+// uses that file's own fixtures (`git`, `repo`, `lane`, `PROJECT`). It imports nothing the change
+// adds, so the same text runs over the head's production files and over main's.
+// ---------------------------------------------------------------------------------------------
+import { createHash as probeHash } from 'node:crypto';
+import * as pfs from 'node:fs';
+import * as ppath from 'node:path';
+
+describe('probe 149', () => {
+  const out: string[] = [];
+  const P = (s: string) => out.push(s);
+  afterAll(() => {
+    const to = process.env.PROBE_OUT;
+    if (to) pfs.writeFileSync(to, `${out.join('\n')}\n`);
+    else console.log(out.join('\n'));
+  });
+
+  type Snap = Map<string, { kind: 'file' | 'link' | 'unreadable'; sha: string; exec: boolean }>;
+  const blobSha = (bytes: Buffer) =>
+    probeHash('sha1')
+      .update(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`), bytes]))
+      .digest('hex');
+  /** Every file and link under a lane, not following links, with the blob id git would give it. */
+  const snapshot = (dir: string): Snap => {
+    const snap: Snap = new Map();
+    const walk = (at: string) => {
+      for (const entry of pfs.readdirSync(at, { withFileTypes: true })) {
+        const full = ppath.join(at, entry.name);
+        const rel = ppath.relative(dir, full);
+        if (rel === '.git') continue;
+        if (entry.isSymbolicLink())
+          snap.set(rel, {
+            kind: 'link',
+            sha: blobSha(Buffer.from(pfs.readlinkSync(full))),
+            exec: false,
+          });
+        else if (entry.isDirectory()) {
+          if (!pfs.existsSync(ppath.join(full, '.git'))) walk(full);
+        } else {
+          try {
+            snap.set(rel, {
+              kind: 'file',
+              sha: blobSha(pfs.readFileSync(full)),
+              exec: (pfs.statSync(full).mode & 0o100) !== 0,
+            });
+          } catch {
+            snap.set(rel, { kind: 'unreadable', sha: '', exec: false });
+          }
+        }
+      }
+    };
+    walk(dir);
+    return snap;
+  };
+  const raw = (cwd: string, ...args: string[]) => {
+    const run = Bun.spawnSync(
+      ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+      { cwd, stdout: 'pipe', stderr: 'pipe' },
+    );
+    return { code: run.exitCode, out: run.stdout.toString(), err: run.stderr.toString() };
+  };
+  const statusOf = (dir: string) =>
+    raw(dir, 'status', '--porcelain')
+      .out.split('\n')
+      .filter(Boolean)
+      .map((l) => l.replace(/ /g, '.'))
+      .join(' | ') || '(clean)';
+
+  type Scene = {
+    id: string;
+    title: string;
+    issue: number;
+    state: 'OPEN' | 'CLOSED' | 'throws' | 'deleted';
+    commit?: boolean;
+    /** Builds the scene in the lane; returns sibling directories it made and index-only content. */
+    build: (dir: string, issue: number) => { siblings?: string[]; indexOnly?: string } | undefined;
+    refuse?: (args: string[], start: number) => boolean;
+    starts?: number;
+    between?: (dir: string, start: number) => void;
+    claimed?: boolean;
+    /** Sibling made before the parent lane exists (a reversed creation order). */
+    before?: (issue: number) => string[];
+    /** Remove the parent lane after the build: a sibling on its own. */
+    orphan?: boolean;
+    undo?: (dir: string) => void;
+  };
+
+  const sibling = (issue: number, name: string) => {
+    const dir = join(repo, 'wt', `issue-${issue}-${name}`);
+    mkdirSync(join(repo, 'wt'), { recursive: true });
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    return dir;
+  };
+
+  const scenes: Scene[] = [
+    {
+      id: 'S01',
+      title: "the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file",
+      issue: 9001,
+      state: 'CLOSED',
+      commit: true,
+      build: (dir) => {
+        writeFileSync(join(dir, 'a.txt'), 'S01 an edit nobody committed\n');
+        writeFileSync(join(dir, 'notes.txt'), 'S01 untracked, and only here\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S02',
+      title: 'closed; a staged edit, then a different edit to the same file in the work tree',
+      issue: 9002,
+      state: 'CLOSED',
+      build: (dir) => {
+        writeFileSync(join(dir, 'a.txt'), 'S02 the staged text\n');
+        git(dir, 'add', 'a.txt');
+        writeFileSync(join(dir, 'a.txt'), 'S02 the work tree text\n');
+        return { indexOnly: 'S02 the staged text\n' };
+      },
+    },
+    {
+      id: 'S03',
+      title: 'closed; a tracked file deleted, not staged',
+      issue: 9003,
+      state: 'CLOSED',
+      build: (dir) => {
+        rmSync(join(dir, 'a.txt'));
+        return undefined;
+      },
+    },
+    {
+      id: 'S04',
+      title: 'closed; a new file staged, then deleted from the work tree (its text is in the index alone)',
+      issue: 9004,
+      state: 'CLOSED',
+      build: (dir) => {
+        writeFileSync(join(dir, 'only-staged.txt'), 'S04 staged, then deleted\n');
+        git(dir, 'add', 'only-staged.txt');
+        rmSync(join(dir, 'only-staged.txt'));
+        writeFileSync(join(dir, 'notes.txt'), 'S04 untracked\n');
+        return { indexOnly: 'S04 staged, then deleted\n' };
+      },
+    },
+    {
+      id: 'S05',
+      title: 'closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file',
+      issue: 9005,
+      state: 'CLOSED',
+      build: (dir) => {
+        pfs.chmodSync(join(dir, 'a.txt'), 0o755);
+        pfs.symlinkSync('a.txt', join(dir, 'link'));
+        mkdirSync(join(dir, 'deep', 'x'), { recursive: true });
+        writeFileSync(join(dir, 'deep', 'x', 'y.txt'), 'S05 nested\n');
+        mkdirSync(join(dir, 'empty'));
+        writeFileSync(join(dir, 'blob.bin'), Buffer.from([0, 1, 2, 13, 10, 255, 0, 83, 48, 53]));
+        writeFileSync(join(dir, 'crlf.txt'), 'S05 line one\r\nline two\r\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S06',
+      title: 'closed; an untracked .gitignore and a file it ignores',
+      issue: 9006,
+      state: 'CLOSED',
+      build: (dir) => {
+        writeFileSync(join(dir, '.gitignore'), '*.log\n');
+        writeFileSync(join(dir, 'debug.log'), 'S06 ignored\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S07',
+      title: 'closed; stopped in the middle of a merge with a conflict',
+      issue: 9007,
+      state: 'CLOSED',
+      commit: true,
+      build: (dir, issue) => {
+        writeFileSync(join(dir, 'a.txt'), 'S07 the lane side\n');
+        git(dir, 'commit', '-q', '-am', 'S07 lane side');
+        const other = join(repo, 'wt', `other-${issue}`);
+        git(repo, 'worktree', 'add', '-q', '-b', `other-${issue}`, other, 'origin/main');
+        writeFileSync(join(other, 'a.txt'), 'S07 the other side\n');
+        git(other, 'commit', '-q', '-am', 'S07 other side');
+        git(repo, 'worktree', 'remove', '--force', other);
+        raw(dir, 'merge', '-q', `other-${issue}`);
+        return undefined;
+      },
+    },
+    {
+      id: 'S08',
+      title: 'closed; detached on a commit no ref holds, plus an untracked file',
+      issue: 9008,
+      state: 'CLOSED',
+      build: (dir) => {
+        writeFileSync(join(dir, 'lone.txt'), 'S08 committed on a detached HEAD\n');
+        git(dir, 'add', '.');
+        git(dir, 'commit', '-q', '-m', 'S08 a commit no ref holds');
+        writeFileSync(join(dir, 'notes.txt'), 'S08 untracked\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S09',
+      title: "closed; only the driver's own control file (not dirty by the driver's rule)",
+      issue: 9009,
+      state: 'CLOSED',
+      build: (dir) => {
+        writeFileSync(join(dir, 'loop-code.json'), '{"issue":9009}\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S10',
+      title: 'closed; a control file beside an untracked file',
+      issue: 9010,
+      state: 'CLOSED',
+      build: (dir) => {
+        writeFileSync(join(dir, 'loop-code.json'), '{"issue":9010}\n');
+        writeFileSync(join(dir, 'notes.txt'), 'S10 untracked\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S11',
+      title: 'open; an untracked file',
+      issue: 9011,
+      state: 'OPEN',
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S11 untracked\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S12',
+      title: 'closed, but the state read throws; an untracked file',
+      issue: 9012,
+      state: 'throws',
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S12 untracked\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S13',
+      title: 'the tracker has no such issue; an untracked file',
+      issue: 9013,
+      state: 'deleted',
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S13 untracked\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S14',
+      title: 'closed; an untracked file; a person locked the lane with git worktree lock',
+      issue: 9014,
+      state: 'CLOSED',
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S14 untracked\n');
+        git(repo, 'worktree', 'lock', dir);
+        return undefined;
+      },
+      undo: (dir) => {
+        raw(repo, 'worktree', 'unlock', dir);
+      },
+    },
+    {
+      id: 'S15',
+      title: 'closed; lane and scratch sibling both dirty, the sibling created first',
+      issue: 9015,
+      state: 'CLOSED',
+      before: (issue) => {
+        const dir = sibling(issue, 'before');
+        writeFileSync(join(dir, 'sibling.txt'), 'S15 untracked in the sibling\n');
+        return [dir];
+      },
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S15 untracked in the lane\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S16',
+      title: 'closed; a dirty scratch sibling whose lane is gone',
+      issue: 9016,
+      state: 'CLOSED',
+      orphan: true,
+      build: (_dir, issue) => {
+        const dir = sibling(issue, 'before');
+        writeFileSync(join(dir, 'sibling.txt'), 'S16 untracked in the sibling\n');
+        return { siblings: [dir] };
+      },
+    },
+    {
+      id: 'S17',
+      title: 'open; a dirty scratch sibling whose lane is gone',
+      issue: 9017,
+      state: 'OPEN',
+      orphan: true,
+      build: (_dir, issue) => {
+        const dir = sibling(issue, 'before');
+        writeFileSync(join(dir, 'sibling.txt'), 'S17 untracked in the sibling\n');
+        return { siblings: [dir] };
+      },
+    },
+    {
+      id: 'S18',
+      title: 'closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling',
+      issue: 9018,
+      state: 'CLOSED',
+      build: (_dir, issue) => {
+        const dir = sibling(issue, 'before');
+        writeFileSync(join(dir, 'sibling.txt'), 'S18 untracked in the sibling\n');
+        return { siblings: [dir] };
+      },
+    },
+    {
+      id: 'S19',
+      title: 'closed; an untracked file git cannot read (mode 000) beside a readable one',
+      issue: 9019,
+      state: 'CLOSED',
+      starts: 2,
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S19 untracked\n');
+        writeFileSync(join(dir, 'sealed.txt'), 'S19 unreadable\n');
+        pfs.chmodSync(join(dir, 'sealed.txt'), 0o000);
+        return undefined;
+      },
+      undo: (dir) => {
+        if (pfs.existsSync(join(dir, 'sealed.txt'))) pfs.chmodSync(join(dir, 'sealed.txt'), 0o644);
+      },
+    },
+    {
+      id: 'S20',
+      title: 'closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third',
+      issue: 9020,
+      state: 'CLOSED',
+      starts: 3,
+      refuse: (args) => args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove',
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S20 untracked\n');
+        return undefined;
+      },
+      between: (dir, start) => {
+        if (start === 1) Bun.sleepSync(1100);
+        if (start === 2) writeFileSync(join(dir, 'notes.txt'), 'S20 edited between starts\n');
+      },
+    },
+    {
+      id: 'S21',
+      title: 'closed; an untracked file and a nested repository in the lane',
+      issue: 9021,
+      state: 'CLOSED',
+      starts: 2,
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S21 untracked\n');
+        git(dir, 'init', '-q', '-b', 'main', join(dir, 'nested'));
+        return undefined;
+      },
+    },
+    {
+      id: 'S22',
+      title: 'closed; git refuses commit-tree (injected) at two starts',
+      issue: 9022,
+      state: 'CLOSED',
+      starts: 2,
+      refuse: (args) => args[0] === 'git' && args[1] === 'commit-tree',
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S22 untracked\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S23',
+      title: 'closed, with an open pull request naming the issue; an untracked file',
+      issue: 9023,
+      state: 'CLOSED',
+      claimed: true,
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S23 untracked\n');
+        return undefined;
+      },
+    },
+    {
+      id: 'S24',
+      title: 'closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD',
+      issue: 9024,
+      state: 'CLOSED',
+      starts: 2,
+      refuse: (args, start) =>
+        start === 1 && args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove',
+      build: (dir) => {
+        writeFileSync(join(dir, 'notes.txt'), 'S24 untracked\n');
+        return undefined;
+      },
+      between: (dir, start) => {
+        if (start !== 1) return;
+        Bun.sleepSync(1100);
+        git(dir, 'reset', '-q');
+        git(dir, 'commit', '-q', '--allow-empty', '-m', 'S24 an empty commit after the first start');
+      },
+    },
+  ];
+
+  const only = process.env.PROBE_ONLY?.split(',');
+  for (const sc of scenes) {
+    if (only && !only.includes(sc.id)) continue;
+    it(`${sc.id} ${sc.title}`, () => {
+      P(`## ${sc.id} ${sc.title}`);
+      const early = sc.before?.(sc.issue) ?? [];
+      const dir = lane(sc.issue, sc.commit ?? false);
+      const built = sc.build(dir, sc.issue);
+      const dirs = [dir, ...early, ...(built?.siblings ?? [])];
+      if (sc.orphan) {
+        git(repo, 'worktree', 'remove', '--force', dir);
+        dirs.shift();
+      }
+      const heads = new Map(dirs.map((d) => [d, [git(d, 'rev-parse', 'HEAD')]]));
+      const N = (s: string) => {
+        let t = s.split(repo).join('<repo>');
+        for (const [d, hs] of heads)
+          hs.forEach((h, i) => {
+            t = t.split(h).join(`<${i === 0 ? 'head' : 'new head'} of ${ppath.basename(d)}>`);
+          });
+        return t
+          .replace(/(refs\/loop\/rescued\/issue-\d+\/)[0-9a-f]{12}/g, '$1<sha>')
+          .split(`${hostname()}-${process.pid}`)
+          .join('<run>');
+      };
+      const snaps = new Map(dirs.map((d) => [d, snapshot(d)]));
+      const later: { label: string; dir: string; snap: Snap }[] = [];
+      for (const d of dirs)
+        P(
+          `before  ${ppath.basename(d)}: status [${statusOf(d)}]; ${snaps.get(d)?.size} file(s) in the work tree; on ${raw(d, 'branch', '--show-current').out.trim() || 'a detached HEAD'}`,
+        );
+
+      const issues =
+        sc.state === 'deleted'
+          ? []
+          : [fakeIssue(sc.issue, { state: sc.state === 'OPEN' ? 'OPEN' : 'CLOSED' })];
+      const io = new FakeTracker('loop-bot', issues);
+      // The first read of a start (the claim read) answers; any later read in that start throws.
+      let reads = 0;
+      if (sc.state === 'throws') {
+        const view = io.view.bind(io);
+        io.view = (n: number) => {
+          if (n === sc.issue && ++reads > 1) throw new Error('the tracker could not be reached');
+          return view(n);
+        };
+      }
+      const gh: string[] = [];
+      let startNow = 0;
+      const original = Bun.spawnSync;
+      const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+        if (sc.refuse?.(args, startNow))
+          return {
+            exitCode: 128,
+            stdout: Buffer.from(''),
+            stderr: Buffer.from('fatal: refused by the probe'),
+          };
+        if (args[0] === 'gh') {
+          gh.push(args.slice(1, 4).join(' '));
+          return {
+            exitCode: 0,
+            stdout: Buffer.from(sc.state === 'OPEN' ? 'OPEN loop/dlq: work' : 'CLOSED'),
+            stderr: Buffer.from(''),
+          };
+        }
+        return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+      }) as typeof Bun.spawnSync);
+
+      try {
+        for (let start = 1; start <= (sc.starts ?? 2); start++) {
+          const logs: string[] = [];
+          gh.length = 0;
+          reads = 0;
+          startNow = start;
+          try {
+            reconcile(
+              {
+                project: { ...PROJECT, repo: 'o/r' },
+                repoRoot: repo,
+                dryRun: false,
+                dryRunLog: [],
+                botLogin: 'loop-bot',
+                runId: `${hostname()}-${process.pid}-${900 + start}`,
+                io,
+                log: (m: string) => logs.push(m),
+              } as unknown as Context,
+              new Set(sc.claimed ? [sc.issue] : []),
+            );
+          } catch (error) {
+            logs.push(`THREW ${(error as Error).message.split('\n')[0]}`);
+          }
+          P(`start ${start} log (${logs.length} line(s)):`);
+          for (const l of logs) P(`    ${N(l)}`);
+          P(`start ${start} gh calls: ${gh.length === 0 ? 'none' : gh.join('; ')}`);
+          for (const d of dirs)
+            P(
+              `after ${start}  ${ppath.basename(d)}: ${pfs.existsSync(d) ? `stands; status [${statusOf(d)}]` : 'gone'}`,
+            );
+          const refs = raw(
+            repo,
+            'for-each-ref',
+            '--format=%(refname) %(objectname) %(parent)',
+            `refs/loop/rescued/issue-${sc.issue}/`,
+          )
+            .out.split('\n')
+            .filter(Boolean);
+          P(`after ${start}  rescue refs for #${sc.issue}: ${refs.length}`);
+          // Ref names are hashes, so their listing order is noise: each ref's lines are printed sorted.
+          const blocks: string[][] = [];
+          for (const line of refs) {
+            const B: string[] = [];
+            blocks.push(B);
+            // biome-ignore lint/correctness/noUnusedVariables: shadows the scene printer inside a ref's block
+            const P = (s: string) => B.push(s);
+            const [ref, , ...parents] = line.split(' ');
+            const tree = new Map(
+              raw(repo, 'ls-tree', '-r', ref)
+                .out.split('\n')
+                .filter(Boolean)
+                .map((l) => {
+                  const [meta, path] = l.split('\t');
+                  const [mode, , sha] = meta.split(' ');
+                  return [path, { mode, sha }] as const;
+                }),
+            );
+            P(`    ${N(ref)}: parent(s) ${N(parents.join(' '))}; message "${raw(repo, 'log', '-1', '--format=%s', ref).out.trim()}"`);
+            P(`      tree: ${[...tree.entries()].map(([p, e]) => `${p} (${e.mode})`).join(', ')}`);
+            // Which lane's work tree this ref answers for: the one whose HEAD is its parent.
+            for (const [d, snap] of snaps) {
+              if (!parents.some((q) => heads.get(d)?.includes(q))) continue;
+              const missing: string[] = [];
+              let held = 0;
+              for (const [path, entry] of snap) {
+                const got = tree.get(path);
+                const mode = entry.kind === 'link' ? '120000' : entry.exec ? '100755' : '100644';
+                if (got && got.sha === entry.sha && got.mode === mode) held++;
+                else
+                  missing.push(
+                    `${path}: ${!got ? 'absent' : got.sha !== entry.sha ? 'other bytes' : `mode ${got.mode}, was ${mode}`}`,
+                  );
+              }
+              P(
+                `      work tree of ${ppath.basename(d)} as it stood before start 1: ${held} of ${snap.size} file(s) held byte for byte${missing.length ? `; not held: ${missing.join('; ')}` : ''}`,
+              );
+            }
+            for (const { label, dir: d, snap } of later) {
+              if (!parents.some((q) => heads.get(d)?.includes(q))) continue;
+              const held = [...snap].filter(([path, entry]) => tree.get(path)?.sha === entry.sha).length;
+              P(`      work tree of ${ppath.basename(d)} ${label}: ${held} of ${snap.size} file(s) held byte for byte`);
+            }
+            if (built?.indexOnly) {
+              const sha = blobSha(Buffer.from(built.indexOnly));
+              const inTree = [...tree.values()].some((e) => e.sha === sha);
+              P(
+                `      the text that was in the index alone: ${inTree ? 'in this tree' : 'not in this tree'}; as an object in the repository: ${raw(repo, 'cat-file', '-e', sha).code === 0 ? 'present, held by no ref' : 'absent'}`,
+              );
+            }
+          }
+          blocks.sort((x, y) => (x.join('\n') < y.join('\n') ? -1 : 1));
+          for (const B of blocks) for (const l of B) P(l);
+          if (start === 1 && sc.commit)
+            P(
+              `after ${start}  local branch fix/work-${sc.issue}: ${raw(repo, 'rev-parse', '-q', '--verify', `refs/heads/fix/work-${sc.issue}`).code === 0 ? 'still there' : 'gone'}; on the remote: ${raw(repo, 'ls-remote', '--heads', 'origin', `refs/heads/fix/work-${sc.issue}`).out.trim() ? 'yes' : 'no'}`,
+            );
+          if (sc.between && start < (sc.starts ?? 2) && pfs.existsSync(dir)) {
+            const was = JSON.stringify([...snapshot(dir)]);
+            sc.between(dir, start);
+            const now = pfs.existsSync(dir) ? git(dir, 'rev-parse', 'HEAD') : '';
+            if (now && !heads.get(dir)?.includes(now)) {
+              heads.get(dir)?.push(now);
+              P(`between starts ${start} and ${start + 1}: the lane's HEAD moved to <new head of ${ppath.basename(dir)}>; status [${statusOf(dir)}]`);
+            }
+            if (JSON.stringify([...snapshot(dir)]) !== was)
+              later.push({ label: `after the edit made before start ${start + 1}`, dir, snap: snapshot(dir) });
+          }
+        }
+      } finally {
+        spy.mockRestore();
+        sc.undo?.(dir);
+        for (const d of [dir, ...dirs]) raw(repo, 'worktree', 'remove', '--force', d);
+        for (const d of [dir, ...dirs]) rmSync(d, { recursive: true, force: true });
+        raw(repo, 'worktree', 'prune');
+      }
+      P('');
+    }, 120_000);
+  }
+});

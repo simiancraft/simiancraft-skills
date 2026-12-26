@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "a describe block appended to lane-work.test.ts by 00315-2026-12-25-scene-probe.sh",
+  "content_hash": "sha256:c99bb63ce9c1b607bbc49dc080b82174d9c29cbfb7bd4bd168d06f2b18ab6c4a"
+}

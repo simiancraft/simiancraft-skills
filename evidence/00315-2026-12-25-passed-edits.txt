@@ -1,0 +1,135 @@
+# checkout HEAD: 71c2426701352e1eb00f7c1e8200d28213cb95aa
+# each edit is applied, the scene probe is run, and its scenes are compared with the unedited head's
+R4 do not count the removed lane as cleared
+    scenes that read differently from the head: S01 S02 S03 S04 S05 S06 S07 S08 S10 S15 S16 S18 S24
+      S01 head   start 1 log (2 line(s)):
+      S01 edited start 1 log (1 line(s)):
+      S01 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S02 head   start 1 log (2 line(s)):
+      S02 edited start 1 log (1 line(s)):
+      S02 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S03 head   start 1 log (2 line(s)):
+      S03 edited start 1 log (1 line(s)):
+      S03 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S04 head   start 1 log (2 line(s)):
+      S04 edited start 1 log (1 line(s)):
+      S04 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S05 head   start 1 log (2 line(s)):
+      S05 edited start 1 log (1 line(s)):
+      S05 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S06 head   start 1 log (2 line(s)):
+      S06 edited start 1 log (1 line(s)):
+      S06 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S07 head   start 1 log (2 line(s)):
+      S07 edited start 1 log (1 line(s)):
+      S07 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S08 head   start 1 log (2 line(s)):
+      S08 edited start 1 log (1 line(s)):
+      S08 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S10 head   start 1 log (2 line(s)):
+      S10 edited start 1 log (1 line(s)):
+      S10 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S15 head   start 1 log (3 line(s)):
+      S15 edited start 1 log (2 line(s)):
+      S15 head   reconcile: cleared 2 abandoned worktree(s) from an earlier run
+      S16 head   start 1 log (2 line(s)):
+      S16 edited start 1 log (1 line(s)):
+      S16 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S18 head   reconcile: cleared 2 abandoned worktree(s) from an earlier run
+      S18 edited reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S24 head   start 2 log (2 line(s)):
+      S24 edited start 2 log (1 line(s)):
+      S24 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+L3 removeDirtyLane: check a nested checkout only, not the lane's ownership
+    scenes that read differently from the head: none
+L5 removeDirtyLane: remove the lane even when the work could not be kept
+    scenes that read differently from the head: S19 S22
+      S19 head   start 1 log (1 line(s)):
+      S19 edited start 1 log (3 line(s)):
+      S19 edited reconcile: #9019 is closed; kept the uncommitted work in its lane as refs/loop/rescued/none and removed <repo>/wt/issue-9019
+      S19 edited reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S19 head   after 1  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]
+      S19 edited after 1  issue-9019: gone
+      S19 head   start 2 log (1 line(s)):
+      S19 head   leaving <repo>/wt/issue-9019: its uncommitted work could not be kept under a ref (fatal: adding files failed)
+      S19 edited start 2 log (0 line(s)):
+      S19 head   after 2  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]
+      S19 edited after 2  issue-9019: gone
+      S22 head   start 1 log (1 line(s)):
+      S22 edited start 1 log (3 line(s)):
+      S22 edited reconcile: #9022 is closed; kept the uncommitted work in its lane as refs/loop/rescued/none and removed <repo>/wt/issue-9022
+      S22 edited reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S22 head   after 1  issue-9022: stands; status [A..notes.txt]
+      S22 edited after 1  issue-9022: gone
+      S22 head   start 2 log (1 line(s)):
+      S22 head   leaving <repo>/wt/issue-9022: its uncommitted work could not be kept under a ref (fatal: refused by the probe)
+      S22 edited start 2 log (0 line(s)):
+      S22 head   after 2  issue-9022: stands; status [A..notes.txt]
+      S22 edited after 2  issue-9022: gone
+L9 keepUncommittedWork: never reuse an earlier ref
+    scenes that read differently from the head: S20
+      S20 head   after 2  rescue refs for #9020: 1
+      S20 edited after 2  rescue refs for #9020: 2
+      S20 edited refs/loop/rescued/issue-9020/<sha>: parent(s) <head of issue-9020>; message "rescue: uncommitted work in the lane for #9020"
+      S20 edited tree: a.txt (100644), notes.txt (100644)
+      S20 edited work tree of issue-9020 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      S20 head   after 3  rescue refs for #9020: 2
+      S20 edited after 3  rescue refs for #9020: 3
+      S20 edited refs/loop/rescued/issue-9020/<sha>: parent(s) <head of issue-9020>; message "rescue: uncommitted work in the lane for #9020"
+      S20 edited tree: a.txt (100644), notes.txt (100644)
+      S20 edited work tree of issue-9020 as it stood before start 1: 2 of 2 file(s) held byte for byte
+      S20 edited work tree of issue-9020 after the edit made before start 3: 1 of 2 file(s) held byte for byte
+L10 keepUncommittedWork: reuse any earlier ref of the issue, whatever its tree
+    scenes that read differently from the head: S15 S20 S24
+      S15 head   after 1  rescue refs for #9015: 2
+      S15 edited after 1  rescue refs for #9015: 1
+      S15 head   refs/loop/rescued/issue-9015/<sha>: parent(s) <head of issue-9015>; message "rescue: uncommitted work in the lane for #9015"
+      S15 head   tree: a.txt (100644), sibling.txt (100644)
+      S15 head   work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      S15 head   work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      S15 head   after 2  rescue refs for #9015: 2
+      S15 edited after 2  rescue refs for #9015: 1
+      S15 head   refs/loop/rescued/issue-9015/<sha>: parent(s) <head of issue-9015>; message "rescue: uncommitted work in the lane for #9015"
+      S15 head   tree: a.txt (100644), sibling.txt (100644)
+      S15 head   work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      S15 head   work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      S20 head   after 3  rescue refs for #9020: 2
+      S20 head   refs/loop/rescued/issue-9020/<sha>: parent(s) <head of issue-9020>; message "rescue: uncommitted work in the lane for #9020"
+      S20 head   tree: a.txt (100644), notes.txt (100644)
+      S20 head   work tree of issue-9020 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: other bytes
+      S20 head   work tree of issue-9020 after the edit made before start 3: 2 of 2 file(s) held byte for byte
+      S20 edited after 3  rescue refs for #9020: 1
+      S24 head   after 2  rescue refs for #9024: 2
+      S24 edited after 2  rescue refs for #9024: 1
+      S24 head   refs/loop/rescued/issue-9024/<sha>: parent(s) <new head of issue-9024>; message "rescue: uncommitted work in the lane for #9024"
+      S24 head   tree: a.txt (100644), notes.txt (100644)
+      S24 head   work tree of issue-9024 as it stood before start 1: 2 of 2 file(s) held byte for byte
+L11 keepUncommittedWork: reuse an earlier ref with the same tree on any parent
+    scenes that read differently from the head: S24
+      S24 head   after 2  rescue refs for #9024: 2
+      S24 edited after 2  rescue refs for #9024: 1
+      S24 head   refs/loop/rescued/issue-9024/<sha>: parent(s) <new head of issue-9024>; message "rescue: uncommitted work in the lane for #9024"
+      S24 head   tree: a.txt (100644), notes.txt (100644)
+      S24 head   work tree of issue-9024 as it stood before start 1: 2 of 2 file(s) held byte for byte
+L12 keepUncommittedWork: reuse an earlier ref with the same parent, whatever its tree
+    scenes that read differently from the head: S15 S20
+      S15 head   after 1  rescue refs for #9015: 2
+      S15 edited after 1  rescue refs for #9015: 1
+      S15 head   refs/loop/rescued/issue-9015/<sha>: parent(s) <head of issue-9015>; message "rescue: uncommitted work in the lane for #9015"
+      S15 head   tree: a.txt (100644), sibling.txt (100644)
+      S15 head   work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      S15 head   work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      S15 head   after 2  rescue refs for #9015: 2
+      S15 edited after 2  rescue refs for #9015: 1
+      S15 head   refs/loop/rescued/issue-9015/<sha>: parent(s) <head of issue-9015>; message "rescue: uncommitted work in the lane for #9015"
+      S15 head   tree: a.txt (100644), sibling.txt (100644)
+      S15 head   work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      S15 head   work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      S20 head   after 3  rescue refs for #9020: 2
+      S20 head   refs/loop/rescued/issue-9020/<sha>: parent(s) <head of issue-9020>; message "rescue: uncommitted work in the lane for #9020"
+      S20 head   tree: a.txt (100644), notes.txt (100644)
+      S20 head   work tree of issue-9020 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: other bytes
+      S20 head   work tree of issue-9020 after the edit made before start 3: 2 of 2 file(s) held byte for byte
+      S20 edited after 3  rescue refs for #9020: 1
+L14 keepUncommittedWork: look for earlier refs of every issue
+    scenes that read differently from the head: none

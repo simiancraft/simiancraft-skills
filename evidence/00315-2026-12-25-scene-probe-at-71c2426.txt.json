@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "backend",
+    "git"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/burn-down-github-issues/references/operating.md"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "00315-2026-12-25-scene-probe.sh <checkout of the head> 00315-2026-12-25-scene-probe.ts.part 71c2426 <out>; run twice with identical scene output",
+  "content_hash": "sha256:21ce0edcfdf5eb72243f340d409dac1f597582f65a5ae36d727f7833ebec65bf"
+}

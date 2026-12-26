@@ -1,0 +1,371 @@
+# checkout HEAD: 849c3f04cc05543e4790563930cdedb7927914ea
+# production files against HEAD: 
+# lane.ts blob:   d6aca54c390d638198b8e91eb80632c70c5a6448
+# resume.ts blob: acdabb382572c720a7b45c2217c149f9c1bae0d4
+# test file: lane-work.test.ts at 71c2426701352e1eb00f7c1e8200d28213cb95aa plus the probe (c99bb63ce9c1b607bbc49dc080b82174d9c29cbfb7bd4bd168d06f2b18ab6c4a)
+# git 2.53.0, bun 1.4.4
+bun test v1.4.4 (38afee6c8)
+
+lib/lane-work.test.ts:
+(pass) probe 149 > S01 the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file [45.65ms]
+(pass) probe 149 > S02 closed; a staged edit, then a different edit to the same file in the work tree [34.69ms]
+(pass) probe 149 > S03 closed; a tracked file deleted, not staged [31.14ms]
+(pass) probe 149 > S04 closed; a new file staged, then deleted from the work tree (its text is in the index alone) [31.60ms]
+(pass) probe 149 > S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file [21.17ms]
+(pass) probe 149 > S06 closed; an untracked .gitignore and a file it ignores [26.87ms]
+(pass) probe 149 > S07 closed; stopped in the middle of a merge with a conflict [39.76ms]
+(pass) probe 149 > S08 closed; detached on a commit no ref holds, plus an untracked file [35.60ms]
+(pass) probe 149 > S09 closed; only the driver's own control file (not dirty by the driver's rule) [51.73ms]
+(pass) probe 149 > S10 closed; a control file beside an untracked file [28.73ms]
+(pass) probe 149 > S11 open; an untracked file [28.94ms]
+(pass) probe 149 > S12 closed, but the state read throws; an untracked file [28.96ms]
+(pass) probe 149 > S13 the tracker has no such issue; an untracked file [15.93ms]
+(pass) probe 149 > S14 closed; an untracked file; a person locked the lane with git worktree lock [18.57ms]
+(pass) probe 149 > S15 closed; lane and scratch sibling both dirty, the sibling created first [65.56ms]
+(pass) probe 149 > S16 closed; a dirty scratch sibling whose lane is gone [31.28ms]
+(pass) probe 149 > S17 open; a dirty scratch sibling whose lane is gone [27.40ms]
+(pass) probe 149 > S18 closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling [58.56ms]
+(pass) probe 149 > S19 closed; an untracked file git cannot read (mode 000) beside a readable one [25.34ms]
+(pass) probe 149 > S20 closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third [1144.15ms]
+(pass) probe 149 > S21 closed; an untracked file and a nested repository in the lane [29.56ms]
+(pass) probe 149 > S22 closed; git refuses commit-tree (injected) at two starts [29.18ms]
+(pass) probe 149 > S23 closed, with an open pull request naming the issue; an untracked file [11.73ms]
+(pass) probe 149 > S24 closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD [1138.07ms]
+
+ 24 pass
+ 37 filtered out
+ 0 fail
+Ran 24 tests across 1 file. [3.03s]
+# bun test exit: 0
+
+# ---- the scenes as the probe printed them ----
+## S01 the issue's scene: closed; an unpushed commit on a branch, an edit to a tracked file, an untracked file
+before  issue-9001: status [.M.a.txt | ??.notes.txt]; 3 file(s) in the work tree; on fix/work-9001
+start 1 log (1 line(s)):
+    reconcile: #9001 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9001
+after 1  issue-9001: stands; status [.M.a.txt | ??.notes.txt]
+after 1  rescue refs for #9001: 0
+after 1  local branch fix/work-9001: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9001 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9001
+after 2  issue-9001: stands; status [.M.a.txt | ??.notes.txt]
+after 2  rescue refs for #9001: 0
+
+## S02 closed; a staged edit, then a different edit to the same file in the work tree
+before  issue-9002: status [MM.a.txt]; 1 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9002 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9002
+after 1  issue-9002: stands; status [MM.a.txt]
+after 1  rescue refs for #9002: 0
+start 2 log (1 line(s)):
+    reconcile: #9002 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9002
+after 2  issue-9002: stands; status [MM.a.txt]
+after 2  rescue refs for #9002: 0
+
+## S03 closed; a tracked file deleted, not staged
+before  issue-9003: status [.D.a.txt]; 0 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9003 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9003
+after 1  issue-9003: stands; status [.D.a.txt]
+after 1  rescue refs for #9003: 0
+start 2 log (1 line(s)):
+    reconcile: #9003 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9003
+after 2  issue-9003: stands; status [.D.a.txt]
+after 2  rescue refs for #9003: 0
+
+## S04 closed; a new file staged, then deleted from the work tree (its text is in the index alone)
+before  issue-9004: status [AD.only-staged.txt | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9004 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9004
+after 1  issue-9004: stands; status [AD.only-staged.txt | ??.notes.txt]
+after 1  rescue refs for #9004: 0
+start 2 log (1 line(s)):
+    reconcile: #9004 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9004
+after 2  issue-9004: stands; status [AD.only-staged.txt | ??.notes.txt]
+after 2  rescue refs for #9004: 0
+
+## S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file
+before  issue-9005: status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; 5 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9005 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9005
+after 1  issue-9005: stands; status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]
+after 1  rescue refs for #9005: 0
+start 2 log (1 line(s)):
+    reconcile: #9005 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9005
+after 2  issue-9005: stands; status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]
+after 2  rescue refs for #9005: 0
+
+## S06 closed; an untracked .gitignore and a file it ignores
+before  issue-9006: status [??..gitignore]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9006 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9006
+after 1  issue-9006: stands; status [??..gitignore]
+after 1  rescue refs for #9006: 0
+start 2 log (1 line(s)):
+    reconcile: #9006 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9006
+after 2  issue-9006: stands; status [??..gitignore]
+after 2  rescue refs for #9006: 0
+
+## S07 closed; stopped in the middle of a merge with a conflict
+before  issue-9007: status [UU.a.txt]; 2 file(s) in the work tree; on fix/work-9007
+start 1 log (1 line(s)):
+    reconcile: #9007 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9007
+after 1  issue-9007: stands; status [UU.a.txt]
+after 1  rescue refs for #9007: 0
+after 1  local branch fix/work-9007: still there; on the remote: no
+start 2 log (1 line(s)):
+    reconcile: #9007 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9007
+after 2  issue-9007: stands; status [UU.a.txt]
+after 2  rescue refs for #9007: 0
+
+## S08 closed; detached on a commit no ref holds, plus an untracked file
+before  issue-9008: status [??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9008 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9008
+after 1  issue-9008: stands; status [??.notes.txt]
+after 1  rescue refs for #9008: 0
+start 2 log (1 line(s)):
+    reconcile: #9008 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9008
+after 2  issue-9008: stands; status [??.notes.txt]
+after 2  rescue refs for #9008: 0
+
+## S09 closed; only the driver's own control file (not dirty by the driver's rule)
+before  issue-9009: status [??.loop-code.json]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: retiring the abandoned worktree for #9009
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9009: gone
+after 1  rescue refs for #9009: 0
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9009: gone
+after 2  rescue refs for #9009: 0
+
+## S10 closed; a control file beside an untracked file
+before  issue-9010: status [??.loop-code.json | ??.notes.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9010 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9010
+after 1  issue-9010: stands; status [??.loop-code.json | ??.notes.txt]
+after 1  rescue refs for #9010: 0
+start 2 log (1 line(s)):
+    reconcile: #9010 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9010
+after 2  issue-9010: stands; status [??.loop-code.json | ??.notes.txt]
+after 2  rescue refs for #9010: 0
+
+## S11 open; an untracked file
+before  issue-9011: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9011 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9011
+after 1  issue-9011: stands; status [??.notes.txt]
+after 1  rescue refs for #9011: 0
+start 2 log (1 line(s)):
+    reconcile: #9011 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9011
+after 2  issue-9011: stands; status [??.notes.txt]
+after 2  rescue refs for #9011: 0
+
+## S12 closed, but the state read throws; an untracked file
+before  issue-9012: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9012 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9012
+after 1  issue-9012: stands; status [??.notes.txt]
+after 1  rescue refs for #9012: 0
+start 2 log (1 line(s)):
+    reconcile: #9012 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9012
+after 2  issue-9012: stands; status [??.notes.txt]
+after 2  rescue refs for #9012: 0
+
+## S13 the tracker has no such issue; an untracked file
+before  issue-9013: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9013 is claimed by an unreadable claim (#9013 does not exist); leaving its worktree in place
+start 1 gh calls: none
+after 1  issue-9013: stands; status [??.notes.txt]
+after 1  rescue refs for #9013: 0
+start 2 log (1 line(s)):
+    reconcile: #9013 is claimed by an unreadable claim (#9013 does not exist); leaving its worktree in place
+start 2 gh calls: none
+after 2  issue-9013: stands; status [??.notes.txt]
+after 2  rescue refs for #9013: 0
+
+## S14 closed; an untracked file; a person locked the lane with git worktree lock
+before  issue-9014: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9014: git has it locked
+start 1 gh calls: none
+after 1  issue-9014: stands; status [??.notes.txt]
+after 1  rescue refs for #9014: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9014: git has it locked
+start 2 gh calls: none
+after 2  issue-9014: stands; status [??.notes.txt]
+after 2  rescue refs for #9014: 0
+
+## S15 closed; lane and scratch sibling both dirty, the sibling created first
+before  issue-9015: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+before  issue-9015-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9015 has uncommitted work and no pull request; leaving it for inspection
+    reconcile: #9015 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9015; issue view 9015
+after 1  issue-9015: stands; status [??.notes.txt]
+after 1  issue-9015-before: stands; status [??.sibling.txt]
+after 1  rescue refs for #9015: 0
+start 2 log (2 line(s)):
+    reconcile: #9015 has uncommitted work and no pull request; leaving it for inspection
+    reconcile: #9015 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9015; issue view 9015
+after 2  issue-9015: stands; status [??.notes.txt]
+after 2  issue-9015-before: stands; status [??.sibling.txt]
+after 2  rescue refs for #9015: 0
+
+## S16 closed; a dirty scratch sibling whose lane is gone
+before  issue-9016-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9016 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9016
+after 1  issue-9016-before: stands; status [??.sibling.txt]
+after 1  rescue refs for #9016: 0
+start 2 log (1 line(s)):
+    reconcile: #9016 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9016
+after 2  issue-9016-before: stands; status [??.sibling.txt]
+after 2  rescue refs for #9016: 0
+
+## S17 open; a dirty scratch sibling whose lane is gone
+before  issue-9017-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9017 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9017
+after 1  issue-9017-before: stands; status [??.sibling.txt]
+after 1  rescue refs for #9017: 0
+start 2 log (1 line(s)):
+    reconcile: #9017 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9017
+after 2  issue-9017-before: stands; status [??.sibling.txt]
+after 2  rescue refs for #9017: 0
+
+## S18 closed; a clean lane (one pushed nowhere, no commit) beside a dirty scratch sibling
+before  issue-9018: status [(clean)]; 1 file(s) in the work tree; on a detached HEAD
+before  issue-9018-before: status [??.sibling.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (3 line(s)):
+    reconcile: retiring the abandoned worktree for #9018
+    reconcile: #9018 has uncommitted work and no pull request; leaving it for inspection
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: issue view 9018
+after 1  issue-9018: gone
+after 1  issue-9018-before: stands; status [??.sibling.txt]
+after 1  rescue refs for #9018: 0
+start 2 log (1 line(s)):
+    reconcile: #9018 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9018
+after 2  issue-9018: gone
+after 2  issue-9018-before: stands; status [??.sibling.txt]
+after 2  rescue refs for #9018: 0
+
+## S19 closed; an untracked file git cannot read (mode 000) beside a readable one
+before  issue-9019: status [??.notes.txt | ??.sealed.txt]; 3 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9019 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9019
+after 1  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]
+after 1  rescue refs for #9019: 0
+start 2 log (1 line(s)):
+    reconcile: #9019 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9019
+after 2  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]
+after 2  rescue refs for #9019: 0
+
+## S20 closed; git refuses the removal (injected) at three starts; 1.1 s pass before the second, a new edit is made before the third
+before  issue-9020: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9020 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9020
+after 1  issue-9020: stands; status [??.notes.txt]
+after 1  rescue refs for #9020: 0
+start 2 log (1 line(s)):
+    reconcile: #9020 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9020
+after 2  issue-9020: stands; status [??.notes.txt]
+after 2  rescue refs for #9020: 0
+start 3 log (1 line(s)):
+    reconcile: #9020 has uncommitted work and no pull request; leaving it for inspection
+start 3 gh calls: issue view 9020
+after 3  issue-9020: stands; status [??.notes.txt]
+after 3  rescue refs for #9020: 0
+
+## S21 closed; an untracked file and a nested repository in the lane
+before  issue-9021: status [??.nested/ | ??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9021 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9021
+after 1  issue-9021: stands; status [??.nested/ | ??.notes.txt]
+after 1  rescue refs for #9021: 0
+start 2 log (1 line(s)):
+    reconcile: #9021 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9021
+after 2  issue-9021: stands; status [??.nested/ | ??.notes.txt]
+after 2  rescue refs for #9021: 0
+
+## S22 closed; git refuses commit-tree (injected) at two starts
+before  issue-9022: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9022 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9022
+after 1  issue-9022: stands; status [??.notes.txt]
+after 1  rescue refs for #9022: 0
+start 2 log (1 line(s)):
+    reconcile: #9022 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9022
+after 2  issue-9022: stands; status [??.notes.txt]
+after 2  rescue refs for #9022: 0
+
+## S23 closed, with an open pull request naming the issue; an untracked file
+before  issue-9023: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9023 has an open pull request; leaving its worktree in place
+start 1 gh calls: none
+after 1  issue-9023: stands; status [??.notes.txt]
+after 1  rescue refs for #9023: 0
+start 2 log (1 line(s)):
+    reconcile: #9023 has an open pull request; leaving its worktree in place
+start 2 gh calls: none
+after 2  issue-9023: stands; status [??.notes.txt]
+after 2  rescue refs for #9023: 0
+
+## S24 closed; git refuses the removal (injected) at the first start only; then the staging is undone and an empty commit moves HEAD
+before  issue-9024: status [??.notes.txt]; 2 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+    reconcile: #9024 has uncommitted work and no pull request; leaving it for inspection
+start 1 gh calls: issue view 9024
+after 1  issue-9024: stands; status [??.notes.txt]
+after 1  rescue refs for #9024: 0
+between starts 1 and 2: the lane's HEAD moved to <new head of issue-9024>; status [??.notes.txt]
+start 2 log (1 line(s)):
+    reconcile: #9024 has uncommitted work and no pull request; leaving it for inspection
+start 2 gh calls: issue view 9024
+after 2  issue-9024: stands; status [??.notes.txt]
+after 2  rescue refs for #9024: 0
+

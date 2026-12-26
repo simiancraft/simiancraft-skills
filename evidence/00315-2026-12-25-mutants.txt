@@ -1,0 +1,45 @@
+# checkout HEAD: 71c2426701352e1eb00f7c1e8200d28213cb95aa; each edit is applied to lib/lane.ts or lib/resume.ts, then:
+$ cd skills/fix-github-issue && bun test lib/lane-work.test.ts
+unedited: exit 0, 0 failing test(s)
+R1 failed 1 test(s): drop `judged === dir`: a sibling judged through a standing parent is rescued too
+      - reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it
+R2 failed 4 test(s): rescue when the state is anything but CLOSED
+      - reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > still leaves an open issue's dirty lane for inspection, with nothing staged and no ref
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+R3 failed 1 test(s): a state read that throws counts as closed
+      - reconcile at a loop start > keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane
+R4 PASSED (no test noticed): do not count the removed lane as cleared
+R5 failed 1 test(s): no `continue` after the closed branch: fall through to the inspection line and the dead letter
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+R6 failed 1 test(s): log the kept-and-removed line even when the lane stayed
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+R7 failed 2 test(s): every dirty lane counts as closed
+      - reconcile at a loop start > keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane
+      - reconcile at a loop start > still leaves an open issue's dirty lane for inspection, with nothing staged and no ref
+L1 failed 1 test(s): removeDirtyLane: no refusal check before staging
+      - reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it
+L2 failed 1 test(s): removeDirtyLane: check the lane's ownership only, not a nested checkout
+      - reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it
+L3 PASSED (no test noticed): removeDirtyLane: check a nested checkout only, not the lane's ownership
+L4 failed 1 test(s): removeDirtyLane: return the ref even when git refused the removal
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L5 PASSED (no test noticed): removeDirtyLane: remove the lane even when the work could not be kept
+L6 failed 2 test(s): keepUncommittedWork: stage tracked files only (`git add --update`)
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L7 failed 2 test(s): keepUncommittedWork: stage nothing
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L8 failed 1 test(s): keepUncommittedWork: a commit with no parent
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+L9 PASSED (no test noticed): keepUncommittedWork: never reuse an earlier ref
+L10 PASSED (no test noticed): keepUncommittedWork: reuse any earlier ref of the issue, whatever its tree
+L11 PASSED (no test noticed): keepUncommittedWork: reuse an earlier ref with the same tree on any parent
+L12 PASSED (no test noticed): keepUncommittedWork: reuse an earlier ref with the same parent, whatever its tree
+L13 failed 2 test(s): keepUncommittedWork: write no ref
+      - reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once
+      - reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove
+L14 PASSED (no test noticed): keepUncommittedWork: look for earlier refs of every issue
+13 of 21 edits failed at least one test

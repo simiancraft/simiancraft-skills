@@ -1,0 +1,87 @@
+# checkout HEAD: 849c3f04cc05543e4790563930cdedb7927914ea
+# lane.ts blob d6aca54c390d638198b8e91eb80632c70c5a6448; resume.ts blob acdabb382572c720a7b45c2217c149f9c1bae0d4; lane-work.test.ts blob e50b19ce4eb050b4eeb3d3d6d5d1da510e91f479
+# the checkout's path is printed as <checkout>; git 2.53.0, bun 1.4.4
+$ cd skills/fix-github-issue && bun test lib/lane-work.test.ts -t 'reconcile at a loop start'
+bun test v1.4.4 (38afee6c8)
+
+lib/lane-work.test.ts:
+(pass) reconcile at a loop start > leaves a lane alone while another live run claims its issue, as a hand-run fix does [12.72ms]
+(pass) reconcile at a loop start > reads the issue's open pull request before inspecting its lane at all [6.45ms]
+(pass) reconcile at a loop start > retires a clean lane nobody claims [44.39ms]
+(pass) reconcile at a loop start > neither pushes from nor removes a primary lane git has locked [26.56ms]
+(pass) reconcile at a loop start > touches no lane whose name is not issue-<n> written canonically, directly under the root [8.02ms]
+(pass) reconcile at a loop start > does not judge a scratch sibling through a parent lane git has locked [24.81ms]
+(pass) reconcile at a loop start > counts every lane it clears, a primary and the scratch sibling retiring it takes along [76.58ms]
+(pass) reconcile at a loop start > does not count a scratch sibling git refused to remove as cleared [23.37ms]
+(pass) reconcile at a loop start > never takes the main checkout for a lane, even named like one under a worktree root of .. [7.54ms]
+(pass) reconcile at a loop start > leaves a scratch sibling git has locked, or one git cannot vouch is this repository's worktree [35.85ms]
+(pass) reconcile at a loop start > keeps a locked scratch sibling, and a bare repository put at a registered scratch path, rather than deleting what git would not remove [28.10ms]
+(pass) reconcile at a loop start > retires no lane through a registration whose path a person moved and left a link at [10.71ms]
+(pass) reconcile at a loop start > retires no lane moved by hand and linked from its old path when git stores relative paths, which it lists resolved [11.90ms]
+(pass) reconcile at a loop start > retires no such lane under a worktree root reached through a link, either [12.68ms]
+(pass) reconcile at a loop start > retires an issue's primary lane without sweeping a lane reconcile does not take for the issue's [52.47ms]
+(pass) reconcile at a loop start > keeps every lane it cannot inspect, and finishes the pass, when the worktree root cannot be read [11.64ms]
+615 |     writeFileSync(join(dir, 'notes-141.txt'), 'untracked, and only here\n');
+616 |     const sibling = join(repo, 'wt', 'issue-141-before');
+617 |     git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+618 |     const logs: string[] = [];
+619 |     reconcile(logging(io, `${hostname()}-${process.pid}-20`, logs), new Set());
+620 |     expect(existsSync(dir)).toBe(false);
+                                  ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:620:29)
+(fail) reconcile at a loop start > keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once [830.68ms]
+(pass) reconcile at a loop start > still leaves an open issue's dirty lane for inspection, with nothing staged and no ref [21.15ms]
+668 |     git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+669 |     const logs: string[] = [];
+670 |     const spy = spawning('CLOSED');
+671 |     try {
+672 |       reconcile(logging(io, `${hostname()}-${process.pid}-23`, logs), new Set());
+673 |       expect(logs.join('\n')).toContain(`it holds the checkout ${join(dir, 'nested')}`);
+                                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "it holds the checkout /tmp/lane-work-bbXDS4/repo/wt/issue-143/nested"
+Received: "reconcile: #141 is claimed by an unreadable claim (#141 does not exist); leaving its worktree in place\nreconcile: #141 is claimed by an unreadable claim (#141 does not exist); leaving its worktree in place\nreconcile: #143 has uncommitted work and no pull request; leaving it for inspection\nreconcile: #143 has uncommitted work and no pull request; leaving it for inspection\nreconcile: #81 is claimed by an unreadable claim (#81 does not exist); leaving its worktree in place\nreconcile: #83 is claimed by an unreadable claim (#83 does not exist); leaving its worktree in place\nreconcile: #84 is claimed by an unreadable claim (#84 does not exist); leaving its worktree in place\nreconcile: #86 is claimed by an unreadable claim (#86 does not exist); leaving its worktree in place\nreconcile: #88 is claimed by an unreadable claim (#88 does not exist); leaving its worktree in place\nreconcile: #94 is claimed by an unreadable claim (#94 does not exist); leaving its worktree in place\nreconcile: #94 is claimed by an unreadable claim (#94 does not exist); leaving its worktree in place\nreconcile: #96 is claimed by an unreadable claim (#96 does not exist); leaving its worktree in place\nreconcile: #98 is claimed by an unreadable claim (#98 does not exist); leaving its worktree in place"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:673:31)
+(fail) reconcile at a loop start > keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it [37.27ms]
+693 |       (args) => args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove',
+694 |     );
+695 |     try {
+696 |       reconcile(logging(io, `${hostname()}-${process.pid}-24`, logs), new Set());
+697 |       const refs = rescued(144);
+698 |       expect(refs).toHaveLength(1);
+                         ^
+error: expect(received).toHaveLength(expected)
+
+Expected length: 1
+Received length: 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:698:20)
+(fail) reconcile at a loop start > writes one ref, not one at every start, for a closed issue whose lane git will not remove [19.63ms]
+721 |     };
+722 |     const logs: string[] = [];
+723 |     const spy = spawning('CLOSED');
+724 |     try {
+725 |       reconcile(logging(io, `${hostname()}-${process.pid}-26`, logs), new Set());
+726 |       expect(reads).toBe(2);
+                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2
+Received: 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/lane-work.test.ts:726:21)
+(fail) reconcile at a loop start > keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane [13.96ms]
+
+ 17 pass
+ 16 filtered out
+ 4 fail
+ 38 expect() calls
+Ran 21 tests across 1 file. [1351.00ms]
+# exit: 1

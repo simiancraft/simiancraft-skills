@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "bun 00315-2026-12-25-live-state.ts 300 149, from a checkout of the head",
+  "content_hash": "sha256:fad7084dc2219c4d7d0884b56ae5ee488ba410148cb9641ebe0f45557e377574"
+}

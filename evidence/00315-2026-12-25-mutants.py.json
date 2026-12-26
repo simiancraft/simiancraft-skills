@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "21 single text edits to lane.ts and resume.ts, each followed by bun test lib/lane-work.test.ts",
+  "content_hash": "sha256:fcc68146d61d0deeb209efb8a3ab550ccd6436e78082f3cff04eb8278bc0ce45"
+}

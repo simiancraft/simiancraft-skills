@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "71c2426701352e1eb00f7c1e8200d28213cb95aa",
+  "capture_method": "appends the probe to lane-work.test.ts at a commit, runs bun test -t \"probe 149\", restores the file",
+  "content_hash": "sha256:7999db748c600b7a08250e3493fe2016a4a09a77e5b3b3110bc86f4a6fccae5c"
+}
