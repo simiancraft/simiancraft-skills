@@ -354,9 +354,15 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
   ref is shaped as a `git stash` entry is. Its commit holds the working tree, untracked files
   included and ignored ones not; its first parent is the lane's HEAD; its second parent holds the
   index, so a change that was staged and then edited again or deleted on disk is kept both ways.
-  `git show <ref>:<path>` reads a file as it stood on disk and `git show <ref>^2:<path>` as it was
-  staged; `git stash apply --index <ref>` in a checkout of `<ref>^1` puts both back. When either
-  cannot be kept, as when the index holds an unresolved merge, the worktree stays with its index
+  A file marked `skip-worktree` or `assume-unchanged` is kept as it stood on disk as well, though
+  `git status` reported no edit to it; the mark itself is not kept, and a marked file that was
+  absent, as a sparse checkout leaves one, stays as the index held it. `git show <ref>:<path>`
+  reads a file as it stood on disk and `git show <ref>^2:<path>` as it was staged. To put both
+  back, in a checkout of `<ref>^1` run `git stash apply --index <ref>` and then
+  `git read-tree <ref>^2`. The first puts the files back; where nothing was staged it also stages
+  each file that was untracked. The second sets the index to what was staged and writes no file,
+  so those come back untracked. When either cannot be kept, as when the index holds an unresolved
+  merge or git still reports a path once all of them are staged, the worktree stays with its index
   and files untouched, and each start says why. A worktree whose issue another live run claims is
   left alone entirely; that run owns it.
 - A lane a run is working carries git's own lock, under the reason `loop <run id>`, from the moment

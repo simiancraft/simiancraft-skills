@@ -18,13 +18,15 @@ import {
   realpathSync,
   rmSync,
   type Stats,
+  statSync,
+  utimesSync,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { deadOnThisHost } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
 import { acquirePidLock } from './pid-lock.ts';
-import { sh } from './shell.ts';
+import { sh, shUntrimmed } from './shell.ts';
 
 /** Porcelain status of a worktree, minus the loop's own control files. */
 export function dirtyPaths(ctx: Context, cwd: string): string[] {
@@ -834,9 +836,13 @@ export function removeDirtyLane(ctx: Context, issue: number, dir: string): strin
  * commits too. Its second parent holds the index, so what was staged and then edited again or
  * deleted on disk is kept as it was staged. Both trees are written through a copy of the lane's
  * index: the lane's own index and its files are never written, whether or not the work is kept.
- * Asked again over the same index and the same files on the same HEAD, it names the ref it wrote
- * the first time. Throws, having written no ref, when either tree cannot be kept; an index that
- * holds an unresolved merge is one such, since no tree holds its three versions of a path.
+ * A file git was told not to look at (`update-index --skip-worktree` or `--assume-unchanged`, or a
+ * sparse checkout) is kept as it stands on disk where it is on disk, though `git status` reports
+ * no edit to it; where it is absent it stays as the index holds it, as a sparse checkout leaves
+ * it. The marks themselves are in no commit. Asked again over the same index and the same files on
+ * the same HEAD, it names the ref it wrote the first time. Throws, having written no ref, when
+ * either tree cannot be kept: an index that holds an unresolved merge, since no tree holds its
+ * three versions of a path, or a working tree whose staging leaves a path git still reports.
  */
 export function keepUncommittedWork(ctx: Context, issue: number, dir: string): string {
   const index = sh(ctx, ['git', 'rev-parse', '--path-format=absolute', '--git-path', 'index'], dir);
@@ -848,12 +854,48 @@ export function keepUncommittedWork(ctx: Context, issue: number, dir: string): s
   let tree: string;
   try {
     const copy = join(scratch, 'index');
-    if (existsSync(index)) copyFileSync(index, copy);
+    if (existsSync(index)) {
+      copyFileSync(index, copy);
+      // git believes a file's size and times once they are older than the index. A copy dated now
+      // would have it believe a file edited in the second it was staged; dated as the lane's own
+      // index is, git reads that file as it does in the lane.
+      const { atime, mtime } = statSync(index);
+      utimesSync(copy, atime, mtime);
+    }
     const inCopy = (...args: string[]) =>
-      sh(ctx, ['env', `GIT_INDEX_FILE=${copy}`, 'git', ...args], dir);
-    staged = inCopy('write-tree');
-    inCopy('add', '--all');
-    tree = inCopy('write-tree');
+      shUntrimmed(ctx, ['env', `GIT_INDEX_FILE=${copy}`, 'git', ...args], dir);
+    staged = inCopy('write-tree').trim();
+    // An entry marked skip-worktree (`S`, `s`) or assume-unchanged (a lowercase letter) is passed
+    // over by `git add`, so an edit to its file would be in no commit. The marks come off in the
+    // copy for a file that is on disk; an absent one keeps its mark and its entry.
+    const marked = inCopy('ls-files', '-v', '-z')
+      .split('\0')
+      .filter((entry) => entry && /^[Sa-z]/.test(entry) && present(join(dir, entry.slice(2))));
+    // One flag to a call: given both, `git update-index` acts on the first alone.
+    const unmark = (flag: string, entries: string[]) => {
+      for (let at = 0; at < entries.length; at += 500)
+        inCopy('update-index', flag, '--', ...entries.slice(at, at + 500).map((e) => e.slice(2)));
+    };
+    unmark(
+      '--no-assume-unchanged',
+      marked.filter((entry) => entry[0] !== 'S'),
+    );
+    unmark(
+      '--no-skip-worktree',
+      marked.filter((entry) => entry[0].toUpperCase() === 'S'),
+    );
+    // `--sparse`: in a sparse checkout `git add` otherwise passes over a path outside the cone.
+    inCopy('add', '--all', '--sparse');
+    // A path git still reports against the copy is not in the tree as it stands on disk, so the
+    // lane is its only copy.
+    const left = inCopy('status', '--porcelain')
+      .split('\n')
+      .filter((line) => line && line[1] !== ' ');
+    if (left.length > 0)
+      throw new Error(
+        `staging its files left ${left.length} path(s) out, ${left[0].slice(3)} among them`,
+      );
+    tree = inCopy('write-tree').trim();
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
