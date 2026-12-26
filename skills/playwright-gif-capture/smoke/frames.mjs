@@ -138,6 +138,32 @@ export function contactSheet(ffmpeg, source, frames, out) {
 }
 
 /**
+ * Writes frames of `gif` under the same frames of its source into one PNG at `out`, every
+ * `every`th frame a column, at the GIF's own size: the picture eyes need to judge what an encode
+ * cost. `source` must hold as many frames as the GIF, one for one.
+ * @param {string} ffmpeg the binary, from `resolveFfmpeg`
+ * @param {object} sheet
+ * @param {string[]} sheet.source ffmpeg arguments that name the source the GIF was made from
+ * @param {string} sheet.gif
+ * @param {number} sheet.width the GIF's width, which the source is scaled to
+ * @param {number} sheet.frames how many frames the GIF holds
+ * @param {number} sheet.every
+ * @param {string} sheet.out
+ * @returns {string} `out`
+ */
+export function comparisonSheet(ffmpeg, { source, gif, width, frames, every, out }) {
+  // A GIF's frames carry its own delays and the source's a frame rate, and vstack pairs frames by
+  // time, so both are renumbered to one frame a second: frame n of one is stacked on frame n of
+  // the other.
+  const pairs =
+    `[0:v]setpts=N/TB,scale=${width}:-1:flags=lanczos,format=rgb24[source];` +
+    `[1:v]setpts=N/TB,format=rgb24[encoded];` +
+    `[source][encoded]vstack,select='not(mod(n\\,${every}))',tile=${Math.ceil(frames / every)}x1`;
+  runFfmpeg(ffmpeg, ['-y', ...source, '-i', gif, '-filter_complex', pairs, '-frames:v', '1', out]);
+  return out;
+}
+
+/**
  * A digest of a frame's size and pixels: two frames share one only when they are the same image.
  * @param {Frame} frame
  * @returns {string}
@@ -147,6 +173,46 @@ export function fingerprint(frame) {
     .update(`${frame.width}x${frame.height}:`)
     .update(frame.rgb)
     .digest('hex');
+}
+
+/** The side of the square blocks `difference` averages over, in pixels. */
+const BLOCK = 8;
+/** How far a block's average colour may be from the reference's, in levels of 255, before it counts as smeared. */
+const SMEAR = 8;
+
+/**
+ * How far `frame` is from `reference`, which must be the same size. `mean` is the mean difference
+ * of a channel, in levels of 255. `smeared` is the share of 8 px blocks whose average colour is
+ * more than 8 levels off in some channel. Dither and lossy noise average out inside a block, so
+ * they raise `mean` and leave `smeared` near zero; a band of one flat colour, a palette entry
+ * that is gone, or a trail left from an earlier frame is wrong over the whole block and counts.
+ * Rows and columns past the last whole block are left out of `smeared`.
+ * @param {Frame} frame
+ * @param {Frame} reference
+ * @returns {{ mean: number, smeared: number }}
+ */
+export function difference(frame, reference) {
+  const { width, height, rgb } = frame;
+  if (reference.width !== width || reference.height !== height)
+    throw new Error(
+      `a ${width}x${height} frame cannot be compared with a ${reference.width}x${reference.height} one`,
+    );
+  // Read by index: a compare walks every byte of every frame, and that is too many checked reads.
+  const other = reference.rgb;
+  let total = 0;
+  for (let at = 0; at < rgb.length; at++) total += Math.abs(rgb[at] - other[at]);
+
+  let [blocks, smeared] = [0, 0];
+  for (let top = 0; top + BLOCK <= height; top += BLOCK)
+    for (let left = 0; left + BLOCK <= width; left += BLOCK) {
+      const off = [0, 0, 0];
+      for (let y = top; y < top + BLOCK; y++)
+        for (let at = (y * width + left) * 3; at < (y * width + left + BLOCK) * 3; at++)
+          off[at % 3] += rgb[at] - other[at];
+      blocks += 1;
+      if (off.some((sum) => Math.abs(sum) / BLOCK ** 2 > SMEAR)) smeared += 1;
+    }
+  return { mean: total / rgb.length, smeared: blocks === 0 ? 0 : smeared / blocks };
 }
 
 /**

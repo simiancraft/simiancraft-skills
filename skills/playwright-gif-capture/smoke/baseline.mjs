@@ -19,10 +19,8 @@ export const CANVAS = { width: 960, height: 540 };
 /** The width the documented encode scales to; the height follows the source's shape. */
 export const GIF_WIDTH = 720;
 
-// The second half of the documented `-vf` chain: build one palette from the frames, then map
-// every frame onto it with an ordered dither.
-const PALETTE =
-  'split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5';
+/** The dither the documented encode maps frames onto the palette with: ordered, and cheap in bytes. */
+export const DITHER = 'bayer:bayer_scale=5';
 
 /**
  * Method A: step the page's render hook one frame at a time, `1 / FPS` apart, and screenshot the
@@ -31,16 +29,18 @@ const PALETTE =
  * @param {import('playwright').Page} capture.page
  * @param {string} capture.url the base URL `ANIMATION` is served at
  * @param {string} capture.dir where the frames go; made if missing
+ * @param {number} [capture.fps] the capture clock, when not `FPS`
+ * @param {number} [capture.frames] how many frames to take, when not `FRAMES`
  * @returns {Promise<{ dir: string, pattern: string, times: number[] }>}
  */
-export async function captureFrames({ page, url, dir }) {
+export async function captureFrames({ page, url, dir, fps = FPS, frames = FRAMES }) {
   mkdirSync(dir, { recursive: true });
   await page.setViewportSize(CANVAS);
   await page.goto(`${url}/`, { waitUntil: 'load' });
   const target = page.locator('#canvas');
 
-  for (let i = 0; i < FRAMES; i++) {
-    const t = i / FPS; // animation time for this frame (seconds)
+  for (let i = 0; i < frames; i++) {
+    const t = i / fps; // animation time for this frame (seconds)
     await page.evaluate((t) => window.__renderAtTime?.(t), t);
     await page.waitForTimeout(30); // let the draw land
     await target.screenshot({ path: join(dir, `f${String(i).padStart(4, '0')}.png`) });
@@ -52,17 +52,31 @@ export async function captureFrames({ page, url, dir }) {
 /**
  * The documented encode: scale, generate a palette, apply it, loop forever. `input` is the ffmpeg
  * arguments that name the source (`-framerate 16 -i <frames>` for method A, `-i <webm>` for method
- * B); `lead` is any filter that goes ahead of the scale (`fps=16,` for a recording). Resolves to
- * the command as a line of text, for a run's notes.
+ * B); `lead` is any filter that goes ahead of the scale (`fps=16,` for a recording). `width`,
+ * `colors`, and `dither` are the documented values unless a size budget turns them down. Resolves
+ * to the command as a line of text, for a run's notes.
  * @param {object} encode
  * @param {string} encode.ffmpeg the binary, from `resolveFfmpeg`
  * @param {string[]} encode.input
  * @param {string} [encode.lead]
  * @param {string} encode.out the GIF to write
+ * @param {number} [encode.width]
+ * @param {number} [encode.colors] the most entries the palette may hold
+ * @param {string} [encode.dither] a `paletteuse` dither
  * @returns {string}
  */
-export function paletteGif({ ffmpeg, input, lead = '', out }) {
-  const filter = `${lead}scale=${GIF_WIDTH}:-1:flags=lanczos,${PALETTE}`;
+export function paletteGif({
+  ffmpeg,
+  input,
+  lead = '',
+  out,
+  width = GIF_WIDTH,
+  colors = 256,
+  dither = DITHER,
+}) {
+  // Build one palette from the frames, then map every frame onto it.
+  const palette = `split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=${dither}`;
+  const filter = `${lead}scale=${width}:-1:flags=lanczos,${palette}`;
   runFfmpeg(ffmpeg, ['-y', ...input, '-vf', filter, '-loop', '0', out]);
   return `ffmpeg -y ${input.join(' ')} -vf "${filter}" -loop 0 ${out}`;
 }
