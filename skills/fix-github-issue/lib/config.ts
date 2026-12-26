@@ -9,6 +9,19 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { DEFAULT_ROSTER, DEFAULT_SEAT, type RosterEntry } from './roster.ts';
+import { undiscoveredTablesFault } from './staleness.ts';
+
+/** How a repository's source declares its database tables; see `ProjectConfig.sharedTables`. */
+export type SharedTables = {
+  /** The files that declare tables. Same pattern rules as alwaysInvalidates. */
+  declaredIn: string[];
+  /**
+   * Regular expression source that matches one table declaration, with two named groups: `symbol`,
+   * the token code names the table by, and `name`, the name SQL text names it by. Matched over each
+   * declaration file's whole text, as often as it occurs, with `^` and `$` at line ends.
+   */
+  declaration: string;
+};
 
 /** Everything true of a repository rather than of the pipeline. Lives in the repository, never here. */
 export type ProjectConfig = {
@@ -62,6 +75,16 @@ export type ProjectConfig = {
    * while any other package.json change still invalidates.
    */
   releaseArtifacts?: string[];
+  /**
+   * How the source declares database tables, so freshness can link two modules that share a table
+   * with no import between them. Set, a base change invalidates a proof when a file the base
+   * changed names a table that a file the branch changed names too: by the declared symbol as a
+   * whole word, or by the SQL name inside SQL text. It adds to the import closure and to
+   * alwaysInvalidates, and narrows neither. Optional; a repository without a database omits it, the
+   * rule is off, and alwaysInvalidates is the only instrument for database coupling. A value that
+   * finds no declaration file, or derives no table, refuses startup.
+   */
+  sharedTables?: SharedTables;
   /**
    * Run in the lane after the pull request's checks are green and before the merge. A non-zero
    * exit or a timeout sends the landing to `loop/dlq: landing` with the command's tail as the
@@ -185,6 +208,37 @@ export function platformExtensionsFault(platforms: unknown): string | null {
   )
     return null;
   return "project.platformExtensions must be an array of extensions such as '.web' when present";
+}
+
+/**
+ * Absent shared tables leave the rule off; a supplied value must name where tables are declared and
+ * how a declaration spells one. This checks the shape alone; `undiscoveredTablesFault` reads the
+ * tree for a value that is well formed and finds nothing.
+ */
+export function sharedTablesFault(sharedTables: unknown): string | null {
+  if (sharedTables === undefined) return null;
+  const { declaredIn, declaration } =
+    typeof sharedTables === 'object' && sharedTables !== null && !Array.isArray(sharedTables)
+      ? (sharedTables as Record<string, unknown>)
+      : {};
+  if (
+    !Array.isArray(declaredIn) ||
+    declaredIn.length === 0 ||
+    !declaredIn.every((pattern) => typeof pattern === 'string' && pattern !== '') ||
+    typeof declaration !== 'string' ||
+    declaration === ''
+  )
+    return 'project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present';
+  let groups: Record<string, unknown>;
+  try {
+    // The empty alternative always matches, and a match lists every named group the source holds.
+    groups = new RegExp(`(?:${declaration})|`).exec('')?.groups ?? {};
+  } catch (error) {
+    return `project.sharedTables.declaration is not a regular expression: ${(error as Error).message}`;
+  }
+  if (!('symbol' in groups) || !('name' in groups))
+    return 'project.sharedTables.declaration must hold the named groups (?<symbol>...) and (?<name>...)';
+  return null;
 }
 
 /** The knobs the fix pipeline itself enforces. A driver may carry more; the pipeline reads these. */
@@ -518,6 +572,13 @@ export async function loadProjectConfig<K extends Knobs>(options: {
   }
   const platformFault = platformExtensionsFault(project.platformExtensions);
   if (platformFault) faults.push(platformFault);
+  // The tree is read only for a value whose shape is sound: the config's own checkout, like the config.
+  const tablesFault =
+    sharedTablesFault(project.sharedTables) ??
+    (project.sharedTables
+      ? undiscoveredTablesFault(options.invokeRoot, project.sharedTables)
+      : null);
+  if (tablesFault) faults.push(tablesFault);
   const ciFault = ciCommandFault(project.ciCommand);
   if (ciFault) faults.push(ciFault);
   const ciEnvironment = ciEnvironmentFault(project.ciEnvironment);

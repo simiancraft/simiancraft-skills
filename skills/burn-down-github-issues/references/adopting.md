@@ -49,6 +49,10 @@ export default {
     platformExtensions: ['.web', '.native', '.ios', '.android'] /* optional; only where files have platform variants; see below */,
     alwaysInvalidates: ['package.json', 'bun.lock', '.github/workflows/' /* and more; see below */],
     releaseArtifacts: [] /* optional string[]; same pattern rules as alwaysInvalidates; see below */,
+    sharedTables: {
+      declaredIn: ['.sql.ts'],
+      declaration: String.raw`export const (?<symbol>\w+)\s*=\s*pgTable\(\s*['"](?<name>[^'"]+)['"]`,
+    } /* optional; only where there is a database; how your source declares a table; see below */,
     ciCommand: 'bun run test:ci' /* optional; CI's deciding command when different from checkCommand; the prover always runs it */,
     ciEnvironment: { APP_STAGE_LINK: '{"stage":"test"}' } /* optional; variables the CI job has and a lane lacks, set for the prover's and the reviewer's gate runs */,
     smokeCommand: 'bun run smoke' /* optional; boots the landing head before the merge; see "The line" below */,
@@ -146,6 +150,7 @@ config. Do not hand-edit prose in `prompts/` to say your project's name.
 | `sourceExtensions` | closure walk candidates | ts, tsx, js, jsx | same |
 | `platformExtensions` | optional; platform variants the closure walk follows | omit | `.web`, `.native`, `.ios`, `.android` |
 | `alwaysInvalidates` | see below | ORM schema and bundler config | app config and native build files |
+| `sharedTables` | optional; where tables are declared and how a declaration spells one, so a base change to a module that shares a table with the work invalidates its proof; see below | the schema files' suffix and the ORM's declaration call | omit without a database |
 | `touchPaths` | mechanical merge-boundary classification | schema directory + workflows | migrations directory + workflows |
 | `sharedServices` | what an agent must not reset | database, message queue | database, a shared staging tenant |
 | `portBase` / `portSpan` | `portBase + (issue % portSpan)` | 41000 / 1000 | chosen to avoid the dev server's own port |
@@ -204,6 +209,47 @@ The same reasoning applies to `touchPaths`, which mechanically classifies a diff
 `ci` for the merge boundary: point it at your schema, migration, and workflow directories. The
 worker and reviewer also self-report those categories, but the path scan is what makes the
 boundary independent of anyone's say-so.
+
+### `sharedTables`: modules that meet only in the database
+
+One module updates the rows another selects, and neither imports the other. The closure walk
+cannot link them: in a server whose modules all import the schema, the import closure of the
+reader holds every schema file and still does not hold the writer. `alwaysInvalidates` catches a
+change to the schema or a migration, for every queued proof at once, and says nothing about a
+change to the writer. `sharedTables` is the narrower instrument for that pair. It takes two values:
+
+- `declaredIn`: the files that declare tables, with the pattern rules of `alwaysInvalidates`
+  (`'.sql.ts'` as a suffix, `'db/schema/'` as a prefix).
+- `declaration`: the source of a regular expression that matches one table declaration, with two
+  named groups: `symbol`, the token your code names the table by, and `name`, the name SQL names it
+  by. It is matched over each declaration file's whole text, as often as it occurs, with `^` and
+  `$` at line ends. For a schema that writes `export const glyphs_table = pgTable('glyphs', {`, the
+  pattern in the template above reads `glyphs_table` and `glyphs`.
+
+With the key set, a base change is stale for a proof when a file the base changed names a table
+that a file the branch changed names too. A file names a table by the symbol as a whole word
+anywhere in its text, or by the SQL name, in any case, inside SQL: a `.sql` file, a template tagged
+`sql`, or one literal handed to `sql.raw` or `sql.identifier`. A file that hands either of those two
+anything but one literal builds its relation's name at run time, and counts as naming every table.
+The base's file is read before and after the base's movement, so a change that stops naming a table
+counts. A hit costs what a hit inside the closure costs: the proof goes back to be reacquired, or
+the approval to a re-review, spending no review round.
+
+The loop refuses to start when the key is malformed, when `declaredIn` matches no tracked file, or
+when the pattern derives no table from the files it matches: a key that silently found nothing
+would leave the rule off while the config said it was on. One declaring file among those matched
+is enough, so a schema file that holds only an enum is not a fault. That check proves the pattern
+finds a table, not that it finds every one: a declaration the pattern does not match (a second
+declaration helper, a spelling it does not allow for) is a table the rule never sees, and nothing
+reports it. Read the pattern against each way your schema declares a table.
+
+Keep the schema files and the migrations in `alwaysInvalidates`. The key adds a verdict for
+ordinary modules; it does not make a schema change narrower, and a view or a table that only a
+migration creates is matched by nothing else. Its limits are in the pipeline reference's
+[known gaps](../../fix-github-issue/references/pipeline.md#known-gaps); the two to weigh before
+adopting are that a module which reads a table through a loader one import away, naming no table
+itself, is not linked to that table's writers, and that a changed test which names a table counts
+like any other file.
 
 ### `releaseArtifacts`: carve the machine's own noise out of staleness
 

@@ -341,6 +341,20 @@ that list is `releaseArtifacts`: files the repository's own release machinery re
 landing, whose movement alone never invalidates an approval, plus a version-only manifest bump,
 which is recognized as release noise without an entry.
 
+Two modules can also depend on each other through the database, with no import between them: one
+writes the rows the other reads. Where the config's `sharedTables` says which files declare tables
+and how a declaration spells one (a code symbol and an SQL name), a third instrument runs after the
+global invalidators: an incoming file counts when it names a table that a file the branch changed
+names too. A file names a table by the declared symbol as a whole word, or by the SQL name inside
+SQL: a `.sql` file, a template tagged `sql`, or one literal handed to `sql.raw` or
+`sql.identifier`. The incoming file is read at the merge base and at the pinned base, so a change
+that stops naming a table counts as one that starts; the branch's files are read from the lane, as
+the closure is. A file that hands `sql.raw` or `sql.identifier` anything but one literal builds its
+relation's name at run time and names every table, on either side. These hits join the closure's
+and replace nothing: `alwaysInvalidates` still answers first, so a schema file or a migration
+listed there invalidates everything as before, and `releaseArtifacts` are not read for tables.
+Without the key the rule is off and no file is read for it.
+
 Freshness gates an **approval**, not a rejection. A rejection names a gap in the work, and the base
 moving does not fill it, so a rejected change catches up and goes straight to its revision rather
 than being re-reviewed first. Re-reviewing one only re-derives it, at the cost of a full review
@@ -352,9 +366,11 @@ reaching the same verdict twice.
 | only files `releaseArtifacts` names, none of them in the work's import closure, and protection is known not to require an up-to-date branch | the base is merged in; the proof stands | no catch-up and no new CI run: the merge itself brings them in, on the head that was checked. A version-only manifest bump, or protection that cannot be read, catches up as usual |
 | nothing the closure reaches on either side of the merge, and the branch's own change is byte-identical across the merge (compared by patch id) | the base is merged in; the proof stands; the review starts on the caught-up head | the base is merged in; the approval stands; the pull master waits on the caught-up head's checks and lands that head |
 | inside the closure, or a global invalidator, or the merge altered the branch's own change | the base is merged in; the proof is stale; the card goes back to Proving, not to a revision: the author reruns the checks and reacquires what the movement reached on the same pull request, spending no review round | the base is merged in; the approval no longer describes what would land; the head is **re-reviewed**, spending no round |
+| a module that names a database table the change's own files name too, where `sharedTables` is set | as inside the closure: the proof is stale and is reacquired | as inside the closure: the head is re-reviewed |
 | any, on a **rejection** | | the base is merged in and the author revises; the verdict still stands |
 | a closure too large to compute | treated as inside the closure; the conservative answer is the cheap one | the same |
 | any, when the closure reaches a computed `import()` or `require()` | treated as inside the closure: only the running code knows what that call loads, so any incoming file may be it | the same |
+| any, when the table scan cannot be completed: a changed path that is not a file, a read that fails, more than 2,000 files or 16 MiB to read, or declaration files that derive no table | treated as reaching a table the change names; the driver's log says why | the same |
 | conflicts | a landing dead letter; the driver does not resolve conflicts | the same |
 
 Reproofs and re-reviews caused by the base are bounded together by the refresh cap; past it the
@@ -437,10 +453,38 @@ land without the lane's memory, is the standing design gap.
 
 The import-closure walk follows outgoing imports from the diff's files only: it does not see
 reverse consumers of a changed module, CSS or asset dependencies, or coupling
-through the database. The `alwaysInvalidates` list is the blunt instrument covering what the walk
+through the database, which `sharedTables` covers in part (below). The `alwaysInvalidates` list is
+the blunt instrument covering what the walk
 cannot see; a repository with heavy non-import coupling should widen that list rather than trust
 the closure. The closure is a much better approximation than filename equality, and it is not a
 substitute for CI on the merged result.
+
+`sharedTables` sees database coupling only as far as the changed files spell it:
+
+- **Indirect readers.** The rule is judged at the width of the branch's changed files, not their
+  closure: at closure width nearly every server module names nearly every table, and the rule would
+  tell nothing apart. A change that reads a table through a loader one import away, and names no
+  table itself, is not linked to that table's writers.
+- **A table the branch stopped naming.** The branch's files are read from the lane alone, so a
+  change that removes its last mention of a table no longer names it. Only the base's files are
+  read on both sides of their change.
+- **Undeclared relations.** A relation no declaration file declares (a view, a table only a
+  migration creates) is never matched. A change to its definition is a migration and belongs in
+  `alwaysInvalidates`; a change to a module that reads it goes unseen.
+- **Coupling the source does not spell.** A trigger or a cascade that carries a write from one
+  table into another, a contract inside a column's contents, a reader outside the repository, and
+  any store that is not a table.
+- **SQL the scan does not read as SQL.** A query written in a plain string, or under a tag other
+  than `sql`, names a table only by its symbol. A relation's name built at run time by anything but
+  `sql.raw` or `sql.identifier` is not recognized as one.
+- **A code token the declaration does not write.** Where an ORM derives the token code uses from
+  the declared name, one pattern with two groups cannot describe the table.
+
+In the other direction the rule can cost a reproof that was not owed. The scan reads text, not
+syntax, so a comment that spells a table's symbol names the table; there is no notion of a test
+file, so a changed test that names a table counts; and a run-time name counts as every table. The
+grain is the table: any two files naming one are linked, whether or not the changed code touched
+what the other reads.
 
 A dynamic `import()` or a `require()` with a literal specifier is followed like any other import.
 A literal stays one in parentheses and under a type assertion whose type is written in names
