@@ -53,6 +53,10 @@ pipeline.
 Start the driver the same way: `bun run <this-skill-dir>/loop.ts ...` in a terminal of its own,
 or as a harness background task with stdout sent to a file. It does not need `nohup`.
 
+When another loop or job shares the machine's memory, `--concurrency <n>` gives that one run fewer
+worker lanes than the config's `concurrency`, which stays what unattended runs get. It sizes the
+workers only; appraisers hold no worktree and keep `appraiserConcurrency`.
+
 ## The operator board
 
 On by default. Besides the timestamped log, the driver prints one board line per issue the moment
