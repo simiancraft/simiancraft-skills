@@ -229,8 +229,10 @@ change to the writer. `sharedTables` is the narrower instrument for that pair. I
 With the key set, a base change is stale for a proof when a file the base changed names a table
 that a file the branch changed names too. A file names a table by the symbol as a whole word
 anywhere in its text, or by the SQL name, in any case, inside SQL: a `.sql` file, a template tagged
-`sql`, or one literal handed to `sql.raw` or `sql.identifier`. A file that hands either of those two
-anything but one literal builds its relation's name at run time, and counts as naming every table.
+`sql` (with or without type arguments), or a literal handed to `sql.raw` or `sql.identifier`. A file
+that uses either of those two in any other way (an operand that is not a literal, the member passed
+along uncalled) builds its relation's name at run time, and counts as naming every table; so does
+a file whose `sql` templates or type arguments the scan cannot read to their end.
 The base's file is read before and after the base's movement, so a change that stops naming a table
 counts. A hit costs what a hit inside the closure costs: the proof goes back to be reacquired, or
 the approval to a re-review, spending no review round.

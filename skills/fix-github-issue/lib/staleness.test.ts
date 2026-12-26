@@ -1423,6 +1423,7 @@ describe('staleAgainstBase: modules that share a database table', () => {
       // Literals that name another table, a trailing comma, no operand, and other members.
       'db/qualified-other.ts': "export const name = sql.identifier('glyphs_archive', 'prompts');\n",
       'db/trailing.ts': "export const rows = sql.raw('select id from prompts',);\n",
+      'db/spaced-other.ts': "export const rows = sql . raw ( 'select id from prompts' );\n",
       'db/members.ts':
         'export const list = (parts) => sql.join(parts);\nexport const none = sql.raw();\nexport const rawer = sql.rawer(parts);\n',
     });
@@ -1458,6 +1459,15 @@ describe('staleAgainstBase: modules that share a database table', () => {
     expect(logged.at(-1)).toContain('db/dynamic-0.ts builds a relation name at run time');
   });
 
+  it('keeps the bounds the references state', () => {
+    expect([
+      TYPE_ARGUMENTS_REACH,
+      SQL_READ_FACTOR,
+      TABLE_SCAN_FILE_CAP,
+      TABLE_SCAN_BYTE_CAP,
+    ]).toEqual([4096, 16, 2000, 16 * 1024 * 1024]);
+  });
+
   it('counts every incoming file when the scan would read more files than its cap', () => {
     const { ctx, lane, other, logged, proofHead } = tableRepository();
     mkdirSync(join(other, 'notes'));
@@ -1483,6 +1493,11 @@ describe('staleAgainstBase: modules that share a database table', () => {
     land(other, { [WRITER]: WRITER_EDITED, [OTHER_TABLE]: '// rewritten\n' });
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
     expect(logged).toEqual([`the base reached a table this change names: ${WRITER} names glyphs`]);
+    // The same where a file now stands at the path's parent.
+    rmSync(join(lane, 'docs'), { recursive: true });
+    writeFileSync(join(lane, 'docs'), 'a file now\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([WRITER]);
+    expect(logged).toHaveLength(2);
   });
 });
 

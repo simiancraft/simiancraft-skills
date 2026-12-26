@@ -700,7 +700,8 @@ function pastSpan(source: string, from: number, limit: number): number {
       at += 1;
     } else if (character === "'" || character === '"') at = pastQuoted(source, at);
     else if (opensComment(source, at)) at = pastComment(source, at);
-    else if (innermost.closer === '>' && character === '=' && source[at + 1] === '>') at += 2;
+    // An arrow: its `>` closes nothing.
+    else if (character === '=' && source[at + 1] === '>') at += 2;
     else {
       if (character === (innermost.closer === '>' ? '<' : '{')) innermost.open += 1;
       else if (character === innermost.closer) {
@@ -745,13 +746,13 @@ const UNREAD_SQL = 'holds SQL that costs more to read than the scan allows';
  * What follows one `sql` tag, read from just past it: SQL text is added to `text`, and the answer
  * is the index the reading reached, or, as a string, why the file counts as naming every table.
  *
- * The tag may be followed by type arguments and then a template (`sql<Row[]>` and a backtick): the
- * template is SQL, interpolations included. Type arguments that do not close within
- * `TYPE_ARGUMENTS_REACH` characters cannot be read past, and what they hide may be a template, so
- * the file names every table. Or the tag is followed by one of its two members (`sql.raw`,
- * `sql?.identifier`): called with nothing but literals, each literal is SQL; any other use of the
- * member (an operand that is not one literal, an optional call, a call with type arguments, the
- * member passed along uncalled) names a relation only the running code knows.
+ * Type arguments come first where the tag carries them (`sql<Row[]>`) and are read past. Those
+ * that do not close within `TYPE_ARGUMENTS_REACH` characters cannot be, and what they hide may be
+ * a template, so the file names every table. Then a template is SQL, interpolations included. Or
+ * one of the tag's two members follows (`sql.raw`, `sql?.identifier`): called with nothing but
+ * literals, each literal is SQL; any other use of the member (an operand that is not one literal,
+ * an optional call, a call with type arguments, the member passed along uncalled) names a relation
+ * only the running code knows.
  */
 function sqlAfterTag(source: string, from: number, text: string[]): number | string {
   let at = pastBreak(source, from);
@@ -759,7 +760,6 @@ function sqlAfterTag(source: string, from: number, text: string[]): number | str
     const typed = pastSpan(source, at, at + TYPE_ARGUMENTS_REACH);
     if (typed === -1) return UNREAD_TYPE_ARGUMENTS;
     at = pastBreak(source, typed);
-    if (source[at] !== '`') return at;
   }
   if (source[at] === '`') {
     // A template that never closes runs to the source's end: too much is read as SQL, never too little.

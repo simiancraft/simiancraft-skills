@@ -346,11 +346,16 @@ writes the rows the other reads. Where the config's `sharedTables` says which fi
 and how a declaration spells one (a code symbol and an SQL name), a third instrument runs after the
 global invalidators: an incoming file counts when it names a table that a file the branch changed
 names too. A file names a table by the declared symbol as a whole word, or by the SQL name inside
-SQL: a `.sql` file, a template tagged `sql`, or one literal handed to `sql.raw` or
-`sql.identifier`. The incoming file is read at the merge base and at the pinned base, so a change
-that stops naming a table counts as one that starts; the branch's files are read from the lane, as
-the closure is. A file that hands `sql.raw` or `sql.identifier` anything but one literal builds its
-relation's name at run time and names every table, on either side. These hits join the closure's
+SQL: a `.sql` file, a template tagged `sql` (type arguments between the tag and the template are
+read past, as `sql<{ id: number; label: string }[]>` writes them), or a literal handed to `sql.raw`
+or `sql.identifier`, each operand where there are several. The incoming file is read at the merge
+base and at the pinned base, so a change that stops naming a table counts as one that starts; the
+branch's files are read from the lane, as the closure is. A file names every table, on either
+side, when what it says in SQL is not all in its text. That is any use of `sql.raw` or
+`sql.identifier` other than a call whose operands are all literals: an operand built at run time,
+an optional call, a call with type arguments, the member passed along uncalled. It is also a `sql<`
+whose type arguments do not close within 4,096 characters, and a file whose templates nest or stay
+open so that reading them would cost more than 16 times the file's length. These hits join the closure's
 and replace nothing: `alwaysInvalidates` still answers first, so a schema file or a migration
 listed there invalidates everything as before, and `releaseArtifacts` are not read for tables.
 Without the key the rule is off and no file is read for it.
@@ -475,14 +480,28 @@ substitute for CI on the merged result.
   table into another, a contract inside a column's contents, a reader outside the repository, and
   any store that is not a table.
 - **SQL the scan does not read as SQL.** A query written in a plain string, or under a tag other
-  than `sql`, names a table only by its symbol. A relation's name built at run time by anything but
-  `sql.raw` or `sql.identifier` is not recognized as one.
+  than `sql`, names a table only by its symbol; an alias of the tag is another tag
+  (`import { sql as q }`, or `const typed = sql<Row>` used as a tag). A relation's name built at
+  run time is recognized only where the text spells `sql.raw` or `sql.identifier`, behind a dot or
+  an optional chain. The member reached through brackets (`sql['raw']`) or taken off the tag
+  (`const { raw } = sql`), and any other way of building a name, is not recognized as one.
+- **A template the scan ends early.** This one is a miss, not an extra reproof. Inside a template's
+  interpolation the scan reads strings, comments, and nested templates past whole, and does not
+  tell a regular expression literal from code. A regular expression there that holds a closing
+  brace (`${name.replace(/}/g, '')}`), or a quote or a comment mark that hides an opening brace
+  from the scan, ends the interpolation early in the scan's eyes. If a backtick then stands between
+  that point and the template's real end (in the expression itself, as in `` /}`/ ``, or in a string
+  or a template later in the same interpolation), the scan ends the template there and does not
+  read the SQL after it. A table named only in that remainder is not seen.
 - **A code token the declaration does not write.** Where an ORM derives the token code uses from
   the declared name, one pattern with two groups cannot describe the table.
 
 In the other direction the rule can cost a reproof that was not owed. The scan reads text, not
 syntax, so a comment that spells a table's symbol names the table; there is no notion of a test
-file, so a changed test that names a table counts; and a run-time name counts as every table. The
+file, so a changed test that names a table counts; and a run-time name counts as every table. So
+does a bare mention of `sql.raw` or `sql.identifier` in a comment or in prose, and a `sql` followed
+by a `<` that opens no type arguments: a comparison, or a redirection in a script
+(`report.sql < input`), reads as type arguments that never close. The
 grain is the table: any two files naming one are linked, whether or not the changed code touched
 what the other reads.
 

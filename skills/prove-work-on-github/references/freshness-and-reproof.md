@@ -85,7 +85,7 @@ in its whole-change form (see the honest limits below for what "whole-change" co
    table (a code symbol and an SQL name): reacquire as well when an incoming file names a table
    that one of the change's own files names. Read the incoming file before and after the base's
    movement, since a change that stops naming a table reached it too, and take a file that builds
-   a relation's name at run time as naming every table. Two modules that read and write one table
+   a relation's name at run time, or whose SQL you cannot read to its end, as naming every table. Two modules that read and write one table
    depend on each other with no import between them, so no closure holds the pair. If the scan
    cannot be completed, call the proof stale.
 
