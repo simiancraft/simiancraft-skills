@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/references/seams.md",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/lib/record.ts",
+    "skills/carve-github-issue/lib/carve.ts"
+  ],
+  "capture_commit": "39af50c096c243edc8e0ccf190e484ecee05ddc7",
+  "capture_method": "git apply 00313-2026-12-25-revisit-trial.patch; T3_OUT=<dir>/<new|old> T3_LABEL=<new|old> bun test skills/carve-github-issue/lib/knife.test.ts -t \"trial3 165\"; bash 00313-2026-12-25-revisit-trial-make-sheets.sh; bash 00313-2026-12-25-revisit-trial-run.sh; python3 00313-2026-12-25-revisit-trial-tally.py (old: the four files of 39af50c096c243edc8e0ccf190e484ecee05ddc7 taken from da067ef626fa66a0d6f1ba9aa2089b9135dd9133)",
+  "content_hash": "sha256:97902afe2eab5a543d60c8979a5324b279a15abd883522478a296106811d535c"
+}

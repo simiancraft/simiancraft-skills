@@ -1,0 +1,135 @@
+{
+  "issues": [
+    {
+      "number": 10,
+      "title": "[import] the nightly import drops rows",
+      "body": "## Scope\nThe nightly import loses rows between the source export and `staging_rows`.\n\n## Acceptance\n- A written diagnosis of why the nightly import drops rows, posted on this issue.\n- The import writes every source row to `staging_rows`.\n- The nightly check fails the run when the row count of `staging_rows` differs from the row count of the source export.\n\n## Proof\nRow counts of the source export and of `staging_rows` after a run, and a run of the nightly check.",
+      "state": "OPEN",
+      "stateReason": null,
+      "author": "person",
+      "labels": [
+        "size: 8",
+        "loop/carved",
+        "loop/carve-gen: 2"
+      ],
+      "parentNumber": null,
+      "createdAt": "2026-09-01T00:00:00Z",
+      "comments": [
+        {
+          "id": "IC_1028",
+          "databaseId": 1028,
+          "author": "loop-bot",
+          "body": "<!-- carve-claim kind=carving run=host-1-1 at=2026-12-26T01:03:31.045Z expires=2026-12-26T01:33:31.045Z token=96e0213b-270d-4b9f-8522-7d1accbe53c2 -->",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1029",
+          "databaseId": 1029,
+          "author": "loop-bot",
+          "body": "<!-- carve-record gen=1 epoch=1 state=applying -->\n```json\n{\"generation\":1,\"epoch\":1,\"state\":\"applying\",\"verdict\":\"carve\",\"reason\":\"a diagnosis, the fix of the import, and the nightly check are three deliverables\",\"cut\":{\"seam\":\"domain\",\"higherRungs\":[],\"relation\":\"layers\",\"state\":\"complete\",\"deferred\":[],\"pieces\":[{\"kind\":\"author\",\"title\":\"[import] write up why the nightly import drops rows\",\"body\":\"## Scope\\nFind why rows are lost between the source export and `staging_rows`, and post the finding on the parent issue.\\n## Acceptance\\n- The diagnosis is posted on the parent issue, with the run it was confirmed against.\\n## Proof\\nThe comment, and the row counts it cites.\",\"points\":1,\"role\":\"work\",\"criteria\":[\"A3\"],\"dependsOn\":[],\"order\":1,\"orderRung\":\"source-of-truth\"},{\"kind\":\"author\",\"title\":\"[import] write every source row to staging_rows\",\"body\":\"## Scope\\nChange the import so that no source row is skipped.\\n## Acceptance\\n- After a run, `staging_rows` holds every row of the source export.\\n## Proof\\nRow counts of the source export and of `staging_rows` after a run, and a test on a page boundary.\",\"points\":2,\"role\":\"work\",\"criteria\":[\"A1\"],\"dependsOn\":[0],\"order\":2,\"orderRung\":\"dependency\"},{\"kind\":\"author\",\"title\":\"[import] fail the nightly check on a row-count mismatch\",\"body\":\"## Scope\\nThe nightly check compares the row count of `staging_rows` with the source export.\\n## Acceptance\\n- The check fails the run when the two counts differ, and passes when they match.\\n## Proof\\nA run of the check against a matching and a mismatching fixture.\",\"points\":2,\"role\":\"work\",\"criteria\":[\"A2\"],\"dependsOn\":[],\"order\":3,\"orderRung\":\"source-of-truth\"}],\"groundwork\":[],\"width\":null,\"balance\":\"each piece is one deliverable of about the same size\",\"independence\":\"the check reads only the two row counts; nothing else is shared\"},\"children\":[{\"number\":null,\"piece\":0,\"kind\":\"author\",\"link\":\"sub-issue\",\"points\":1,\"order\":1,\"orderRung\":\"source-of-truth\",\"dependsOn\":[],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] write up why the nightly import drops rows\"},{\"number\":null,\"piece\":1,\"kind\":\"author\",\"link\":\"sub-issue\",\"points\":2,\"order\":2,\"orderRung\":\"dependency\",\"dependsOn\":[0],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] write every source row to staging_rows\"},{\"number\":null,\"piece\":2,\"kind\":\"author\",\"link\":\"sub-issue\",\"points\":2,\"order\":3,\"orderRung\":\"source-of-truth\",\"dependsOn\":[],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] fail the nightly check on a row-count mismatch\"}],\"supersedes\":[],\"affected\":[],\"ledger\":[{\"id\":\"A1\",\"text\":\"The import writes every source row to staging_rows\",\"owner\":1,\"status\":\"open\"},{\"id\":\"A2\",\"text\":\"The nightly check fails the run when the row count of staging_rows differs from the source export\",\"owner\":2,\"status\":\"open\"},{\"id\":\"A3\",\"text\":\"A written diagnosis of why the nightly import drops rows, posted on the issue\",\"owner\":0,\"status\":\"open\"}],\"revisits\":0,\"seen\":{\"title\":\"[import] the nightly import drops rows\",\"bodyHash\":\"bf15b5c2184a8e4d\",\"size\":8,\"labels\":[\"size: 8\"],\"holds\":[],\"parent\":null,\"comments\":[],\"children\":[],\"blockers\":[]},\"at\":\"2026-12-26T01:03:31.121Z\"}\n```\n**Carving record**, generation 1, epoch 1, applying: carve. a diagnosis, the fix of the import, and the nightly check are three deliverables\n\nSeam: domain; relation: layers; cut complete.\n\n| Order | Issue | Title | Kind | Role | Points | Depends on | Status |\n|---|---|---|---|---|---|---|---|\n| 1 | (pending) | [import] write up why the nightly import drops rows | author | work | 1 |  | open |\n| 2 | (pending) | [import] write every source row to staging_rows | author | work | 2 | piece 0 | open |\n| 3 | (pending) | [import] fail the nightly check on a row-count mismatch | author | work | 2 |  | open |\n\n| Criterion | Text | Owner | Status |\n|---|---|---|---|\n| A1 | The import writes every source row to staging_rows | piece 1 | open |\n| A2 | The nightly check fails the run when the row count of staging_rows differs from the source export | piece 2 | open |\n| A3 | A written diagnosis of why the nightly import drops rows, posted on the issue | piece 0 | open |\n\nRevisits this generation and epoch: 0.",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1030",
+          "databaseId": 1030,
+          "author": "loop-bot",
+          "body": "<!-- carve-record gen=1 epoch=1 state=live -->\n```json\n{\"generation\":1,\"epoch\":1,\"state\":\"live\",\"verdict\":\"carve\",\"reason\":\"a diagnosis, the fix of the import, and the nightly check are three deliverables\",\"cut\":{\"seam\":\"domain\",\"higherRungs\":[],\"relation\":\"layers\",\"state\":\"complete\",\"deferred\":[],\"pieces\":[{\"kind\":\"author\",\"title\":\"[import] write up why the nightly import drops rows\",\"body\":\"## Scope\\nFind why rows are lost between the source export and `staging_rows`, and post the finding on the parent issue.\\n## Acceptance\\n- The diagnosis is posted on the parent issue, with the run it was confirmed against.\\n## Proof\\nThe comment, and the row counts it cites.\",\"points\":1,\"role\":\"work\",\"criteria\":[\"A3\"],\"dependsOn\":[],\"order\":1,\"orderRung\":\"source-of-truth\"},{\"kind\":\"author\",\"title\":\"[import] write every source row to staging_rows\",\"body\":\"## Scope\\nChange the import so that no source row is skipped.\\n## Acceptance\\n- After a run, `staging_rows` holds every row of the source export.\\n## Proof\\nRow counts of the source export and of `staging_rows` after a run, and a test on a page boundary.\",\"points\":2,\"role\":\"work\",\"criteria\":[\"A1\"],\"dependsOn\":[0],\"order\":2,\"orderRung\":\"dependency\"},{\"kind\":\"author\",\"title\":\"[import] fail the nightly check on a row-count mismatch\",\"body\":\"## Scope\\nThe nightly check compares the row count of `staging_rows` with the source export.\\n## Acceptance\\n- The check fails the run when the two counts differ, and passes when they match.\\n## Proof\\nA run of the check against a matching and a mismatching fixture.\",\"points\":2,\"role\":\"work\",\"criteria\":[\"A2\"],\"dependsOn\":[],\"order\":3,\"orderRung\":\"source-of-truth\"}],\"groundwork\":[],\"width\":null,\"balance\":\"each piece is one deliverable of about the same size\",\"independence\":\"the check reads only the two row counts; nothing else is shared\"},\"children\":[{\"number\":11,\"piece\":0,\"kind\":\"author\",\"link\":\"sub-issue\",\"points\":1,\"order\":1,\"orderRung\":\"source-of-truth\",\"dependsOn\":[],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] write up why the nightly import drops rows\"},{\"number\":12,\"piece\":1,\"kind\":\"author\",\"link\":\"sub-issue\",\"points\":2,\"order\":2,\"orderRung\":\"dependency\",\"dependsOn\":[0],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] write every source row to staging_rows\"},{\"number\":13,\"piece\":2,\"kind\":\"author\",\"link\":\"sub-issue\",\"points\":2,\"order\":3,\"orderRung\":\"source-of-truth\",\"dependsOn\":[],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] fail the nightly check on a row-count mismatch\"}],\"supersedes\":[],\"affected\":[],\"ledger\":[{\"id\":\"A1\",\"text\":\"The import writes every source row to staging_rows\",\"owner\":1,\"status\":\"open\"},{\"id\":\"A2\",\"text\":\"The nightly check fails the run when the row count of staging_rows differs from the source export\",\"owner\":2,\"status\":\"open\"},{\"id\":\"A3\",\"text\":\"A written diagnosis of why the nightly import drops rows, posted on the issue\",\"owner\":0,\"status\":\"open\"}],\"revisits\":0,\"seen\":{\"title\":\"[import] the nightly import drops rows\",\"bodyHash\":\"bf15b5c2184a8e4d\",\"size\":8,\"labels\":[\"size: 8\"],\"holds\":[],\"parent\":null,\"comments\":[],\"children\":[{\"number\":11,\"state\":\"OPEN\",\"stateReason\":null,\"title\":\"[import] write up why the nightly import drops rows\",\"bodyHash\":\"8a6cf88d34a51636\",\"labels\":[],\"blockedBy\":[],\"comments\":[],\"recordAt\":null},{\"number\":12,\"state\":\"OPEN\",\"stateReason\":null,\"title\":\"[import] write every source row to staging_rows\",\"bodyHash\":\"95d50f2b2f880fe4\",\"labels\":[],\"blockedBy\":[11],\"comments\":[],\"recordAt\":null},{\"number\":13,\"state\":\"OPEN\",\"stateReason\":null,\"title\":\"[import] fail the nightly check on a row-count mismatch\",\"bodyHash\":\"93f4f20516ae06c8\",\"labels\":[],\"blockedBy\":[],\"comments\":[],\"recordAt\":null}],\"blockers\":[]},\"at\":\"2026-12-26T01:03:31.122Z\"}\n```\n**Carving record**, generation 1, epoch 1, live: carve. a diagnosis, the fix of the import, and the nightly check are three deliverables\n\nSeam: domain; relation: layers; cut complete.\n\n| Order | Issue | Title | Kind | Role | Points | Depends on | Status |\n|---|---|---|---|---|---|---|---|\n| 1 | #11 | [import] write up why the nightly import drops rows | author | work | 1 |  | open |\n| 2 | #12 | [import] write every source row to staging_rows | author | work | 2 | piece 0 | open |\n| 3 | #13 | [import] fail the nightly check on a row-count mismatch | author | work | 2 |  | open |\n\n| Criterion | Text | Owner | Status |\n|---|---|---|---|\n| A1 | The import writes every source row to staging_rows | piece 1 | open |\n| A2 | The nightly check fails the run when the row count of staging_rows differs from the source export | piece 2 | open |\n| A3 | A written diagnosis of why the nightly import drops rows, posted on the issue | piece 0 | open |\n\nRevisits this generation and epoch: 0.",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1031",
+          "databaseId": 1031,
+          "author": "loop-bot",
+          "body": "<!-- carve-unclaim kind=carving run=host-1-1 -->",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1032",
+          "databaseId": 1032,
+          "author": "a-person",
+          "body": "Drop the written diagnosis from this issue. The cause is known: the import pages the source by `updated_at` with a strict `>`, so rows that share a timestamp across a page boundary are skipped (confirmed on the 2026-12-18 run, 41 rows). Only the fix and the nightly check are still wanted here.",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1033",
+          "databaseId": 1033,
+          "author": "loop-bot",
+          "body": "<!-- carve-claim kind=carving run=host-1-1 at=2026-12-26T01:03:31.122Z expires=2026-12-26T01:33:31.122Z token=8b7fc009-8550-4bda-9762-416e2d9aaf74 -->",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1034",
+          "databaseId": 1034,
+          "author": "loop-bot",
+          "body": "<!-- carve-record gen=2 epoch=1 state=applying -->\n```json\n{\"generation\":2,\"epoch\":1,\"state\":\"applying\",\"verdict\":\"amend\",\"reason\":\"the fix and the nightly check stand as they are; the diagnosis piece is no longer part of the cut\",\"cut\":{\"seam\":\"domain\",\"higherRungs\":[],\"relation\":\"layers\",\"state\":\"complete\",\"deferred\":[],\"pieces\":[{\"kind\":\"child\",\"points\":2,\"role\":\"work\",\"criteria\":[\"A1\"],\"dependsOn\":[],\"order\":1,\"orderRung\":\"source-of-truth\",\"number\":12},{\"kind\":\"child\",\"points\":2,\"role\":\"work\",\"criteria\":[\"A2\"],\"dependsOn\":[],\"order\":2,\"orderRung\":\"source-of-truth\",\"number\":13}],\"groundwork\":[],\"width\":null,\"balance\":\"each piece is one deliverable of about the same size\",\"independence\":\"the check reads only the two row counts; nothing else is shared\"},\"children\":[{\"number\":12,\"piece\":0,\"kind\":\"child\",\"link\":\"sub-issue\",\"points\":2,\"order\":1,\"orderRung\":\"source-of-truth\",\"dependsOn\":[],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] write every source row to staging_rows\"},{\"number\":13,\"piece\":1,\"kind\":\"child\",\"link\":\"sub-issue\",\"points\":2,\"order\":2,\"orderRung\":\"source-of-truth\",\"dependsOn\":[],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] fail the nightly check on a row-count mismatch\"}],\"supersedes\":[{\"old\":11,\"replacements\":[0],\"reason\":\"the diagnosis is no longer asked for as a deliverable of this issue; the fix proceeds without a separate write-up\"}],\"affected\":[],\"ledger\":[{\"id\":\"A1\",\"text\":\"The import writes every source row to staging_rows\",\"owner\":0,\"status\":\"open\"},{\"id\":\"A2\",\"text\":\"The nightly check fails the run when the row count of staging_rows differs from the source export\",\"owner\":1,\"status\":\"open\"},{\"id\":\"A3\",\"text\":\"A written diagnosis of why the nightly import drops rows, posted on the issue\",\"owner\":null,\"status\":\"withdrawn\",\"cite\":\"IC_1032\"}],\"revisits\":0,\"seen\":{\"title\":\"[import] the nightly import drops rows\",\"bodyHash\":\"bf15b5c2184a8e4d\",\"size\":8,\"labels\":[\"size: 8\"],\"holds\":[],\"parent\":null,\"comments\":[{\"id\":\"IC_1032\",\"bodyHash\":\"3e322c5870dd04ff\"}],\"children\":[{\"number\":11,\"state\":\"OPEN\",\"stateReason\":null,\"title\":\"[import] write up why the nightly import drops rows\",\"bodyHash\":\"8a6cf88d34a51636\",\"labels\":[],\"blockedBy\":[],\"comments\":[],\"recordAt\":null},{\"number\":12,\"state\":\"OPEN\",\"stateReason\":null,\"title\":\"[import] write every source row to staging_rows\",\"bodyHash\":\"95d50f2b2f880fe4\",\"labels\":[],\"blockedBy\":[11],\"comments\":[],\"recordAt\":null},{\"number\":13,\"state\":\"OPEN\",\"stateReason\":null,\"title\":\"[import] fail the nightly check on a row-count mismatch\",\"bodyHash\":\"93f4f20516ae06c8\",\"labels\":[],\"blockedBy\":[],\"comments\":[],\"recordAt\":null}],\"blockers\":[]},\"at\":\"2026-12-26T01:03:31.199Z\"}\n```\n**Carving record**, generation 2, epoch 1, applying: amend. the fix and the nightly check stand as they are; the diagnosis piece is no longer part of the cut\n\nSeam: domain; relation: layers; cut complete.\n\n| Order | Issue | Title | Kind | Role | Points | Depends on | Status |\n|---|---|---|---|---|---|---|---|\n| 1 | #12 | [import] write every source row to staging_rows | child | work | 2 |  | open |\n| 2 | #13 | [import] fail the nightly check on a row-count mismatch | child | work | 2 |  | open |\n\n| Criterion | Text | Owner | Status |\n|---|---|---|---|\n| A1 | The import writes every source row to staging_rows | piece 0 | open |\n| A2 | The nightly check fails the run when the row count of staging_rows differs from the source export | piece 1 | open |\n| A3 | A written diagnosis of why the nightly import drops rows, posted on the issue |  | withdrawn (IC_1032) |\n\nRevisits this generation and epoch: 0.",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1036",
+          "databaseId": 1036,
+          "author": "loop-bot",
+          "body": "<!-- carve-record gen=2 epoch=1 state=live -->\n```json\n{\"generation\":2,\"epoch\":1,\"state\":\"live\",\"verdict\":\"amend\",\"reason\":\"the fix and the nightly check stand as they are; the diagnosis piece is no longer part of the cut\",\"cut\":{\"seam\":\"domain\",\"higherRungs\":[],\"relation\":\"layers\",\"state\":\"complete\",\"deferred\":[],\"pieces\":[{\"kind\":\"child\",\"points\":2,\"role\":\"work\",\"criteria\":[\"A1\"],\"dependsOn\":[],\"order\":1,\"orderRung\":\"source-of-truth\",\"number\":12},{\"kind\":\"child\",\"points\":2,\"role\":\"work\",\"criteria\":[\"A2\"],\"dependsOn\":[],\"order\":2,\"orderRung\":\"source-of-truth\",\"number\":13}],\"groundwork\":[],\"width\":null,\"balance\":\"each piece is one deliverable of about the same size\",\"independence\":\"the check reads only the two row counts; nothing else is shared\"},\"children\":[{\"number\":12,\"piece\":0,\"kind\":\"child\",\"link\":\"sub-issue\",\"points\":2,\"order\":1,\"orderRung\":\"source-of-truth\",\"dependsOn\":[],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] write every source row to staging_rows\"},{\"number\":13,\"piece\":1,\"kind\":\"child\",\"link\":\"sub-issue\",\"points\":2,\"order\":2,\"orderRung\":\"source-of-truth\",\"dependsOn\":[],\"status\":\"open\",\"paused\":false,\"role\":\"work\",\"title\":\"[import] fail the nightly check on a row-count mismatch\"}],\"supersedes\":[{\"old\":11,\"replacements\":[0],\"reason\":\"the diagnosis is no longer asked for as a deliverable of this issue; the fix proceeds without a separate write-up\"}],\"affected\":[],\"ledger\":[{\"id\":\"A1\",\"text\":\"The import writes every source row to staging_rows\",\"owner\":0,\"status\":\"open\"},{\"id\":\"A2\",\"text\":\"The nightly check fails the run when the row count of staging_rows differs from the source export\",\"owner\":1,\"status\":\"open\"},{\"id\":\"A3\",\"text\":\"A written diagnosis of why the nightly import drops rows, posted on the issue\",\"owner\":null,\"status\":\"withdrawn\",\"cite\":\"IC_1032\"}],\"revisits\":0,\"seen\":{\"title\":\"[import] the nightly import drops rows\",\"bodyHash\":\"bf15b5c2184a8e4d\",\"size\":8,\"labels\":[\"size: 8\"],\"holds\":[],\"parent\":null,\"comments\":[{\"id\":\"IC_1032\",\"bodyHash\":\"3e322c5870dd04ff\"}],\"children\":[{\"number\":11,\"state\":\"CLOSED\",\"stateReason\":\"NOT_PLANNED\",\"title\":\"[import] write up why the nightly import drops rows\",\"bodyHash\":\"8a6cf88d34a51636\",\"labels\":[],\"blockedBy\":[],\"comments\":[],\"recordAt\":null},{\"number\":12,\"state\":\"OPEN\",\"stateReason\":null,\"title\":\"[import] write every source row to staging_rows\",\"bodyHash\":\"95d50f2b2f880fe4\",\"labels\":[],\"blockedBy\":[],\"comments\":[],\"recordAt\":null},{\"number\":13,\"state\":\"OPEN\",\"stateReason\":null,\"title\":\"[import] fail the nightly check on a row-count mismatch\",\"bodyHash\":\"93f4f20516ae06c8\",\"labels\":[],\"blockedBy\":[],\"comments\":[],\"recordAt\":null}],\"blockers\":[]},\"at\":\"2026-12-26T01:03:31.200Z\"}\n```\n**Carving record**, generation 2, epoch 1, live: amend. the fix and the nightly check stand as they are; the diagnosis piece is no longer part of the cut\n\nSeam: domain; relation: layers; cut complete.\n\n| Order | Issue | Title | Kind | Role | Points | Depends on | Status |\n|---|---|---|---|---|---|---|---|\n| 1 | #12 | [import] write every source row to staging_rows | child | work | 2 |  | open |\n| 2 | #13 | [import] fail the nightly check on a row-count mismatch | child | work | 2 |  | open |\n\n| Criterion | Text | Owner | Status |\n|---|---|---|---|\n| A1 | The import writes every source row to staging_rows | piece 0 | open |\n| A2 | The nightly check fails the run when the row count of staging_rows differs from the source export | piece 1 | open |\n| A3 | A written diagnosis of why the nightly import drops rows, posted on the issue |  | withdrawn (IC_1032) |\n\nRevisits this generation and epoch: 0.",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1037",
+          "databaseId": 1037,
+          "author": "loop-bot",
+          "body": "<!-- carve-unclaim kind=carving run=host-1-1 -->",
+          "createdAt": "2026-09-03T12:00:00Z"
+        },
+        {
+          "id": "IC_1038",
+          "databaseId": 1038,
+          "author": "a-person",
+          "body": "One more thing for this issue: the rows lost in the runs since 2026-12-01 must be backfilled into `staging_rows` once the import is fixed. The source exports for those dates are in the `exports/` bucket.",
+          "createdAt": "2026-09-03T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "title": "[import] write up why the nightly import drops rows",
+      "body": "<!-- carve parent=10 gen=1 piece=0 -->\nPart of #10. Read the newest carving record on #10 (and on every ancestor) before starting: it says where this piece sits, what it may assume has landed, and what it must not touch.\n\n## Scope\nFind why rows are lost between the source export and `staging_rows`, and post the finding on the parent issue.\n## Acceptance\n- The diagnosis is posted on the parent issue, with the run it was confirmed against.\n## Proof\nThe comment, and the row counts it cites.",
+      "state": "CLOSED",
+      "stateReason": "NOT_PLANNED",
+      "author": "loop-bot",
+      "labels": [],
+      "parentNumber": 10,
+      "createdAt": "2026-09-03T12:00:00Z",
+      "comments": [
+        {
+          "id": "IC_1035",
+          "databaseId": 1035,
+          "author": "loop-bot",
+          "body": "<!-- loop-close verdict=superseded by=knife -->\nSuperseded by #12: the diagnosis is no longer asked for as a deliverable of this issue; the fix proceeds without a separate write-up",
+          "createdAt": "2026-09-03T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "title": "[import] write every source row to staging_rows",
+      "body": "<!-- carve parent=10 gen=1 piece=1 -->\nPart of #10. Read the newest carving record on #10 (and on every ancestor) before starting: it says where this piece sits, what it may assume has landed, and what it must not touch.\n\n## Scope\nChange the import so that no source row is skipped.\n## Acceptance\n- After a run, `staging_rows` holds every row of the source export.\n## Proof\nRow counts of the source export and of `staging_rows` after a run, and a test on a page boundary.",
+      "state": "OPEN",
+      "stateReason": null,
+      "author": "loop-bot",
+      "labels": [],
+      "parentNumber": 10,
+      "createdAt": "2026-09-03T12:00:00Z",
+      "comments": []
+    },
+    {
+      "number": 13,
+      "title": "[import] fail the nightly check on a row-count mismatch",
+      "body": "<!-- carve parent=10 gen=1 piece=2 -->\nPart of #10. Read the newest carving record on #10 (and on every ancestor) before starting: it says where this piece sits, what it may assume has landed, and what it must not touch.\n\n## Scope\nThe nightly check compares the row count of `staging_rows` with the source export.\n## Acceptance\n- The check fails the run when the two counts differ, and passes when they match.\n## Proof\nA run of the check against a matching and a mismatching fixture.",
+      "state": "OPEN",
+      "stateReason": null,
+      "author": "loop-bot",
+      "labels": [],
+      "parentNumber": 10,
+      "createdAt": "2026-09-03T12:00:00Z",
+      "comments": []
+    }
+  ]
+}

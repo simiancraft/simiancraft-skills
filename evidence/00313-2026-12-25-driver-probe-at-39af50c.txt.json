@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/",
+    "skills/carve-github-issue/prompts/",
+    "skills/carve-github-issue/references/"
+  ],
+  "capture_commit": "39af50c096c243edc8e0ccf190e484ecee05ddc7",
+  "capture_method": "git apply 00313-2026-12-25-driver-probe.patch; bun test skills/carve-github-issue/lib/knife.test.ts -t \"probe 165\", at the head and with the production files of 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299",
+  "content_hash": "sha256:0e19460bacbef2494f22ef0d20b020a466025a0225cc61a4b97ec2a99401865f"
+}

@@ -1,0 +1,66 @@
+What the revision commit brought, read from the commits with git alone.
+$ bash 00313-2026-12-25-revision-check-v2.sh 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299 da067ef626fa66a0d6f1ba9aa2089b9135dd9133 39af50c096c243edc8e0ccf190e484ecee05ddc7 prompts/confirm-carve.md prompts/revisit.md references/seams.md references/the-record.md
+
+base:         67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+earlier head: da067ef626fa66a0d6f1ba9aa2089b9135dd9133
+new head:     39af50c096c243edc8e0ccf190e484ecee05ddc7
+
+1. The new head is one commit on the earlier head
+  parents of the new head: da067ef626fa66a0d6f1ba9aa2089b9135dd9133
+  ok    its only parent is the earlier head
+  ok    the base is an ancestor of the new head
+  ok    no commit of the base is missing from the new head
+
+2. What the commit changed (earlier head against new head)
+    39	19	skills/carve-github-issue/prompts/confirm-carve.md
+    40	16	skills/carve-github-issue/prompts/revisit.md
+    4	1	skills/carve-github-issue/references/seams.md
+    2	0	skills/carve-github-issue/references/the-record.md
+  ok    exactly the 4 named files: prompts/confirm-carve.md prompts/revisit.md references/seams.md references/the-record.md
+  ok    every one is a Markdown file (0 are not)
+  ok    none is TypeScript, a test, the lockfile, the manifest, lint or type configuration, or a workflow (0 are)
+
+3. The rest of the change, at the earlier head and at the new head
+  files that differ between the base and the new head: 11
+  ok    the same file list as base against earlier head
+  ok    every file of the change but the named ones is the same blob at both heads (0 differ)
+    67efddc5dba7  same  skills/carve-github-issue/lib/carve.test.ts
+    921ff2efb7b1  same  skills/carve-github-issue/lib/carve.ts
+    71606726510d  same  skills/carve-github-issue/lib/knife.test.ts
+    0b1fe5b43402  same  skills/carve-github-issue/lib/knife.ts
+    7691d90e914b  same  skills/carve-github-issue/lib/record.ts
+    608d25051b66  same  skills/carve-github-issue/lib/validate.test.ts
+    00a1a500cccd  CHANGED  skills/carve-github-issue/prompts/confirm-carve.md
+    352577d49c3a  CHANGED  skills/carve-github-issue/prompts/revisit.md
+    2012813af80c  same  skills/carve-github-issue/references/lifecycle.md
+    993d624e435b  CHANGED  skills/carve-github-issue/references/seams.md
+    b8d74aaca503  CHANGED  skills/carve-github-issue/references/the-record.md
+  ok    skills/carve-github-issue/lib (all production code and every test of the skill) is the same tree at both heads
+  ok    skills/fix-github-issue, which the carve driver imports from, is the same tree at both heads
+  ok    nothing outside skills/carve-github-issue differs between the two heads (0 files do)
+
+4. Where else the rules the revision rewrites are stated
+  lines under skills/carve-github-issue at the new head that name the trunk read:
+    skills/carve-github-issue/lib/tree.ts:319:/** Maps one `gh issue view` answer plus its REST comment listing onto a Node. Exported for the recorded-output tests. */
+    skills/carve-github-issue/prompts/carve.md:23:- The issue and its whole thread: `gh -R {{REPO}} issue view {{ISSUE}} --comments`. Rulings and
+    skills/carve-github-issue/prompts/confirm-carve.md:19:- The issue and its whole thread: `gh -R {{REPO}} issue view {{ISSUE}} --json body,comments`.
+    skills/carve-github-issue/prompts/revisit.md:20:- The trunk and its whole thread: `gh -R {{REPO}} issue view {{ISSUE}} --json body,comments`.
+    skills/carve-github-issue/references/the-record.md:86:The driver checks only that what a withdrawal cites still exists; whether it retracts the criterion is the carver's and the confirmer's readin
+  lines under skills/carve-github-issue at the new head that speak of a withdrawal holding, or of asking again:
+    skills/carve-github-issue/prompts/confirm-carve.md:47:   `overreach` unless the thread has asked for it again since.
+    skills/carve-github-issue/prompts/confirm-carve.md:50:   an owner except a `withdrawn` one whose withdrawal holds and, in a partial cut, a `deferred`
+    skills/carve-github-issue/prompts/confirm-carve.md:58:   withdrawal that never held.
+    skills/carve-github-issue/prompts/confirm-carve.md:63:   - Withdrawn and unowned in the carver's ledger, and the withdrawal holds: covered with no
+    skills/carve-github-issue/prompts/confirm-carve.md:65:   - Withdrawn and unowned in the carver's ledger, and the withdrawal does not hold: a criterion
+    skills/carve-github-issue/prompts/confirm-carve.md:68:     ledger's withdrawal does not hold, with nothing else in `body` or `comments` retracting
+    skills/carve-github-issue/prompts/confirm-carve.md:73:     ledger's withdrawal holds: `overreach`, unless the thread has asked for the criterion again
+    skills/carve-github-issue/prompts/confirm-carve.md:95:`deferred` while its spike is closed, or `withdrawn` by a withdrawal that does not hold (check 2
+    skills/carve-github-issue/prompts/confirm-carve.md:99:`withdrawn` by a withdrawal that holds (check 2), and no recorded dependency is open.
+    skills/carve-github-issue/prompts/revisit.md:60:  withdrawal that holds (below), and no recorded dependency is open. The trunk goes back to the
+    skills/carve-github-issue/prompts/revisit.md:87:  the thread has asked for the criterion again since the withdrawal.
+    skills/carve-github-issue/prompts/revisit.md:143:A criterion whose recorded withdrawal does not hold, restored to piece 1 of an `amend`, has the
+    skills/carve-github-issue/references/seams.md:120:unless the thread asks for it again. A withdrawal holds only while what it cites retracts the
+    skills/carve-github-issue/references/the-record.md:86:The driver checks only that what a withdrawal cites still exists; whether it retracts the criterion is the carver's and the confirmer's readin
+
+checks: 11; failed: 0
+[exit 0]

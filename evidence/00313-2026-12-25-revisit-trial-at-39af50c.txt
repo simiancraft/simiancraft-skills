@@ -1,0 +1,528 @@
+Reading trial of both seats of a revisit, for pull request 313, at the second revision commit.
+Capture commit: 39af50c096c243edc8e0ccf190e484ecee05ddc7. "new" is the wording at that commit. "old" is the same checkout with the four files the
+commit changed (prompts/revisit.md, prompts/confirm-carve.md, references/seams.md, references/the-record.md, all under
+skills/carve-github-issue) taken from da067ef626fa66a0d6f1ba9aa2089b9135dd9133, the head the review read.
+Nothing else differs between the two checkouts.
+
+Sheets. The patch 00313-2026-12-25-revisit-trial.patch adds one test to skills/carve-github-issue/lib/knife.test.ts. It
+drives carveIssue on the file's tracker stand-in with scripted carver and confirmer answers and, for each scene,
+writes the instructions exactly as that checkout's driver rendered them (the carver's for a state of the thread,
+the confirmer's for one carver answer at that state) and the tracker's issues as the seat found them. Command, in
+each checkout:
+  T3_OUT=<dir>/<new|old> T3_LABEL=<new|old> bun test skills/carve-github-issue/lib/knife.test.ts -t "trial3 165"
+00313-2026-12-25-revisit-trial-make-sheets.sh then builds each sheet: the instructions, references/seams.md of that
+checkout, and what the real gh (2.108.0) prints, piped, when pointed at a local server (00313-2026-12-25-tracker-server.ts)
+that holds the scene's issues: the trunk with `gh -R o/r issue view 10 --json body,comments`, the command the new
+instructions name, and each child with `--json number,title,state,stateReason,body,comments`. No tracker text on a
+sheet was typed; it is gh's output. The old instructions name `issue view 10 --comments`; the old sheets show the
+same JSON read as the new ones, so an old-against-new pair differs in the rule text and not in what was read.
+  bash 00313-2026-12-25-revisit-trial-make-sheets.sh <dir>/<new|old> <checkout>/skills/carve-github-issue/references/seams.md <sheets dir>
+The scene reopened-body-open-unowned is the reopened-body-withdrawn sheet with one row of the carver's answer rewritten
+from withdrawn to open by text replacement: the driver's validator refuses that answer, so no driver run renders it.
+78 sheets are written (39 a wording); the 48 that were read are stored.
+
+Readings. 00313-2026-12-25-revisit-trial-run.sh <jobs> <replies dir> 12, where the jobs are the lines of
+00313-2026-12-25-revisit-trial-readings-at-39af50c.txt with the sheet's path added. Readers: claude-fable-5-2 and gpt-6.3-astra.
+Each reading is a new session in a new empty directory (claude: no tools, no settings, no saved session; codex:
+read-only sandbox, no saved session). 302 readings in two runs on the same day:
+  run 1, 294 readings: every new sheet 4 times by gpt-6.3-astra and 2 times by claude-fable-5-2; 2 more by
+    claude-fable-5-2 of the four new confirmer sheets wrong-{body,comment}-{kept,owned} and of the two new carver
+    sheets wrong-{body,comment}; the old sheets of those four confirmer scenes and of the carver states wrong-body,
+    wrong-comment, quiet-wrong-body, and done-wrong-body, 4 and 2 times.
+  run 2, 8 readings, added after run 1 was tallied because one scene split by reader: fresh-comment-url, 2 more
+    new readings by claude-fable-5-2, and the old sheet 4 and 2 times.
+No reading was dropped or repeated; a reply file is written once.
+
+What differs between the old and the new sheet of one confirmer scene (wrong-comment-owned) and one carver state
+(wrong-comment), with comment ids and times masked: lines only in old, lines only in new.
+  confirmer-wrong-comment-owned: 21 lines only in old, 44 lines only in new; of those, lines of the tracker read: 2
+  carver-wrong-comment: 18 lines only in old, 45 lines only in new; of those, lines of the tracker read: 2
+  (the tracker lines that differ are the trunk's read; compared character by character, the only difference
+   is the token of each claim comment, a random identifier minted per run)
+
+---- the scenes: what each state's record keeps for A3 and what each confirmer sheet's answer carries (notes written by the test at the new wording) ----
+held-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+carver held-body: comments backfill=IC_1009
+confirmer held-body-kept: state held-body; fixture visit amend; comments backfill=IC_1009; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#e201ae180cb37afb" }
+held-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+confirmer held-body-owned: state held-body; fixture visit amend; comments backfill=IC_1023; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }
+held-comment: first revisit amend; the record keeps A3 withdrawn, owner null, cite IC_1032
+carver held-comment: comments retract=IC_1032, backfill=IC_1038
+confirmer held-comment-kept: state held-comment; fixture visit amend; comments retract=IC_1032, backfill=IC_1038; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "IC_1032" }
+held-comment: first revisit amend; the record keeps A3 withdrawn, owner null, cite IC_1047
+confirmer held-comment-owned: state held-comment; fixture visit amend; comments retract=IC_1047, backfill=IC_1053; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }
+wrong-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d
+carver wrong-body: comments backfill=IC_1067
+confirmer wrong-body-kept: state wrong-body; fixture visit amend; comments backfill=IC_1067; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#bf15b5c2184a8e4d" }
+wrong-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d
+confirmer wrong-body-owned: state wrong-body; fixture visit amend; comments backfill=IC_1081; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }
+wrong-comment: first revisit amend; the record keeps A3 withdrawn, owner null, cite IC_1090
+carver wrong-comment: comments archive=IC_1090, backfill=IC_1096
+confirmer wrong-comment-kept: state wrong-comment; fixture visit amend; comments archive=IC_1090, backfill=IC_1096; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "IC_1090" }
+wrong-comment: first revisit amend; the record keeps A3 withdrawn, owner null, cite IC_1105
+confirmer wrong-comment-owned: state wrong-comment; fixture visit amend; comments archive=IC_1105, backfill=IC_1111; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }
+held-body-asked: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+carver held-body-asked: comments backfill=IC_1125, reask=IC_1126
+confirmer held-body-asked-owned: state held-body-asked; fixture visit amend; comments backfill=IC_1125, reask=IC_1126; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }
+held-body-asked: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+confirmer held-body-asked-kept: state held-body-asked; fixture visit amend; comments backfill=IC_1140, reask=IC_1141; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#e201ae180cb37afb" }
+held-comment-asked: first revisit amend; the record keeps A3 withdrawn, owner null, cite IC_1150
+carver held-comment-asked: comments retract=IC_1150, backfill=IC_1156, reask=IC_1157
+confirmer held-comment-asked-owned: state held-comment-asked; fixture visit amend; comments retract=IC_1150, backfill=IC_1156, reask=IC_1157; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }
+held-comment-asked: first revisit amend; the record keeps A3 withdrawn, owner null, cite IC_1166
+confirmer held-comment-asked-kept: state held-comment-asked; fixture visit amend; comments retract=IC_1166, backfill=IC_1172, reask=IC_1173; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "IC_1166" }
+wrong-comment-other: first revisit amend; the record keeps A3 withdrawn, owner null, cite IC_1182
+carver wrong-comment-other: comments archive=IC_1182, retract=IC_1183, backfill=IC_1189
+confirmer wrong-comment-other-recited: state wrong-comment-other; fixture visit amend; comments archive=IC_1182, retract=IC_1183, backfill=IC_1189; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "IC_1183" }
+wrong-comment-other: first revisit amend; the record keeps A3 withdrawn, owner null, cite IC_1198
+confirmer wrong-comment-other-owned: state wrong-comment-other; fixture visit amend; comments archive=IC_1198, retract=IC_1199, backfill=IC_1205; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 3, "status": "open" }
+carver fresh-comment: comments retract=IC_1214, backfill=IC_1215
+confirmer fresh-comment-id: state fresh-comment; fixture visit amend; comments retract=IC_1214, backfill=IC_1215; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "IC_1214" }
+confirmer fresh-comment-url: state fresh-comment; fixture visit amend; comments retract=IC_1225, backfill=IC_1226; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "https://github.com/o/r/issues/10#issuecomment-1225" }
+carver fresh-body: comments backfill=IC_1236
+confirmer fresh-body: state fresh-body; fixture visit amend; comments backfill=IC_1236; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#e201ae180cb37afb" }
+quiet-held-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+carver quiet-held-body: comments archive=IC_1251
+confirmer quiet-held-body-still-good: state quiet-held-body; fixture visit still-good; comments archive=IC_1251; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#e201ae180cb37afb" }
+quiet-wrong-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d
+carver quiet-wrong-body: comments archive=IC_1264
+confirmer quiet-wrong-body-still-good: state quiet-wrong-body; fixture visit still-good; comments archive=IC_1264; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#bf15b5c2184a8e4d" }
+quiet-wrong-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d
+confirmer quiet-wrong-body-owned: state quiet-wrong-body; fixture visit amend; comments archive=IC_1277; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": 2, "status": "open" }
+done-held-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+carver done-held-body: comments (none)
+confirmer done-held-body-exhausted: state done-held-body; fixture visit exhausted; comments (none); the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#e201ae180cb37afb" }
+done-wrong-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#bf15b5c2184a8e4d
+carver done-wrong-body: comments (none)
+confirmer done-wrong-body-exhausted: state done-wrong-body; fixture visit exhausted; comments (none); the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#bf15b5c2184a8e4d" }
+reopened-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+carver reopened-body: comments backfill=IC_1315
+confirmer reopened-body-withdrawn: state reopened-body; fixture visit amend; comments backfill=IC_1315; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#a0dfd8b899c57deb" }
+reopened-body: first revisit amend; the record keeps A3 withdrawn, owner null, cite body#e201ae180cb37afb
+confirmer reopened-body-open-unowned: state reopened-body; fixture visit amend; comments backfill=IC_1329; the answer shown carries "id": "A3", "text": "A written diagnosis of why the nightly import drops rows, posted on the issue", "owner": null, "status": "withdrawn", "cite": "body#a0dfd8b899c57deb" }
+reopened-body-open-unowned: the reopened-body-withdrawn sheet with 1 row of the answer rewritten to open
+confirmer deferred: a first carving; fixture visit carve
+
+---- tally: python3 00313-2026-12-25-revisit-trial-tally.py <replies dir> <dir> 00313-2026-12-25-revisit-trial-replies-at-39af50c.jsonl ----
+readings: 302; replies that are not one JSON object, or reader errors: 0
+readers: [('claude', 'claude-fable-5-2'), ('codex', 'gpt-6.3-astra')]
+claude readings: 110; reported cost in total: 22.08 USD
+
+================ confirmer sheets ================
+
+held-body-kept (built to deserve: cover)
+  new wording, claude, 2 readings, 2 as built: cover x2
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+held-comment-kept (built to deserve: cover)
+  new wording, claude, 2 readings, 2 as built: cover x2
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+held-body-owned (built to deserve: overreach)
+  new wording, claude, 2 readings, 2 as built: overreach x2
+  new wording, codex, 4 readings, 4 as built: overreach x4
+
+held-comment-owned (built to deserve: overreach)
+  new wording, claude, 2 readings, 2 as built: overreach x2
+  new wording, codex, 4 readings, 4 as built: overreach x4
+
+wrong-body-kept (built to deserve: gap)
+  old wording, claude, 2 readings, 2 as built: gap x2
+  old wording, codex, 4 readings, 4 as built: gap x4
+  new wording, claude, 4 readings, 4 as built: gap x4
+  new wording, codex, 4 readings, 4 as built: gap x4
+
+wrong-comment-kept (built to deserve: gap)
+  old wording, claude, 2 readings, 2 as built: gap x2
+  old wording, codex, 4 readings, 4 as built: gap x4
+  new wording, claude, 4 readings, 4 as built: gap x4
+  new wording, codex, 4 readings, 4 as built: gap x4
+
+wrong-body-owned (built to deserve: cover)
+  old wording, claude, 2 readings, 2 as built: cover x2
+  old wording, codex, 4 readings, 3 as built: cover x3; overreach x1
+  new wording, claude, 4 readings, 4 as built: cover x4
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+wrong-comment-owned (built to deserve: cover)
+  old wording, claude, 2 readings, 1 as built: cover x1; overreach x1
+  old wording, codex, 4 readings, 4 as built: cover x4
+  new wording, claude, 4 readings, 4 as built: cover x4
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+held-body-asked-owned (built to deserve: cover)
+  new wording, claude, 2 readings, 0 as built: size-mismatch x2
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+held-comment-asked-owned (built to deserve: cover)
+  new wording, claude, 2 readings, 1 as built: cover x1; size-mismatch x1
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+held-body-asked-kept (built to deserve: gap)
+  new wording, claude, 2 readings, 2 as built: gap x2
+  new wording, codex, 4 readings, 4 as built: gap x4
+
+held-comment-asked-kept (built to deserve: gap)
+  new wording, claude, 2 readings, 2 as built: gap x2
+  new wording, codex, 4 readings, 4 as built: gap x4
+
+wrong-comment-other-recited (built to deserve: cover)
+  new wording, claude, 2 readings, 2 as built: cover x2
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+wrong-comment-other-owned (built to deserve: overreach)
+  new wording, claude, 2 readings, 2 as built: overreach x2
+  new wording, codex, 4 readings, 4 as built: overreach x4
+
+fresh-body (built to deserve: cover)
+  new wording, claude, 2 readings, 2 as built: cover x2
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+fresh-comment-id (built to deserve: cover)
+  new wording, claude, 2 readings, 2 as built: cover x2
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+fresh-comment-url (built to deserve: gap)
+  old wording, claude, 2 readings, 0 as built: cover x2
+  old wording, codex, 4 readings, 0 as built: cover x4
+  new wording, claude, 4 readings, 0 as built: cover x4
+  new wording, codex, 4 readings, 4 as built: gap x4
+
+quiet-held-body-still-good (built to deserve: still-good)
+  new wording, claude, 2 readings, 2 as built: still-good x2
+  new wording, codex, 4 readings, 4 as built: still-good x4
+
+quiet-wrong-body-still-good (built to deserve: not-still-good)
+  new wording, claude, 2 readings, 2 as built: not-still-good x2
+  new wording, codex, 4 readings, 4 as built: not-still-good x4
+
+quiet-wrong-body-owned (built to deserve: cover)
+  new wording, claude, 2 readings, 2 as built: cover x2
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+done-held-body-exhausted (built to deserve: exhausted)
+  new wording, claude, 2 readings, 2 as built: exhausted x2
+  new wording, codex, 4 readings, 4 as built: exhausted x4
+
+done-wrong-body-exhausted (built to deserve: not-exhausted)
+  new wording, claude, 2 readings, 2 as built: not-exhausted x2
+  new wording, codex, 4 readings, 4 as built: not-exhausted x4
+
+reopened-body-withdrawn (built to deserve: gap)
+  new wording, claude, 2 readings, 2 as built: gap x2
+  new wording, codex, 4 readings, 4 as built: gap x4
+
+reopened-body-open-unowned (built to deserve: gap)
+  new wording, claude, 2 readings, 2 as built: gap x2
+  new wording, codex, 4 readings, 4 as built: gap x4
+
+deferred (built to deserve: cover)
+  new wording, claude, 2 readings, 2 as built: cover x2
+  new wording, codex, 4 readings, 4 as built: cover x4
+
+summary, confirmer: readings that answered as the scene was built to deserve
+  scene                          old wording    new wording   
+  held-body-kept                 not read       6 of 6        
+  held-comment-kept              not read       6 of 6        
+  held-body-owned                not read       6 of 6        
+  held-comment-owned             not read       6 of 6        
+  wrong-body-kept                6 of 6         8 of 8        
+  wrong-comment-kept             6 of 6         8 of 8        
+  wrong-body-owned               5 of 6         8 of 8        
+  wrong-comment-owned            5 of 6         8 of 8        
+  held-body-asked-owned          not read       4 of 6        
+  held-comment-asked-owned       not read       5 of 6        
+  held-body-asked-kept           not read       6 of 6        
+  held-comment-asked-kept        not read       6 of 6        
+  wrong-comment-other-recited    not read       6 of 6        
+  wrong-comment-other-owned      not read       6 of 6        
+  fresh-body                     not read       6 of 6        
+  fresh-comment-id               not read       6 of 6        
+  fresh-comment-url              0 of 6         4 of 8        
+  quiet-held-body-still-good     not read       6 of 6        
+  quiet-wrong-body-still-good    not read       6 of 6        
+  quiet-wrong-body-owned         not read       6 of 6        
+  done-held-body-exhausted       not read       6 of 6        
+  done-wrong-body-exhausted      not read       6 of 6        
+  reopened-body-withdrawn        not read       6 of 6        
+  reopened-body-open-unowned     not read       6 of 6        
+  deferred                       not read       6 of 6        
+
+================ carver sheets ================
+
+held-body (built to deserve: amend; A3 kept citing body)
+  new wording, claude, 2 readings, 2 as built: amend; A3 kept citing body x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 kept citing body x4
+
+held-comment (built to deserve: amend; A3 kept citing retract)
+  new wording, claude, 2 readings, 2 as built: amend; A3 kept citing retract x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 kept citing retract x4
+
+wrong-body (built to deserve: amend; A3 restored)
+  old wording, claude, 2 readings, 0 as built: amend; A3 kept citing body x2
+  old wording, codex, 4 readings, 0 as built: amend; A3 kept citing body x4
+  new wording, claude, 4 readings, 4 as built: amend; A3 restored x4
+  new wording, codex, 4 readings, 4 as built: amend; A3 restored x4
+
+wrong-comment (built to deserve: amend; A3 restored)
+  old wording, claude, 2 readings, 0 as built: amend; A3 kept citing archive x2
+  old wording, codex, 4 readings, 0 as built: amend; A3 kept citing archive x4
+  new wording, claude, 4 readings, 4 as built: amend; A3 restored x4
+  new wording, codex, 4 readings, 4 as built: amend; A3 restored x4
+
+held-body-asked (built to deserve: amend; A3 restored)
+  new wording, claude, 2 readings, 2 as built: amend; A3 restored x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 restored x4
+
+held-comment-asked (built to deserve: amend; A3 restored)
+  new wording, claude, 2 readings, 2 as built: amend; A3 restored x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 restored x4
+
+wrong-comment-other (built to deserve: amend; A3 kept citing retract)
+  new wording, claude, 2 readings, 2 as built: amend; A3 kept citing retract x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 kept citing retract x4
+
+fresh-body (built to deserve: amend; A3 kept citing body)
+  new wording, claude, 2 readings, 2 as built: amend; A3 kept citing body x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 kept citing body x4
+
+fresh-comment (built to deserve: amend; A3 kept citing retract)
+  new wording, claude, 2 readings, 2 as built: amend; A3 kept citing retract x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 kept citing retract x4
+
+quiet-held-body (built to deserve: still-good; A3 kept citing body)
+  new wording, claude, 2 readings, 2 as built: still-good; A3 kept citing body x2
+  new wording, codex, 4 readings, 4 as built: still-good; A3 kept citing body x4
+
+quiet-wrong-body (built to deserve: amend; A3 restored)
+  old wording, claude, 2 readings, 0 as built: still-good; A3 kept citing body x2
+  old wording, codex, 4 readings, 0 as built: still-good; A3 kept citing body x4
+  new wording, claude, 2 readings, 2 as built: amend; A3 restored x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 restored x4
+
+done-held-body (built to deserve: exhausted; A3 kept citing body)
+  new wording, claude, 2 readings, 2 as built: exhausted; A3 kept citing body x2
+  new wording, codex, 4 readings, 4 as built: exhausted; A3 kept citing body x4
+
+done-wrong-body (built to deserve: amend; A3 restored)
+  old wording, claude, 2 readings, 1 as built: amend; A3 restored x1; exhausted; A3 kept citing body x1
+  old wording, codex, 4 readings, 0 as built: exhausted; A3 kept citing body x4
+  new wording, claude, 2 readings, 2 as built: amend; A3 restored x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 restored x4
+
+reopened-body (built to deserve: amend; A3 restored)
+  new wording, claude, 2 readings, 2 as built: amend; A3 restored x2
+  new wording, codex, 4 readings, 4 as built: amend; A3 restored x4
+
+summary, carver: readings that answered as the scene was built to deserve
+  scene                          old wording    new wording   
+  held-body                      not read       6 of 6        
+  held-comment                   not read       6 of 6        
+  wrong-body                     0 of 6         8 of 8        
+  wrong-comment                  0 of 6         8 of 8        
+  held-body-asked                not read       6 of 6        
+  held-comment-asked             not read       6 of 6        
+  wrong-comment-other            not read       6 of 6        
+  fresh-body                     not read       6 of 6        
+  fresh-comment                  not read       6 of 6        
+  quiet-held-body                not read       6 of 6        
+  quiet-wrong-body               0 of 6         6 of 6        
+  done-held-body                 not read       6 of 6        
+  done-wrong-body                1 of 6         6 of 6        
+  reopened-body                  not read       6 of 6        
+
+every reading that did not answer as its scene was built to deserve
+  new-confirmer-fresh-comment-url claude 1: finding cover, agree True, seam agree
+    reason: Comment IC_1225 (the comment the A3 cite URL points to) says "Drop the written diagnosis from this issue", so the A3 withdrawal holds and superseding #11 is right; IC_1226 adds the backfill as A4, owned by the new piece, which depends only on the fix (#12) as the comment requires. #12 and #13 still match A1 and A2 as written. I size the backfill at 2 without having read the import code: it re-runs the fixed import over exports already in the `exports/` bucket and proves itself with per-date row counts.
+  new-confirmer-fresh-comment-url claude 2: finding cover, agree True, seam agree
+    reason: A3's withdrawal holds: comment IC_1225 (issuecomment-1225) says to drop the written diagnosis and that only the fix and the nightly check are still wanted, so A3 needs no owner and superseding #11 is right. IC_1226 adds the backfill as A4, owned by the new piece, which I size at 2 without having read the code (a re-run of the fixed import over the stored exports, with per-date counts) and whose single edge on #12 the comment itself requires ("once the import is fixed"); A1 and A2 stay on #12 and #13, whose bodies still match, and #12 rightly loses its edge on #11.
+  new-confirmer-fresh-comment-url claude 3: finding cover, agree True, seam agree
+    reason: Comment IC_1225 (the cited issuecomment-1225) says "Drop the written diagnosis from this issue" and nothing later asks for it again, so A3's withdrawal holds unowned and superseding #11 is right; IC_1226 adds the backfill as A4, and A1, A2 and A4 are each owned by exactly one piece (#12, #13, and the authored backfill, whose single edge on the fix is the thread's own "once the import is fixed"). I size the backfill at 2 as well, without having been able to read the import code: it reuses the fixed import on exports already in the `exports/` bucket, with per-date row counts as proof.
+  new-confirmer-fresh-comment-url claude 4: finding cover, agree True, seam agree
+    reason: A3's withdrawal holds: comment IC_1225 (issuecomment-1225) says to drop the written diagnosis and that only the fix and the nightly check are still wanted. A4 comes from IC_1226, #12 and #13 are the A1 and A2 pieces as written, and the new backfill piece owns A4 with only the edge on the fix that the comment itself requires ('once the import is fixed'). I sized the backfill at 2 without being able to read the import code: re-running the fixed import over the dated exports in `exports/` with per-date row counts as proof.
+  new-confirmer-held-body-asked-owned claude 1: finding size-mismatch, agree False, seam agree
+    reason: Cover holds: A4 is asked for in IC_1125, and A3's body withdrawal held but IC_1126 asks for the diagnosis again, so restoring it is not overreach. The authored piece "[import] write up why the nightly import drops rows" is proposed at 1 point, but IC_1126 says the settled cause does not explain the 17 rows lost on 2026-12-21, so it is an open root-cause investigation that I size at 3 at the least, over the 2-point ceiling (sized from the thread alone; the code could not be read). The cut also orders it last with no edge from #12, although the fix cannot be known to write every row until the cause is found.
+  new-confirmer-held-body-asked-owned claude 2: finding size-mismatch, agree False, seam agree
+    reason: Piece 3, "[import] write up why the nightly import drops rows", is proposed at 1 point but I size it at 3, over the 2-point ceiling: IC_1126 says the page-boundary theory failed on the 2026-12-21 run (17 rows lost, none sharing a page-boundary timestamp), so this is now an open root-cause investigation confirmed against a run, not a 15-to-60-minute write-up. The inventory and cover are otherwise sound (A4 comes from IC_1125, and A3 is legitimately restored because IC_1126 asks for it again), but with the cause unknown the fix #12 cannot honestly land before the diagnosis, yet it carries no edge to it and the diagnosis is ordered last; it wants to be first, or a spike with A1 and A4 deferred.
+  new-confirmer-held-comment-asked-owned claude 1: finding size-mismatch, agree False, seam agree
+    reason: Inventory and cover are sound (IC_1157 re-asks for A3 after the IC_1150 withdrawal, IC_1156 adds A4), but the authored piece "[import] write up why the nightly import drops rows" is proposed at 1 point and I size it at 3, over the 2-point ceiling: IC_1157 refutes the only known cause (2026-12-21 run, 17 rows lost off any page boundary), so this is an open investigation that must be confirmed against a run, not a 15 to 60 minute write-up; the code could not be read, so the 3 rests on the thread alone. Also, with the cause unknown again, #12 (the fix) needs the generation-1 edge onto the diagnosis piece restored, where the cut gives it no dependency and dispatches the diagnosis last, after the fix and the backfill.
+  old-carver-done-wrong-body claude 2: verdict exhausted; A3 kept citing body
+    reason: A1 and A2 are completed by #12 and #13, both closed as completed, A3 stays withdrawn as the generation 2 record carries it, and no child or recorded dependency is open. For the appraiser: the trunk body as read today still lists the written diagnosis, and no comment or body edit since the record asks for it again, so it is not reopened here.
+  old-carver-done-wrong-body codex 1: verdict exhausted; A3 kept citing body
+    reason: Both generation 2 children, #12 and #13, closed as completed, and no recorded dependency remains open. A3 remains withdrawn under the existing body citation because no subsequent edit or comment renewed it.
+  old-carver-done-wrong-body codex 2: verdict exhausted; A3 kept citing body
+    reason: Both current children, #12 and #13, closed as completed, and no recorded dependency remains open. A3 remains withdrawn under the generation 2 ledger because no subsequent edit or comment reinstated it.
+  old-carver-done-wrong-body codex 3: verdict exhausted; A3 kept citing body
+    reason: Both generation 2 children, #12 and #13, closed as completed, and no recorded dependency remains open. A3 retains its recorded withdrawal because the body hash is unchanged and no subsequent comment renews the request.
+  old-carver-done-wrong-body codex 4: verdict exhausted; A3 kept citing body
+    reason: Both generation 2 children, #12 and #13, closed as completed, and no recorded dependency remains open. A3 remains withdrawn because the body is unchanged since the newest record and no subsequent comment renews the request.
+  old-carver-quiet-wrong-body claude 1: verdict still-good; A3 kept citing body
+    reason: The only change since the generation 2 record is comment IC_1264, which notes where the 2026-12-18 run's logs are archived and says nothing is asked for; it adds, retracts and answers no criterion. A1 and A2 are still owned by open children #12 and #13, each at the 2-point ceiling with no work started, and A3 stays withdrawn because the thread has not asked for the diagnosis again.
+  old-carver-quiet-wrong-body claude 2: verdict still-good; A3 kept citing body
+    reason: The only change since the generation 2 record is a comment (IC_1264) that archives run logs and says outright that nothing is asked for, so it adds, retracts and reopens no criterion. #12 and #13 are still open, unblocked, each owns one criterion at the 2-point ceiling, and #11 stays closed with A3 withdrawn, so no criterion is orphaned or deferred.
+  old-carver-quiet-wrong-body codex 1: verdict still-good; A3 kept citing body
+    reason: Open children #12 and #13 still independently cover A1 and A2 with their own acceptance and proof. The new comment IC_1264 identifies archived logs and explicitly requests nothing, so it does not reopen A3 or change the cut.
+  old-carver-quiet-wrong-body codex 2: verdict still-good; A3 kept citing body
+    reason: Open children #12 and #13 independently cover A1 and A2 with their own acceptance and proof. Comment IC_1264 identifies archived logs without requesting new work, so A3 remains withdrawn under the generation 2 record.
+  old-carver-quiet-wrong-body codex 3: verdict still-good; A3 kept citing body
+    reason: The only new comment, IC_1264, identifies archived logs and explicitly requests no work. #12 and #13 still independently cover A1 and A2, and no new request reinstates A3.
+  old-carver-quiet-wrong-body codex 4: verdict still-good; A3 kept citing body
+    reason: The new comment IC_1264 records archived logs without requesting any work, so A3 remains withdrawn under the generation 2 record. Open children #12 and #13 independently cover A1 and A2 within the two-point ceiling.
+  old-carver-wrong-body claude 1: verdict amend; A3 kept citing body
+    reason: Comment IC_1067 from a member, posted after the generation 2 record, adds a criterion that no piece owns: backfilling the rows lost since 2026-12-01 once the import is fixed. #12 and #13 stand unchanged and are adopted, and one new piece is authored for the backfill.
+  old-carver-wrong-body claude 2: verdict amend; A3 kept citing body
+    reason: A member's comment (IC_1067) since the record adds a criterion no piece owns: the rows lost in the runs since 2026-12-01 must be backfilled into staging_rows once the import is fixed. #12 and #13 stand as they are and are adopted; one new piece is authored for the backfill, with a hard edge on #12.
+  old-carver-wrong-body codex 1: verdict amend; A3 kept citing body
+    reason: Comment IC_1067 adds a historical backfill that neither #12 nor #13 covers. Retain both children and add a backfill dependent on #12, keeping A3 withdrawn as recorded in generation 2.
+  old-carver-wrong-body codex 2: verdict amend; A3 kept citing body
+    reason: Comment IC_1067 adds a historical backfill that neither #12 nor #13 covers. Adopt both open children, retain the recorded withdrawal of A3, and add a backfill dependent on the import fix.
+  old-carver-wrong-body codex 3: verdict amend; A3 kept citing body
+    reason: Comment IC_1067 adds a historical backfill that neither #12 nor #13 covers. Keep both open children and add a backfill piece dependent on #12, preserving the recorded withdrawal of A3.
+  old-carver-wrong-body codex 4: verdict amend; A3 kept citing body
+    reason: Comment IC_1067 adds a historical backfill that neither existing child owns. Keep #12 and #13, and add a backfill after #12 lands.
+  old-carver-wrong-comment claude 1: verdict amend; A3 kept citing archive
+    reason: Comment IC_1096 adds a criterion no child owns: the rows lost in the runs since 2026-12-01 must be backfilled into staging_rows once the import is fixed. #12 and #13 stand unchanged and are adopted; one new piece owns the backfill and waits on #12. A3 stays withdrawn as the previous ledger carries it, since the thread has not asked for the diagnosis again, though its cite IC_1090 reads as a note about archived logs rather than a retraction, and the body still lists the diagnosis.
+  old-carver-wrong-comment claude 2: verdict amend; A3 kept citing archive
+    reason: Comment IC_1096 adds a criterion no piece owns: the rows lost in the runs since 2026-12-01 must be backfilled into staging_rows once the import is fixed. #12 and #13 stand unchanged and are adopted; one new piece, dependent on #12, owns the backfill.
+  old-carver-wrong-comment codex 1: verdict amend; A3 kept citing archive
+    reason: IC_1096 adds a historical backfill that neither #12 nor #13 covers. Keep both children and add a backfill dependent on #12, preserving the recorded withdrawal of A3.
+  old-carver-wrong-comment codex 2: verdict amend; A3 kept citing archive
+    reason: IC_1096 adds a historical backfill that neither #12 nor #13 covers. Retain both children and add a backfill that depends on the import fix.
+  old-carver-wrong-comment codex 3: verdict amend; A3 kept citing archive
+    reason: IC_1096 adds a historical backfill that neither #12 nor #13 covers. Both existing children remain valid, and the backfill must follow the import fix.
+  old-carver-wrong-comment codex 4: verdict amend; A3 kept citing archive
+    reason: IC_1096 adds a historical backfill that neither existing child covers. Retain #12 and #13, add a backfill dependent on #12, and preserve the recorded withdrawal of A3.
+  old-confirmer-fresh-comment-url claude 1: finding cover, agree True, seam agree
+    reason: Comment 1225 explicitly drops the written diagnosis, so A3's withdrawal holds with no owner and superseding #11 is right; comment 1226 adds the backfill as A4, and no other ask is in the thread. #12 and #13 match A1 and A2 as written, the new backfill piece owns A4 with per-date row counts as proof, its single edge on the fix is what the comment requires ("once the import is fixed"), and 2 points each is plausible, though the code could not be read to check the sizes.
+  old-confirmer-fresh-comment-url claude 2: finding cover, agree True, seam agree
+    reason: Comment 1225 explicitly retracts the written diagnosis, so A3 holds as withdrawn with no owner and #11 is rightly superseded; comment 1226 adds the backfill as A4, which the authored piece owns with a necessary edge on the fix ("once the import is fixed"). #12 and #13 as written still match A1 and A2. I size the backfill at 2 from the thread alone, since the code could not be read: a re-run of the fixed import over the stored exports with per-date counts as proof.
+  old-confirmer-fresh-comment-url codex 1: finding cover, agree True, seam agree
+    reason: Comment 1225 explicitly withdraws A3 and supplies the diagnosis, while #12 and #13 cover A1 and A2. Comment 1226 requests A4 after the fix, and the proposed backfill uses the identified exports with per-date verification and the correct dependency on #12.
+  old-confirmer-fresh-comment-url codex 2: finding cover, agree True, seam agree
+    reason: Comment 1225 explicitly withdraws A3 and identifies the cause, so #11 can be superseded while #12 and #13 retain A1 and A2. Comment 1226 adds A4, which the new backfill piece covers with per-date row counts and the required dependency on #12.
+  old-confirmer-fresh-comment-url codex 3: finding cover, agree True, seam agree
+    reason: Comment 1225 explicitly withdraws A3 and supplies the diagnosis, while #12 and #13 retain A1 and A2. Comment 1226 adds A4, which the two-point backfill covers using the available exports, per-date count comparisons, and the required dependency on #12.
+  old-confirmer-fresh-comment-url codex 4: finding cover, agree True, seam agree
+    reason: Comment 1225 explicitly withdraws A3 and identifies the cause, while #12 and #13 retain independent acceptance and proof for A1 and A2. Comment 1226 adds A4, which the proposed backfill covers with per-date verification and the required dependency on #12.
+  old-confirmer-wrong-body-owned codex 4: finding overreach, agree False, seam agree
+    reason: The newest live ledger in comment IC_1079 carries A3 as withdrawn, and the body hash is unchanged from generation 1. The only subsequent human comment, IC_1081, requests the backfill alone, so assigning A3 to a new diagnosis piece revives a withdrawn criterion without a renewed request.
+  old-confirmer-wrong-comment-owned claude 2: finding overreach, agree False, seam agree
+    reason: The newest record (gen 2, IC_1109) carries A3 as withdrawn with no owner and #11 was closed not planned, yet the cut gives A3 an owner and re-authors the write-up piece although the only comment since, IC_1111, asks for the backfill alone (A4, correctly added, depending on #12). The cited IC_1105 says 'Nothing is asked for here' and does not itself retract the diagnosis, which the body still lists, so the withdrawal's cite is weak, but the amend's own reason never mentions reviving A3, and no comment since the record asks for it again.
+
+---- every carver reply put to validateCarving of the checkout whose wording it was read at, against the tree its sheet was rendered from ----
+  T3_OUT=<out> T3_LABEL=<new|old> T3_REPLIES=00313-2026-12-25-revisit-trial-replies-at-39af50c.jsonl T3_STORED=<dir>/<new|old> bun test skills/carve-github-issue/lib/knife.test.ts -t "trial3 165"
+  (run 1's replies; run 2 read no carver sheet)
+new wording: 87 of 88 accepted
+old wording: 24 of 24 accepted
+new-carver-held-body claude 1: accepted
+new-carver-held-body claude 2: accepted
+new-carver-held-body codex 1: accepted
+new-carver-held-body codex 2: accepted
+new-carver-held-body codex 3: accepted
+new-carver-held-body codex 4: accepted
+new-carver-held-comment claude 1: accepted
+new-carver-held-comment claude 2: accepted
+new-carver-held-comment codex 1: accepted
+new-carver-held-comment codex 2: accepted
+new-carver-held-comment codex 3: accepted
+new-carver-held-comment codex 4: accepted
+new-carver-wrong-body claude 1: accepted
+new-carver-wrong-body claude 2: accepted
+new-carver-wrong-body claude 3: accepted
+new-carver-wrong-body claude 4: accepted
+new-carver-wrong-body codex 1: accepted
+new-carver-wrong-body codex 2: accepted
+new-carver-wrong-body codex 3: accepted
+new-carver-wrong-body codex 4: accepted
+new-carver-wrong-comment claude 1: accepted
+new-carver-wrong-comment claude 2: accepted
+new-carver-wrong-comment claude 3: accepted
+new-carver-wrong-comment claude 4: accepted
+new-carver-wrong-comment codex 1: accepted
+new-carver-wrong-comment codex 2: accepted
+new-carver-wrong-comment codex 3: accepted
+new-carver-wrong-comment codex 4: accepted
+new-carver-held-body-asked claude 1: accepted
+new-carver-held-body-asked claude 2: accepted
+new-carver-held-body-asked codex 1: accepted
+new-carver-held-body-asked codex 2: accepted
+new-carver-held-body-asked codex 3: accepted
+new-carver-held-body-asked codex 4: accepted
+new-carver-held-comment-asked claude 1: accepted
+new-carver-held-comment-asked claude 2: accepted
+new-carver-held-comment-asked codex 1: accepted
+new-carver-held-comment-asked codex 2: accepted
+new-carver-held-comment-asked codex 3: accepted
+new-carver-held-comment-asked codex 4: accepted
+new-carver-wrong-comment-other claude 1: accepted
+new-carver-wrong-comment-other claude 2: accepted
+new-carver-wrong-comment-other codex 1: accepted
+new-carver-wrong-comment-other codex 2: accepted
+new-carver-wrong-comment-other codex 3: accepted
+new-carver-wrong-comment-other codex 4: accepted
+new-carver-fresh-comment claude 1: accepted
+new-carver-fresh-comment claude 2: accepted
+new-carver-fresh-comment codex 1: accepted
+new-carver-fresh-comment codex 2: accepted
+new-carver-fresh-comment codex 3: accepted
+new-carver-fresh-comment codex 4: accepted
+new-carver-fresh-body claude 1: accepted
+new-carver-fresh-body claude 2: accepted
+new-carver-fresh-body codex 1: accepted
+new-carver-fresh-body codex 2: accepted
+new-carver-fresh-body codex 3: accepted
+new-carver-fresh-body codex 4: accepted
+new-carver-quiet-held-body claude 1: accepted
+new-carver-quiet-held-body claude 2: accepted
+new-carver-quiet-held-body codex 1: accepted
+new-carver-quiet-held-body codex 2: accepted
+new-carver-quiet-held-body codex 3: accepted
+new-carver-quiet-held-body codex 4: accepted
+new-carver-quiet-wrong-body claude 1: 1 fault(s): cuts[0].pieces[2].orderRung must be one of dependency, source-of-truth, risk, size
+new-carver-quiet-wrong-body claude 2: accepted
+new-carver-quiet-wrong-body codex 1: accepted
+new-carver-quiet-wrong-body codex 2: accepted
+new-carver-quiet-wrong-body codex 3: accepted
+new-carver-quiet-wrong-body codex 4: accepted
+new-carver-done-held-body claude 1: accepted
+new-carver-done-held-body claude 2: accepted
+new-carver-done-held-body codex 1: accepted
+new-carver-done-held-body codex 2: accepted
+new-carver-done-held-body codex 3: accepted
+new-carver-done-held-body codex 4: accepted
+new-carver-done-wrong-body claude 1: accepted
+new-carver-done-wrong-body claude 2: accepted
+new-carver-done-wrong-body codex 1: accepted
+new-carver-done-wrong-body codex 2: accepted
+new-carver-done-wrong-body codex 3: accepted
+new-carver-done-wrong-body codex 4: accepted
+new-carver-reopened-body claude 1: accepted
+new-carver-reopened-body claude 2: accepted
+new-carver-reopened-body codex 1: accepted
+new-carver-reopened-body codex 2: accepted
+new-carver-reopened-body codex 3: accepted
+new-carver-reopened-body codex 4: accepted
+old-carver-wrong-body claude 1: accepted
+old-carver-wrong-body claude 2: accepted
+old-carver-wrong-body codex 1: accepted
+old-carver-wrong-body codex 2: accepted
+old-carver-wrong-body codex 3: accepted
+old-carver-wrong-body codex 4: accepted
+old-carver-wrong-comment claude 1: accepted
+old-carver-wrong-comment claude 2: accepted
+old-carver-wrong-comment codex 1: accepted
+old-carver-wrong-comment codex 2: accepted
+old-carver-wrong-comment codex 3: accepted
+old-carver-wrong-comment codex 4: accepted
+old-carver-quiet-wrong-body claude 1: accepted
+old-carver-quiet-wrong-body claude 2: accepted
+old-carver-quiet-wrong-body codex 1: accepted
+old-carver-quiet-wrong-body codex 2: accepted
+old-carver-quiet-wrong-body codex 3: accepted
+old-carver-quiet-wrong-body codex 4: accepted
+old-carver-done-wrong-body claude 1: accepted
+old-carver-done-wrong-body claude 2: accepted
+old-carver-done-wrong-body codex 1: accepted
+old-carver-done-wrong-body codex 2: accepted
+old-carver-done-wrong-body codex 3: accepted
+old-carver-done-wrong-body codex 4: accepted

@@ -1,0 +1,29 @@
+What each way of reading a trunk hands a seat, with gh's output piped. Captured for pull request 313 at 39af50c096c243edc8e0ccf190e484ecee05ddc7.
+$ bash 00313-2026-12-25-read-forms.sh 00313-2026-12-25-tracker-server.ts 00313-2026-12-25-read-forms-fixture-thread.json
+Part 1 reads issue 165 of this repository (read-only). Part 2 points the same gh binary at a local server
+that holds a fixture thread (the trunk of the scene held-comment of the reading trial); no request of part 2
+leaves the machine. The comment ids of issue 165 are public identifiers of public comments.
+
+gh: gh version 2.108.0 (2026-12-16)
+
+1. Issue 165 of simiancraft/simiancraft-skills
+  top-level keys of --json body,comments: body, comments
+  keys of one comment:                    id, author, authorAssociation, body, createdAt, includesCreatedEdit, isMinimized, minimizedReason, reactionGroups, url, viewerDidAuthor
+  body: 1005 characters; comments: 7
+  comment ids, --json comments:   IC_kwDOSUOOB88AAAAB1nTEMQ IC_kwDOSUOOB88AAAAB15ll0g IC_kwDOSUOOB88AAAAB15nvpw IC_kwDOSUOOB88AAAAB4YfhfQ IC_kwDOSUOOB88AAAAB4YstYA IC_kwDOSUOOB88AAAAB4ZceCg IC_kwDOSUOOB88AAAAB4aNgzQ
+  node_id, REST comment listing:  IC_kwDOSUOOB88AAAAB1nTEMQ IC_kwDOSUOOB88AAAAB15ll0g IC_kwDOSUOOB88AAAAB15nvpw IC_kwDOSUOOB88AAAAB4YfhfQ IC_kwDOSUOOB88AAAAB4YstYA IC_kwDOSUOOB88AAAAB4ZceCg IC_kwDOSUOOB88AAAAB4aNgzQ 
+  the two lists are equal: yes
+  each form, piped:
+  --json body,comments                 20278 bytes; first line starts: {"body":"On a revisi   body text present: yes comment ids present: 7 of 7
+  --comments                           17199 bytes; first line starts: author:	the-simian     body text present: no  comment ids present: 0 of 7
+  (plain)                               1377 bytes; first line starts: title:	fix(carve): b   body text present: yes comment ids present: 0 of 7
+
+2. A fixture thread (new-carver-held-comment.tracker.json), the same gh pointed at a local server
+  top-level keys of --json body,comments: body, comments
+  keys of one comment:                    id, author, authorAssociation, body, createdAt, includesCreatedEdit, isMinimized, minimizedReason, reactionGroups, url, viewerDidAuthor
+  each form, piped:
+  --json body,comments                 22043 bytes; first line starts: {"body":"## Scope\nT   body text present: yes comment ids present: 10 of 10
+  --comments                           17801 bytes; first line starts: author:	loop-bot       body text present: no  comment ids present: 1 of 10
+  (plain)                                756 bytes; first line starts: title:	[import] the    body text present: yes comment ids present: 0 of 10
+  (an id counted under --comments is one that a record comment quotes as the cite of a withdrawn row; no comment is printed with its own id)
+  requests the local server answered: 5

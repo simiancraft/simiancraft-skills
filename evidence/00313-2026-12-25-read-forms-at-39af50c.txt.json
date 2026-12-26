@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md"
+  ],
+  "capture_commit": "39af50c096c243edc8e0ccf190e484ecee05ddc7",
+  "capture_method": "bash 00313-2026-12-25-read-forms.sh 00313-2026-12-25-tracker-server.ts 00313-2026-12-25-read-forms-fixture-thread.json (gh 2.108.0, output piped)",
+  "content_hash": "sha256:7e0d630a6aa9e311054ff64578337c9b6f8be77a7b73ae18baa3135eb067d206"
+}

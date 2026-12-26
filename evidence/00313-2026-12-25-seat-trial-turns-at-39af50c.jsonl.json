@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/references/seams.md"
+  ],
+  "capture_commit": "39af50c096c243edc8e0ccf190e484ecee05ddc7",
+  "capture_method": "bash 00313-2026-12-25-seat-trial-run.sh <jobs> <dir> <out> 00313-2026-12-25-tracker-server.ts <new checkout> <old checkout> 4; python3 00313-2026-12-25-seat-trial-tally.py",
+  "content_hash": "sha256:59846397b215c3ec1e6d02f0398f41a472c1f2f82d6656ff96fa3c340660f6a0"
+}

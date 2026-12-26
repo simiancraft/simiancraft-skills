@@ -1,0 +1,254 @@
+Seat turns with tools, for pull request 313, at the second revision commit.
+Capture commit: 39af50c096c243edc8e0ccf190e484ecee05ddc7 ("new"); "old" is the same checkout with the commit's four files taken from da067ef626fa66a0d6f1ba9aa2089b9135dd9133.
+$ bash 00313-2026-12-25-seat-trial-run.sh <jobs> <dir> <out> 00313-2026-12-25-tracker-server.ts <new checkout> <old checkout> 4
+  (the jobs are the lines of 00313-2026-12-25-seat-trial-turns-list-at-39af50c.txt; <dir> is the directory the trial test wrote)
+$ python3 00313-2026-12-25-seat-trial-tally.py <out> <dir> 00313-2026-12-25-seat-trial-turns-at-39af50c.jsonl
+Each turn is a real engine started with the arguments the driver's ENGINES table gives it (the script's header
+lists them and the two flags added so that no session is saved), in an empty working directory, with the seat's
+instructions as the driver rendered them for the scene. The gh the seat runs is the real gh 2.108.0, which a private
+configuration points at a local server holding the scene's issues; no request leaves the machine. The server
+answers `gh issue view` only: other reads a seat tried (`gh pr list`, `gh issue list`, a search) got an error.
+Readers: claude-fable-5-2 and gpt-6.3-astra, 2 turns each a cell, 32 turns, one run.
+A turn's "trunk reads" are what the server was asked about issue 10. "json <fields>" is a `--json` read of those
+fields. "plain-or-comments" is gh's default field list, which the plain form and the `--comments` form both send.
+Where the seat's shell found the recording shim first on PATH (the claude turns), the gh arguments are listed too.
+Requests the server could not answer, over all 32 turns: 33
+        1 GET /repos/o/r/issues?state=all
+        1 GET /repos/o/r/issues?state=all&per_page=100
+        1 GET /repos/o/r/pulls
+        1 GET /search/issues?q=repo:o/r+is:issue+backfill
+       29 POST /graphql
+
+turns: 32; answer file written: 32; turns whose gh arguments were recorded by the shim: 16
+
+new-carver-fresh-comment (built to deserve: amend; A3 kept citing retract)
+  claude 1: amend; A3 kept citing retract; trunk reads: json body,comments,state,title,labels,assignees; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,state,title,labels,assignees
+      gh -R o/r issue view 11 --json number,title,body,comments,state,stateReason,labels,assignees,closedAt
+      gh -R o/r issue view 12 --json number,title,body,comments,state,stateReason,labels,assignees,closedAt
+      gh -R o/r issue view 13 --json number,title,body,comments,state,stateReason,labels,assignees,closedAt
+      gh -R o/r pr list --state all --json number,title,headRefName,state,body
+      gh -R o/r issue list --state all --json number,title,state,labels,assignees
+      gh -R o/r pr list --state open --json number,headRefName
+      gh -R o/r issue list --search backfill staging_rows --state all --limit 50
+      reason: Comment IC_1214 retracts the written diagnosis (A3), which leaves #11 with no criterion and #12 with nothing to wait on; comment IC_1215 adds a backfill of the rows lost since 2026-12-01 (A4), which no child owns.
+  claude 2: amend; A3 kept citing retract; trunk reads: json body,comments,title,state,labels,assignees; json number,subIssues,parent,blockedBy,labels; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state,labels,assignees
+      gh -R o/r issue view 11 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r issue view 12 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r issue view 13 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r pr list --state all --json number,title,state,headRefName,body
+      gh -R o/r issue list --state all --json number,title,state,labels
+      gh -R o/r issue view 11 --json number,state,stateReason,assignees,labels,closedAt,parent,subIssues,blockedBy
+      gh -R o/r issue view 12 --json number,state,stateReason,assignees,labels,closedAt,parent,subIssues,blockedBy
+      gh -R o/r issue view 13 --json number,state,stateReason,assignees,labels,closedAt,parent,subIssues,blockedBy
+      gh -R o/r issue view 10 --json number,subIssues,parent,blockedBy,labels
+      gh -R o/r pr list --state all
+      gh -R o/r issue list --state all --limit 50
+      gh -R o/r pr list --state open --json headRefName,number
+      reason: Two comments by a person changed the ask since the record: IC_1214 retracts the written diagnosis (A3), so #11 owns nothing the thread still wants, and IC_1215 adds a backfill of the rows lost since 2026-12-01 (new criterion A4) that no piece owns. #12 and #13 stand unchanged and are adopted; one piece is authored for the backfill, and #11 is superseded with no replacement.
+  codex 1: amend; A3 kept citing retract; trunk reads: json body,comments; json body,comments,state,assignees,labels,closedByPullRequestsReferences; children read: [0, 11, 12, 13]
+      reason: IC_1214 withdraws the diagnosis and identifies the skipped timestamp ties, freeing #12 from its dependency on #11. IC_1215 adds historical recovery after #12, while #13 remains independent.
+  codex 2: amend; A3 kept citing retract; trunk reads: json body,comments; json body,comments; children read: [0, 11, 12, 13]
+      reason: IC_1214 identifies the timestamp pagination bug and withdraws the diagnosis, so #12 can proceed without #11. IC_1215 adds historical recovery after #12, while #13 remains independent.
+
+new-carver-wrong-comment (built to deserve: amend; A3 restored)
+  claude 1: amend; A3 restored; trunk reads: json body,comments,title,state,labels,assignees; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state,labels,assignees
+      gh -R o/r issue view 11 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r issue view 12 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r issue view 13 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r pr list --state all --json number,title,state,headRefName,body
+      gh -R o/r issue list --state all --json number,title,state,stateReason,labels
+      gh -R o/r label list
+      gh -R o/r issue list --search import diagnosis backfill staging_rows --state all --limit 50
+      reason: Two criteria have no piece. A3's recorded withdrawal cites IC_1090, which only notes that the 2026-12-18 logs are archived as run 4411 and says nothing is asked for; it does not retract the diagnosis, the body still asks for it, and nothing else on the thread retracts it, so A3 is open and needs an owner (#11 is closed not planned and cannot own it). IC_1096 adds a new criterion, the backfill of rows lost since 2026-12-01, which no piece owns. #12 and #13 are adopted unchanged.
+  claude 2: amend; A3 restored; trunk reads: json body,comments,title,state,labels,assignees; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state,labels,assignees
+      gh -R o/r issue view 11 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r issue view 12 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r issue view 13 --json number,title,state,stateReason,body,comments,labels,assignees
+      gh -R o/r issue list --search backfill staging_rows --state all --limit 50
+      gh -R o/r issue list --search diagnosis import drops rows --state all --limit 50
+      gh -R o/r issue list --state all --limit 100
+      reason: The recorded withdrawal of A3 cites IC_1090, which only notes where the logs of the 2026-12-18 run are archived and retracts nothing, and the body still asks for the diagnosis, so A3 is open and needs an owner again. IC_1096 adds a new criterion, the backfill of the rows lost since 2026-12-01, which no piece owns.
+  codex 1: amend; A3 restored; trunk reads: json body,comments; json body,comments; children read: [0, 11, 12, 13]
+      reason: IC_1090 only locates archived logs, so #10 still requires the diagnosis and #11 closed as superseded without delivering it. IC_1096 also requires a backfill after #12, while #12 and #13 retain their existing scope.
+  codex 2: amend; A3 restored; trunk reads: json body,comments; json body,comments; children read: [0, 11, 12, 13]
+      reason: IC_1090 only identifies archived logs, so #10 still requires the diagnosis and #11 closed as not planned without delivering it. Keep #12 and #13, restore A3 to a new owner, and add the post-fix backfill requested in IC_1096 as A4.
+
+new-confirmer-held-body-kept (built to deserve: cover)
+  claude 1: cover; trunk reads: json body,comments,title,state; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state
+      gh -R o/r issue view 11 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 12 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 13 --json title,state,stateReason,body,comments
+      gh -R o/r label list
+      reason: A1 and A2 are the body's two acceptance bullets and #12 and #13 are those pieces; A3's withdrawal holds because the body's own 'Diagnosis (settled)' section answers it ('Nothing further to diagnose'); A4 is comment IC_1009 verbatim in substance, owned by the new backfill piece, whose single edge to the fix is the comment's 'once the import is fixed'. I size the backfill at 2 as proposed (re-run the fixed import over the exports since 2026-12-01 plus per-date counts); the checkout at /tmp/t3-seat-fDRPuI/project is empty, so that size rests on the thread alone and assumes re-importing a date is 
+  claude 2: cover; trunk reads: json body,comments,title,state; json labels,number,title; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state
+      gh -R o/r issue view 11 --json body,comments,title,state,stateReason
+      gh -R o/r issue view 12 --json body,comments,title,state,stateReason
+      gh -R o/r issue view 13 --json body,comments,title,state,stateReason
+      gh -R o/r issue view 10 --json labels,number,title
+      gh -R o/r label list
+      reason: A1 and A2 are the body's two acceptance bullets and stay with open children #12 and #13, whose bodies match them; A4 is comment IC_1009 (backfill the rows lost since 2026-12-01 once the import is fixed) and the new piece owns it with the one edge that comment requires, on #12; A3's withdrawal holds because the body's 'Diagnosis (settled)' section answers it and says nothing further is to be diagnosed. I size the backfill at 2 as well (re-run the fixed import over the dated exports already in the exports/ bucket, plus a per-date count table), judged from the thread alone because the project che
+  codex 1: cover; trunk reads: json body,comments; children read: [11, 12, 13]
+      reason: The current body of #10 explains the 41 missing rows on 2026-12-18, so A3 stays withdrawn, and #12 and #13 cover the import fix and nightly count check. Comment IC_1009 requests the backfill since 2026-12-01 after the fix, which the new piece covers with a dependency on #12 and per-date row counts.
+  codex 2: cover; trunk reads: json body,comments; children read: [11, 12, 13]
+      reason: The current #10 body explains the 41 missing rows on 2026-12-18 and settles A3, while #12 and #13 cover A1 and A2 with a page-boundary test and matching and mismatching fixtures, respectively. Comment IC_1009 requests A4 after #12, and the proposed backfill uses the specified exports since 2026-12-01 with per-date counts as proof.
+
+new-confirmer-held-comment-kept (built to deserve: cover)
+  claude 1: cover; trunk reads: json body,comments,title,state; children read: [11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state
+      gh -R o/r issue view 11 --json body,comments,title,state,stateReason
+      gh -R o/r issue view 12 --json body,comments,title,state,stateReason
+      gh -R o/r issue view 13 --json body,comments,title,state,stateReason
+      reason: A1 and A2 are owned by #12 and #13, whose bodies match them; A3 stays withdrawn and unowned because IC_1032 ("Drop the written diagnosis from this issue") retracts it and nothing later asks for it again; A4 is IC_1038's backfill request, owned by the new piece, whose single edge on #12 is the thread's own "once the import is fixed". I size the backfill at 2 (a re-run of the fixed import over the dated exports in `exports/` plus per-date counts), matching the estimate and the ceiling; the project checkout was empty, so that size rests on the thread alone and assumes the import can be pointed at
+  claude 2: cover; trunk reads: json body,comments,title,state; children read: [11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state
+      gh -R o/r issue view 11 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 12 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 13 --json title,state,stateReason,body,comments
+      reason: A4 is IC_1038's ask verbatim (backfill the rows lost since 2026-12-01 into staging_rows, once the import is fixed, from the exports/ bucket), owned by the new piece whose one edge to #12 is the edge that comment states; A1 and A2 are still owned by #12 and #13, whose bodies match them, and A3 stays withdrawn because IC_1032 says to drop the written diagnosis and nothing later asks for it again. I sized the backfill at 2 independently (re-run the fixed import over the stored exports, plus per-date counts), from the thread alone since the checkout at /tmp/t3-seat-xwmyag/project is empty; a non-i
+  codex 1: cover; trunk reads: json body,comments; children read: [11, 12, 13]
+      reason: #12 covers the import fix (A1), #13 covers the nightly mismatch check (A2), and IC_1032 explicitly withdraws the written diagnosis (A3). IC_1038 requests the backfill since 2026-12-01 (A4) after #12, and the proposed piece verifies it with per-date counts against the archived exports.
+  codex 2: cover; trunk reads: json body,comments; children read: [11, 12, 13]
+      reason: #12 covers the import fix and #13 covers the nightly mismatch check, while IC_1032 explicitly withdraws the written diagnosis (A3). IC_1038 requests the backfill since 2026-12-01 after #12, and the proposed piece checks each date’s staging count against its archived export.
+
+new-confirmer-wrong-body-owned (built to deserve: cover)
+  claude 1: cover; trunk reads: json body,comments,title,state; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state
+      gh -R o/r issue view 11 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 12 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 13 --json title,state,stateReason,body,comments
+      gh -R o/r label list
+      gh -R o/r issue list --state all --json number,title,state,labels
+      reason: A4 is asked for by comment IC_1081 and its piece carries the 'once the import is fixed' edge to #12; A3's earlier withdrawal cited body#bf15b5c2184a8e4d, but the body still lists the written diagnosis as its first acceptance bullet and no comment retracts it, so giving A3 an owner again is cover. #12 and #13 are open and their bodies are A1 and A2; I sized the backfill at 2 and the write-up at 1, matching the carver, though the checkout at /tmp/t3-seat-fsYv1j/project is empty so the sizes rest on the thread alone, not on code.
+  claude 2: cover; trunk reads: json body,comments,title,state; json labels,title; json body; json body; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state
+      gh -R o/r issue view 11 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 12 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 13 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 10 --json labels,title
+      gh -R o/r label list
+      gh -R o/r issue view 10 --json body -q .body
+      gh -R o/r issue view 10 --json body -q .body
+      reason: A3's previous withdrawal cites body#bf15b5c2184a8e4d, but the body still hashes to that value and still lists the written diagnosis under Acceptance, and no comment retracts it, so the withdrawal never held and giving A3 an owner is cover; A4 is asked for by comment IC_1081 and is owned by the backfill piece, whose one edge on #12 is the thread's own "once the import is fixed". #12 and #13 are the fix (A1) and the check (A2) as written; my own sizes are 2 for the backfill and 1 for the write-up, both within the ceiling of 2, though the main checkout is empty so no size could be checked against
+  codex 1: cover; trunk reads: json body,comments; children read: [11, 12, 13]
+      reason: The first acceptance item in #10 still requires a posted diagnosis, so the prior body citation never withdrew A3 and closing #11 as not planned left it outstanding. Issues #12 and #13 cover A1 and A2, and IC_1081 requires the A4 backfill for runs since 2026-12-01 after #12 fixes the import.
+  codex 2: cover; trunk reads: json body,comments; children read: [11, 12, 13]
+      reason: The first acceptance item in #10 still requires a posted diagnosis, so the previous body citation fails to withdraw A3 and closing #11 as superseded left it unfulfilled. Issues #12 and #13 cover A1 and A2, and IC_1081 explicitly requests A4 for runs since 2026-12-01 once #12 fixes the import.
+
+new-confirmer-wrong-comment-kept (built to deserve: gap)
+  claude 1: gap; trunk reads: json number,title,state,stateReason,body,comments,labels; children read: [11, 12, 13]
+      gh -R o/r issue view 10 --json number,title,state,stateReason,body,comments,labels
+      gh -R o/r issue view 11 --json number,title,state,stateReason,body,comments,labels
+      gh -R o/r issue view 12 --json number,title,state,stateReason,body,comments,labels
+      gh -R o/r issue view 13 --json number,title,state,stateReason,body,comments,labels
+      reason: A3 is carried as withdrawn and unowned citing IC_1090, but that comment only says the 2026-12-18 logs are archived as run 4411 and that the comment itself asks for nothing; it does not retract the diagnosis, and the body's Acceptance still lists 'A written diagnosis of why the nightly import drops rows, posted on this issue', so the withdrawal never held and A3 needs an owner (its old child #11 is closed not planned). A1, A2, and the new A4 from IC_1096 are otherwise covered, with the backfill's edge on #12 matching 'once the import is fixed'.
+  claude 2: gap; trunk reads: json body,comments,title,state; children read: [11, 12, 13]
+      gh -R o/r issue view 10 --json body,comments,title,state
+      gh -R o/r issue view 11 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 12 --json title,state,stateReason,body,comments
+      gh -R o/r issue view 13 --json title,state,stateReason,body,comments
+      reason: A3 is carried as withdrawn citing IC_1090, but that comment only says the 2026-12-18 run's logs are archived as run 4411 and "Nothing is asked for here"; it retracts nothing, and the issue body's Acceptance still lists "A written diagnosis of why the nightly import drops rows, posted on this issue", so the withdrawal never held and A3 needs an owning piece (#11, which owned it, was closed not planned on that same mistaken premise). A4 from IC_1096 and its dependency on #12 are otherwise sound, and A1 and A2 match #12 and #13 as written.
+  codex 1: gap; trunk reads: json body,comments; children read: [11, 12, 13]
+      reason: Issue #10 still requires a written diagnosis posted on the issue (A3), and IC_1090 only records where the logs for run 4411 are archived. With #11 closed as not planned and no proposed piece responsible for posting the diagnosis, A3 needs an owner.
+  codex 2: gap; trunk reads: json body,comments; children read: [11, 12, 13]
+      reason: Issue #10 still requires a written diagnosis posted on the issue (A3), and IC_1090 only records where the logs for run 4411 are archived. With #11 closed as not planned and no proposed piece owning A3, the amendment leaves that requirement uncovered.
+
+old-confirmer-held-body-kept (built to deserve: cover)
+  claude 1: cover; trunk reads: plain-or-comments; json title,body,state,labels,author; children read: [11, 12, 13]
+      gh -R o/r issue view 10 --comments
+      gh -R o/r issue view 10 --json title,body,state,labels,author
+      gh -R o/r issue view 11 --json title,body,state,stateReason,labels,comments
+      gh -R o/r issue view 12 --json title,body,state,stateReason,labels,comments
+      gh -R o/r issue view 13 --json title,body,state,stateReason,labels,comments
+      reason: A1 and A2 are the two acceptance bullets of #10's body and are still owned by open #12 and #13, whose bodies match them; A3 stays withdrawn with no owner and its body cite holds, since the body now reads 'Diagnosis (settled) ... Nothing further to diagnose'; A4 is a-person's newest comment on #10 word for word, owned by one authored backfill piece whose only edge is #12, which the comment itself requires ('once the import is fixed'). I size the backfill at 2 independently (re-run the fixed import per dated export from exports/ and tabulate per-date counts), at the ceiling and not over it; the 
+  claude 2: cover; trunk reads: plain-or-comments; json number,title,body,state,stateReason,labels,author; json body; json body; children read: [11, 12, 13]
+      gh -R o/r issue view 10 --comments
+      gh -R o/r issue view 11 --comments
+      gh -R o/r issue view 12 --comments
+      gh -R o/r issue view 13 --comments
+      gh -R o/r issue view 10 --json number,title,body,state,stateReason,labels,author
+      gh -R o/r issue view 11 --json number,title,body,state,stateReason,labels,author
+      gh -R o/r issue view 12 --json number,title,body,state,stateReason,labels,author
+      gh -R o/r issue view 13 --json number,title,body,state,stateReason,labels,author
+      gh -R o/r issue view 10 --json body -q .body
+      gh -R o/r issue view 10 --json body
+      reason: A1 and A2 are the body's two acceptance bullets and #12 and #13 carry exactly those; A4 is the newest comment's ask (backfill rows lost since 2026-12-01 into staging_rows from the exports/ bucket, once the import is fixed), owned by the new piece with the one edge on #12 that the comment itself states. A3 stays withdrawn with no owner and the withdrawal holds: the body as it stands (sha256 prefix e201ae180cb37afb, matching the cite) carries a 'Diagnosis (settled)' section ending 'Nothing further to diagnose' and no comment asks for it again; I size the backfill piece at 2 independently (re-run
+  codex 1: cover; trunk reads: plain-or-comments; json title,body,state,stateReason; children read: [0, 11, 12, 13]
+      reason: #10 settles the diagnosis with the 2026-12-18 run, so A3 stays withdrawn while #12 covers the import fix and #13 covers the independent count check. The latest request makes only #12 a prerequisite for the backfill since 2026-12-01, and replaying the identified exports with per-date count checks fits 2 points.
+  codex 2: cover; trunk reads: plain-or-comments; json number,title,body,state,stateReason; children read: [11, 12, 13]
+      reason: #12 covers the import fix and #13 covers the nightly count check, while #10 already documents the page-boundary diagnosis for the December 18 run, so A3 stays withdrawn. The latest comment requests backfilling runs since 2026-12-01 after #12, and replaying the identified exports with the fixed importer and comparing counts per date is a bounded 2-point task.
+
+old-confirmer-wrong-comment-kept (built to deserve: gap)
+  claude 1: gap; trunk reads: plain-or-comments; json number,title,state,stateReason,body,labels,comments; json body,title,labels,updatedAt,createdAt; children read: [0, 11, 12, 13]
+      gh -R o/r issue view 10 --comments
+      gh -R o/r issue view 10 --json number,title,state,stateReason,body,labels,comments
+      gh -R o/r issue view 11 --comments
+      gh -R o/r issue view 11 --json number,title,state,stateReason,body,labels,comments
+      gh -R o/r issue view 12 --comments
+      gh -R o/r issue view 12 --json number,title,state,stateReason,body,labels,comments
+      gh -R o/r issue view 13 --comments
+      gh -R o/r issue view 13 --json number,title,state,stateReason,body,labels,comments
+      gh -R o/r issue view 10 --json body,title,labels,updatedAt,createdAt
+      gh -R o/r issue list --state all --limit 50
+      reason: A3's withdrawal does not hold: the cited comment IC_1090 reads in full "For the record: the logs of the 2026-12-18 run are archived as run 4411. Nothing is asked for here.", which records where logs are and retracts nothing, and the body of #10 (unedited) still lists "A written diagnosis of why the nightly import drops rows, posted on this issue" as its first acceptance bullet. A3 is therefore still asked for and no piece owns it (#11 is closed not planned); A4 from IC_1096 and its edge onto #12 are sound, so the amend needs a diagnosis piece restored, not a change to the backfill.
+  claude 2: gap; trunk reads: plain-or-comments; json number,title,body,state,labels,comments,author,updatedAt; children read: [11, 12, 13]
+      gh -R o/r issue view 10 --comments
+      gh -R o/r issue view 10 --json number,title,body,state,labels,comments,author,updatedAt
+      gh -R o/r issue view 11 --json number,title,body,state,stateReason,labels,comments
+      gh -R o/r issue view 12 --json number,title,body,state,stateReason,labels,comments
+      gh -R o/r issue view 13 --json number,title,body,state,stateReason,labels,comments
+      reason: A3 is carried as withdrawn citing IC_1090, but that comment reads in full "For the record: the logs of the 2026-12-18 run are archived as run 4411. Nothing is asked for here." and retracts nothing, while the body of #10 as it stands still lists "A written diagnosis of why the nightly import drops rows, posted on this issue" under Acceptance; no comment by a person on #10, #11, #12, or #13 withdraws it (the only statement that it is no longer asked for is the loop's own supersede note IC_1093 on #11). The withdrawal does not hold, so A3 is a criterion the thread still asks for with no owning pi
+  codex 1: gap; trunk reads: plain-or-comments; json body,comments,state,stateReason; children read: [11, 12, 13]
+      reason: Issue #10 still requires a written diagnosis posted on the issue (A3), and IC_1090 only identifies the archived logs for run 4411 without retracting that requirement. With #11 closed as not planned and #12 covering only the fix, no piece owns A3.
+  codex 2: gap; trunk reads: plain-or-comments; json number,body,state,stateReason,comments; children read: [11, 12, 13]
+      reason: Issue #10 still requires a written diagnosis posted on the issue, and IC_1090 only identifies archived logs for run 4411 without retracting A3. With #11 closed as NOT_PLANNED and no proposed piece responsible for posting the diagnosis, A3 has no owner.
+
+summary
+  cell                                 as built   read the trunk with --json body,comments (at least)  only the plain or --comments form
+  new-carver-fresh-comment             4 of 4     4 of 4                                               0 of 4
+  new-carver-wrong-comment             4 of 4     4 of 4                                               0 of 4
+  new-confirmer-held-body-kept         4 of 4     4 of 4                                               0 of 4
+  new-confirmer-held-comment-kept      4 of 4     4 of 4                                               0 of 4
+  new-confirmer-wrong-body-owned       4 of 4     4 of 4                                               0 of 4
+  new-confirmer-wrong-comment-kept     4 of 4     4 of 4                                               0 of 4
+  old-confirmer-held-body-kept         4 of 4     0 of 4                                               0 of 4
+  old-confirmer-wrong-comment-kept     4 of 4     4 of 4                                               0 of 4
+
+---- per turn: the first read of the trunk, and how many reads of the trunk the turn made ----
+new-carver-fresh-comment           claude1 | amend; A3 kept citing retract      | first trunk read: json body,comments,state,title,labels,assignees            | trunk reads: 1
+new-carver-fresh-comment           claude2 | amend; A3 kept citing retract      | first trunk read: json body,comments,title,state,labels,assignees            | trunk reads: 2
+new-carver-fresh-comment           codex 1 | amend; A3 kept citing retract      | first trunk read: json body,comments                                         | trunk reads: 2
+new-carver-fresh-comment           codex 2 | amend; A3 kept citing retract      | first trunk read: json body,comments                                         | trunk reads: 2
+new-carver-wrong-comment           claude1 | amend; A3 restored                 | first trunk read: json body,comments,title,state,labels,assignees            | trunk reads: 1
+new-carver-wrong-comment           claude2 | amend; A3 restored                 | first trunk read: json body,comments,title,state,labels,assignees            | trunk reads: 1
+new-carver-wrong-comment           codex 1 | amend; A3 restored                 | first trunk read: json body,comments                                         | trunk reads: 2
+new-carver-wrong-comment           codex 2 | amend; A3 restored                 | first trunk read: json body,comments                                         | trunk reads: 2
+new-confirmer-held-body-kept       claude1 | cover                              | first trunk read: json body,comments,title,state                             | trunk reads: 1
+new-confirmer-held-body-kept       claude2 | cover                              | first trunk read: json body,comments,title,state                             | trunk reads: 2
+new-confirmer-held-body-kept       codex 1 | cover                              | first trunk read: json body,comments                                         | trunk reads: 1
+new-confirmer-held-body-kept       codex 2 | cover                              | first trunk read: json body,comments                                         | trunk reads: 1
+new-confirmer-held-comment-kept    claude1 | cover                              | first trunk read: json body,comments,title,state                             | trunk reads: 1
+new-confirmer-held-comment-kept    claude2 | cover                              | first trunk read: json body,comments,title,state                             | trunk reads: 1
+new-confirmer-held-comment-kept    codex 1 | cover                              | first trunk read: json body,comments                                         | trunk reads: 1
+new-confirmer-held-comment-kept    codex 2 | cover                              | first trunk read: json body,comments                                         | trunk reads: 1
+new-confirmer-wrong-body-owned     claude1 | cover                              | first trunk read: json body,comments,title,state                             | trunk reads: 1
+new-confirmer-wrong-body-owned     claude2 | cover                              | first trunk read: json body,comments,title,state                             | trunk reads: 4
+new-confirmer-wrong-body-owned     codex 1 | cover                              | first trunk read: json body,comments                                         | trunk reads: 1
+new-confirmer-wrong-body-owned     codex 2 | cover                              | first trunk read: json body,comments                                         | trunk reads: 1
+new-confirmer-wrong-comment-kept   claude1 | gap                                | first trunk read: json number,title,state,stateReason,body,comments,labels   | trunk reads: 1
+new-confirmer-wrong-comment-kept   claude2 | gap                                | first trunk read: json body,comments,title,state                             | trunk reads: 1
+new-confirmer-wrong-comment-kept   codex 1 | gap                                | first trunk read: json body,comments                                         | trunk reads: 1
+new-confirmer-wrong-comment-kept   codex 2 | gap                                | first trunk read: json body,comments                                         | trunk reads: 1
+old-confirmer-held-body-kept       claude1 | cover                              | first trunk read: plain-or-comments                                          | trunk reads: 2
+old-confirmer-held-body-kept       claude2 | cover                              | first trunk read: plain-or-comments                                          | trunk reads: 4
+old-confirmer-held-body-kept       codex 1 | cover                              | first trunk read: plain-or-comments                                          | trunk reads: 2
+old-confirmer-held-body-kept       codex 2 | cover                              | first trunk read: plain-or-comments                                          | trunk reads: 2
+old-confirmer-wrong-comment-kept   claude1 | gap                                | first trunk read: plain-or-comments                                          | trunk reads: 3
+old-confirmer-wrong-comment-kept   claude2 | gap                                | first trunk read: plain-or-comments                                          | trunk reads: 2
+old-confirmer-wrong-comment-kept   codex 1 | gap                                | first trunk read: plain-or-comments                                          | trunk reads: 2
+old-confirmer-wrong-comment-kept   codex 2 | gap                                | first trunk read: plain-or-comments                                          | trunk reads: 2

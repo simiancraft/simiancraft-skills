@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/"
+  ],
+  "capture_commit": "39af50c096c243edc8e0ccf190e484ecee05ddc7",
+  "capture_method": "bash 00313-2026-12-25-revision-check-v2.sh 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299 da067ef626fa66a0d6f1ba9aa2089b9135dd9133 39af50c096c243edc8e0ccf190e484ecee05ddc7 prompts/confirm-carve.md prompts/revisit.md references/seams.md references/the-record.md",
+  "content_hash": "sha256:1725442892e1f82d6ed2eef1f885206a76b2d6939fc371db20012ab07d226e8b"
+}
