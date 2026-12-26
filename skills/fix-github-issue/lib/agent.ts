@@ -31,7 +31,7 @@ import {
 } from './control-files.ts';
 import { ENGINES, isFixture, type Seat, seatLabel } from './engines.ts';
 import { assertNotMainCheckout, inFlight } from './lane.ts';
-import { issueScratch } from './scratch.ts';
+import { makeIssueScratch } from './scratch.ts';
 import { beginStop, isStopping, RunStopping, stoppableSleep, yieldToStop } from './shell.ts';
 
 export {
@@ -672,10 +672,10 @@ export async function runAgentOnce(
   // The turn's own environment goes over what is inherited: where the lane and the CI job differ on
   // a variable, a gate run for CI's sake has CI's value.
   // TMPDIR is the issue's scratch folder, made here so the first `mktemp` in it finds it there. A
-  // turn on no issue keeps the temporary directory it inherits.
+  // turn on no issue keeps the temporary directory it inherits, and so does one whose folder is
+  // refused (a link where the folder belongs).
   const { ANTHROPIC_API_KEY: _inheritedKey, ...inherited } = process.env;
-  const scratch = issueScratch(ctx, issue);
-  if (scratch) mkdirSync(scratch, { recursive: true });
+  const scratch = makeIssueScratch(ctx, issue);
   const childEnv = {
     ...inherited,
     ...environment,

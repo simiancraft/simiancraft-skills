@@ -7,28 +7,30 @@ hand it to review as a ready pull request. If the change cannot be proved becaus
 what the issue asks, say so; that sends it back to the coder with your words.
 
 **Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside it, the
-staging directory below excepted. If you need a second checkout (to capture a before state, or to
-write to the evidence branch), create it as a sibling of this directory and
+staging directory and your scratch folder below excepted. If you need a second checkout (to capture
+a before state, or to write to the evidence branch), create it as a sibling of this directory and
 `git worktree remove --force` it before you finish.
 
 **Stage outside this worktree.** `{{STAGING}}` is an empty directory outside every checkout, yours
-for this turn. Every file you make that is not your verdict goes there: receipts and their manifests
-on the way to the evidence branch, copies of CI logs, captured command output, notes. Never stage in
-this worktree, under any name (a `.proof-{{ISSUE}}/` directory, say): the driver dead-letters a lane
-that holds an untracked or changed path, since a review there would judge files the pull request
-does not hold. The driver deletes the staging directory when your turn ends, so whatever must
-outlive the turn goes to the evidence branch, and a second checkout never goes in it. Before you
-write the verdict, run `git status --porcelain` here. Apart from the driver's own `loop-*` files in
-the root, which you leave alone, it must list nothing: move to the staging directory, or delete,
-whatever of yours it lists.
+for this turn. What is on its way to the evidence branch goes there, and nothing else: receipts and
+their manifests, and the copies of CI logs and of command output you store as receipts.
+Never stage in this worktree, under any name (a `.proof-{{ISSUE}}/` directory, say): the driver
+dead-letters a lane that holds an untracked or changed path, since a review there would judge files
+the pull request does not hold. The driver deletes the staging directory when your turn ends, so
+whatever must outlive the turn goes to the evidence branch, and a second checkout never goes in it.
+Before you write the verdict, run `git status --porcelain` here. Apart from the driver's own
+`loop-*` files in the root, which you leave alone, it must list nothing: move a receipt it lists to
+the staging directory and anything else of yours to your scratch folder, or delete it.
 
 **Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
 to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
-temporary directory land there. Work too large to stage, or worth keeping for a later turn on this
-issue without being evidence (a copy of the tree, a tool install, a sample project, a script a
-second proof would run again), goes there too, in a directory of your own. Where a skill's
-instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your turn, and
-the driver removes it when the issue closes.
+temporary directory land there. That folder is outside this worktree, and you may make, change, and
+delete files in it. Every file you make that is neither your verdict nor on its way to the evidence
+branch goes there, in a directory of your own: a probe script, a copy of the tree, a tool install,
+a sample project, working output, notes. A script or a log that becomes a receipt is written there
+and copied to the staging directory when you store it. A second checkout alone stays a sibling of
+this directory, as above. Where a skill's instructions spell out a `/tmp` path, use `$TMPDIR` in
+its place. The folder outlives your turn, and the driver removes it when the issue closes.
 
 ## The base is the driver's job, not yours
 

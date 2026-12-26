@@ -397,7 +397,12 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
   it. It is removed when the loop closes the issue (merged, closed, or answered), and kept while the
   issue is open, a parked or dead-lettered one included, so what an agent left there can be read.
   One whose issue was closed by anything else (a person, or a run killed between the close and the
-  removal) stays until it is deleted by hand.
+  removal) stays until it is deleted by hand. The loop follows no link to it: if `<worktreeRoot>/tmp`
+  or the folder itself is a link (or anything but a directory), or the main checkout sits inside the
+  folder, it is neither made nor removed, the log line `no scratch folder for #<n>` or
+  `left the scratch folder of #<n> as it is` says which, and the agents on that issue run with the
+  `TMPDIR` the loop inherited. To keep scratch on another disk, put the worktree root there; the root
+  itself may be reached through a link.
 - Local branches from lanes that never merged are left behind. They are cheap refs rather than
   checkouts, so they cost little, but they accumulate. Prune the ones whose upstream is gone:
 

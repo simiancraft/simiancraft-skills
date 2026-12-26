@@ -22,7 +22,7 @@ import {
   type ProveBrief,
   runProve,
 } from '../../prove-github-issue/lib/prove.ts';
-import { agentCapMs } from './agent.ts';
+import { agentCapMs, renderPrompt } from './agent.ts';
 import { ciCommandFault, ciEnvironmentFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
 import { ENGINES } from './engines.ts';
@@ -3247,6 +3247,158 @@ describe('the lane prompts', () => {
     expect(prompts.code).not.toContain('prove-work-on-github');
     expect(prompts.prove).toContain('You push nothing to `{{BRANCH}}`');
   });
+});
+
+describe('where a seat may write outside its worktree, in the brief as it is rendered for the seat', () => {
+  /** Runs `turn` and returns the whole prompt its fixture seat was started with. */
+  async function received(turn: (ctx: Context) => Promise<unknown>, answer: string) {
+    const original = ENGINES.fixture.command;
+    let prompt = '';
+    ENGINES.fixture.command = (cwd, text, model) => {
+      prompt = text;
+      return original(cwd, text, model);
+    };
+    try {
+      await turn(context(new FakeTracker(BOT), answer));
+    } finally {
+      ENGINES.fixture.command = original;
+    }
+    return prompt;
+  }
+  const stopped = (n: number) =>
+    answerFile(`brief-${n}`, { issue: n, verdict: 'needs-human', reason: 'r' });
+  /** A brief with its line wrapping taken out, so a sentence reads whole wherever a value moved it. */
+  const flat = (text: string) => text.replace(/\s+/g, ' ');
+  /** The one paragraph of a brief that opens with `lead`, unwrapped. */
+  const paragraph = (text: string, lead: string) =>
+    flat(text.split(/\n\s*\n/).find((part) => part.trimStart().startsWith(lead)) ?? '');
+
+  const renders: Record<string, () => Promise<string>> = {
+    coder: () => {
+      const dir = lane(801);
+      return received((ctx) => runCode(ctx, issue(801), dir, 2, { kind: 'first' }), stopped(801));
+    },
+    prover: () => {
+      const dir = lane(802);
+      const coded = { branch: 'fix/brief-802', gated: code(dir, 'fix/brief-802') };
+      return received(
+        (ctx) => runProve(ctx, issue(802), dir, coded, { kind: 'handoff', text: 'h' }),
+        stopped(802),
+      );
+    },
+    'proof-only prover': () => {
+      const dir = lane(803);
+      return received(
+        (ctx) =>
+          runProve(
+            ctx,
+            issue(803),
+            dir,
+            { branch: '', gated: base },
+            { kind: 'proof-only', text: 'h', base },
+          ),
+        stopped(803),
+      );
+    },
+    reviewer: async () =>
+      renderPrompt(context(new FakeTracker(BOT), 'unused'), 'review.md', {
+        PR: '8040',
+        ISSUE: '804',
+        ROUND: '1',
+        MAX_ROUNDS: '3',
+        FRESHNESS: 'f',
+        GATE_ENVIRONMENT: 'g',
+      }),
+  };
+  /** Each brief is rendered once: a lane is cut for it, and a second cut of the same lane is refused. */
+  const made = new Map<string, Promise<string>>();
+  const brief = (seat: string) => {
+    const rendered = made.get(seat) ?? renders[seat]();
+    made.set(seat, rendered);
+    return rendered;
+  };
+  /** The first words of each brief, which say whose it is. */
+  const opens: Record<string, string> = {
+    coder: 'You are the coder for issue **#801** of the Test repository',
+    prover: 'You are the prover for issue **#802** of the Test repository',
+    'proof-only prover': 'You are the prover for issue **#803** of the Test repository',
+    reviewer: 'You are the merge gate for pull request **#8040**',
+  };
+  /** How each brief words the rule that keeps its seat in the worktree, the exception included. */
+  const stays: Record<string, string> = {
+    coder:
+      'Never `cd` to the main checkout or edit a file outside this worktree, your scratch folder below excepted;',
+    prover:
+      'Never `cd` to the main checkout or edit a file outside it, the staging directory and your scratch folder below excepted.',
+    'proof-only prover':
+      'Never `cd` to the main checkout or edit a file outside it, the staging directory and your scratch folder below excepted.',
+    reviewer: '**Stay inside it**, your scratch folder below excepted.',
+  };
+
+  for (const seat of Object.keys(renders)) {
+    it(`the ${seat} is allowed its scratch folder under $TMPDIR, by the rule that keeps it in the worktree and by the scratch rule`, async () => {
+      const whole = await brief(seat);
+      expect(whole).toStartWith(opens[seat]);
+      expect(whole.includes('This issue is **proof-only**')).toBe(seat === 'proof-only prover');
+      expect(whole).not.toMatch(/\{\{[A-Z_]+\}\}/);
+      const text = flat(whole);
+      expect(text).toContain(stays[seat]);
+      // No sentence keeps the seat inside the worktree without naming the exception.
+      expect(text.match(/edit a file outside (?:it|this worktree)(?!,[^.;]*excepted)/g)).toBeNull();
+      expect(text.match(/Stay inside it(?!\*\*, your scratch folder below excepted)/g)).toBeNull();
+
+      const scratchRule = paragraph(whole, 'Scratch work goes under').concat(
+        paragraph(whole, '**Scratch work goes under'),
+      );
+      expect(scratchRule).toContain(
+        'Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.',
+      );
+      expect(scratchRule).toContain(
+        'That folder is outside this worktree, and you may make, change, and delete files in it.',
+      );
+      expect(scratchRule).toMatch(/a probe script/i);
+      expect(scratchRule).toContain(
+        "Where a skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place.",
+      );
+      // The only literal /tmp the brief names is the one it forbids.
+      expect(new Set(text.match(/`\/tmp[^`]*`/g) ?? [])).toEqual(new Set(['`/tmp`']));
+    }, 30_000);
+  }
+
+  for (const seat of ['prover', 'proof-only prover']) {
+    it(`the ${seat} has one destination for a scratch script: staging takes only what is bound for the evidence branch`, async () => {
+      const whole = await brief(seat);
+      const staging = paragraph(whole, '**Stage outside this worktree.**');
+      const scratchRule = paragraph(whole, '**Scratch work goes under');
+      expect(staging).toMatch(
+        /`[^`]*prove-80\d-[^`]*` is an empty directory outside every checkout/,
+      );
+      expect(staging).toContain(
+        'What is on its way to the evidence branch goes there, and nothing else: receipts and their manifests,',
+      );
+      // Staging no longer claims every file, nor any kind of file the scratch rule names.
+      expect(flat(whole)).not.toContain('Every file you make that is not your verdict goes there');
+      expect(staging).not.toMatch(/script|notes|every file/i);
+      expect(staging).toContain(
+        'move a receipt it lists to the staging directory and anything else of yours to your scratch folder, or delete it.',
+      );
+      expect(scratchRule).toContain(
+        'Every file you make that is neither your verdict nor on its way to the evidence branch goes there, in a directory of your own: a probe script,',
+      );
+      expect(scratchRule).toContain(
+        'A script or a log that becomes a receipt is written there and copied to the staging directory when you store it.',
+      );
+      expect(scratchRule).toContain(
+        'A second checkout alone stays a sibling of this directory, as above.',
+      );
+      // Each kind of file is sent to one place: no third paragraph says where a file goes.
+      const sends = whole
+        .split(/\n\s*\n/)
+        .map(flat)
+        .filter((part) => /goes there/.test(part));
+      expect(sends).toEqual([staging, scratchRule]);
+    }, 30_000);
+  }
 });
 
 describe('a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request', () => {

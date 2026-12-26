@@ -5,16 +5,18 @@ Your working directory is a throwaway git worktree. Your one job is the change: 
 commit it, and push it. A different seat proves it and opens the pull request after you; do not
 capture proof, do not open a pull request, and do not touch the evidence branch.
 
-**Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside this worktree;
-it holds someone else's branch and uncommitted work.
+**Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside this worktree,
+your scratch folder below excepted; the main checkout holds someone else's branch and uncommitted
+work.
 
 **Scratch work goes under `$TMPDIR`, never under a literal `/tmp` path.** The driver set `$TMPDIR`
 to a folder on disk that belongs to this issue, so `mktemp -d` and every tool that asks for a
-temporary directory land there. Whatever you make that is not the change (a probe script, a sample
-project, a tool install, a download, a log) goes there too, in a directory of your own. Where a
-skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The folder outlives your
-turn, so a later seat on this issue can read what you left, and the driver removes it when the
-issue closes.
+temporary directory land there. That folder is outside this worktree, and you may make, change, and
+delete files in it. Whatever you make that is not the change (a probe script, a sample project, a
+tool install, a download, a log) goes there, in a directory of your own, and never in this
+worktree. Where a skill's instructions spell out a `/tmp` path, use `$TMPDIR` in its place. The
+folder outlives your turn, so a later seat on this issue can read what you left, and the driver
+removes it when the issue closes.
 
 ## The base is the driver's job, not yours
 

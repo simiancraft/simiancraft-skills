@@ -675,7 +675,9 @@ const PROJECT: ProjectConfig = {
   sourceExtensions: ['.ts'],
   alwaysInvalidates: [],
   touchPaths: { migration: [], ci: [] },
-  worktreeRoot: '../wt',
+  // Inside each context's own repository root, a directory the teardown removes: a seat's scratch
+  // folder is made under the worktree root.
+  worktreeRoot: 'wt',
 };
 
 function fixture(name: string, answer: unknown): string {
