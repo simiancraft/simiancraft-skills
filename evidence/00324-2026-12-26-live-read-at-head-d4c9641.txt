@@ -1,0 +1,47 @@
+$ bash <evidence>/00324-2026-12-26-live-read.sh <checkout of the head> simiancraft/simiancraft-skills 211 213
+
+commit: d4c96417106af0dee1b824c17edf32eb827de7bd
+gh: gh version 2.108.0 (2026-12-16)
+bun: 1.4.4
+at: 2026-12-26T09:13:49Z
+
+repository: simiancraft/simiancraft-skills
+readTree(211) and readTreeWaiting(211)
+    synchronous: comments 9 (unreconciled 0), children 0, blockers [], blocked by [], ancestors [198 with a record], record blockers [], claims 2, depth 1; sha256 of its JSON 9a4d32857ec5c339; gh processes 4
+    waiting:     comments 9 (unreconciled 0), children 0, blockers [], blocked by [], ancestors [198 with a record], record blockers [], claims 2, depth 1; sha256 of its JSON 9a4d32857ec5c339; gh processes 4
+    same JSON: true; same gh processes in the same order: true
+descendants(198) and descendantsWaiting(198)
+    synchronous: [211, 212, 213, 214, 215, 216, 217, 218]; sha256 of its JSON f8d008ab9ce5f7e9; gh processes 25
+    waiting:     [211, 212, 213, 214, 215, 216, 217, 218]; sha256 of its JSON f8d008ab9ce5f7e9; gh processes 25
+    same JSON: true; same gh processes in the same order: true
+sizedAt(211)
+    synchronous: 2026-12-20T06:24:10Z; sha256 of its JSON 2bf979adcfef91eb; gh processes 1
+    waiting:     2026-12-20T06:24:10Z; sha256 of its JSON 2bf979adcfef91eb; gh processes 1
+    same JSON: true; same gh processes in the same order: true
+readTree(213) and readTreeWaiting(213)
+    synchronous: comments 3 (unreconciled 0), children 0, blockers [211], blocked by [211 reason=COMPLETED], ancestors [198 with a record], record blockers [211 via 198], claims 1, depth 1; sha256 of its JSON deea22f2fad2cab3; gh processes 9
+    waiting:     comments 3 (unreconciled 0), children 0, blockers [211], blocked by [211 reason=COMPLETED], ancestors [198 with a record], record blockers [211 via 198], claims 1, depth 1; sha256 of its JSON deea22f2fad2cab3; gh processes 9
+    same JSON: true; same gh processes in the same order: true
+descendants(198) and descendantsWaiting(198)
+    synchronous: [211, 212, 213, 214, 215, 216, 217, 218]; sha256 of its JSON f8d008ab9ce5f7e9; gh processes 25
+    waiting:     [211, 212, 213, 214, 215, 216, 217, 218]; sha256 of its JSON f8d008ab9ce5f7e9; gh processes 25
+    same JSON: true; same gh processes in the same order: true
+sizedAt(213)
+    synchronous: 2026-12-25T23:00:45Z; sha256 of its JSON 99f802ecf31995f1; gh processes 1
+    waiting:     2026-12-25T23:00:45Z; sha256 of its JSON 99f802ecf31995f1; gh processes 1
+    same JSON: true; same gh processes in the same order: true
+openPullBranches()
+    synchronous: 11 branches; sha256 of its JSON 601e4b6d79759cd7; gh processes 1
+    waiting:     11 branches; sha256 of its JSON 601e4b6d79759cd7; gh processes 1
+    same JSON: true; same gh processes in the same order: true
+
+lines the context logged: 0; time waited for rate: 0 s
+probe exit: 0
+
+gh processes, by their first two words:
+        30 api graphql
+        48 api repos/simiancraft/simiancraft-skills/issues/<n>/comments
+         4 api repos/simiancraft/simiancraft-skills/issues/<n>/timeline
+         1 api user
+        48 issue view
+         2 pr list

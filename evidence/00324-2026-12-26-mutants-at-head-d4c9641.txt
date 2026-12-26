@@ -1,0 +1,51 @@
+commit: d4c96417106af0dee1b824c17edf32eb827de7bd
+bun 1.4.4
+$ bun <evidence>/00324-2026-12-26-mutants.ts
+
+KILLED (1 of 66 tests fail)                          T1 a refusal for rate is no longer a failure that says nothing about the issue
+KILLED (2 of 66 tests fail)                          T2 exhaustion is no longer a failure that says nothing about the issue
+KILLED (1 of 66 tests fail)                          T3 a stopping run is no longer a failure that says nothing about the issue
+KILLED (2 of 66 tests fail)                          T4 the missing-issue pattern is tried on every failure again, the command line included
+KILLED (1 of 66 tests fail)                          T5 the synchronous comment listing wraps a refusal for rate in the plain error again
+KILLED (2 of 66 tests fail)                          T6 the waiting comment listing wraps every failure in the plain error
+KILLED (14 of 66 tests fail)                         W1 the waiting view does not wait on `gh issue view`
+KILLED (3 of 66 tests fail)                          W2 the waiting view does not wait on the comment listing
+KILLED (3 of 66 tests fail)                          W3 the waiting view enriches blockers with the synchronous, swallowing read
+KILLED (3 of 66 tests fail)                          W4 the waiting timeline read does not wait
+KILLED (3 of 66 tests fail)                          W5 the waiting pull request listing does not wait
+KILLED (3 of 66 tests fail)                          W6 the waiting search does not wait on the listing
+KILLED (2 of 66 tests fail)                          W7 the waiting search enriches blockers with the synchronous, swallowing read
+KILLED (4 of 66 tests fail)                          W8 the waiting write does not wait
+KILLED (3 of 66 tests fail)                          W9 the waiting create does not wait
+KILLED (1 of 66 tests fail)                          W10 a waiting write accepts a command that is not gh
+KILLED (2 of 66 tests fail)                          I1 a wrapped tracker does not wait on a view
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   I2 a wrapped tracker does not wait on a search
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   I3 a wrapped tracker does not wait on the pull request listing
+KILLED (1 of 66 tests fail)                          I4 a wrapped tracker does not wait on a write
+KILLED (1 of 66 tests fail)                          I5 a wrapped tracker does not wait on a create
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   I6 a wrapped tracker does not wait on the timeline read
+KILLED (1 of 66 tests fail)                          I7 a wrapped tracker has a timeline read even when the tracker has none
+KILLED wider (1 of 242 tests fail)                   R1 the paginated reads lose --paginate
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   R2 the timeline answers the oldest size label, not the newest
+KILLED (2 of 66 tests fail)                          R3 a tree read no longer stands a deleted node in for a child that does not exist
+KILLED (1 of 66 tests fail)                          R4 a tree read views blockers before children
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   R5 blockers are read in one batch of any size, not batches of a hundred
+KILLED (2 of 66 tests fail)                          B1 the waiting enrichment swallows exhaustion
+KILLED (2 of 66 tests fail)                          B2 the waiting enrichment swallows a stopping run
+KILLED (5 of 66 tests fail)                          B3 the waiting enrichment does not wait
+KILLED (1 of 66 tests fail)                          B4 the waiting enrichment throws any failed read: no longer best effort
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   B5 the synchronous enrichment throws a failed read: no longer best effort
+KILLED (5 of 66 tests fail)                          C1 the waiting selector ignores an injected tracker and reads GitHub
+KILLED (3 of 66 tests fail)                          C2 the waiting selector hands back the injected tracker unwrapped: nothing waits
+KILLED (1 of 66 tests fail)                          C3 the waiting gate does not look at the lease before the read
+KILLED (1 of 66 tests fail)                          C4 the waiting gate does not look at the lease again after the read
+KILLED (1 of 66 tests fail)                          C5 the synchronous gate does not look at the lease
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   C6 the synchronous gate reads the tracker before it looks at the lease
+KILLED (3 of 66 tests fail)                          F1 the fake does not ask before a view
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   F2 the fake does not ask before a search
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   F3 the fake does not ask before the pull request listing
+SURVIVED (66 pass, 0 fail; wider 242 pass, 0 fail)   F4 the fake does not ask before the timeline read
+KILLED (1 of 66 tests fail)                          F5 the fake does not ask before a write
+
+33 killed by the two test files, 1 more by the wider suites, 10 survived, of 44 edits
+git status --porcelain: ""

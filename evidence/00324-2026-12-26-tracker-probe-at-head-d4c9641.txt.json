@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/fake-tracker.ts",
+    "skills/fix-github-issue/lib/blockers.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "d4c96417106af0dee1b824c17edf32eb827de7bd",
+  "capture_method": "bash <evidence>/00324-2026-12-26-tracker-run.sh <checkout of the head> <evidence>/00324-2026-12-26-tracker-probe.ts",
+  "content_hash": "sha256:27d6fbad2a0f8508fcf534c3aca76d4e0876e7761f90271e0eb27748435cc742"
+}

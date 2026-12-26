@@ -1,0 +1,59 @@
+$ python3 <evidence>/00317-2026-12-26-catch-up-check.py 480abe7b073e2e6708313f9716918a8ae12c8286 9427b79ad29d494ed441f0e49bde667f705e2dec d4c96417106af0dee1b824c17edf32eb827de7bd
+
+old base        480abe7b073e2e6708313f9716918a8ae12c8286
+proved head     9427b79ad29d494ed441f0e49bde667f705e2dec
+caught-up head  d4c96417106af0dee1b824c17edf32eb827de7bd
+
+1. from the proved head to the caught-up head, first parents only
+   d4c96417106af0dee1b824c17edf32eb827de7bd  merge; second parent b8588708b8e2e0451c7bc5b98fcb73977fbc32f7 (a later base)
+   every commit after the proved head is a merge of a later base: True
+   new base        b8588708b8e2e0451c7bc5b98fcb73977fbc32f7
+   merge-base of the caught-up head and the new base is the new base: True
+   pull requests the base gained (first parents of the new base since the old base):
+     b8588708 Merge pull request #323 from simiancraft/fix/report-unreadable-remote-in-prover-check-303
+
+2. files that differ between the proved head and the caught-up head (3)
+     skills/fix-github-issue/lib/work-lanes.test.ts
+     skills/prove-github-issue/SKILL.md
+     skills/prove-github-issue/lib/prove.ts
+   lockfile, package manifest, type, lint, or CI configuration among them: none
+
+3. the 7 files the change touches (old base to proved head)
+   skills/carve-github-issue/lib/claims.test.ts
+     proved bfda9f579dbe8ea8bf11fbd20002f396837f7d2f
+     now    bfda9f579dbe8ea8bf11fbd20002f396837f7d2f   same blob
+   skills/carve-github-issue/lib/claims.ts
+     proved bfe4887f0b0852d30e702298e8b4908b48663f74
+     now    bfe4887f0b0852d30e702298e8b4908b48663f74   same blob
+   skills/carve-github-issue/lib/fake-tracker.ts
+     proved ead38d6a5be112eb07bcc3872f62ccdbbfc6e0a7
+     now    ead38d6a5be112eb07bcc3872f62ccdbbfc6e0a7   same blob
+   skills/carve-github-issue/lib/tree.rate-limit.test.ts
+     proved 6be64474db51cc06487a54f28196a3b0decfb91a
+     now    6be64474db51cc06487a54f28196a3b0decfb91a   same blob
+   skills/carve-github-issue/lib/tree.ts
+     proved 778a23ca54e96335f88746f429e2064733221958
+     now    778a23ca54e96335f88746f429e2064733221958   same blob
+   skills/fix-github-issue/lib/blockers.ts
+     proved f06cb1810f18070434d09c892b71485471de0f09
+     now    f06cb1810f18070434d09c892b71485471de0f09   same blob
+   skills/fix-github-issue/lib/shell.ts
+     proved 2a80d5a1a4a5467d4e0ea3d603e372bdc8a541ee
+     now    2a80d5a1a4a5467d4e0ea3d603e372bdc8a541ee   same blob
+   same blob at both heads: 7 of 7
+   patch-id of the whole change against the old base: 92d53bfc915f2e52e1e836d8ab5749c8cde7a55a
+   patch-id of the whole change against the new base: 92d53bfc915f2e52e1e836d8ab5749c8cde7a55a   the same
+   files in `git diff <new base> <caught-up head>`: 7; the same set as the change's: True
+
+4. the relative-import closure of the change's 7 TypeScript files at the caught-up head: 32 files
+   production files of the change: skills/carve-github-issue/lib/claims.ts, skills/carve-github-issue/lib/fake-tracker.ts, skills/carve-github-issue/lib/tree.ts, skills/fix-github-issue/lib/blockers.ts, skills/fix-github-issue/lib/shell.ts
+   files of the closure that differ between the two heads (1):
+     skills/prove-github-issue/lib/prove.ts
+       reached from: claims.test.ts, claims.ts, fake-tracker.ts, tree.rate-limit.test.ts, tree.ts, blockers.ts, shell.ts
+       functions added: none; removed: none; text differs: runProve
+   differing files outside the closure (2):
+     skills/fix-github-issue/lib/work-lanes.test.ts
+     skills/prove-github-issue/SKILL.md
+
+5. what the change's production files import from the differing files of the closure
+   none of the change's production files imports a differing file directly; each is reached through another module

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "regression"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/fake-tracker.ts",
+    "skills/fix-github-issue/lib/blockers.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "d4c96417106af0dee1b824c17edf32eb827de7bd",
+  "capture_method": "bash <evidence>/00324-2026-12-26-tests.sh <head> <base>",
+  "content_hash": "sha256:408e8abf23ef3d191d26105cf884d2ede1eb197a82015d3794f1efc413bf5a8e"
+}

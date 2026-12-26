@@ -1,0 +1,14 @@
+$ bun <evidence>/00324-2026-12-26-scene-diff.ts <evidence>/00324-2026-12-26-tracker-probe-at-base-b858870.txt <evidence>/00324-2026-12-26-tracker-probe-at-head-d4c9641.txt "base b858870" "head d4c9641"
+
+S9. view(404), an issue that exists, refused for rate
+    base b858870: returned null (no such issue) (counted clock: 0 s)
+    head d4c9641: THREW RateLimited: gh issue view 404 --json number,title,author,assignees,body,... | HTTP 403: You have exceeded a secondary rate limit. Please wait a... (counted clock: 0 s)
+S11. view(7), the second page of its comment listing refused for rate
+    base b858870: THREW Error: could not list the comments on #7 through the REST api, so its claims and records cannot be read: gh api repos/o/r/issues/7/comments --pa... (counted clock: 0 s)
+    head d4c9641: THREW RateLimited: gh api repos/o/r/issues/7/comments --paginate --slurp -X GET... | gh: You have exceeded a secondary rate limit. Please wait a few m... (counted clock: 0 s)
+scenes that differ: 2 of 17
+head d4c9641: scenes: 86
+head d4c9641: fake scenes that held: refused once then answered after 60 s 6 of 6; exhaustion 6 of 6; stop 6 of 6
+head d4c9641: exhaustion scenes that held: 15 of 15
+head d4c9641: stop scenes that held: 15 of 15
+head d4c9641: probe exit: 0

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "static"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/fake-tracker.ts",
+    "skills/fix-github-issue/lib/blockers.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "d4c96417106af0dee1b824c17edf32eb827de7bd",
+  "capture_method": "bash <evidence>/00324-2026-12-26-static-checks.sh b8588708b8e2e0451c7bc5b98fcb73977fbc32f7 d4c96417106af0dee1b824c17edf32eb827de7bd",
+  "content_hash": "sha256:ad64c38363b71f50e1692d5896ece45b3ba97af08829ed506d55023b1c42e697"
+}

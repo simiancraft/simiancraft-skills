@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/fake-tracker.ts",
+    "skills/fix-github-issue/lib/blockers.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "d4c96417106af0dee1b824c17edf32eb827de7bd",
+  "capture_method": "cd <checkout of the head> && bun install --frozen-lockfile && ONLY=R2,R5,B5,C6 WHOLE_SUITE=1 bun <evidence>/00324-2026-12-26-mutants.ts",
+  "content_hash": "sha256:959266dd2f815dd7daf8f45692172334df2500a441ab1ae36eefb73a483d7f78"
+}

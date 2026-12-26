@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "lint",
+    "types",
+    "deciding-command",
+    "local"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "d4c96417106af0dee1b824c17edf32eb827de7bd",
+  "capture_method": "bun install --frozen-lockfile && bun run gate, in a checkout of the head; a local run without the CI job's environment",
+  "content_hash": "sha256:0e8f2425cd537afb04a2c83bca67821002227d08f0b50199b93bb7e7b7a2b221"
+}

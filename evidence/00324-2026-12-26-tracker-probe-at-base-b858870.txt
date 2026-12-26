@@ -1,0 +1,131 @@
+$ bash <evidence>/00324-2026-12-26-tracker-run.sh <checkout of the base> <evidence>/00324-2026-12-26-tracker-probe.ts
+
+commit: b8588708b8e2e0451c7bc5b98fcb73977fbc32f7
+modified or untracked files under skills/ in the checkout: 0
+gh: gh version 2.108.0 (2026-12-16)
+bun: 1.4.4
+
+== S. the synchronous tracker (ghIo) over the real gh ==
+S1. readTree(7)
+    refused: nothing
+    returned tree of 7: children [8], blockers [9 CLOSED], blocked by [9 reason=COMPLETED], ancestors [1 with a record], record blockers [10 via 1], claims 1, comments [10, 20], depth 1; sha256 of its JSON c3d29420c835c84f
+    counted clock: 0 s; lines logged: 0
+    requests (12): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10 comments-10-p1
+    taken by the server: nothing
+S2. descendants(1)
+    refused: nothing
+    returned [10,7,8]
+    counted clock: 0 s; lines logged: 0
+    requests (10): view-1 comments-1-p1 view-10 comments-10-p1 view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1
+    taken by the server: nothing
+S3. search("is:open")
+    refused: nothing
+    returned 9 issues [1, 7, 8, 9, 10, 404, 20, 30, 40]; blockers of 7: [9 reason=COMPLETED]
+    counted clock: 0 s; lines logged: 0
+    requests (4): search-types search blockers(100) blockers(51)
+S4. sizedAt(7)
+    refused: nothing
+    returned "2026-09-02T00:00:00Z"
+    counted clock: 0 s; lines logged: 0
+    requests (2): timeline-7-p1 timeline-7-p2
+S5. openPullBranches()
+    refused: nothing
+    returned [fix/one-7, fix/two-8]
+    counted clock: 0 s; lines logged: 0
+    requests (1): pulls
+S6. write(gh issue comment 7)
+    refused: nothing
+    returned nothing
+    counted clock: 0 s; lines logged: 0
+    requests (2): lookup-7 comment
+    taken by the server: comment "noted"
+S7. create(gh issue create)
+    refused: nothing
+    returned 42
+    counted clock: 0 s; lines logged: 0
+    requests (2): repo create
+    taken by the server: create "a child" as 42
+S8. view(77), a number that is no issue
+    refused: nothing
+    returned null (no such issue)
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-77(no such issue)
+S9. view(404), an issue that exists, refused for rate
+    refused: view-404 1 secondary
+    returned null (no such issue)
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-404!secondary
+S10. view(7), refused for rate
+    refused: view-7 1 secondary
+    THREW RateLimited: gh issue view 7 --json number,title,author,assignees,body,st... | HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If y...
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-7!secondary
+S11. view(7), the second page of its comment listing refused for rate
+    refused: comments-7-p2 1 secondary
+    THREW Error: could not list the comments on #7 through the REST api, so its claims and records cannot be read: gh api repos/o/r/issues/7/comments --paginate --slurp -X GET -f per_page...
+    counted clock: 0 s; lines logged: 0
+    requests (3): view-7 comments-7-p1 comments-7-p2!secondary
+    taken by the server: nothing
+S12. view(7), the blocker read refused for rate
+    refused: blockers 1 primary
+    returned node 7; comments by REST id [10, 20]; unreconciled 0; blocked by [9 CLOSED reason=not read]
+    counted clock: 0 s; lines logged: 1 (first: could not read blocker state reasons for #9: gh api graphql -f query=query($owner: String!, $name: String!) { repository...)
+    requests (4): view-7 comments-7-p1 comments-7-p2 blockers!primary
+    taken by the server: nothing
+S13. readTree(77), a number that is no issue
+    refused: nothing
+    THREW Error: #77 does not exist
+    counted clock: 0 s; lines logged: 0
+    requests (1): view-77(no such issue)
+S14. readTree(20), whose only child is no issue
+    refused: nothing
+    returned tree of 20: children [21 (deleted)], blockers [], blocked by [], ancestors [], record blockers [], claims 0, comments [], depth 0; sha256 of its JSON 3722152336caddce
+    counted clock: 0 s; lines logged: 0
+    requests (3): view-20 comments-20-p1 view-21(no such issue)
+    taken by the server: nothing
+S15. liveGate(7, ceiling 5) over trackerIo(ctx)
+    refused: nothing
+    returned a refusal (left-alone): it is a trunk: it has open children or an unreleased carving record
+    counted clock: 0 s; lines logged: 0
+    requests (12): view-7 comments-7-p1 comments-7-p2 blockers(1) view-8 comments-8-p1 view-9 comments-9-p1 view-1 comments-1-p1 view-10 comments-10-p1
+    taken by the server: nothing
+S16. sizedAt(30), an issue sized twice
+    refused: nothing
+    returned "2026-09-03T00:00:00Z"
+    counted clock: 0 s; lines logged: 0
+    requests (3): timeline-30-p1 timeline-30-p2 timeline-30-p3
+S17. view(40), an issue blocked by 150 issues
+    refused: nothing
+    returned node 40; 150 blockers
+    counted clock: 0 s; lines logged: 0
+    requests (4): view-40 comments-40-p1 blockers(100) blockers(50)
+    taken by the server: nothing
+
+gh processes in part S: 55; sha256 of their arguments, in order: fb6fd0b8ed309931
+the arguments of the gh processes of S1 (readTree(7)), S3 to S7, and S16:
+    S1: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/7/comments --paginate --slurp -X GET -f per_page=100
+    S1: gh api graphql -f query=<query> -f owner=o -f name=r
+    S1: gh issue view 8 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/8/comments --paginate --slurp -X GET -f per_page=100
+    S1: gh issue view 9 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/9/comments --paginate --slurp -X GET -f per_page=100
+    S1: gh issue view 1 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/1/comments --paginate --slurp -X GET -f per_page=100
+    S1: gh issue view 10 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R o/r
+    S1: gh api repos/o/r/issues/10/comments --paginate --slurp -X GET -f per_page=100
+    S3: gh issue list --search is:open --state all --limit 5000 --json number,title,createdAt,labels,parent,subIssuesSummary,blockedBy -R o/r
+    S3: gh api graphql -f query=<query> -f owner=o -f name=r
+    S3: gh api graphql -f query=<query> -f owner=o -f name=r
+    S4: gh api repos/o/r/issues/7/timeline --paginate --slurp -X GET -f per_page=100
+    S5: gh pr list --state open --limit 5000 --json headRefName --jq .[].headRefName -R o/r
+    S6: gh issue comment 7 --body noted -R o/r
+    S7: gh issue create --title a child --body b -R o/r
+    S16: gh api repos/o/r/issues/30/timeline --paginate --slurp -X GET -f per_page=100
+
+== W. skipped: this checkout exports no ghIoWaiting ==
+
+scenes: 17
+
+probe exit: 0
+requests the server could not name: 0
