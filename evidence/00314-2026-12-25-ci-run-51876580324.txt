@@ -1,0 +1,90 @@
+ci-run-receipt: simiancraft/simiancraft-skills pull request 314, run 51876580324
+gh version 2.108.0 (2026-12-16)
+read: 2026-12-26T01:21:31Z
+
+$ gh run view 51876580324 -R simiancraft/simiancraft-skills --json databaseId,workflowName,event,attempt,status,conclusion,headSha,headBranch,createdAt,updatedAt,url,jobs
+{
+  "attempt": 1,
+  "conclusion": "success",
+  "createdAt": "2026-12-26T01:19:13Z",
+  "databaseId": 51876580324,
+  "event": "pull_request",
+  "headBranch": "fix/run-gate-in-ci-environment-shape-164",
+  "headSha": "329b8e9b7d55e24575652c7aa5526b31a83a2183",
+  "jobs": [
+    {
+      "completedAt": "2026-12-26T01:21:09Z",
+      "conclusion": "success",
+      "databaseId": 160385822620,
+      "name": "Lint, Typecheck, Test",
+      "startedAt": "2026-12-26T01:19:18Z",
+      "status": "completed",
+      "steps": [
+        "Set up job: success",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success",
+        "Setup Bun: success",
+        "Install dependencies: success",
+        "Configure git: success",
+        "Gate (Biome, tsc, bun test): success",
+        "Post Setup Bun: success",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success",
+        "Complete job: success"
+      ]
+    }
+  ],
+  "status": "completed",
+  "updatedAt": "2026-12-26T01:21:10Z",
+  "url": "https://github.com/simiancraft/simiancraft-skills/actions/runs/51876580324",
+  "workflowName": "CI"
+}
+
+$ gh run view 51876580324 -R simiancraft/simiancraft-skills --log   (the lines that name the checkout, the commands, and the totals; 2066 lines in all)
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-26T01:19:21.2574682Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/314/merge
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-26T01:19:21.2915991Z HEAD is now at 908bc2d Merge 329b8e9b7d55e24575652c7aa5526b31a83a2183 into 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+Install dependencies	2026-12-26T01:19:22.7647686Z ##[group]Run bun install --frozen-lockfile
+Gate (Biome, tsc, bun test)	2026-12-26T01:19:23.1581111Z ##[group]Run bun run gate
+Gate (Biome, tsc, bun test)	2026-12-26T01:19:23.1682991Z $ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Gate (Biome, tsc, bun test)	2026-12-26T01:19:23.6422962Z Checked 396 files in 299ms. No fixes applied.
+Gate (Biome, tsc, bun test)	2026-12-26T01:19:23.9880522Z bun test v1.4.4 (38afee6c8)
+Gate (Biome, tsc, bun test)	2026-12-26T01:21:07.2507813Z  1555 pass
+Gate (Biome, tsc, bun test)	2026-12-26T01:21:07.2508034Z  0 fail
+Gate (Biome, tsc, bun test)	2026-12-26T01:21:07.2508524Z Ran 1555 tests across 71 files. [103.26s]
+
+the commit CI checked out, by the short name in its log: 908bc2d
+$ gh api repos/simiancraft/simiancraft-skills/commits/908bc2d --jq '{sha, tree: .commit.tree.sha, parents: [.parents[].sha]}'
+{
+  "parents": [
+    "67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299",
+    "329b8e9b7d55e24575652c7aa5526b31a83a2183"
+  ],
+  "sha": "908bc2d1672f34e977a67b9efed8baddca26a9ce",
+  "tree": "3979367f77f0695f7fc78906ad18a953dca45a3d"
+}
+$ git rev-parse '329b8e9b7d55e24575652c7aa5526b31a83a2183^{tree}'
+3979367f77f0695f7fc78906ad18a953dca45a3d
+
+$ gh pr view 314 -R simiancraft/simiancraft-skills --json headRefOid,isDraft,mergeable,mergeStateStatus,statusCheckRollup
+{
+  "headRefOid": "329b8e9b7d55e24575652c7aa5526b31a83a2183",
+  "isDraft": false,
+  "mergeStateStatus": "CLEAN",
+  "mergeable": "MERGEABLE",
+  "statusCheckRollup": [
+    {
+      "completedAt": "2026-12-26T01:04:45Z",
+      "conclusion": "SKIPPED",
+      "detailsUrl": "https://github.com/simiancraft/simiancraft-skills/actions/runs/51874952062/job/160380630869",
+      "name": "Lint, Typecheck, Test",
+      "startedAt": "2026-12-26T01:04:45Z",
+      "status": "COMPLETED"
+    },
+    {
+      "completedAt": "2026-12-26T01:21:09Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/simiancraft/simiancraft-skills/actions/runs/51876580324/job/160385822620",
+      "name": "Lint, Typecheck, Test",
+      "startedAt": "2026-12-26T01:19:18Z",
+      "status": "COMPLETED"
+    }
+  ]
+}
