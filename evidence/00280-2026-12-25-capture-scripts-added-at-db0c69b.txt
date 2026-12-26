@@ -1,0 +1,82 @@
+# The scripts added after the first store for db0c69b3dd733831b05f47ee6db4d135da82faba. Each begins at a line of the form ==> name <==.
+# <scratch> stands for the scratch directory. Every other script that ran is in
+# 00280-2026-12-25-capture-scripts-at-db0c69b.txt, unchanged; the added wave ran its wave-v3.sh and sb-trial-v2.sh.
+
+==> run-more.sh <==
+#!/bin/bash
+# One more wave, after the first tally: seven more API 36 main trials, to see more second boots on a
+# host that is not short of memory (one second boot of the first wave was clipped). usage: run-more.sh
+ROOT=<scratch>
+{
+  bash "$ROOT/scripts/wave-v3.sh" wave-c r36a:36:E r36b:36:E r36c:36:E r36d:36:B r36e:36:B r36f:36:B r36g:36:L
+  echo "# $(date '+%H:%M:%S') wave-c done"
+} >> "$ROOT/out/waves.txt" 2>&1
+
+==> pack-more.sh <==
+#!/bin/bash
+# Assemble the files of the added wave (wave-c, seven more API 36 trials) and the second versions of the
+# files that cover every AVD. usage: pack-more.sh <store dir> <checkout>
+# Run after pack.sh has stored its files; nothing stored by pack.sh is written again. Names ending in -02
+# replace, for reading, the file of the same name without it (which covers the first 26 AVDs only).
+set -euo pipefail
+ROOT=<scratch>; STORE="$1"; CHECKOUT="$2"
+P=00280-2026-12-25; H=at-db0c69b
+SHA="$(git -C "$CHECKOUT" rev-parse HEAD)"
+mkdir -p "$STORE"
+scrub() { sed -e "s#$ROOT#<scratch>#g" -e "s#$HOME#<home>#g" -e "s#$CHECKOUT#<checkout>#g"; }
+head_note() {
+  cat <<EOF
+# Captured against $SHA (skills/android-emulator-harness/references/device-state.md, blob $(git -C "$CHECKOUT" rev-parse HEAD:skills/android-emulator-harness/references/device-state.md)), 2026-12-25.
+# Host: Linux x86_64 with KVM, zone America/Chicago (UTC-6). Android emulator 37.3.10.0 (build 16970787),
+# platform-tools 37.0.3, system images google_apis API 30 (x86), API 34 (x86_64), and API 36 (x86_64), device pixel_6.
+# Every AVD was created for its run in a private AVD home, booted with
+#   -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on
+# and deleted afterwards. <scratch> stands for the scratch directory the run wrote to.
+# \$ADB, \$EMU, \$AVDMGR, and \$MAESTRO are the variables from references/prerequisites.md.
+EOF
+}
+wavec="$(cd "$ROOT/out" && ls -d r3* 2>/dev/null | grep -v '\.txt$' | sort | tr '\n' ' ')"
+main="$(cd "$ROOT/out" && ls -d [pqr]3* 2>/dev/null | grep -v '\.txt$' | grep -v '^p34c$' | sort | tr '\n' ' ')"
+extra="$(cd "$ROOT/out" && ls -d [gdt]3* 2>/dev/null | grep -v '\.txt$' | sort | tr '\n' ' ')"
+{
+  head_note
+  echo "#"
+  echo "# The added wave (wave-c): seven more API 36 main trials, run after the first 26 AVDs had been tallied, on a host"
+  echo "# that was not short of memory. Its part of the wave log first, then one transcript per AVD: $wavec"
+  echo
+  echo "## Wave log"
+  sed -n '/wave wave-c:/,$p' "$ROOT/out/waves.txt" | sed -e "s/this session's memory limit/the memory limit of the control group these runs were started in/" -e "s/kills by this session's memory limit/emulators killed at that limit/"
+  for n in $wavec; do echo; cat "$ROOT/out/$n.txt"; done
+} | scrub > "$STORE/$P-status-bar-trials-wave-c-$H.txt"
+for n in $main $extra; do cat "$ROOT/out/$n/data.tsv"; done > "$STORE/$P-status-bar-data-$H-02.tsv"
+{ printf '# AVD\tAPI\tboot\tseconds\ttag\tfile\n'; for n in $main $extra; do cat "$ROOT/out/$n/shots.tsv"; done; } > "$STORE/$P-status-bar-strips-index-$H-02.tsv"
+cp "$ROOT/readings.tsv" "$STORE/$P-status-bar-readings-$H-02.tsv"
+for f in "$ROOT"/sheets/wc-*.png; do
+  b="$(basename "$f" .png)"; g="${b%-*}"; nn="${b##*-}"
+  cp "$f" "$STORE/$P-status-bar-sheet-$g-$H-$nn.png"
+done
+sed -E "s/^([a-z0-9-]+)-([0-9]+)\.png/$P-status-bar-sheet-\1-$H-\2.png/" "$ROOT/sheets/wc-index.tsv" > "$STORE/$P-status-bar-sheet-index-wave-c-$H.tsv"
+pick() { local res="$1"; shift; OUT="$ROOT/out" bash "$ROOT/scripts/montage-sel.sh" "$STORE/$P-status-bar-picked-$res-$H.png" "$@"; }
+sel=(); for n in $wavec; do sel+=("$n:2:block-45s"); done
+pick second-boot-api36-wave-c "${sel[@]}"
+{
+  head_note
+  echo "#"
+  echo "# python3 -I tally-v2.py <directory with one sub-directory per AVD> <readings file>, over the 33 AVDs whose"
+  echo "# runs reached their end: the 26 of the first tally and the 7 of the added wave (r36a to r36g). p34c, whose"
+  echo "# emulator was killed during its first boot, is not among them."
+  echo "# Sections A to F are computed from the timed reads. Sections G, H, and I rest on the readings file, which"
+  echo "# records what each strip shows as read by eye from the sheet images, not by a program."
+  echo "# In section C the heading 'second boot before its block' is empty for runs that have no such reads."
+  echo
+  cat "$ROOT/tally-raw.txt"
+} | scrub > "$STORE/$P-status-bar-tally-$H-02.txt"
+{
+  echo "# The scripts added after the first store for $SHA. Each begins at a line of the form ==> name <==."
+  echo "# <scratch> stands for the scratch directory. Every other script that ran is in"
+  echo "# $P-capture-scripts-$H.txt, unchanged; the added wave ran its wave-v3.sh and sb-trial-v2.sh."
+  for f in run-more.sh pack-more.sh; do
+    echo; echo "==> $f <=="; cat "$ROOT/scripts/$f"
+  done
+} | scrub > "$STORE/$P-capture-scripts-added-$H.txt"
+ls -l "$STORE" | awk '{print $5, $9}'

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "the timed reads the trial and follow-up scripts recorded: AVD, API, role, boot, seconds, key, value",
+  "content_hash": "sha256:139aa325d72d125d2cdeaad4442eb349e1ce9c660f809ef5b4385ed422c3f28a"
+}

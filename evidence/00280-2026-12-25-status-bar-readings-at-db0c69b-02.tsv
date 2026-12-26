@@ -1,0 +1,287 @@
+# AVD	boot	strip	clock	wifi icons	mobile icons	battery	notification icons	note
+p30a	1	remedy-45s	9:41	1	LTE	full, no bolt	0	
+p30a	1	clock-1200	12:00	1	LTE	full, no bolt	0	
+p30a	1	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:57, one notification icon
+p30a	1	block-again	9:41	1	LTE	full, no bolt	0	
+p30a	2	block-45s	9:41	1	LTE	full, no bolt	0	
+p30a	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p30b	1	remedy-45s	9:41	1	LTE	full, no bolt	0	
+p30b	1	clock-1200	12:00	1	LTE	full, no bolt	0	
+p30b	1	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:57, one notification icon
+p30b	1	block-again	9:41	1	LTE	full, no bolt	0	
+p30b	2	block-45s	9:41	1	LTE	full, no bolt	0	
+p30b	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p30c	1	early-05s	9:41	1	LTE	full, no bolt	0	taken at 10.9 s
+p30c	1	early-11s	9:41	1	LTE	full, no bolt	0	
+p30c	1	early-23s	9:41	1	LTE	full, no bolt	0	
+p30c	1	resend-30s	9:41	1	LTE	full, no bolt	0	
+p30c	1	exit-resend-38s	9:41	1	LTE	full, no bolt	0	
+p30c	1	remedy-45s	9:41	1	LTE	full, no bolt	0	
+p30c	1	clock-1200	12:00	1	LTE	full, no bolt	0	
+p30c	1	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:57, one notification icon
+p30c	1	block-again	9:41	1	LTE	full, no bolt	0	
+p30c	2	block-45s	9:41	1	LTE	full, no bolt	0	
+p30c	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p30c	3	early-06s	9:41	1	LTE	full, no bolt	0	
+p30c	3	early-11s	9:41	1	LTE	full, no bolt	0	
+p30c	3	early-20s	9:41	1	LTE	full, no bolt	0	
+p30c	3	exit-block	9:41	1	LTE	full, no bolt	0	
+p30d	1	before-setting	system clock	not recorded	not recorded	not recorded	not recorded	10:56, one notification icon, battery with a bolt
+p30d	1	block-45s	9:41	1	LTE	full, no bolt	0	
+p30d	1	clock-1200	12:00	1	LTE	full, no bolt	0	
+p30d	1	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:57, one notification icon
+p30d	1	block-again	9:41	1	LTE	full, no bolt	0	
+p30d	2	block-45s	9:41	1	LTE	full, no bolt	0	
+p30d	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p34a	1	remedy-45s	9:41	1	LTE	full, no bolt	0	
+p34a	2	block-45s	9:41	1	LTE	full, no bolt	0	
+p34a	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p34b	1	remedy-45s	9:41	1	LTE	full, no bolt	0	
+p34b	2	block-45s	9:41	1	LTE	full, no bolt	0	
+p34b	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p34d	1	before-setting	system clock	not recorded	not recorded	not recorded	not recorded	10:57, one notification icon, battery with a bolt
+p34d	1	block-45s	9:41	1	LTE	full, no bolt	0	
+p34d	2	block-45s	9:41	1	LTE	full, no bolt	0	
+p34d	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p36a	1	remedy-45s	9:41	1	3G	full, no bolt	0	
+p36a	1	after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+p36a	1	after-density-exit-block	9:41	1	3G	full, no bolt	0	
+p36a	2	block-45s	9:41	1	3G	full, no bolt	0	NOT a second boot: the restart command was refused (device offline), uptime 191 s
+p36a	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon; still the first boot
+p36b	1	remedy-45s	9:41	1	3G	full, no bolt	0	
+p36b	2	block-45s	9:41	1	3G	full, no bolt	0	
+p36b	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p36c	1	early-05s	system clock	not recorded	not recorded	not recorded	not recorded	10:56 at full height, battery with a bolt, no other icon; taken at 7.0 s
+p36c	1	early-11s	clipped	clipped	clipped	clipped	clipped	tops of the system clock and system icons
+p36c	1	early-23s	clipped	clipped	clipped	clipped	clipped	tops of the system clock
+p36c	1	resend-30s	clipped	clipped	clipped	clipped	clipped	tops of the system clock
+p36c	1	exit-resend-38s	clipped	clipped	clipped	clipped	clipped	tops of the system clock
+p36c	1	remedy-45s	clipped	clipped	clipped	clipped	clipped	tops of 9:41, a wifi icon, 3G, and a battery
+p36c	1	after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+p36c	1	after-density-exit-block	9:41	1	3G	full, no bolt	0	
+p36c	2	block-45s	clipped	clipped	clipped	clipped	clipped	SECOND boot (uptime 20 s at its start); tops of 9:41, a wifi icon, 3G, and a battery
+p36c	2	after-exit	clipped	clipped	clipped	clipped	clipped	tops of the system clock and system icons
+p36c	3	early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:00 at full height, battery with a bolt
+p36c	3	early-11s	9:41	1	3G	full, no bolt	0	
+p36c	3	early-20s	9:41	1	3G	full, no bolt	0	
+p36c	3	exit-block	9:41	1	3G	full, no bolt	0	
+p36d	1	before-setting	clipped	clipped	clipped	clipped	clipped	tops of the system clock and system icons
+p36d	1	block-45s	clipped	clipped	clipped	clipped	clipped	tops of 9:41, a wifi icon, 3G, and a battery
+p36d	2	block-45s	9:41	1	3G	full, no bolt	0	
+p36d	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	10:59, one notification icon
+p34e	1	early-05s	9:41	2	LTE	full, no bolt	0	two wifi icons
+p34e	1	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:03, one notification icon, the demo LTE label
+p34e	1	early-23s	system clock	not recorded	not recorded	not recorded	not recorded	11:03, one notification icon, the demo LTE label
+p34e	1	resend-30s	system clock	not recorded	not recorded	not recorded	not recorded	11:03, one notification icon, the demo LTE label
+p34e	1	exit-resend-38s	system clock	not recorded	not recorded	not recorded	not recorded	11:03, one notification icon, the demo LTE label
+p34e	1	remedy-45s	9:41	1	LTE	full, no bolt	0	
+p34e	2	block-45s	9:41	1	LTE	full, no bolt	0	
+p34e	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:06, one notification icon
+p34e	3	early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:06, one notification icon, the demo LTE label
+p34e	3	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:06, one notification icon, the demo LTE label
+p34e	3	early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:06, one notification icon, the demo LTE label
+p34e	3	exit-block	9:41	1	LTE	full, no bolt	0	
+t30a	1	t1-block-45s	9:41	1	LTE	full, no bolt	0	
+t30a	2	t-early-06s	9:41	1	LTE	full, no bolt	0	
+t30a	2	t-early-11s	9:41	1	LTE	full, no bolt	0	
+t30a	2	t-early-20s	9:41	1	LTE	full, no bolt	0	
+t30a	2	t-exit-block	9:41	1	LTE	full, no bolt	0	
+t30a	3	t-early-06s	9:41	1	LTE	full, no bolt	0	
+t30a	3	t-early-11s	9:41	1	LTE	full, no bolt	0	
+t30a	3	t-early-20s	9:41	1	LTE	full, no bolt	0	
+t30a	3	t-exit-block	9:41	1	LTE	full, no bolt	0	
+t34a	1	t1-block-45s	9:41	1	LTE	full, no bolt	0	
+t34a	2	t-early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:04, no notification icon, the demo LTE label
+t34a	2	t-early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:04, no notification icon, the demo LTE label
+t34a	2	t-early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:04, no notification icon, the demo LTE label
+t34a	2	t-exit-block	9:41	1	LTE	full, no bolt	0	
+t34a	3	t-early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, the demo LTE label
+t34a	3	t-early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, the demo LTE label
+t34a	3	t-early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, the demo LTE label
+t34a	3	t-exit-block	9:41	1	LTE	full, no bolt	0	
+t36a	1	t1-block-45s	9:41	1	3G	full, no bolt	0	
+t36a	2	t-early-06s	9:41	0	0	a 100% chip with a bolt	0	black background; only the clock and a battery chip
+t36a	2	t-early-11s	9:41	2	3G	full, no bolt	0	two wifi icons
+t36a	2	t-early-20s	9:41	2	3G	full, no bolt	0	two wifi icons
+t36a	2	t-exit-block	9:41	1	3G	full, no bolt	0	
+t36a	3	t-early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:05, a 100% battery chip with a bolt, no other icon
+t36a	3	t-early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, the demo 3G label
+t36a	3	t-early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, the demo 3G label
+t36a	3	t-exit-block	9:41	1	3G	full, no bolt	0	
+g30a	1	g1-never-written	system clock	not recorded	not recorded	not recorded	not recorded	11:04, one notification icon, battery with a bolt
+g30a	1	g2-block	9:41	1	LTE	full, no bolt	0	
+g30a	1	g3-after-put-0	9:41	1	LTE	full, no bolt	0	
+g30a	1	g4-clock-1200-while-0	12:00	1	LTE	full, no bolt	0	
+g30a	1	g5-clock-0730-while-null	7:30	1	LTE	full, no bolt	0	
+g30a	1	g6-exit-while-null	system clock	not recorded	not recorded	not recorded	not recorded	11:04, one notification icon
+g30a	1	g7-enter-0815-while-null	8:15	0	0	full, no bolt	1	one notification icon, no wifi or mobile icon
+g30a	1	g8-remedy	9:41	1	LTE	full, no bolt	0	
+g30a	2	g9-broadcasts-while-null	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, battery with a bolt; an LTE label and no wifi icon, as in this AVD's strip after demo exit (g14)
+g30a	2	g10-block	9:41	1	LTE	full, no bolt	0	
+g30a	2	g11-datatype-4g	9:41	1	4G	full, no bolt	0	
+g30a	2	g11-datatype-none	9:41	1	no label	full, no bolt	0	
+g30a	2	g11-datatype-3g	9:41	1	3G	full, no bolt	0	
+g30a	2	g12-wifi-without-fully	9:41	0	LTE	full, no bolt	0	no wifi icon
+g30a	2	g13-wifi-with-fully	9:41	1	LTE	full, no bolt	0	
+g30a	2	g14-after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, an LTE label and no wifi icon
+g34a	1	g1-never-written	system clock	not recorded	not recorded	not recorded	not recorded	11:03, one notification icon, battery with a bolt
+g34a	1	g2-block	9:41	1	LTE	full, no bolt	0	
+g34a	1	g3-after-put-0	9:41	1	LTE	full, no bolt	0	
+g34a	1	g4-clock-1200-while-0	9:41	1	LTE	full, no bolt	0	the clock still reads 9:41
+g34a	1	g5-clock-0730-while-null	9:41	1	LTE	full, no bolt	0	the clock still reads 9:41
+g34a	1	g6-exit-while-null	9:41	1	LTE	full, no bolt	0	the demo bar is still drawn
+g34a	1	g7-enter-0815-while-null	9:41	1	LTE	full, no bolt	0	the clock still reads 9:41
+g34a	1	g8-remedy	9:41	1	LTE	full, no bolt	0	
+g34a	2	g9-broadcasts-while-null	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, battery with a bolt; a 3G label and no wifi icon, as in this AVD's strip after demo exit (g14)
+g34a	2	g10-block	9:41	1	LTE	full, no bolt	0	
+g34a	2	g11-datatype-4g	9:41	1	4G	full, no bolt	0	
+g34a	2	g11-datatype-none	9:41	1	no label	full, no bolt	0	
+g34a	2	g11-datatype-3g	9:41	1	3G	full, no bolt	0	
+g34a	2	g12-wifi-without-fully	9:41	1 with a ! badge	LTE	full, no bolt	0	
+g34a	2	g13-wifi-with-fully	9:41	1	LTE	full, no bolt	0	
+g34a	2	g14-after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, a 3G label and no wifi icon
+g36a	1	g1-never-written	system clock	not recorded	not recorded	not recorded	not recorded	11:04, one notification icon, battery with a bolt
+g36a	1	g2-block	9:41	1	3G	full, no bolt	0	
+g36a	1	g3-after-put-0	9:41	1	3G	full, no bolt	0	
+g36a	1	g4-clock-1200-while-0	9:41	1	3G	full, no bolt	0	the clock still reads 9:41
+g36a	1	g5-clock-0730-while-null	9:41	1	3G	full, no bolt	0	the clock still reads 9:41
+g36a	1	g6-exit-while-null	9:41	1	3G	full, no bolt	0	the demo bar is still drawn
+g36a	1	g7-enter-0815-while-null	9:41	1	3G	full, no bolt	0	the clock still reads 9:41
+g36a	1	g8-remedy	9:41	1	3G	full, no bolt	0	
+g36a	2	g9-broadcasts-while-null	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon, battery with a bolt
+g36a	2	g10-block	9:41	1	3G	full, no bolt	0	
+g36a	2	g11-datatype-4g	9:41	1	3G	full, no bolt	0	3G
+g36a	2	g11-datatype-none	9:41	1	3G	full, no bolt	0	3G
+g36a	2	g11-datatype-3g	9:41	1	3G	full, no bolt	0	3G
+g36a	2	g12-wifi-without-fully	9:41	1 with a ! badge	3G	full, no bolt	0	
+g36a	2	g13-wifi-with-fully	9:41	1	3G	full, no bolt	0	
+g36a	2	g14-after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:05, one notification icon
+d36a	1	d1-block-45s	9:41	1	3G	full, no bolt	0	
+d36a	1	d2-after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+d36a	1	d3-exit-block-02s	9:41	1	3G	full, no bolt	0	
+d36a	1	d4-exit-block-05s	9:41	1	3G	full, no bolt	0	
+d36a	1	d5-exit-block-10s	9:41	1	3G	full, no bolt	0	
+d36a	1	d6-exit-block-again	9:41	1	3G	full, no bolt	0	
+d36a	1	d7-exit-block-again-10s	9:41	1	3G	full, no bolt	0	
+d36b	1	d1-block-45s	clipped	clipped	clipped	clipped	clipped	tops of 9:41, a wifi icon, 3G, and a battery
+d36b	1	d2-after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+d36b	1	d3-exit-block-02s	9:41	1	3G	full, no bolt	0	
+d36b	1	d4-exit-block-05s	9:41	1	3G	full, no bolt	0	
+d36b	1	d5-exit-block-10s	9:41	1	3G	full, no bolt	0	
+d36b	1	d6-exit-block-again	9:41	1	3G	full, no bolt	0	
+d36b	1	d7-exit-block-again-10s	9:41	1	3G	full, no bolt	0	
+q36a	1	remedy-45s	clipped	clipped	clipped	clipped	clipped	tops of 9:41, a wifi icon, 3G, and a battery
+q36a	1	after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+q36a	1	after-density-exit-block	9:41	1	3G	full, no bolt	0	
+q36a	2	block-45s	9:41	1	3G	full, no bolt	0	
+q36a	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:10, one notification icon
+q36c	1	early-05s	9:41	1	no label	full, no bolt	0	drawn higher in the strip than in the others; data arrows beside the wifi icon
+q36c	1	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, the demo 3G label
+q36c	1	early-23s	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, the demo 3G label
+q36c	1	resend-30s	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, the demo 3G label
+q36c	1	exit-resend-38s	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, the demo 3G label
+q36c	1	remedy-45s	9:41	1	3G	full, no bolt	0	
+q36c	1	after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+q36c	1	after-density-exit-block	9:41	1	3G	full, no bolt	0	
+q36c	2	block-45s	9:41	1	3G	full, no bolt	0	
+q36c	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:10, one notification icon
+q36c	3	early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:10, a 100% battery chip with a bolt
+q36c	3	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:10, one notification icon, the demo 3G label
+q36c	3	early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:10, one notification icon, the demo 3G label
+q36c	3	exit-block	9:41	1	3G	full, no bolt	0	
+g30b	1	g1-never-written	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, battery with a bolt
+g30b	1	g2-block	9:41	1	LTE	full, no bolt	0	
+g30b	1	g3-after-put-0	9:41	1	LTE	full, no bolt	0	
+g30b	1	g4-clock-1200-while-0	12:00	1	LTE	full, no bolt	0	
+g30b	1	g5-clock-0730-while-null	7:30	1	LTE	full, no bolt	0	
+g30b	1	g6-exit-while-null	system clock	not recorded	not recorded	not recorded	not recorded	11:08, one notification icon
+g30b	1	g7-enter-0815-while-null	8:15	0	0	full, no bolt	1	one notification icon, no wifi or mobile icon
+g30b	1	g8-remedy	9:41	1	LTE	full, no bolt	0	
+g30b	2	g9-broadcasts-while-null	system clock	not recorded	not recorded	not recorded	not recorded	11:09, one notification icon, battery with a bolt
+g30b	2	g10-block	9:41	1	LTE	full, no bolt	0	
+g30b	2	g11-datatype-4g	9:41	1	4G	full, no bolt	0	
+g30b	2	g11-datatype-none	9:41	1	no label	full, no bolt	0	
+g30b	2	g11-datatype-3g	9:41	1	3G	full, no bolt	0	
+g30b	2	g12-wifi-without-fully	9:41	1	LTE	full, no bolt	0	a wifi icon with no badge
+g30b	2	g13-wifi-with-fully	9:41	1	LTE	full, no bolt	0	
+g30b	2	g14-after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:09, one notification icon
+q30a	1	remedy-45s	9:41	1	LTE	full, no bolt	0	
+q30a	1	clock-1200	12:00	1	LTE	full, no bolt	0	
+q30a	1	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:08, one notification icon
+q30a	1	block-again	9:41	1	LTE	full, no bolt	0	
+q30a	2	block-45s	9:41	1	LTE	full, no bolt	0	
+q30a	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:10, one notification icon
+q30b	1	before-setting	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, battery with a bolt
+q30b	1	block-45s	9:41	1	LTE	full, no bolt	0	
+q30b	1	clock-1200	12:00	1	LTE	full, no bolt	0	
+q30b	1	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:08, one notification icon
+q30b	1	block-again	9:41	1	LTE	full, no bolt	0	
+q30b	2	block-45s	9:41	1	LTE	full, no bolt	0	
+q30b	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:10, one notification icon
+q34a	1	early-05s	black	black	black	black	black	the whole strip is black
+q34a	1	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, the demo LTE label
+q34a	1	early-23s	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, the demo LTE label
+q34a	1	resend-30s	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, the demo LTE label
+q34a	1	exit-resend-38s	system clock	not recorded	not recorded	not recorded	not recorded	11:07, one notification icon, the demo LTE label
+q34a	1	remedy-45s	9:41	1	LTE	full, no bolt	0	
+q34a	2	block-45s	9:41	1	LTE	full, no bolt	0	
+q34a	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:10, one notification icon
+q34a	3	early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:10, no notification icon, the demo LTE label
+q34a	3	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:10, no notification icon, the demo LTE label
+q34a	3	early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:10, no notification icon, the demo LTE label
+q34a	3	exit-block	9:41	1	LTE	full, no bolt	0	
+r36a	1	remedy-45s	9:41	1	3G	full, no bolt	0	
+r36a	1	after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+r36a	1	after-density-exit-block	9:41	1	3G	full, no bolt	0	
+r36a	2	block-45s	9:41	1	3G	full, no bolt	0	
+r36a	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon
+r36b	1	remedy-45s	clipped	clipped	clipped	clipped	clipped	tops of 9:41, a wifi icon, 3G, and a battery
+r36b	2	block-45s	9:41	1	3G	full, no bolt	0	
+r36b	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon
+r36c	1	remedy-45s	clipped	clipped	clipped	clipped	clipped	tops of 9:41, a wifi icon, 3G, and a battery
+r36c	1	after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+r36c	1	after-density-exit-block	9:41	1	3G	full, no bolt	0	
+r36c	2	block-45s	9:41	1	3G	full, no bolt	0	
+r36c	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon
+r36d	1	early-05s	9:41	0	0	full, no bolt	0	drawn higher in the strip than in the others; only the clock and a battery
+r36d	1	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:22, one notification icon, a battery, no other icon
+r36d	1	early-23s	system clock	not recorded	not recorded	not recorded	not recorded	11:22, one notification icon, one icon left of the battery that is neither wifi nor mobile
+r36d	1	resend-30s	system clock	not recorded	not recorded	not recorded	not recorded	11:22, one notification icon, one icon left of the battery that is neither wifi nor mobile
+r36d	1	exit-resend-38s	system clock	not recorded	not recorded	not recorded	not recorded	11:22, one notification icon, one icon left of the battery that is neither wifi nor mobile
+r36d	1	remedy-45s	9:41	1	3G	full, no bolt	0	
+r36d	2	block-45s	9:41	1	3G	full, no bolt	0	
+r36d	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon
+r36d	3	early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:25 on a black background, a 100% battery chip with a bolt
+r36d	3	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon, the demo 3G label
+r36d	3	early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon, the demo 3G label
+r36d	3	exit-block	9:41	1	3G	full, no bolt	0	
+r36e	1	early-05s	9:41	0	0	full, no bolt	0	drawn higher in the strip than in the others; only the clock and a battery
+r36e	1	early-11s	clipped	clipped	clipped	clipped	clipped	tops of the system clock, a notification icon, and a battery
+r36e	1	early-23s	clipped	clipped	clipped	clipped	clipped	tops of the system clock and system icons
+r36e	1	resend-30s	clipped	clipped	clipped	clipped	clipped	tops of the system clock and system icons
+r36e	1	exit-resend-38s	clipped	clipped	clipped	clipped	clipped	tops of the system clock and system icons
+r36e	1	remedy-45s	clipped	clipped	clipped	clipped	clipped	tops of 9:41, a wifi icon, 3G, and a battery
+r36e	1	after-density	9:41	0	3G x3	full, no bolt	0	a dot left of the mobile icons
+r36e	1	after-density-exit-block	9:41	1	3G	full, no bolt	0	
+r36e	2	block-45s	9:41	1	3G	full, no bolt	0	
+r36e	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon
+r36e	3	early-06s	9:41	0	0	a 100% chip with a bolt	0	black background; only the clock and a battery chip
+r36e	3	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon, the demo 3G label
+r36e	3	early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon, the demo 3G label
+r36e	3	exit-block	9:41	1	3G	full, no bolt	0	
+r36f	1	early-05s	9:41	1	3G	full, no bolt	0	drawn higher in the strip than in the others; data arrows beside the wifi icon
+r36f	1	early-11s	clipped	clipped	clipped	clipped	clipped	tops of the system clock, a notification icon, and the demo icons
+r36f	1	early-23s	clipped	clipped	clipped	clipped	clipped	tops of the system clock, a notification icon, and the demo icons
+r36f	1	resend-30s	clipped	clipped	clipped	clipped	clipped	tops of the system clock, a notification icon, and the demo icons
+r36f	1	exit-resend-38s	clipped	clipped	clipped	clipped	clipped	tops of the system clock, a notification icon, and the demo icons
+r36f	1	remedy-45s	clipped	clipped	clipped	clipped	clipped	tops of 9:41, a wifi icon, 3G, and a battery
+r36f	2	block-45s	9:41	1	3G	full, no bolt	0	
+r36f	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon
+r36f	3	early-06s	system clock	not recorded	not recorded	not recorded	not recorded	11:25 on a black background, a 100% battery chip with a bolt
+r36f	3	early-11s	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon, the demo 3G label
+r36f	3	early-20s	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon, the demo 3G label
+r36f	3	exit-block	9:41	1	3G	full, no bolt	0	
+r36g	1	before-setting	system clock	not recorded	not recorded	not recorded	not recorded	11:22, one notification icon, battery with a bolt
+r36g	1	block-45s	9:41	1	3G	full, no bolt	0	
+r36g	2	block-45s	9:41	1	3G	full, no bolt	0	
+r36g	2	after-exit	system clock	not recorded	not recorded	not recorded	not recorded	11:25, one notification icon

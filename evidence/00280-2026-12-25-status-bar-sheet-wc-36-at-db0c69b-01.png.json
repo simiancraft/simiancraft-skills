@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "sheets.py: the top 140 px of adb exec-out screencap -p for every strip, at full size, under a caption naming AVD, API, boot, seconds, and tag; the index file says where each strip is",
+  "content_hash": "sha256:1787cd5d8b5875ea8054acd177e5d671e97e2cbb5eeeb51e727271e9b8f71aad"
+}

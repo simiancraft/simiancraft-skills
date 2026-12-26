@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "the two scripts added for the last wave (wave-c) and its files (run-more.sh and pack-more.sh), concatenated with a name line before each",
+  "content_hash": "sha256:beacd00fd651cbe2c2ad01a067aee6c0b3d0f26eb929a2dda352d15b2f2ff87b"
+}
