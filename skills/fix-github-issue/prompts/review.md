@@ -89,7 +89,7 @@ upstream churn that is not a defect in the change.
 Then verify the change itself, independently of its proof:
 
 - Run `{{CHECK_COMMAND}}` and `{{INSTALL_COMMAND}}`. Do not take a claim of green on trust; a claim
-  of green is exactly the kind of claim this gate exists to check.
+  of green is exactly the kind of claim this gate exists to check. {{GATE_ENVIRONMENT}}
 - The diff is the smallest change that resolves the issue. Opportunistic edits, drive-by renames,
   and reformatting of untouched lines are out-of-scope work, which is grounds for `block`;
   `gather-more` asks for evidence, never for scope.

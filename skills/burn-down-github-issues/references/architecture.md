@@ -324,6 +324,44 @@ that settles without closing its issue (a busy claim, a failed worker) is not re
 run. A stopping run admits nothing. Changes made outside the run (a person's close, a hold removed,
 another run's claim released) are seen by the next refill only if this run is still working.
 
+The one hand-off a run repeats is a dead letter a person lifts while it is going. The run records
+every issue it reads carrying a `loop/dlq: <phase>` label: in the placement the start selects from,
+and in every placement a refill reads, the ones before and between its rounds of sizing included.
+When a later placement of a refill shows a recorded issue without the label, a person removed it,
+which is the redrive the dead-letter note promises: the refill puts that card, and no other, as its
+newest placement has it, to the selection the start uses for pull requests with no driver
+(`selectResumable`), and what it returns is resumed ahead of anything new, by the same `resumePull`.
+The resume counts against `--limit` as a hand-off of its own. A lift is taken up once, whether or
+not it ends in a resume: a lifted card that is not resumed waits for the next start.
+
+The run observes a lift only between two of its own reads of the tracker, and after the start only
+a refill reads it. These lifts are not observed, and wait for the next start:
+
+- A letter this run wrote, lifted before a refill has read the tracker with the label on. A letter
+  is recorded when a refill reads it, not when the run writes it.
+- A label removed and put back between two reads.
+- A lift made after the limit is spent, since a refill with no room does not read the tracker, and
+  one made once the run is stopping.
+
+Every other pull request with no driver (a park a person lifted, a run that died elsewhere, a lane
+that settled with nothing held) waits for the next start too. A lifted letter with no pull request
+goes back to Ready and follows the at-most-once rule above.
+
+An observed lift that is not resumed is logged in some cases and not in others:
+
+- Logged: the limit leaves it out (`not resumed: its dead letter was lifted, but this run's limit of
+  N is spent`); or the selection refuses the pull request, with the line it prints at the start (the
+  pull request is not the loop's, the loop never worked it, its thread could not be read, or the
+  thread refuses the leaf: a hold, a paused ancestor, a trunk, a size over the ceiling, a blocker).
+- Not logged: the newest placement does not show the card in Ready for review or Drafted with its
+  pull request, so the selection passes over it as it does at the start. That is a card carrying
+  another run's `loop/working`, a hold label, or a pause, and one whose pull request closed.
+- `resumed mid-run` is printed, and the hand-off counted, before `resumePull` makes its own checks.
+  A lane that is locked or cannot be read, and a thread that cannot be read, each stop it with a
+  line. Another run's claim standing on the thread stops it with no line, the card moved to Claimed
+  elsewhere; a line that is finishing refuses it with the line's own message; a lane that is dirty
+  or off the pull request's head is dead-lettered again for inspection.
+
 A trunk's leaves are worked in the order its newest carving record gives, grouped together at the
 position the trunk's newest leaf would have had; the rest of the backlog stays newest-first.
 

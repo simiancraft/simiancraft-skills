@@ -57,6 +57,7 @@ export type Finding =
   | 'cover'
   | 'gap'
   | 'overreach'
+  | 'size-mismatch'
   | 'partition-intact'
   | 'partition-broken'
   | 'still-good'
@@ -562,6 +563,7 @@ const FINDINGS_BY_MODE: { [mode: string]: Finding[] } = {
     'cover',
     'gap',
     'overreach',
+    'size-mismatch',
     'partition-intact',
     'partition-broken',
     'hand-off-agree',
@@ -571,6 +573,7 @@ const FINDINGS_BY_MODE: { [mode: string]: Finding[] } = {
     'cover',
     'gap',
     'overreach',
+    'size-mismatch',
     'partition-intact',
     'partition-broken',
     'still-good',

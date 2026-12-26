@@ -53,7 +53,10 @@ gifski -o out.gif --fps 16 --width 720 --quality 90 /tmp/frames/f*.png
 ```
 
 gifski almost always looks better than ffmpeg on rich color, at a **larger file**;
-reach for §3 (gifsicle) afterward if you need it smaller.
+reach for §3 (gifsicle) afterward if you need it smaller. `npm i gifski` installs it
+without a system package: the package holds only binaries and its entry point throws
+if you `require` it, so spawn the binary by path (`node_modules/gifski/bin/debian/gifski`
+on Linux, `bin/macos/gifski`, `bin/windows/gifski.exe`).
 
 ---
 
@@ -114,7 +117,9 @@ gifsicle --resize-width 480 -O3 in.gif -o out.gif   # resize an existing gif
 ```
 
 `-O3` is free (lossless); always run it. `--lossy=N` (N≈30 subtle … 200
-aggressive) is the knob that hits a stubborn budget without re-encoding.
+aggressive) is the knob that hits a stubborn budget without re-encoding. Do not
+run a plain `-O3` over a `--lossy` output afterwards: it codes the lossy pixels
+exactly and gives most of the saving back.
 
 **ImageMagick** for image-frame sources or synthetic content:
 
@@ -124,7 +129,11 @@ magick anim.gif -fuzz 5% -layers Optimize smaller.gif  # dedupe near-identical p
 ```
 
 `-fuzz N% -layers Optimize` merges almost-equal regions across frames; large
-wins on content with a static background, free of quality cost up to a few %.
+wins on content with a static background, free of quality cost up to a few % on
+**flat** content. On a gradient or a glow the fuzz is not free: whatever moves
+leaves a trail of stale pixels behind it (a glowing ball over a gradient trails
+faintly at 2% and plainly at 5%). There, leave the fuzz off (`-layers Optimize`
+alone still dedupes) or stay at 1%, and Read the result back.
 
 ---
 

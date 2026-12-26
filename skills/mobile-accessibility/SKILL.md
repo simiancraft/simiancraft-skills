@@ -7,14 +7,16 @@ description: >-
   accessibilityIdentifier); auditing reads the user-facing semantics (label, role,
   state, focus order). Covers iOS-native (UIAccessibility) and React Native / Expo
   (accessibilityLabel/role/state/accessible + testID) and how RN maps to the native
-  tree. Prefer accessibility over coordinates. Referenced by ios-simulator and
-  expo-ios-simulator for driving, and by the auditing skills for completeness.
+  tree. Prefer accessibility over coordinates. Referenced by ios-simulator,
+  expo-ios-simulator, and android-emulator-harness for driving, and by the auditing
+  skills for completeness.
 status: complete
 sources:
   - https://reactnative.dev/docs/accessibility (the React Native accessibility props)
   - https://reactnative.dev/docs/view (testID: "Used to locate this view in end-to-end tests")
   - https://developer.apple.com/documentation/uikit/uiaccessibilityidentification/accessibilityidentifier (the automation handle, distinct from the label)
   - https://developer.apple.com/documentation/uikit/uiaccessibilityelement/accessibilitylabel (the user-facing name)
+  - https://docs.maestro.dev/get-started/supported-platform/react-native (on Android, Maestro selects a testID with its id selector)
 ---
 
 # Mobile Accessibility (the shared trunk)
@@ -47,7 +49,9 @@ So:
 - **Driving** wants the handle. Prefer `testID` -> `accessibilityIdentifier`; it does not
   change when copy, locale, or layout changes. Tapping by visible label is the fallback
   when no handle exists. Coordinates are the last resort (brittle; see **ios-simulator**
-  `references/driving.md`).
+  `references/driving.md`). On Android the driver is Maestro, and the same `testID` is what
+  its `id:` selector matches; the selectors, and the rule for when a coordinate is
+  allowed, are in **android-emulator-harness** `references/driving.md`.
 - **Auditing** wants the semantics: is there a label at all, is the role right, is the
   state (disabled, selected, checked) correct, is the focus order sane.
 
@@ -62,9 +66,10 @@ So:
 - Prefer the **handle** (`testID`) for driving; fall back to the label; avoid coordinates.
 - A label names; an identifier handles. Do not overload one for the other (Apple's own warning).
 - Every factual claim here and in the references cites a primary source (Apple, React
-  Native, or AXe's own help); a prior-art skill is never a source.
+  Native, Maestro's documentation, or AXe's own help); a prior-art skill is never a source.
 
 ## Out of scope
 
 Web a11y -> future web-accessibility. Cross-platform auditing -> future accessibility.
-Android specifics -> android-emulator-harness lineage.
+Android specifics -> android-emulator-harness lineage (driving by `testID` and text is in
+its `references/driving.md`).

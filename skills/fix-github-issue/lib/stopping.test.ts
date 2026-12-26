@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -9,9 +9,20 @@ import {
   leaseLost,
 } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
-import { children, DRIVER_GRACE_MS, killAgent, runAgent, shutdownAgents } from './agent.ts';
+import {
+  agentScope,
+  children,
+  DRIVER_GRACE_MS,
+  inScope,
+  killAgent,
+  runAgent,
+  scopeAvailable,
+  scopeUnit,
+  shutdownAgents,
+} from './agent.ts';
 import type { ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
+import { failingSystemctl } from './failing-systemctl.fixture.ts';
 import { fixIssue, move } from './pipeline.ts';
 import { pool } from './pool.ts';
 import {
@@ -391,4 +402,223 @@ describe('a stop and a child that is itself a driver', () => {
     expect(Date.now() - started).toBeLessThan(3000);
     expect(agent.finished()).toBe(false);
   }, 20_000);
+});
+
+describe('a stop and what an agent detached', () => {
+  /**
+   * An agent in a scope of its own, tied to no service, registered as the driver registers one. It
+   * starts a child in a session of its own and then waits. The child runs `first`, then writes its
+   * pid, then runs `then`: what it must have in place before a signal can find it goes in `first`.
+   * The pid returned is the detached child's.
+   */
+  const agentWith = async (then: string, first = ':') => {
+    const unit = scopeUnit(1, 'worker');
+    const pidFile = join(scratch, `detached-${unit}.pid`);
+    const proc = Bun.spawn(
+      [
+        'setsid',
+        ...inScope(
+          unit,
+          [
+            'sh',
+            '-c',
+            `setsid sh -c '${first}; echo $$ > ${pidFile}; ${then}' > /dev/null 2>&1 & while :; do sleep 0.05; done`,
+          ],
+          null,
+        ),
+      ],
+      { stdout: 'ignore', stderr: 'ignore' },
+    );
+    children.add(Object.assign(proc, { scope: unit }));
+    const pid = () => Number(existsSync(pidFile) ? readFileSync(pidFile, 'utf8') : '');
+    while (!pid()) await Bun.sleep(10);
+    return pid();
+  };
+
+  /** Whether a process is running: a zombie has ended and only waits to be reaped. */
+  const running = (pid: number) => {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
+      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[0] !== 'Z';
+    } catch {
+      return false;
+    }
+  };
+
+  it.skipIf(!scopeAvailable(null))(
+    'has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor',
+    async () => {
+      // Its trap is set before its pid is written, so the SIGTERM cannot arrive ahead of the trap.
+      const pid = await agentWith('while :; do sleep 0.05; done', 'trap "" TERM');
+      const began = Date.now();
+      // A grace long enough to tell the two apart: the agent itself dies of the SIGTERM at once, so
+      // a stop that counted only the agent would be back in a fraction of this, well before any
+      // SIGKILL, with this child still running.
+      const survivors = await shutdownAgents(1500);
+      // Read once, at the return, with no wait.
+      const alive = running(pid);
+      if (alive) process.kill(pid, 'SIGKILL');
+      expect(alive).toBe(false);
+      expect(survivors).toBe(0);
+      expect(Date.now() - began).toBeGreaterThanOrEqual(1500);
+    },
+    20_000,
+  );
+
+  it.skipIf(!scopeAvailable(null))(
+    'has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers',
+    async () => {
+      const { systemctl, cgroupfs } = agentScope;
+      const stand = failingSystemctl(mkdtempSync(join(scratch, 'systemctl-')), 'all');
+      const pid = await agentWith('while :; do sleep 0.05; done', 'trap "" TERM');
+      // From here every read through systemctl fails and no cgroup can be read; a signal still goes.
+      agentScope.systemctl = stand.path;
+      agentScope.cgroupfs = join(scratch, 'no-cgroup-hierarchy');
+      try {
+        const began = Date.now();
+        const survivors = await shutdownAgents(1500);
+        // Read once, at the return, with no wait.
+        const alive = running(pid);
+        if (alive) process.kill(pid, 'SIGKILL');
+        expect(alive).toBe(false);
+        // Gone, but nothing said so: the count is of agents not shown to have stopped.
+        expect(survivors).toBe(1);
+        expect(Date.now() - began).toBeGreaterThanOrEqual(1500);
+        expect(stand.shows()).toBeGreaterThanOrEqual(2);
+      } finally {
+        agentScope.systemctl = systemctl;
+        agentScope.cgroupfs = cgroupfs;
+      }
+    },
+    20_000,
+  );
+
+  it.skipIf(!scopeAvailable(null)).each([
+    ['', false],
+    [', though every read of its scope through systemctl fails', true],
+  ])(
+    'has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service%s',
+    async (_what, readsFail) => {
+      const dir = mkdtempSync(join(scratch, 'service-'));
+      // Where the reads are to fail, the service finds a systemctl ahead of the real one whose
+      // `show` always fails; it makes and signals scopes as the real one does.
+      const stand = readsFail
+        ? failingSystemctl(mkdtempSync(join(scratch, 'systemctl-')), 'all')
+        : null;
+      const path = stand ? `${stand.dir}:${process.env.PATH}` : process.env.PATH;
+      // The child sets its trap before it writes its pid, so no SIGTERM can arrive ahead of the trap.
+      const agent =
+        'setsid sh -c \'trap "" TERM; echo $$ > child.pid; while :; do sleep 0.05; done\' > /dev/null 2>&1 & while :; do sleep 0.05; done';
+      // A driver in miniature, run as a service of this user's manager: it starts one agent in a
+      // scope bound to that service, registers it as the driver registers one, and on SIGTERM stops
+      // its agents. `systemctl stop` signals it and, through the binding, starts stopping the scope
+      // too, so the scope is being deactivated by systemd while the child in it runs on.
+      writeFileSync(
+        join(dir, 'driver.ts'),
+        `import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { agentScope, children, inScope, scopeAvailable, scopeUnit, SETSID, shutdownAgents } from ${JSON.stringify(join(HERE, 'agent.ts'))};
+// Asked before the agent is started, as the driver asks.
+if (!scopeAvailable()) process.exit(3);
+const unit = scopeUnit(28, 'worker');
+writeFileSync('owner.json', JSON.stringify(agentScope.owner));
+writeFileSync('unit', unit);
+const proc = Bun.spawn([SETSID ?? 'setsid', ...inScope(unit, ['sh', '-c', ${JSON.stringify(agent)}])], {
+  stdout: 'ignore',
+  stderr: 'ignore',
+});
+children.add(Object.assign(proc, { scope: unit }));
+const running = (pid: number) => {
+  try {
+    const stat = readFileSync(\`/proc/\${pid}/stat\`, 'utf8');
+    return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[0] !== 'Z';
+  } catch {
+    return false;
+  }
+};
+process.on('SIGTERM', async () => {
+  const child = Number(readFileSync('child.pid', 'utf8'));
+  const began = Date.now();
+  const survivors = await shutdownAgents(1500);
+  // Read once, at the return, with no wait and before anything is cleaned up.
+  const childRunning = running(child);
+  writeFileSync('stopped.json', JSON.stringify({ survivors, childRunning, tookMs: Date.now() - began }));
+  process.exit(0);
+});
+while (!existsSync('child.pid')) await Bun.sleep(20);
+writeFileSync('ready', '');
+setInterval(() => {}, 1000);
+`,
+      );
+      const service = `loop-test-driver-${crypto.randomUUID().slice(0, 8)}.service`;
+      const launched = Bun.spawnSync(
+        [
+          'systemd-run',
+          '--user',
+          '--quiet',
+          '--collect',
+          `--unit=${service}`,
+          `--working-directory=${dir}`,
+          `--setenv=PATH=${path}`,
+          process.execPath,
+          join(dir, 'driver.ts'),
+        ],
+        { stdout: 'ignore', stderr: 'pipe' },
+      );
+      expect(launched.stderr.toString()).toBe('');
+      const appeared = async (file: string) => {
+        for (let checks = 0; checks < 200 && !existsSync(join(dir, file)); checks++)
+          await Bun.sleep(50);
+        return existsSync(join(dir, file));
+      };
+      const read = (file: string) => readFileSync(join(dir, file), 'utf8');
+      try {
+        expect(await appeared('ready')).toBe(true);
+        expect(JSON.parse(read('owner.json'))).toEqual({ service, ours: true });
+        const stop = Bun.spawn(['systemctl', '--user', 'stop', service], {
+          stdout: 'ignore',
+          stderr: 'ignore',
+        });
+        expect(await appeared('stopped.json')).toBe(true);
+        const stopped = JSON.parse(read('stopped.json'));
+        expect({ survivors: stopped.survivors, childRunning: stopped.childRunning }).toEqual({
+          survivors: 0,
+          childRunning: false,
+        });
+        // The whole grace was spent: the child did ignore the SIGTERM, the stop's and systemd's.
+        expect(stopped.tookMs).toBeGreaterThanOrEqual(1500);
+        // The failing stand-in was the systemctl the service asked, and it was asked more than once.
+        if (stand) expect(stand.shows()).toBeGreaterThanOrEqual(2);
+        await stop.exited;
+      } finally {
+        // Only after the reading above: whatever the stop left is taken down here, not before.
+        const systemctl = (...args: string[]) =>
+          Bun.spawnSync(['systemctl', '--user', ...args], { stdout: 'ignore', stderr: 'ignore' });
+        if (existsSync(join(dir, 'unit'))) systemctl('kill', '--signal=SIGKILL', read('unit'));
+        systemctl('kill', '--signal=SIGKILL', service);
+        systemctl('reset-failed', service);
+      }
+    },
+    30_000,
+  );
+
+  it.skipIf(!scopeAvailable(null))(
+    "takes down a child that left the agent's process group for a session of its own",
+    async () => {
+      const pid = await agentWith('exec sleep 60');
+      await shutdownAgents(300);
+      // Asked for a moment: a killed process is a zombie until it is reaped.
+      let alive = true;
+      for (let checks = 0; alive && checks < 40; checks++) {
+        try {
+          process.kill(pid, 0);
+          await Bun.sleep(50);
+        } catch {
+          alive = false;
+        }
+      }
+      if (alive) process.kill(pid, 'SIGKILL');
+      expect(alive).toBe(false);
+    },
+    20_000,
+  );
 });
