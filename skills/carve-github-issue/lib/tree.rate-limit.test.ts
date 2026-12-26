@@ -36,6 +36,12 @@ const SECONDARY =
 const PRIMARY = 'gh: API rate limit exceeded for user ID 1. (HTTP 403)';
 const notFound = (n: string) =>
   `GraphQL: Could not resolve to an Issue with the number of ${n}. (repository.issue)`;
+/** A refusal of a request `gh` makes of the API while it resolves or attaches a parent. */
+const LOOKUP_REFUSED =
+  'HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. (https://api.github.com/graphql)';
+const ATTACH_REFUSED =
+  'non-200 OK status code: 403 Forbidden body: "{\\"message\\":\\"You have exceeded a secondary rate limit. Please wait a few minutes before you try again.\\"}"';
+const ATTACH_TOO_QUICKLY = 'GraphQL: was submitted too quickly (addSubIssue)';
 
 type ThreadComment = { id: number; author: string; body: string };
 type GitHubIssue = {
@@ -55,14 +61,43 @@ type GitHubIssue = {
  * tracker makes from a table of issues, in the shapes `gh` prints. `refuse` is asked first, with
  * the arguments and how many times that same command has now been asked; a line it answers is what
  * `gh` fails with. `taken` lists the commands GitHub answered, in order.
+ *
+ * A command that names a parent (`gh issue create --parent`, `gh issue edit <n> --parent`) is more
+ * than one request, made in the order gh 2.108.0 makes them: a create makes the issue, numbered
+ * from 42, before anything else; then the parent is looked up (`lookup <parent>`), then the issue
+ * is attached (`attach`). `refuseInside` is asked before each of those two, with how many times
+ * that request has now been made, and a line it answers fails the command there, with no URL
+ * printed. `created` and `attached` list what GitHub took, whatever became of the command.
  */
 function github(
   issues: GitHubIssue[],
   refuse: (args: string[], asks: number) => string | null = () => null,
+  refuseInside: (request: string, asks: number) => string | null = () => null,
 ) {
   const table = new Map(issues.map((issue) => [issue.number, issue]));
   const counts = new Map<string, number>();
   const taken: string[][] = [];
+  const created: number[] = [];
+  const attached: Array<[child: number, parent: number]> = [];
+  /** The parent steps of a command, each worded as `failed` words a refusal of it. */
+  const attach = (
+    child: number,
+    parent: string,
+    failed: (line: string, step: string) => string,
+  ) => {
+    for (const step of [`lookup ${parent}`, 'attach']) {
+      const asks = (counts.get(step) ?? 0) + 1;
+      counts.set(step, asks);
+      const refusal =
+        refuseInside(step, asks) ??
+        (step !== 'attach' && !table.has(Number(parent)) ? notFound(parent) : null);
+      if (refusal === null) continue;
+      const line =
+        step === 'attach' ? refusal : `resolving --parent reference "${parent}": ${refusal}`;
+      throw new Error(failed(line, step));
+    }
+    attached.push([child, Number(parent)]);
+  };
   const view = (issue: GitHubIssue) => ({
     number: issue.number,
     title: `issue ${issue.number}`,
@@ -146,7 +181,28 @@ function github(
           return { number, title, createdAt, labels, parent, subIssuesSummary, blockedBy };
         }),
       );
-    if (a === 'issue' && b === 'create') return 'https://github.com/o/r/issues/42';
+    // Read as gh reads its flags, in pairs: a title or a body that reads `--parent` is a value.
+    const flagsFrom = b === 'create' ? 2 : 3;
+    const pairs = args.slice(flagsFrom).filter((_, at) => at % 2 === 0);
+    const parent = pairs.includes('--parent')
+      ? args[flagsFrom + 2 * pairs.indexOf('--parent') + 1]
+      : undefined;
+    if (a === 'issue' && b === 'create') {
+      const number = 42 + created.length;
+      created.push(number);
+      if (parent !== undefined) attach(number, parent, (line) => line);
+      return `https://github.com/o/r/issues/${number}`;
+    }
+    if (a === 'issue' && b === 'edit' && parent !== undefined) {
+      if (!table.has(Number(c)) && !created.includes(Number(c))) throw new Error(notFound(c));
+      attach(Number(c), parent, (line, step) =>
+        [
+          `failed to update https://github.com/o/r/issues/${c}:${step === 'attach' ? '\n' : ' '}${line}`,
+          'failed to update 1 issue',
+        ].join('\n'),
+      );
+      return `https://github.com/o/r/issues/${c}`;
+    }
     if (a === 'issue' && (b === 'comment' || b === 'edit')) return '';
     throw new Error(`the stand-in GitHub has no answer for: gh ${args.join(' ')}`);
   };
@@ -164,7 +220,7 @@ function github(
       return { stderr: `${(error as Error).message}\n` };
     }
   });
-  return Object.assign(gh, { taken });
+  return Object.assign(gh, { taken, created, attached });
 }
 
 let gh: ReturnType<typeof github> | undefined;
@@ -295,6 +351,19 @@ const create: TrackerWrite = {
   description: 'create a child',
   argv: ['gh', 'issue', 'create', '--title', 'a child', '--body', 'b'],
 };
+/** A create as the knife writes one: under a parent, the label after it. */
+const createUnder: TrackerWrite = {
+  description: 'create a child of #7',
+  argv: [...create.argv, '--parent', '7', '--label', 'spike'],
+};
+const CREATION = [...create.argv.slice(1), '--label', 'spike', '-R', 'o/r'];
+const ATTACHMENT = ['issue', 'edit', '42', '--parent', '7', '-R', 'o/r'];
+/** Each request `gh` makes for a parent once the issue exists, and how a refusal of it is worded. */
+const PARENT_STEPS: Array<{ step: string; refusal: string }> = [
+  { step: 'lookup 7', refusal: LOOKUP_REFUSED },
+  { step: 'attach', refusal: ATTACH_REFUSED },
+  { step: 'attach', refusal: ATTACH_TOO_QUICKLY },
+];
 
 /** Each call of the tracker that reaches GitHub, with the command a test refuses to reach it. */
 const CALLS: Array<{
@@ -340,6 +409,11 @@ const CALLS: Array<{
   { name: 'the pull request listing', refused: 'pulls', call: (_, io) => io.openPullBranches() },
   { name: 'a write', refused: 'comment 7', call: (_, io) => io.write(comment) },
   { name: 'a create', refused: 'create', call: (_, io) => io.create(create) },
+  {
+    name: 'the attachment of a created issue',
+    refused: 'edit 42',
+    call: (_, io) => io.create(createUnder),
+  },
 ];
 
 describe('the production tracker, waiting out a refusal for rate', () => {
@@ -416,6 +490,106 @@ describe('the production tracker, waiting out a refusal for rate', () => {
     expect(gh.asked.map(named)).toEqual(['create', 'create']);
     expect(gh.taken).toEqual([[...create.argv.slice(1), '-R', 'o/r']]);
     expect(gh.elapsed).toBe(60_000);
+  });
+
+  test('creates an issue under a parent as two commands: the creation, then the attachment of the issue it made', async () => {
+    gh = github(TREE);
+    expect(await ghIoWaiting(context().ctx).create(createUnder)).toBe(42);
+    expect(gh.taken).toEqual([CREATION, ATTACHMENT]);
+    expect(gh.created).toEqual([42]);
+    expect(gh.attached).toEqual([[42, 7]]);
+    expect(gh.elapsed).toBe(0);
+  });
+
+  test('asks again for a refused creation under a parent, and attaches the one issue it made', async () => {
+    gh = github(TREE, (args, asks) =>
+      named(args) === 'create' && asks === 1 ? TOO_QUICKLY : null,
+    );
+    expect(await ghIoWaiting(context().ctx).create(createUnder)).toBe(42);
+    expect(gh.asked.map(named)).toEqual(['create', 'create', 'edit 42']);
+    expect(gh.created).toEqual([42]);
+    expect(gh.attached).toEqual([[42, 7]]);
+    expect(gh.elapsed).toBe(60_000);
+  });
+
+  for (const { step, refusal } of PARENT_STEPS) {
+    const worded = `${step} (${refusal.slice(0, 20)})`;
+
+    test(`answers the number first created when a parent step is refused after the creation, and creates nothing again: ${worded}`, async () => {
+      for (const times of [1, 2]) {
+        gh = github(TREE, undefined, (request, asks) =>
+          request === step && asks <= times ? refusal : null,
+        );
+        const { ctx, logged } = context();
+        expect(await ghIoWaiting(ctx).create(createUnder)).toBe(42);
+        expect(gh.created).toEqual([42]);
+        expect(gh.attached).toEqual([[42, 7]]);
+        expect(gh.asked.map(named)).toEqual(['create', ...Array(times + 1).fill('edit 42')]);
+        expect(gh.taken).toEqual([CREATION, ATTACHMENT]);
+        expect(gh.elapsed).toBe(times === 1 ? 60_000 : ALL_WAITS);
+        expect(logged.filter((line) => line.includes('refused for rate'))).toHaveLength(times);
+        gh.restore();
+      }
+    });
+
+    test(`hands back a parent step refused through every wait as exhaustion, with one issue created: ${worded}`, async () => {
+      gh = github(TREE, undefined, (request) => (request === step ? refusal : null));
+      const error = await ghIoWaiting(context().ctx)
+        .create(createUnder)
+        .catch((thrown) => thrown);
+      expect(error).toBeInstanceOf(RateLimitWaitExhausted);
+      expect(error.message).toContain('still refused for rate after 2 waits');
+      expect(error.message).toEndWith('#42 was created; attaching it under 7 did not finish');
+      expect(gh.created).toEqual([42]);
+      expect(gh.attached).toEqual([]);
+      expect(gh.asked.map(named)).toEqual(['create', 'edit 42', 'edit 42', 'edit 42']);
+      expect(gh.elapsed).toBe(ALL_WAITS);
+    });
+
+    test(`hands back a stop signalled while a parent step waits as a stop, with one issue created: ${worded}`, async () => {
+      gh = github(TREE, undefined, (request) => (request === step ? refusal : null));
+      gh.at(30_000, beginStop);
+      const error = await ghIoWaiting(context().ctx)
+        .create(createUnder)
+        .catch((thrown) => thrown);
+      expect(error).toBeInstanceOf(RunStopping);
+      expect(error).not.toBeInstanceOf(RateLimitWaitExhausted);
+      expect(error.message).toEndWith('#42 was created; attaching it under 7 did not finish');
+      expect(gh.created).toEqual([42]);
+      expect(gh.attached).toEqual([]);
+      expect(gh.asked.map(named)).toEqual(['create', 'edit 42']);
+      expect(gh.elapsed).toBe(30_000);
+    });
+  }
+
+  test('throws any other failure of the attachment at once, with the issue it made named and not made again', async () => {
+    gh = github(TREE);
+    const error = await ghIoWaiting(context().ctx)
+      .create({ ...createUnder, argv: [...create.argv, '--parent', '99'] })
+      .catch((thrown) => thrown);
+    expect(error.message).toContain(
+      'resolving --parent reference "99": GraphQL: Could not resolve',
+    );
+    expect(error.message).toEndWith('#42 was created; attaching it under 99 did not finish');
+    for (const kind of [RateLimited, RateLimitWaitExhausted, RunStopping])
+      expect(error).not.toBeInstanceOf(kind);
+    expect(gh.created).toEqual([42]);
+    expect(gh.asked.map(named)).toEqual(['create', 'edit 42']);
+    expect(gh.elapsed).toBe(0);
+  });
+
+  test('takes the parent from the flag alone: a title or a body that reads --parent stays in the creation', async () => {
+    gh = github(TREE);
+    const io = ghIoWaiting(context().ctx);
+    const argv = ['gh', 'issue', 'create', '--title', '--parent', '--body', '--parent=9'];
+    expect(await io.create({ description: 'odd text', argv: [...argv, '--parent=7'] })).toBe(42);
+    expect(await io.create({ description: 'no parent', argv })).toBe(43);
+    expect(gh.taken).toEqual([
+      [...argv.slice(1), '-R', 'o/r'],
+      ATTACHMENT,
+      [...argv.slice(1), '-R', 'o/r'],
+    ]);
+    expect(gh.attached).toEqual([[42, 7]]);
   });
 
   test('waits on a search, the timeline read, and the pull request listing the same way', async () => {
@@ -571,6 +745,22 @@ describe('the synchronous tracker, for a caller that has not migrated', () => {
     expect(readTree(ctx, 7, io).issue.number).toBe(7);
     expect(descendants(1, io)).toEqual([10, 7, 8]);
     expect(io.create(create)).toBe(42);
+  });
+
+  test('runs a create under a parent as the one command it was given, and throws a refused parent step at once', () => {
+    gh = github(TREE);
+    expect(ghIo(context().ctx).create(createUnder)).toBe(42);
+    expect(gh.taken).toEqual([[...createUnder.argv.slice(1), '-R', 'o/r']]);
+    expect(gh.attached).toEqual([[42, 7]]);
+    gh.restore();
+
+    // What makes the command unsafe to ask again: the issue exists by the time the step is refused.
+    gh = github(TREE, undefined, (request) => (request === 'lookup 7' ? LOOKUP_REFUSED : null));
+    expect(() => ghIo(context().ctx).create(createUnder)).toThrow(RateLimited);
+    expect(gh.asked.map(named)).toEqual(['create']);
+    expect(gh.created).toEqual([42]);
+    expect(gh.attached).toEqual([]);
+    expect(gh.elapsed).toBe(0);
   });
 });
 

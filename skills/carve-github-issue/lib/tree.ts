@@ -352,12 +352,39 @@ function ghArgs(op: TrackerWrite): string[] {
 }
 
 /**
+ * A `gh issue create` command split at its `--parent`: the creation alone, and the parent it
+ * names (null when it names none). `gh` makes the issue first and resolves and attaches the parent
+ * after, in the same process, and a failure there prints no URL: asked again whole, the command
+ * would make a second issue and the first one's number would be lost. Every flag of a create that
+ * runs unattended takes a value (`--web` and `--editor`, which do not, open a browser or an
+ * editor), so the arguments are read in pairs and a title or a body that reads `--parent` stays
+ * one.
+ */
+function splitParent(args: string[]): { creation: string[]; parent: string | null } {
+  const creation: string[] = [];
+  let parent: string | null = null;
+  for (let at = 0; at < args.length; at++) {
+    const arg = args[at];
+    if (arg.startsWith('--parent=')) parent = arg.slice('--parent='.length);
+    else if (arg === '--parent') parent = args[++at] ?? null;
+    else {
+      creation.push(arg);
+      // Any other flag's value, kept whatever it reads.
+      if (arg.startsWith('-') && !arg.includes('=') && at + 1 < args.length)
+        creation.push(args[++at]);
+    }
+  }
+  return { creation, parent };
+}
+
+/**
  * The production tracker for a caller that can wait: `ghIo`, with every `gh` and `gh api` command
  * waited on through a refusal for rate (`ghWaiting`, `apiWaiting`). Only the refused command is
  * asked again, so a view that was answered is not read twice for its comments, and a write or a
- * create that GitHub took is never made twice. A refusal that outlasts every wait
- * (`RateLimitWaitExhausted`) and a stopping run (`RunStopping`) are thrown as they came: neither
- * is a missing issue, an unreadable thread, or an unknown blocker.
+ * create that GitHub took is never made twice. A create that names a parent is two commands for
+ * that reason (`splitParent`): the creation, then the attachment of the issue it made. A refusal
+ * that outlasts every wait (`RateLimitWaitExhausted`) and a stopping run (`RunStopping`) are
+ * thrown as they came: neither is a missing issue, an unreadable thread, or an unknown blocker.
  */
 export function ghIoWaiting(ctx: Context): WaitingTrackerIo {
   return {
@@ -397,7 +424,21 @@ export function ghIoWaiting(ctx: Context): WaitingTrackerIo {
       await ghWaiting(ctx, ghArgs(op));
     },
     async create(op) {
-      return createdNumber(await ghWaiting(ctx, ghArgs(op)));
+      const { creation, parent } = splitParent(ghArgs(op));
+      const created = createdNumber(await ghWaiting(ctx, creation));
+      if (parent === null) return created;
+      // Its own command, so a refusal here asks for the attachment again and never the creation.
+      // The attachment is the last thing `gh issue edit --parent` asks of GitHub, so a refused
+      // command attached nothing.
+      try {
+        await ghWaiting(ctx, ['issue', 'edit', String(created), '--parent', parent]);
+      } catch (error) {
+        // Thrown as it came, with the one fact only this call holds: the issue exists.
+        if (error instanceof Error)
+          error.message += `\n#${created} was created; attaching it under ${parent} did not finish`;
+        throw error;
+      }
+      return created;
     },
   };
 }
