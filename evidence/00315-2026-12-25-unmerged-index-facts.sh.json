@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "ec516e8e479eb07feb1aabd3978f5b000b883815",
+  "capture_method": "bash unmerged-index-facts.sh (a throwaway repository; git 2.53.0; no file of the change is read)",
+  "content_hash": "sha256:6c67c9fdb1118dbba46a1834225676ee1b8c819ae262c8a4169551da68dd28cf"
+}

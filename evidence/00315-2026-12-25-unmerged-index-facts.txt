@@ -1,0 +1,28 @@
+# git 2.53.0
+$ git status --porcelain
+UU a.txt
+[exit 0]
+$ git ls-files --unmerged | cut -f1 | cut -d' ' -f1,3   (mode and stage of each entry)
+100644 1
+100644 2
+100644 3
+[exit 0]
+$ git write-tree
+a.txt: unmerged (df967b96a579e45a18b8251732d16804b2e56a55)
+a.txt: unmerged (b19a1e93bec1317dc6097229e12afaffbfa74dc2)
+a.txt: unmerged (e45c9c2666d44e0327c1f9c239a74c508336053e)
+fatal: git-write-tree: error building trees
+[exit 128]
+$ git stash
+error: could not write index
+a.txt: needs merge
+[exit 1]
+$ git stash create
+a.txt: needs merge
+a.txt: unmerged (df967b96a579e45a18b8251732d16804b2e56a55)
+a.txt: unmerged (b19a1e93bec1317dc6097229e12afaffbfa74dc2)
+a.txt: unmerged (e45c9c2666d44e0327c1f9c239a74c508336053e)
+Cannot save the current index state
+[exit 1]
+# after: git status --porcelain
+UU a.txt
