@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "22fa16f538a4aedbe3211b084ccdc0e43b19fb25",
+  "capture_method": "bash 00287-2026-12-25-ci-run-receipt.sh simiancraft/simiancraft-skills 314 51868573791 <checkout of the head>; read-only gh and git calls after the run finished",
+  "content_hash": "sha256:1491a37805f0be99c609ab03ae5853773034bf81762950ce02021a279a9f3111"
+}
