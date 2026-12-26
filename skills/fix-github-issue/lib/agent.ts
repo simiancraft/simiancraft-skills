@@ -556,6 +556,9 @@ export function freshScratch(ctx: Context, name: string): string {
  * `onRetry` restores whatever state the next attempt needs; a worker passes a lane reset, while an
  * appraiser and a reviewer need nothing because neither leaves state a rerun would trip over. A
  * throw from it ends the run there: the next attempt is not started on state that was not restored.
+ *
+ * `environment` is set over what the agent inherits, for a turn that runs the project's gate where
+ * the CI job's environment differs from the lane's (`project.ciEnvironment`).
  */
 export async function runAgent(
   ctx: Context,
@@ -565,9 +568,10 @@ export async function runAgent(
   seat: Seat,
   prompt: string,
   onRetry?: () => void,
+  environment?: Record<string, string>,
 ): Promise<AgentRun> {
   for (let attempt = 0; ; attempt++) {
-    const run = await runAgentOnce(ctx, role, issue, cwd, seat, prompt);
+    const run = await runAgentOnce(ctx, role, issue, cwd, seat, prompt, environment);
     // A run killed at the cap is not asked again: it spent the cap, and the lane has waited that long.
     if (run.exitCode === 0 || run.timedOut || attempt >= AGENT_RETRIES) return run;
 
@@ -598,6 +602,7 @@ export async function runAgentOnce(
   cwd: string,
   seat: Seat,
   prompt: string,
+  environment: Record<string, string> = {},
 ): Promise<AgentRun> {
   await yieldToStop(`${role} not started on #${issue}`);
   // A lease can run out where no agent is running to be killed: in the backoff before a retry.
@@ -663,8 +668,11 @@ export async function runAgentOnce(
   // ANTHROPIC_API_KEY takes precedence over the claude.ai login, so a key inherited from the shell
   // sends a Claude worker to an API account rather than the login the operator intended.
   // LOOP_ROLE tells a fixture which control file the seat writes; a real engine ignores it.
+  // The turn's own environment goes over what is inherited: where the lane and the CI job differ on
+  // a variable, a gate run for CI's sake has CI's value.
   const { ANTHROPIC_API_KEY: _inheritedKey, ...inherited } = process.env;
-  const childEnv = { ...inherited, LOOP_ROLE: role };
+  const childEnv = { ...inherited, ...environment, LOOP_ROLE: role };
+  const set = Object.keys(environment).sort();
 
   const argv = agentCommand(seat, cwd, prompt);
   const scope = scopeAvailable() ? scopeUnit(issue, role) : undefined;
@@ -699,7 +707,7 @@ export async function runAgentOnce(
 
   writeFileSync(
     logPath,
-    `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}${scope ? ` in ${scope}` : ''}\n`,
+    `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}${scope ? ` in ${scope}` : ''}${set.length > 0 ? ` with the CI environment set (${set.join(', ')})` : ''}\n`,
   );
   // Killed or finished, once the agent is gone what it detached and left running goes with it.
   // Started on the agent's exit and not on the end of its output: a child that inherited those

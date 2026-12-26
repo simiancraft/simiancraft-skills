@@ -7,61 +7,13 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ANIMATION, CANVAS, FPS, FRAMES, GIF_WIDTH, makeBaseline } from './baseline.mjs';
-import {
-  centroid,
-  contactSheet,
-  decodeFrames,
-  fingerprint,
-  readGif,
-  resolveFfmpeg,
-} from './frames.mjs';
+import { contactSheet, decodeFrames, fingerprint, readGif, resolveFfmpeg } from './frames.mjs';
+import { ballAngles, checkEvenlySpaced, ORBIT, turns } from './orbit.mjs';
 
 const STEP = 360 / FRAMES; // degrees the ball travels between two frames
-const ORBIT = 180; // the fixture's orbit radius, in canvas pixels
-const BALL_AREA = Math.PI * 40 ** 2; // the fixture's ball, in canvas pixels
-/** The ball's own colour, rgb(255, 200, 0); its glow never gets this bright. */
-const isBall = (r, g, b) => r > 235 && g > 180 && b < 60;
 
 function check(holds, message) {
   if (!holds) throw new Error(message);
-}
-
-/**
- * The ball's angle about the image's centre in each image, in degrees, after requiring each image
- * to hold one ball of the size and orbit the fixture draws at this scale.
- */
-function ballAngles(images, label) {
-  return images.map((image, index) => {
-    const scale = image.width / CANVAS.width;
-    const ball = centroid(image, isBall);
-    check(ball, `${label} ${index} holds no ball`);
-    const [dx, dy] = [ball.x - (image.width - 1) / 2, ball.y - (image.height - 1) / 2];
-    const [area, orbit] = [ball.count / scale ** 2, Math.hypot(dx, dy) / scale];
-    check(
-      Math.abs(area / BALL_AREA - 1) < 0.05 && Math.abs(orbit - ORBIT) < 2,
-      `${label} ${index}: the ball covers ${area.toFixed(0)} px at ${orbit.toFixed(1)} px from the centre; the fixture draws ${BALL_AREA.toFixed(0)} px at ${ORBIT}`,
-    );
-    return (Math.atan2(dy, dx) * 180) / Math.PI;
-  });
-}
-
-/** The turn from each angle to the next, in degrees within (-180, 180]; `wrap` adds last to first. */
-function turns(angles, wrap) {
-  const pairs = angles.map((angle, index) => [angle, angles[(index + 1) % angles.length]]);
-  return (wrap ? pairs : pairs.slice(0, -1)).map(([from, to]) => ((to - from + 540) % 360) - 180);
-}
-
-/** Requires every frame-to-frame turn, the wrap from last to first included, to be one `STEP`. */
-function checkEvenlySpaced(images, label, note) {
-  const steps = turns(ballAngles(images, label), true);
-  const [least, most] = [Math.min(...steps), Math.max(...steps)];
-  note(
-    `${label}s: ${images.length}, the ball turns ${least.toFixed(2)} to ${most.toFixed(2)} degrees between each pair, wrap included (one step is ${STEP})`,
-  );
-  check(
-    steps.every((step) => Math.abs(step - STEP) < 0.5),
-    `${label}s are not evenly spaced: turns of ${least.toFixed(2)} to ${most.toFixed(2)} degrees, expected ${STEP}`,
-  );
 }
 
 export default {
@@ -98,7 +50,7 @@ export default {
       frames.every((frame) => frame.width === CANVAS.width && frame.height === CANVAS.height),
       `a frame is not the ${CANVAS.width}x${CANVAS.height} canvas`,
     );
-    checkEvenlySpaced(frames, 'frame', note);
+    checkEvenlySpaced(frames, 'frame', STEP, note);
 
     // The screenshot gate: a quarter period puts the ball straight below the pivot, on the
     // gradient backdrop, and the same time drawn again is the same image the capture took.
@@ -137,7 +89,7 @@ export default {
     const encoded = decodeFrames(ffmpeg.path, ['-i', baseline.gif]);
     check(encoded.length === FRAMES, `the GIF decodes to ${encoded.length} frames, not ${FRAMES}`);
     check(new Set(encoded.map(fingerprint)).size === FRAMES, 'two GIF frames are the same image');
-    checkEvenlySpaced(encoded, 'gif frame', note);
+    checkEvenlySpaced(encoded, 'gif frame', STEP, note);
 
     // Every frame of the GIF side by side, for eyes: motion, banding, and the wrap are all visible.
     const sheet = join(scratch, 'baseline-frames.png');

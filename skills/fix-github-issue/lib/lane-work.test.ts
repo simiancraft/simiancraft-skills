@@ -4,8 +4,11 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
+  readFileSync,
   renameSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -15,7 +18,7 @@ import { claim } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import type { ProjectConfig } from './config.ts';
 import type { Context } from './context.ts';
-import { resetLane, updateFromBase, worktreeAtPullRequest } from './lane.ts';
+import { keepUncommittedWork, resetLane, updateFromBase, worktreeAtPullRequest } from './lane.ts';
 import { preserveLaneWork, retireLane } from './pipeline.ts';
 import { reconcile } from './resume.ts';
 
@@ -581,6 +584,673 @@ describe('reconcile at a loop start', () => {
         Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
       for (const dir of lanes) rmSync(dir, { recursive: true, force: true });
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  const rescued = (issue: number) =>
+    git(repo, 'for-each-ref', '--format=%(refname)', `refs/loop/rescued/issue-${issue}/`)
+      .split('\n')
+      .filter(Boolean);
+  const logging = (io: FakeTracker, runId: string, logs: string[]) =>
+    ({ ...ctxWith(io, runId), log: (m: string) => logs.push(m) }) as Context;
+  /** Every `gh` call answers with `stdout`; a spawn `refuse` matches fails; one `idle` matches succeeds having done nothing; the rest run. */
+  const spawning = (
+    stdout: string,
+    refuse: (args: string[]) => boolean = () => false,
+    idle: (args: string[]) => boolean = () => false,
+  ) => {
+    const original = Bun.spawnSync;
+    return spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (refuse(args))
+        return { exitCode: 128, stdout: Buffer.from(''), stderr: Buffer.from('fatal: refused') };
+      if (idle(args)) return { exitCode: 0, stdout: Buffer.from(''), stderr: Buffer.from('') };
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from(stdout), stderr: Buffer.from('') };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+  };
+  const discard = (...dirs: string[]) => {
+    for (const dir of dirs)
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+    Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+  };
+  /** The ref a start's log says it kept a closed issue's work under: what an operator has to go on. */
+  const loggedRef = (logs: string[], issue: number) =>
+    new RegExp(
+      `#${issue} is closed; kept the uncommitted work in its lane as (\\S+) and removed`,
+    ).exec(logs.join('\n'))?.[1] ?? '';
+  /** A checkout of the commit a rescue was made on, its index and files put back as operating.md says. */
+  const recover = (ref: string, name: string) => {
+    const dir = join(repo, 'wt', name);
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, `${ref}^1`);
+    git(dir, 'stash', 'apply', '--index', ref);
+    git(dir, 'read-tree', `${ref}^2`);
+    return dir;
+  };
+
+  it("keeps a closed issue's uncommitted work under a ref, removes its lane, and says so once", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(141, { state: 'CLOSED' })]);
+    const dir = lane(141, true);
+    writeFileSync(join(dir, 'a.txt'), 'an edit nobody committed\n');
+    writeFileSync(join(dir, 'notes-141.txt'), 'untracked, and only here\n');
+    const status = git(dir, 'status', '--porcelain');
+    expect(status).toBe('M a.txt\n?? notes-141.txt');
+    const sibling = join(repo, 'wt', 'issue-141-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const logs: string[] = [];
+    reconcile(logging(io, `${hostname()}-${process.pid}-20`, logs), new Set());
+    expect(existsSync(dir)).toBe(false);
+    expect(existsSync(sibling)).toBe(false);
+    const refs = rescued(141);
+    expect(refs).toHaveLength(1);
+    expect(git(repo, 'show', `${refs[0]}:a.txt`)).toBe('an edit nobody committed');
+    expect(git(repo, 'show', `${refs[0]}:notes-141.txt`)).toBe('untracked, and only here');
+    // The lane's own commit, which no remote has, is the parent: the ref holds it too.
+    expect(git(repo, 'rev-parse', `${refs[0]}^`)).toBe(git(repo, 'rev-parse', 'fix/work-141'));
+    // Nothing was staged, so the index the second parent holds is that commit's own tree.
+    expect(git(repo, 'rev-parse', `${refs[0]}^2^{tree}`)).toBe(
+      git(repo, 'rev-parse', 'fix/work-141^{tree}'),
+    );
+    expect(logs.filter((l) => l.includes('#141'))).toEqual([
+      expect.stringMatching(
+        new RegExp(
+          `^reconcile: #141 is closed; kept the uncommitted work in its lane as ${refs[0]} and removed .*issue-141$`,
+        ),
+      ),
+    ]);
+    // The next start has nothing of #141's to find, so it says nothing about it.
+    const again: string[] = [];
+    reconcile(logging(io, `${hostname()}-${process.pid}-21`, again), new Set());
+    expect(again.filter((l) => l.includes('#141'))).toEqual([]);
+    expect(rescued(141)).toEqual(refs);
+    // With nothing staged, `git stash apply --index` alone brings the untracked file back staged;
+    // the index read from the second parent puts it back untracked, its bytes as they were.
+    const back = join(repo, 'wt', 'recovered-141');
+    git(repo, 'worktree', 'add', '-q', '--detach', back, `${refs[0]}^1`);
+    try {
+      git(back, 'stash', 'apply', '--index', refs[0]);
+      expect(git(back, 'status', '--porcelain')).toBe('M a.txt\nA  notes-141.txt');
+      git(back, 'read-tree', `${refs[0]}^2`);
+      expect(git(back, 'status', '--porcelain')).toBe(status);
+      expect(readFileSync(join(back, 'a.txt'), 'utf8')).toBe('an edit nobody committed\n');
+      expect(readFileSync(join(back, 'notes-141.txt'), 'utf8')).toBe('untracked, and only here\n');
+    } finally {
+      discard(back);
+    }
+  });
+
+  it("still leaves an open issue's dirty lane for inspection, with nothing staged and no ref", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(142)]);
+    const dir = lane(142, false);
+    writeFileSync(join(dir, 'notes-142.txt'), 'untracked, and only here\n');
+    const logs: string[] = [];
+    // The issue already carries its dead letter, so the pass writes nothing.
+    const spy = spawning('OPEN loop/dlq: work');
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-22`, logs), new Set());
+      expect(logs.join('\n')).toContain(
+        '#142 has uncommitted work and no pull request; leaving it for inspection',
+      );
+      expect(git(dir, 'status', '--porcelain')).toBe('?? notes-142.txt');
+      expect(rescued(142)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
+
+  it("keeps a closed issue's dirty lane that holds a checkout of its own, staging nothing, and its sibling beside it", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(143, { state: 'CLOSED' })]);
+    const dir = lane(143, false);
+    writeFileSync(join(dir, 'notes-143.txt'), 'untracked, and only here\n');
+    git(dir, 'init', '-q', '-b', 'main', join(dir, 'nested'));
+    const sibling = join(repo, 'wt', 'issue-143-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const logs: string[] = [];
+    const spy = spawning('CLOSED');
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-23`, logs), new Set());
+      expect(logs.join('\n')).toContain(`it holds the checkout ${join(dir, 'nested')}`);
+      expect(git(dir, 'status', '--porcelain').split('\n').sort()).toEqual([
+        '?? nested/',
+        '?? notes-143.txt',
+      ]);
+      expect(existsSync(sibling)).toBe(true);
+      expect(rescued(143)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(sibling, dir);
+    }
+  });
+
+  it('writes one ref, not one at every start, for a closed issue whose lane git will not remove', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(144, { state: 'CLOSED' })]);
+    const dir = lane(144, false);
+    writeFileSync(join(dir, 'notes-144.txt'), 'untracked, and only here\n');
+    const logs: string[] = [];
+    const spy = spawning(
+      'CLOSED',
+      (args) => args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove',
+    );
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-24`, logs), new Set());
+      const refs = rescued(144);
+      expect(refs).toHaveLength(1);
+      // Keeping the work staged nothing in the lane that stayed.
+      expect(git(dir, 'status', '--porcelain')).toBe('?? notes-144.txt');
+      // A second on, the same work makes a commit with another name: only finding the first ref
+      // keeps the count at one.
+      Bun.sleepSync(1100);
+      reconcile(logging(io, `${hostname()}-${process.pid}-25`, logs), new Set());
+      expect(rescued(144)).toEqual(refs);
+      expect(git(repo, 'show', `${refs[0]}:notes-144.txt`)).toBe('untracked, and only here');
+      expect(existsSync(join(dir, 'notes-144.txt'))).toBe(true);
+      expect(logs.join('\n')).toContain('git would not remove it');
+      expect(logs.join('\n')).not.toContain('#144 is closed; kept');
+      // The same files with one of them staged since are other work: a ref of its own, whose
+      // second parent holds that index.
+      git(dir, 'add', 'notes-144.txt');
+      reconcile(logging(io, `${hostname()}-${process.pid}-28`, logs), new Set());
+      const later = rescued(144).filter((ref) => !refs.includes(ref));
+      expect(later).toHaveLength(1);
+      expect(git(repo, 'rev-parse', `${later[0]}^{tree}`)).toBe(
+        git(repo, 'rev-parse', `${refs[0]}^{tree}`),
+      );
+      expect(git(repo, 'show', `${later[0]}^2:notes-144.txt`)).toBe('untracked, and only here');
+      expect(git(dir, 'status', '--porcelain')).toBe('A  notes-144.txt');
+      // The same index and files on another commit are other work again: its ref sits on that one.
+      const moved = git(dir, 'commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', 'the same tree');
+      git(dir, 'reset', '-q', '--soft', moved);
+      reconcile(logging(io, `${hostname()}-${process.pid}-33`, logs), new Set());
+      const last = rescued(144).filter((ref) => !refs.includes(ref) && ref !== later[0]);
+      expect(last).toHaveLength(1);
+      expect(git(repo, 'rev-parse', `${last[0]}^1`, `${last[0]}^2^`)).toBe(`${moved}\n${moved}`);
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
+
+  it('keeps a dirty lane whose issue state cannot be read: only a closed issue loses its lane', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(145, { state: 'CLOSED' })]);
+    const dir = lane(145, false);
+    writeFileSync(join(dir, 'notes-145.txt'), 'untracked, and only here\n');
+    // The claim read answers; the state read after it does not.
+    const view = io.view.bind(io);
+    let reads = 0;
+    io.view = (n: number) => {
+      if (n === 145 && ++reads > 1) throw new Error('the tracker could not be reached');
+      return view(n);
+    };
+    const logs: string[] = [];
+    const spy = spawning('CLOSED');
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-26`, logs), new Set());
+      expect(reads).toBe(2);
+      expect(logs.join('\n')).toContain('#145 has uncommitted work and no pull request');
+      expect(git(dir, 'status', '--porcelain')).toBe('?? notes-145.txt');
+      expect(rescued(145)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
+
+  it('keeps a staged edit and the different edit made after it, each read back through the logged ref', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(146, { state: 'CLOSED' })]);
+    const dir = lane(146, true);
+    writeFileSync(join(dir, 'a.txt'), 'the staged edit\n');
+    git(dir, 'add', 'a.txt');
+    writeFileSync(join(dir, 'a.txt'), 'a different edit, after it\n');
+    const status = git(dir, 'status', '--porcelain');
+    expect(status).toBe('MM a.txt');
+    const logs: string[] = [];
+    reconcile(logging(io, `${hostname()}-${process.pid}-29`, logs), new Set());
+    expect(existsSync(dir)).toBe(false);
+    const ref = loggedRef(logs, 146);
+    expect(rescued(146)).toEqual([ref]);
+    expect(git(repo, 'show', `${ref}:a.txt`)).toBe('a different edit, after it');
+    expect(git(repo, 'show', `${ref}^2:a.txt`)).toBe('the staged edit');
+    // Both commits sit on the lane's own commit, which no remote has.
+    const head = git(repo, 'rev-parse', 'fix/work-146');
+    expect(git(repo, 'rev-parse', `${ref}^1`, `${ref}^2^`)).toBe(`${head}\n${head}`);
+    const back = recover(ref, 'recovered-146');
+    try {
+      expect(git(back, 'status', '--porcelain')).toBe(status);
+      expect(git(back, 'show', ':a.txt')).toBe('the staged edit');
+      expect(readFileSync(join(back, 'a.txt'), 'utf8')).toBe('a different edit, after it\n');
+    } finally {
+      discard(back);
+    }
+  });
+
+  it('keeps a staged addition whose file was then deleted from disk, read back through the logged ref', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(147, { state: 'CLOSED' })]);
+    const dir = lane(147, false);
+    writeFileSync(join(dir, 'staged-147.txt'), 'staged, then deleted from disk\n');
+    git(dir, 'add', 'staged-147.txt');
+    rmSync(join(dir, 'staged-147.txt'));
+    const status = git(dir, 'status', '--porcelain');
+    expect(status).toBe('AD staged-147.txt');
+    const logs: string[] = [];
+    reconcile(logging(io, `${hostname()}-${process.pid}-30`, logs), new Set());
+    expect(existsSync(dir)).toBe(false);
+    const ref = loggedRef(logs, 147);
+    expect(rescued(147)).toEqual([ref]);
+    // The file is in the index the second parent holds and, as on disk, not in the working tree.
+    expect(git(repo, 'show', `${ref}^2:staged-147.txt`)).toBe('staged, then deleted from disk');
+    expect(git(repo, 'ls-tree', '-r', '--name-only', ref)).toBe('a.txt');
+    const back = recover(ref, 'recovered-147');
+    try {
+      expect(git(back, 'status', '--porcelain')).toBe(status);
+      expect(git(back, 'show', ':staged-147.txt')).toBe('staged, then deleted from disk');
+      expect(existsSync(join(back, 'staged-147.txt'))).toBe(false);
+    } finally {
+      discard(back);
+    }
+  });
+
+  it("leaves a closed issue's lane staged as it was, and standing, when its work cannot be kept", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(148, { state: 'CLOSED' })]);
+    const dir = lane(148, false);
+    writeFileSync(join(dir, 'a.txt'), 'the staged edit\n');
+    writeFileSync(join(dir, 'staged-148.txt'), 'staged, then deleted from disk\n');
+    git(dir, 'add', '.');
+    writeFileSync(join(dir, 'a.txt'), 'a different edit, after it\n');
+    rmSync(join(dir, 'staged-148.txt'));
+    writeFileSync(join(dir, 'notes-148.txt'), 'untracked, and only here\n');
+    const state = () => [git(dir, 'status', '--porcelain'), git(dir, 'ls-files', '--stage')];
+    const before = state();
+    expect(before[0].split('\n')).toEqual(['MM a.txt', 'AD staged-148.txt', '?? notes-148.txt']);
+    const logs: string[] = [];
+    const spy = spawning('CLOSED', (args) => args[0] === 'git' && args[1] === 'commit-tree');
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-31`, logs), new Set());
+      expect(logs.join('\n')).toContain(
+        `leaving ${dir}: its uncommitted work could not be kept under a ref (fatal: refused)`,
+      );
+      expect(state()).toEqual(before);
+      expect(git(dir, 'show', ':a.txt')).toBe('the staged edit');
+      expect(git(dir, 'show', ':staged-148.txt')).toBe('staged, then deleted from disk');
+      expect(readFileSync(join(dir, 'a.txt'), 'utf8')).toBe('a different edit, after it\n');
+      expect(rescued(148)).toEqual([]);
+      // The copy of the index the trees were written through is gone too.
+      const admin = git(dir, 'rev-parse', '--path-format=absolute', '--git-dir');
+      expect(readdirSync(admin).filter((name) => name.includes('rescue'))).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
+
+  it("keeps a closed issue's lane stopped on a merge conflict, its index as the merge left it", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(149, { state: 'CLOSED' })]);
+    const dir = lane(149, true);
+    writeFileSync(join(dir, 'a.txt'), 'ours\n');
+    git(dir, 'commit', '-q', '-am', 'ours');
+    git(dir, 'switch', '-q', '--detach', 'origin/main');
+    writeFileSync(join(dir, 'a.txt'), 'theirs\n');
+    git(dir, 'commit', '-q', '-am', 'theirs');
+    const theirs = git(dir, 'rev-parse', 'HEAD');
+    git(dir, 'switch', '-q', 'fix/work-149');
+    expect(Bun.spawnSync(['git', 'merge', '-q', theirs], { cwd: dir }).exitCode).toBe(1);
+    const state = () => [git(dir, 'status', '--porcelain'), git(dir, 'ls-files', '--stage')];
+    const before = state();
+    expect(before[0]).toBe('UU a.txt');
+    const logs: string[] = [];
+    const spy = spawning('CLOSED');
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-32`, logs), new Set());
+      // No tree holds the three versions of a path an unresolved merge keeps in the index.
+      expect(logs.join('\n')).toContain(
+        `leaving ${dir}: its uncommitted work could not be kept under a ref (its index holds an unresolved merge`,
+      );
+      expect(state()).toEqual(before);
+      expect(rescued(149)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
+
+  it('keeps edits to files git was told not to look at, each read back through the logged ref', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(150, { state: 'CLOSED' })]);
+    const dir = lane(150, true);
+    for (const name of ['b.txt', 'c.txt', 'gone.txt'])
+      writeFileSync(join(dir, name), `${name} as committed\n`);
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'fix: more files for 150');
+    git(dir, 'update-index', '--skip-worktree', 'a.txt', 'c.txt', 'gone.txt');
+    git(dir, 'update-index', '--assume-unchanged', 'b.txt', 'c.txt');
+    writeFileSync(join(dir, 'a.txt'), 'an edit behind skip-worktree\n');
+    writeFileSync(join(dir, 'b.txt'), 'an edit behind assume-unchanged\n');
+    writeFileSync(join(dir, 'c.txt'), 'an edit behind both\n');
+    // Absent and marked skip-worktree, as a sparse checkout leaves a file it does not hold.
+    rmSync(join(dir, 'gone.txt'));
+    writeFileSync(join(dir, 'notes-150.txt'), 'untracked, and only here\n');
+    // Only the untracked file is reported; it alone makes the lane one that holds uncommitted work.
+    expect(git(dir, 'status', '--porcelain')).toBe('?? notes-150.txt');
+    const logs: string[] = [];
+    reconcile(logging(io, `${hostname()}-${process.pid}-34`, logs), new Set());
+    expect(existsSync(dir)).toBe(false);
+    const ref = loggedRef(logs, 150);
+    expect(rescued(150)).toEqual([ref]);
+    expect(git(repo, 'show', `${ref}:a.txt`)).toBe('an edit behind skip-worktree');
+    expect(git(repo, 'show', `${ref}:b.txt`)).toBe('an edit behind assume-unchanged');
+    expect(git(repo, 'show', `${ref}:c.txt`)).toBe('an edit behind both');
+    expect(git(repo, 'show', `${ref}:notes-150.txt`)).toBe('untracked, and only here');
+    // The absent file is no deletion: the working tree holds it as the index did.
+    expect(git(repo, 'show', `${ref}:gone.txt`)).toBe('gone.txt as committed');
+    // Nothing was staged: the index the second parent holds is the lane's commit, edits apart.
+    expect(git(repo, 'rev-parse', `${ref}^2^{tree}`)).toBe(
+      git(repo, 'rev-parse', 'fix/work-150^{tree}'),
+    );
+    const back = recover(ref, 'recovered-150');
+    try {
+      // The marks are in no commit, so the edits come back as edits git reports.
+      expect(git(back, 'status', '--porcelain')).toBe(
+        'M a.txt\n M b.txt\n M c.txt\n?? notes-150.txt',
+      );
+      expect(readFileSync(join(back, 'a.txt'), 'utf8')).toBe('an edit behind skip-worktree\n');
+      expect(readFileSync(join(back, 'b.txt'), 'utf8')).toBe('an edit behind assume-unchanged\n');
+      expect(readFileSync(join(back, 'c.txt'), 'utf8')).toBe('an edit behind both\n');
+      expect(readFileSync(join(back, 'notes-150.txt'), 'utf8')).toBe('untracked, and only here\n');
+    } finally {
+      discard(back);
+    }
+  });
+
+  it('keeps an edit outside the cone of a sparse checkout, and no deletion for the files it does not hold', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(151, { state: 'CLOSED' })]);
+    const dir = lane(151, true);
+    for (const name of ['kept/in.txt', 'apart/out.txt', 'apart/other.txt']) {
+      mkdirSync(join(dir, name, '..'), { recursive: true });
+      writeFileSync(join(dir, name), `${name} as committed\n`);
+    }
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'fix: two directories for 151');
+    git(dir, 'sparse-checkout', 'set', '--cone', 'kept');
+    expect(existsSync(join(dir, 'apart'))).toBe(false);
+    mkdirSync(join(dir, 'apart'));
+    writeFileSync(join(dir, 'apart', 'out.txt'), 'an edit outside the cone\n');
+    expect(git(dir, 'status', '--porcelain')).toBe('M apart/out.txt');
+    const logs: string[] = [];
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-35`, logs), new Set());
+      expect(existsSync(dir)).toBe(false);
+      const ref = loggedRef(logs, 151);
+      expect(rescued(151)).toEqual([ref]);
+      expect(git(repo, 'show', `${ref}:apart/out.txt`)).toBe('an edit outside the cone');
+      expect(git(repo, 'show', `${ref}:apart/other.txt`)).toBe('apart/other.txt as committed');
+      expect(git(repo, 'show', `${ref}:kept/in.txt`)).toBe('kept/in.txt as committed');
+    } finally {
+      discard(dir);
+    }
+  });
+
+  it("keeps a file edited in the second it was staged, which only an index as old as the lane's own shows", () => {
+    const dir = lane(152, false);
+    const file = join(dir, 'f-152.txt');
+    const index = git(dir, 'rev-parse', '--path-format=absolute', '--git-path', 'index');
+    const second = (path: string) => Math.floor(statSync(path).mtimeMs / 1000);
+    // Staged, then edited to the same size, all inside one second: the file's size and times are
+    // what the index recorded, and git reads it only because the index is no newer than it.
+    let tries = 0;
+    for (;;) {
+      writeFileSync(file, 'aaa\n');
+      const written = second(file);
+      git(dir, 'add', 'f-152.txt');
+      writeFileSync(file, 'bbb\n');
+      if (second(index) === written && second(file) === written) break;
+      expect(++tries).toBeLessThan(20);
+    }
+    // A second on, so a copy of the index dated when it was made would be newer than the file.
+    Bun.sleepSync(1100);
+    try {
+      const ref = keepUncommittedWork(ctxFor([]), 152, dir);
+      expect(git(repo, 'show', `${ref}:f-152.txt`)).toBe('bbb');
+      expect(git(repo, 'show', `${ref}^2:f-152.txt`)).toBe('aaa');
+    } finally {
+      discard(dir);
+    }
+  });
+
+  it("keeps a closed issue's lane when staging its files leaves one of them out of the commit", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(153, { state: 'CLOSED' })]);
+    const dir = lane(153, false);
+    writeFileSync(join(dir, 'a.txt'), 'an edit nobody committed\n');
+    writeFileSync(join(dir, 'notes-153.txt'), 'untracked, and only here\n');
+    const state = () => [git(dir, 'status', '--porcelain'), git(dir, 'ls-files', '--stage')];
+    const before = state();
+    const logs: string[] = [];
+    // A `git add` that succeeds and stages nothing, as it does for a path it was told to pass over.
+    const spy = spawning(
+      'CLOSED',
+      () => false,
+      (args) => args.includes('add') && args.includes('--all'),
+    );
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-36`, logs), new Set());
+      expect(logs.join('\n')).toContain(
+        `leaving ${dir}: its uncommitted work could not be kept under a ref (staging its files left 2 path(s) out, a.txt among them)`,
+      );
+      expect(state()).toEqual(before);
+      expect(readFileSync(join(dir, 'a.txt'), 'utf8')).toBe('an edit nobody committed\n');
+      expect(rescued(153)).toEqual([]);
+      const admin = git(dir, 'rev-parse', '--path-format=absolute', '--git-dir');
+      expect(readdirSync(admin).filter((name) => name.includes('rescue'))).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      discard(dir);
+    }
+  });
+
+  it("keeps a closed issue's lane while a file sits in the directory of a submodule that was never checked out, which git neither reports nor stages", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(154, { state: 'CLOSED' })]);
+    const dir = lane(154, true);
+    // A submodule entry, as `git submodule add` commits one; a lane holds no checkout of it.
+    git(dir, 'update-index', '--add', '--cacheinfo', `160000,${git(dir, 'rev-parse', 'HEAD')},sub`);
+    writeFileSync(join(dir, '.gitignore'), '*.log\n');
+    git(dir, 'add', '.gitignore');
+    git(dir, 'commit', '-q', '-m', 'fix: a submodule entry for 154');
+    mkdirSync(join(dir, 'sub', 'below'), { recursive: true });
+    const inside = join(dir, 'sub', 'below', 'inside.txt');
+    writeFileSync(inside, 'below a submodule entry, and only here\n');
+    writeFileSync(join(dir, 'sub', 'z-154.txt'), 'beside it, and only here\n');
+    writeFileSync(join(dir, 'notes-154.txt'), 'untracked, and only here\n');
+    writeFileSync(join(dir, 'build.log'), 'ignored\n');
+    const state = () => [git(dir, 'status', '--porcelain'), git(dir, 'ls-files', '--stage')];
+    const before = state();
+    // git says nothing of the file below `sub`, and will not say whether it ignores it.
+    expect(before[0]).toBe('?? notes-154.txt');
+    expect(git(dir, 'ls-files', '--others')).toBe('build.log\nnotes-154.txt');
+    expect(
+      Bun.spawnSync(['git', 'check-ignore', 'sub/below/inside.txt'], { cwd: dir }).exitCode,
+    ).toBe(128);
+    const refused = (run: number, what: string) => {
+      const logs: string[] = [];
+      reconcile(logging(io, `${hostname()}-${process.pid}-${run}`, logs), new Set());
+      expect(logs.filter((l) => l.includes('issue-154'))).toEqual([
+        `  leaving ${dir}: its uncommitted work could not be kept under a ref (${what})`,
+      ]);
+      expect(state()).toEqual(before);
+      expect(rescued(154)).toEqual([]);
+      const admin = git(dir, 'rev-parse', '--path-format=absolute', '--git-dir');
+      expect(readdirSync(admin).filter((name) => name.includes('rescue'))).toEqual([]);
+    };
+    try {
+      // At every start, as for any lane whose work cannot be kept; the first path in order is named.
+      for (const run of [37, 38]) {
+        refused(
+          run,
+          '2 file(s) in it are neither in the commit nor ignored, "sub/below/inside.txt" among them',
+        );
+        expect(readFileSync(inside, 'utf8')).toBe('below a submodule entry, and only here\n');
+      }
+      // A link is held as a file is: what it points at is text only the lane has.
+      rmSync(join(dir, 'sub', 'z-154.txt'));
+      renameSync(inside, join(dir, 'inside-154.txt'));
+      before[0] = '?? inside-154.txt\n?? notes-154.txt';
+      symlinkSync('nowhere-at-all', join(dir, 'sub', 'below', 'link'));
+      refused(
+        39,
+        '1 file(s) in it are neither in the commit nor ignored, "sub/below/link" among them',
+      );
+      // Moved to where git looks, the file is kept and the lane goes. What is left behind holds
+      // nothing a commit could: the entry's directories, an ignored file, and a named pipe.
+      rmSync(join(dir, 'sub', 'below', 'link'));
+      expect(Bun.spawnSync(['mkfifo', join(dir, 'sub', 'pipe')]).exitCode).toBe(0);
+      const logs: string[] = [];
+      reconcile(logging(io, `${hostname()}-${process.pid}-44`, logs), new Set());
+      expect(existsSync(dir)).toBe(false);
+      const ref = loggedRef(logs, 154);
+      expect(rescued(154)).toEqual([ref]);
+      expect(git(repo, 'ls-tree', '-r', '--name-only', ref).split('\n')).toEqual([
+        '.gitignore',
+        'a.txt',
+        'inside-154.txt',
+        'notes-154.txt',
+        'sub',
+        'work-154.txt',
+      ]);
+      expect(git(repo, 'show', `${ref}:inside-154.txt`)).toBe(
+        'below a submodule entry, and only here',
+      );
+    } finally {
+      discard(dir);
+    }
+  });
+
+  it('keeps the file that stands where the directory of a file marked skip-worktree was, and removes the lane', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(155, { state: 'CLOSED' })]);
+    const dir = lane(155, true);
+    mkdirSync(join(dir, 'deep'));
+    writeFileSync(join(dir, 'deep', 'x.txt'), 'deep/x.txt as committed\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'fix: a file in a directory for 155');
+    git(dir, 'update-index', '--skip-worktree', 'deep/x.txt');
+    rmSync(join(dir, 'deep'), { recursive: true });
+    // The marked entry's file is as absent as a deleted one: nothing is at a path below a file.
+    writeFileSync(join(dir, 'deep'), 'a file where the directory was\n');
+    expect(git(dir, 'status', '--porcelain')).toBe('?? deep');
+    const logs: string[] = [];
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-40`, logs), new Set());
+      expect(existsSync(dir)).toBe(false);
+      const ref = loggedRef(logs, 155);
+      expect(rescued(155)).toEqual([ref]);
+      expect(git(repo, 'ls-tree', '-r', '--name-only', ref).split('\n')).toEqual([
+        'a.txt',
+        'deep',
+        'work-155.txt',
+      ]);
+      expect(git(repo, 'show', `${ref}:deep`)).toBe('a file where the directory was');
+      // The index as it stood, the marked entry in it, is the second parent's.
+      expect(git(repo, 'show', `${ref}^2:deep/x.txt`)).toBe('deep/x.txt as committed');
+    } finally {
+      discard(dir);
+    }
+  });
+
+  it('keeps an edit to each of 501 files marked skip-worktree, one more than one call takes the mark off', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(156, { state: 'CLOSED' })]);
+    const dir = lane(156, true);
+    const names = Array.from(
+      { length: 501 },
+      (_, at) => `many/f-${String(at).padStart(3, '0')}.txt`,
+    );
+    mkdirSync(join(dir, 'many'));
+    for (const name of names) writeFileSync(join(dir, name), 'as committed\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'fix: 501 files for 156');
+    git(dir, 'update-index', '--skip-worktree', '--', ...names);
+    for (const name of names) writeFileSync(join(dir, name), 'an edit behind skip-worktree\n');
+    writeFileSync(join(dir, 'notes-156.txt'), 'untracked, and only here\n');
+    expect(git(dir, 'status', '--porcelain')).toBe('?? notes-156.txt');
+    const edited = git(dir, 'hash-object', names[0]);
+    const logs: string[] = [];
+    try {
+      reconcile(logging(io, `${hostname()}-${process.pid}-41`, logs), new Set());
+      expect(existsSync(dir)).toBe(false);
+      const ref = loggedRef(logs, 156);
+      expect(rescued(156)).toEqual([ref]);
+      // Every one of them holds the edit, the last of the first call and the one after it included.
+      expect(git(repo, 'ls-tree', '-r', ref, 'many/').split('\n')).toEqual(
+        names.map((name) => `100644 blob ${edited}\t${name}`),
+      );
+    } finally {
+      discard(dir);
+    }
+  });
+
+  it("keeps a closed issue's lane while a marked file's name does not read as UTF-8 text, and the edit under that name once the mark is off", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(157, { state: 'CLOSED' })]);
+    const dir = lane(157, false);
+    // The byte 0xff is in no UTF-8 text; a shell writes the name, since an argument here is text.
+    const inLane = (script: string) => {
+      const run = Bun.spawnSync(['sh', '-c', script], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+      if (run.exitCode !== 0) throw new Error(`${script}: ${run.stderr.toString()}`);
+      return run.stdout.toString();
+    };
+    const name = `"$(printf 'odd\\377.txt')"`;
+    inLane(
+      `printf 'as committed\\n' > ${name} && git add . && git -c user.name=t -c user.email=t@t commit -q -m 'fix: a name that is not text' && git update-index --skip-worktree -- ${name} && printf 'an edit behind skip-worktree\\n' > ${name}`,
+    );
+    writeFileSync(join(dir, 'notes-157.txt'), 'untracked, and only here\n');
+    const state = () => [git(dir, 'status', '--porcelain'), git(dir, 'ls-files', '--stage')];
+    const before = state();
+    expect(before[0]).toBe('?? notes-157.txt');
+    try {
+      const logs: string[] = [];
+      reconcile(logging(io, `${hostname()}-${process.pid}-42`, logs), new Set());
+      expect(logs.join('\n')).toContain(
+        `leaving ${dir}: its uncommitted work could not be kept under a ref (the marked file "odd\uFFFD.txt" has a name that does not read as UTF-8 text, so whether it is on disk cannot be told; take the mark off it)`,
+      );
+      expect(state()).toEqual(before);
+      expect(inLane(`cat ${name}`)).toBe('an edit behind skip-worktree\n');
+      expect(rescued(157)).toEqual([]);
+      // With the mark off, as the line says, git reports the edit and keeps it under its own name.
+      inLane(`git update-index --no-skip-worktree -- ${name}`);
+      const again: string[] = [];
+      reconcile(logging(io, `${hostname()}-${process.pid}-43`, again), new Set());
+      expect(existsSync(dir)).toBe(false);
+      const ref = loggedRef(again, 157);
+      expect(rescued(157)).toEqual([ref]);
+      const shown = Bun.spawnSync(['sh', '-c', `git show ${ref}:${name}`], { cwd: repo });
+      expect(shown.stdout.toString()).toBe('an edit behind skip-worktree\n');
+    } finally {
+      discard(dir);
+    }
+  });
+
+  it('does not keep work, asked directly, from a lane with a directory it cannot read or a file named .git below its root', () => {
+    const dir = lane(158, false);
+    writeFileSync(join(dir, 'notes-158.txt'), 'untracked, and only here\n');
+    mkdirSync(join(dir, 'shut'));
+    writeFileSync(join(dir, 'shut', 'unseen.txt'), 'in a directory nobody can read\n');
+    const refs = () => git(repo, 'for-each-ref', 'refs/loop/rescued/issue-158/');
+    try {
+      chmodSync(join(dir, 'shut'), 0o000);
+      try {
+        expect(() => keepUncommittedWork(ctxFor([]), 158, dir)).toThrow(
+          'its directory "shut" cannot be read (EACCES)',
+        );
+      } finally {
+        chmodSync(join(dir, 'shut'), 0o755);
+      }
+      rmSync(join(dir, 'shut'), { recursive: true });
+      // git stages the file beside it and passes over the `.git` without a word.
+      mkdirSync(join(dir, 'inner'));
+      writeFileSync(join(dir, 'inner', '.git'), 'not a checkout, only text\n');
+      writeFileSync(join(dir, 'inner', 'beside.txt'), 'beside it\n');
+      expect(() => keepUncommittedWork(ctxFor([]), 158, dir)).toThrow(
+        '1 file(s) in it are neither in the commit nor ignored, "inner/.git" among them',
+      );
+      expect(refs()).toBe('');
+      expect(git(dir, 'status', '--porcelain')).toBe('?? inner/\n?? notes-158.txt');
+    } finally {
+      discard(dir);
     }
   });
 });
