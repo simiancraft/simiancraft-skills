@@ -1,0 +1,63 @@
+proved head     ec516e8e479eb07feb1aabd3978f5b000b883815
+caught-up head  b0739f232383f8a5e4156a1f3e03a6523595fd3b
+merged base     bb74d092008cbaf355eeff6af959fb3620c294d1
+
+1. the caught-up head
+   parents: ec516e8e479eb07feb1aabd3978f5b000b883815 bb74d092008cbaf355eeff6af959fb3620c294d1
+   first parent is the proved head: True
+   second parent is the merged base: True
+   tree of the caught-up head differs from the merged base only in the files the pull request changes:
+      .../references/operating.md                        |  13 +-
+      skills/fix-github-issue/lib/lane-work.test.ts      | 307 +++++++++++++++++++++
+      skills/fix-github-issue/lib/lane.ts                |  89 ++++++
+      skills/fix-github-issue/lib/resume.ts              |  25 ++
+      4 files changed, 432 insertions(+), 2 deletions(-)
+   files that differ between the proved head and the caught-up head (4):
+     skills/burn-down-github-issues/SKILL.md
+     skills/burn-down-github-issues/loop.source.test.ts
+     skills/burn-down-github-issues/loop.ts
+     skills/burn-down-github-issues/references/operating.md
+
+2. the files the pull request changes
+   skills/fix-github-issue/lib/lane.ts
+     proved ab229a2f1fa54809638083dadc740bebf33768a4
+     now    ab229a2f1fa54809638083dadc740bebf33768a4   same blob
+   skills/fix-github-issue/lib/resume.ts
+     proved b2ae88e961db18f81db31dd3585c687f04cd28ad
+     now    b2ae88e961db18f81db31dd3585c687f04cd28ad   same blob
+   skills/fix-github-issue/lib/lane-work.test.ts
+     proved 0fd340fa9b72e15e757def051c68ce3100706cf9
+     now    0fd340fa9b72e15e757def051c68ce3100706cf9   same blob
+   skills/burn-down-github-issues/references/operating.md
+     proved 53fc15125ee906ed8bb70fcdc92acca9570fed50
+     now    2a4d7962ee5ed70b90a6bd5741ea3f0b289765ef   DIFFERS
+
+3. what the change's code imports, transitively, at the caught-up head
+   33 files in the closure of lane.ts, resume.ts, and lane-work.test.ts
+   of them, files that differ between the two heads: 0
+   of them, files whose blob differs between the two heads: 0
+
+4. differing files that import a file of the change
+   skills/burn-down-github-issues/loop.source.test.ts: imports no file of the change
+   skills/burn-down-github-issues/loop.ts: imports skills/fix-github-issue/lib/lane.ts, skills/fix-github-issue/lib/resume.ts
+     proved line 1661: reconcile(ctx, new Set(openPullRequestIssueRefs()));
+     now    line 1676: reconcile(ctx, new Set(openPullRequestIssueRefs()));
+     hunks between the two heads (git diff -U0, headers only):
+       @@ -313,0 +314 @@ export const CLI = {
+       @@ -339,0 +341 @@ Run it from inside the target repository. With no flags it starts a REAL run on
+       @@ -503,0 +506,13 @@ const APPRAISE_LIMIT = countOption('appraise-limit', CONFIG.appraiseLimit);
+       @@ -1701 +1716 @@ async function main(): Promise<void> {
+       @@ -1765 +1780 @@ async function main(): Promise<void> {
+       @@ -1787 +1802 @@ async function main(): Promise<void> {
+       @@ -1792 +1807 @@ async function main(): Promise<void> {
+
+5. operating.md
+   hunks between the two heads:
+     @@ -55,0 +56,4 @@ or as a harness background task with stdout sent to a file. It does not need `no
+     +When another loop or job shares the machine's memory, `--concurrency <n>` gives that one run fewer
+     +worker lanes than the config's `concurrency`, which stays what unattended runs get. It sizes the
+     +workers only; appraisers hold no worktree and keep `appraiserConcurrency`.
+     +
+   proved `## Cleaning up` is lines 340 to 373, SHA-256 1a390fc66857d0f0078d4de9720df000d2dfd73d12c8987f534d2197f7838bad
+   now    `## Cleaning up` is lines 344 to 377, SHA-256 1a390fc66857d0f0078d4de9720df000d2dfd73d12c8987f534d2197f7838bad
+   the section is the same text at both heads: True

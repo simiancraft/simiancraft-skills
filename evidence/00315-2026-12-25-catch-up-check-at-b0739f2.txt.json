@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "freshness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts",
+    "skills/burn-down-github-issues/references/operating.md",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "b0739f232383f8a5e4156a1f3e03a6523595fd3b",
+  "capture_method": "python3 catch-up-check.py ec516e8e479eb07feb1aabd3978f5b000b883815 b0739f232383f8a5e4156a1f3e03a6523595fd3b bb74d092008cbaf355eeff6af959fb3620c294d1",
+  "content_hash": "sha256:7b49a2a2ab9e1ffd2ac642df3fcbf0311c0ad778206b332638621c0cb8adb0cf"
+}

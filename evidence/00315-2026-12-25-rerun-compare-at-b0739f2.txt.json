@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "freshness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "b0739f232383f8a5e4156a1f3e03a6523595fd3b",
+  "capture_method": "bash rerun-compare.sh <a directory holding evidence/00315-* of the evidence branch>",
+  "content_hash": "sha256:a52e9d8946a8ec7ea160785a690535476a0860aa6188e91b487efe66eb7b7aa9"
+}

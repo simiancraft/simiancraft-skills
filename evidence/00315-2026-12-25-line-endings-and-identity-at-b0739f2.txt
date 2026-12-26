@@ -1,0 +1,72 @@
+# checkout HEAD: b0739f232383f8a5e4156a1f3e03a6523595fd3b
+# lane.ts blob ab229a2f1fa54809638083dadc740bebf33768a4; resume.ts blob b2ae88e961db18f81db31dd3585c687f04cd28ad
+# test file: lane-work.test.ts at b0739f232383f8a5e4156a1f3e03a6523595fd3b plus the probe (cb177d77ba9f450e7db83c0d7e1267c5016bb2852bb375b945e2a3a076c380db); git 2.53.0, bun 1.4.4
+
+## 1. the capturing machine's global configuration (core.autocrlf=input)
+# bun test exit: 0
+## S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file
+before  issue-9005: status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; 5 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9005 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9005/<sha> and removed <repo>/wt/issue-9005
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9005: gone
+after 1  rescue refs for #9005: 1
+    refs/loop/rescued/issue-9005/<sha>: first parent <head of issue-9005>; second parent a commit on <head of issue-9005>, message "rescue: the index of the lane for #9005"; message "rescue: uncommitted work in the lane for #9005"
+      tree: a.txt (100755), blob.bin (100644), crlf.txt (100644), deep/x/y.txt (100644), link (120000)
+      work tree of issue-9005 as it stood before start 1: 4 of 5 file(s) held byte for byte; not held: crlf.txt: other bytes
+      index of issue-9005 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9005 as it stood before start 1: exit 0; status [.M.a.txt | A..blob.bin | A..crlf.txt | A..deep/x/y.txt | A..link], was [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; index entries differ; 4 of 5 file(s) back byte for byte (crlf.txt: differs)
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9005: gone
+after 2  rescue refs for #9005: 1
+    refs/loop/rescued/issue-9005/<sha>: first parent <head of issue-9005>; second parent a commit on <head of issue-9005>, message "rescue: the index of the lane for #9005"; message "rescue: uncommitted work in the lane for #9005"
+      tree: a.txt (100755), blob.bin (100644), crlf.txt (100644), deep/x/y.txt (100644), link (120000)
+      work tree of issue-9005 as it stood before start 1: 4 of 5 file(s) held byte for byte; not held: crlf.txt: other bytes
+      index of issue-9005 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9005 as it stood before start 1: exit 0; status [.M.a.txt | A..blob.bin | A..crlf.txt | A..deep/x/y.txt | A..link], was [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; index entries differ; 4 of 5 file(s) back byte for byte (crlf.txt: differs)
+
+
+## 2. GIT_CONFIG_GLOBAL names a file holding only user.name and user.email (no core.autocrlf)
+# bun test exit: 0
+## S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file
+before  issue-9005: status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; 5 file(s) in the work tree; on a detached HEAD
+start 1 log (2 line(s)):
+    reconcile: #9005 is closed; kept the uncommitted work in its lane as refs/loop/rescued/issue-9005/<sha> and removed <repo>/wt/issue-9005
+    reconcile: cleared 1 abandoned worktree(s) from an earlier run
+start 1 gh calls: none
+after 1  issue-9005: gone
+after 1  rescue refs for #9005: 1
+    refs/loop/rescued/issue-9005/<sha>: first parent <head of issue-9005>; second parent a commit on <head of issue-9005>, message "rescue: the index of the lane for #9005"; message "rescue: uncommitted work in the lane for #9005"
+      tree: a.txt (100755), blob.bin (100644), crlf.txt (100644), deep/x/y.txt (100644), link (120000)
+      work tree of issue-9005 as it stood before start 1: 5 of 5 file(s) held byte for byte
+      index of issue-9005 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9005 as it stood before start 1: exit 0; status [.M.a.txt | A..blob.bin | A..crlf.txt | A..deep/x/y.txt | A..link], was [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; index entries differ; 5 of 5 file(s) back byte for byte
+start 2 log (0 line(s)):
+start 2 gh calls: none
+after 2  issue-9005: gone
+after 2  rescue refs for #9005: 1
+    refs/loop/rescued/issue-9005/<sha>: first parent <head of issue-9005>; second parent a commit on <head of issue-9005>, message "rescue: the index of the lane for #9005"; message "rescue: uncommitted work in the lane for #9005"
+      tree: a.txt (100755), blob.bin (100644), crlf.txt (100644), deep/x/y.txt (100644), link (120000)
+      work tree of issue-9005 as it stood before start 1: 5 of 5 file(s) held byte for byte
+      index of issue-9005 as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      recovery to issue-9005 as it stood before start 1: exit 0; status [.M.a.txt | A..blob.bin | A..crlf.txt | A..deep/x/y.txt | A..link], was [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; index entries differ; 5 of 5 file(s) back byte for byte
+
+
+## 3. GIT_CONFIG_GLOBAL=/dev/null (no identity: git cannot make a commit)
+# bun test exit: 0
+## S05 closed; an executable bit, a link, a nested directory, an empty directory, a binary file, a CRLF file
+before  issue-9005: status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; 5 file(s) in the work tree; on a detached HEAD
+start 1 log (1 line(s)):
+      leaving <repo>/wt/issue-9005: its uncommitted work could not be kept under a ref (fatal: unable to auto-detect email address (got '<user>@<host>.(none)'))
+start 1 gh calls: none
+after 1  issue-9005: stands; status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; index entries as before this start; scratch in its git directory: none
+after 1  rescue refs for #9005: 0
+start 2 log (1 line(s)):
+      leaving <repo>/wt/issue-9005: its uncommitted work could not be kept under a ref (fatal: unable to auto-detect email address (got '<user>@<host>.(none)'))
+start 2 gh calls: none
+after 2  issue-9005: stands; status [.M.a.txt | ??.blob.bin | ??.crlf.txt | ??.deep/ | ??.link]; index entries as before this start; scratch in its git directory: none
+after 2  rescue refs for #9005: 0
+
+

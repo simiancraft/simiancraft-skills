@@ -1,0 +1,21 @@
+1. the 37 scenes at the head
+   at ec516e8: 816 lines, SHA-256 fe79c70584f5c0347366f63cabca75c63651959366b5b82688ea11789a72f1ef
+   at b0739f2: 816 lines, SHA-256 fe79c70584f5c0347366f63cabca75c63651959366b5b82688ea11789a72f1ef   same
+2. the 37 scenes over the base's production files
+   over 849c3f0: 535 lines, SHA-256 b8ad274acde2625daf0284cd32d64d9690f37b666284e2fa1819b6398823650c
+   over bb74d09: 535 lines, SHA-256 b8ad274acde2625daf0284cd32d64d9690f37b666284e2fa1819b6398823650c   same
+3. the scene table, made again by scene-compare-v2.py from the base at bb74d09, 71c2426 as stored, and the head at b0739f2
+   stored table SHA-256 730c3d93af4a027593b9130e6ac1399104ebd9822aa64ecc5a2b28013557c686
+   made again   SHA-256 730c3d93af4a027593b9130e6ac1399104ebd9822aa64ecc5a2b28013557c686   same
+4. the reconcile tests, pass and fail lines with timings removed
+   reconcile-tests-at-ec516e8: 25 pass, 0 fail
+   reconcile-tests-at-b0739f2: 25 pass, 0 fail   same
+   reconcile-tests-ec516e8-over-main-production-files: 17 pass, 8 fail
+   reconcile-tests-b0739f2-over-main-bb74d09-production-files: 17 pass, 8 fail   same
+5. the 33 edits, every line but the first (which names the checkout's commit)
+   at ec516e8: 28 of 33 edits failed at least one test
+   at b0739f2: 28 of 33 edits failed at least one test   same
+6. the probe under the five edits no test noticed, every line but the first
+   same
+7. the real-size rescue, lines that differ once the commit, hashes, the inode, and times are set aside
+   0 line(s) differ

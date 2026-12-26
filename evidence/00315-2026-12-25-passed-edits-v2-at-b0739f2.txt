@@ -1,0 +1,106 @@
+# checkout HEAD: b0739f232383f8a5e4156a1f3e03a6523595fd3b
+# each edit is applied, the scene probe is run, and its scenes are compared with the unedited head's
+R4 do not count the removed lane as cleared
+    scenes that read differently from the head: S01 S02 S03 S04 S05 S06 S08 S10 S15 S16 S18 S24 S27 S28 S29 S30 S31 S32 S33 S34 S35
+      S01 head   start 1 log (2 line(s)):
+      S01 edited start 1 log (1 line(s)):
+      S01 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S02 head   start 1 log (2 line(s)):
+      S02 edited start 1 log (1 line(s)):
+      S02 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S03 head   start 1 log (2 line(s)):
+      S03 edited start 1 log (1 line(s)):
+      S03 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S04 head   start 1 log (2 line(s)):
+      S04 edited start 1 log (1 line(s)):
+      S04 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S05 head   start 1 log (2 line(s)):
+      S05 edited start 1 log (1 line(s)):
+      S05 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S06 head   start 1 log (2 line(s)):
+      S06 edited start 1 log (1 line(s)):
+      S06 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S08 head   start 1 log (2 line(s)):
+      S08 edited start 1 log (1 line(s)):
+      S08 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S10 head   start 1 log (2 line(s)):
+      S10 edited start 1 log (1 line(s)):
+      S10 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S15 head   start 1 log (3 line(s)):
+      S15 edited start 1 log (2 line(s)):
+      S15 head   reconcile: cleared 2 abandoned worktree(s) from an earlier run
+      S16 head   start 1 log (2 line(s)):
+      S16 edited start 1 log (1 line(s)):
+      S16 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S18 head   reconcile: cleared 2 abandoned worktree(s) from an earlier run
+      S18 edited reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S24 head   start 2 log (2 line(s)):
+      S24 edited start 2 log (1 line(s)):
+      S24 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S27 head   start 1 log (2 line(s)):
+      S27 edited start 1 log (1 line(s)):
+      S27 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S28 head   start 1 log (2 line(s)):
+      S28 edited start 1 log (1 line(s)):
+      S28 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S29 head   start 1 log (2 line(s)):
+      S29 edited start 1 log (1 line(s)):
+      S29 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S30 head   start 1 log (2 line(s)):
+      S30 edited start 1 log (1 line(s)):
+      S30 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S31 head   start 1 log (2 line(s)):
+      S31 edited start 1 log (1 line(s)):
+      S31 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S32 head   start 1 log (2 line(s)):
+      S32 edited start 1 log (1 line(s)):
+      S32 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S33 head   start 1 log (2 line(s)):
+      S33 edited start 1 log (1 line(s)):
+      S33 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S34 head   start 3 log (2 line(s)):
+      S34 edited start 3 log (1 line(s)):
+      S34 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+      S35 head   start 1 log (2 line(s)):
+      S35 edited start 1 log (1 line(s)):
+      S35 head   reconcile: cleared 1 abandoned worktree(s) from an earlier run
+L3 removeDirtyLane: check a nested checkout only, not the lane's ownership
+    scenes that read differently from the head: none
+L12 keepUncommittedWork: reuse ignores the work tree's tree
+    scenes that read differently from the head: S15 S20
+      S15 head   after 1  rescue refs for #9015: 2
+      S15 edited after 1  rescue refs for #9015: 1
+      S15 head   refs/loop/rescued/issue-9015/<sha>: first parent <head of issue-9015>; second parent a commit on <head of issue-9015>, message "rescue: the index of the lane for #9015"; message "rescue: uncommitted work in the lane for #9015"
+      S15 head   tree: a.txt (100644), sibling.txt (100644)
+      S15 head   work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      S15 head   work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      S15 head   index of issue-9015-before as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      S15 head   recovery to issue-9015-before as it stood before start 1: exit 0; status [A..sibling.txt], was [??.sibling.txt]; index entries differ; 2 of 2 file(s) back byte for byte
+      S15 head   after 2  rescue refs for #9015: 2
+      S15 edited after 2  rescue refs for #9015: 1
+      S15 head   refs/loop/rescued/issue-9015/<sha>: first parent <head of issue-9015>; second parent a commit on <head of issue-9015>, message "rescue: the index of the lane for #9015"; message "rescue: uncommitted work in the lane for #9015"
+      S15 head   tree: a.txt (100644), sibling.txt (100644)
+      S15 head   work tree of issue-9015 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: absent
+      S15 head   work tree of issue-9015-before as it stood before start 1: 2 of 2 file(s) held byte for byte
+      S15 head   index of issue-9015-before as it stood before start 1: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      S15 head   recovery to issue-9015-before as it stood before start 1: exit 0; status [A..sibling.txt], was [??.sibling.txt]; index entries differ; 2 of 2 file(s) back byte for byte
+      S20 head   after 3  rescue refs for #9020: 2
+      S20 head   refs/loop/rescued/issue-9020/<sha>: first parent <head of issue-9020>; second parent a commit on <head of issue-9020>, message "rescue: the index of the lane for #9020"; message "rescue: uncommitted work in the lane for #9020"
+      S20 head   tree: a.txt (100644), notes.txt (100644)
+      S20 head   work tree of issue-9020 as it stood before start 1: 1 of 2 file(s) held byte for byte; not held: notes.txt: other bytes
+      S20 head   work tree of issue-9020 after the edit made before start 3: 2 of 2 file(s) held byte for byte
+      S20 head   index of issue-9020 as it stood before start 3: 1 of 1 entr(ies) in the second parent's tree, which holds 0 other(s)
+      S20 head   recovery to issue-9020 as it stood before start 3: exit 0; status [A..notes.txt], was [??.notes.txt]; index entries differ; 2 of 2 file(s) back byte for byte
+      S20 edited after 3  rescue refs for #9020: 1
+L14 keepUncommittedWork: look for earlier refs of every issue
+    scenes that read differently from the head: none
+L24 keepUncommittedWork: the scratch copy is removed only when the trees were written
+    scenes that read differently from the head: S19 S26
+      S19 head   after 1  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]; index entries as before this start; scratch in its git directory: none
+      S19 edited after 1  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]; index entries as before this start; scratch in its git directory: index.rescue-<random>
+      S19 head   after 2  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]; index entries as before this start; scratch in its git directory: none
+      S19 edited after 2  issue-9019: stands; status [??.notes.txt | ??.sealed.txt]; index entries as before this start; scratch in its git directory: index.rescue-<random>, index.rescue-<random>
+      S26 head   after 1  issue-9026: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+      S26 edited after 1  issue-9026: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: index.rescue-<random>
+      S26 head   after 2  issue-9026: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: none
+      S26 edited after 2  issue-9026: stands; status [M..a.txt | ??.notes.txt]; index entries as before this start; scratch in its git directory: index.rescue-<random>, index.rescue-<random>

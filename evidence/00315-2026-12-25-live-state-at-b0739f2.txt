@@ -1,0 +1,9 @@
+# checkout HEAD: b0739f232383f8a5e4156a1f3e03a6523595fd3b; repository simiancraft/simiancraft-skills; 2026-12-26T02:40Z
+$ bun live-state.ts 300 149
+#300: view().state = "CLOSED", stateReason = "COMPLETED"; state === 'CLOSED' is true
+    read: gh issue view 300 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent ...
+    read: gh api repos/simiancraft/simiancraft-skills/issues/300/comments --paginate --slurp -X GET -f per_page=100
+#149: view().state = "OPEN", stateReason = ""; state === 'CLOSED' is false
+    read: gh issue view 149 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent ...
+    read: gh api repos/simiancraft/simiancraft-skills/issues/149/comments --paginate --slurp -X GET -f per_page=100
+# exit: 0

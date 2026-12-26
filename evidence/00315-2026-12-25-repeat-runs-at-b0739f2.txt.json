@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "b0739f232383f8a5e4156a1f3e03a6523595fd3b",
+  "capture_method": "cd skills/fix-github-issue && bun test lib/lane-work.test.ts, five times, in a checkout of b0739f2",
+  "content_hash": "sha256:71eff6cf53934f092126806a5e9059da6df8d06a4a03676f4949922eb8b58b9a"
+}

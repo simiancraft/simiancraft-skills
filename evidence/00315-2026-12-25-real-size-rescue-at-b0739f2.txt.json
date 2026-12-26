@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "performance"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "b0739f232383f8a5e4156a1f3e03a6523595fd3b",
+  "capture_method": "bun real-size-rescue.ts, from a checkout of b0739f2",
+  "content_hash": "sha256:3fb446f27f0e09016b058eec06c64b5b772e6583b91602df271082cb247eabe9"
+}

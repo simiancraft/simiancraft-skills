@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "b0739f232383f8a5e4156a1f3e03a6523595fd3b",
+  "capture_method": "written by hand; runs scene S05 of the probe under three global git configurations",
+  "content_hash": "sha256:ac51195ed485f595a5605bece89191fa747588843dc526b5d43a482165c6cbc0"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/lane-work.test.ts"
+  ],
+  "capture_commit": "b0739f232383f8a5e4156a1f3e03a6523595fd3b",
+  "capture_method": "written by hand; compares the evidence files captured at b0739f2 with those captured at ec516e8",
+  "content_hash": "sha256:61dd548901ec4eb82fa282cac942566e433d16f5afde8b09e287081c1f993c26"
+}

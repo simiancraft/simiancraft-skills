@@ -1,0 +1,8 @@
+# checkout HEAD: b0739f232383f8a5e4156a1f3e03a6523595fd3b; lane-work.test.ts blob 0fd340fa9b72e15e757def051c68ce3100706cf9; lane.ts blob ab229a2f1fa54809638083dadc740bebf33768a4; resume.ts blob b2ae88e961db18f81db31dd3585c687f04cd28ad
+# git 2.53.0, bun 1.4.4; five consecutive runs of the whole touched test file
+$ cd skills/fix-github-issue && bun test lib/lane-work.test.ts   (five times)
+run 1: exit 0;  41 pass; 0 fail; Ran 41 tests across 1 file.
+run 2: exit 0;  41 pass; 0 fail; Ran 41 tests across 1 file.
+run 3: exit 0;  41 pass; 0 fail; Ran 41 tests across 1 file.
+run 4: exit 0;  41 pass; 0 fail; Ran 41 tests across 1 file.
+run 5: exit 0;  41 pass; 0 fail; Ran 41 tests across 1 file.
