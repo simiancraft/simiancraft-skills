@@ -64,6 +64,11 @@ removes them. For each toolbar button and Extended controls panel it lists, that
 gives the `adb` or console command that stands in, or says that nothing does. It does not
 trace the Wear OS toolbar buttons, or every control inside a panel.
 
+**When a flow needs the device in a known state**, set it any time after step 2
+(`references/device-state.md`): a fixed status bar through SystemUI demo mode, a GPS fix,
+dark mode, seeded media, and the clipboard, each with the check that shows it took and the
+cases that have no supported command.
+
 **Proof of a driven flow** is the companion skill **android-emulator-flow-evidence**: one
 checked screenshot per step (taken with step 5's screenshot command), a recording made
 with `adb shell screenrecord`, and a manifest tying each step to its artifact and naming
