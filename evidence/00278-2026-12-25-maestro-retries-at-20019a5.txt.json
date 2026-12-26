@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "the retry and failure logs written by the walk's maestro wrapper",
+  "content_hash": "sha256:acf95e182e8729146a0a01088455dc1ae6c9c8e2f24c80d24b6c4762bcf2b7ba"
+}

@@ -1,0 +1,312 @@
+# What changed in the five files of the change from bd10197d1000bd137a14dbd895ef070785291320 to 20019a5a695ddc29c0aaaf023480a5c569fada39
+# Command: ADB=<installed adb> bash 00278-2026-12-25-revision-check-at-20019a5.sh <checkout> bd10197d1000bd137a14dbd895ef070785291320 20019a5a695ddc29c0aaaf023480a5c569fada39
+# The checkout path is written as <checkout> and the home directory as ~; nothing else was altered.
+
+reviewed: bd10197d1000bd137a14dbd895ef070785291320
+head:     20019a5a695ddc29c0aaaf023480a5c569fada39
+
+== 1. Commits from the reviewed commit to the head, and the files they touch ==
+10007b7f4087241ad5f871f3b2df8959670b2645 Merge remote-tracking branch 'origin/main' into fix/extract-maestro-driving-and-assertion-gates-228
+229f523bfefa75d2276d4c575e64f5d3ed6b1b72 Merge commit 'b23dfac38da13735297f9e2f75dddeaf90ee897c' into fix/android-emulator-triage-233
+729af919d746482abdf6908ef2f80cac1a1f5ba5 feat(skills): add android-emulator-triage failure catalog and logcat guide
+130ec4cacac1e41450e35d84626fdc03606f7ea7 Merge commit '59deb0867a44230c55cda73b4962d72275ab32e7' into fix/android-flow-evidence-manifest-232
+0a77f2194cb5cb7121463c8d1508a3664eb4dee1 docs(expo-android-emulator): split the dismissal example around the bundle wait
+d0bdab00a9c400423f8ed18efd7568e2eb6c5ced feat(skills): add android-emulator-flow-evidence with a step-to-artifact manifest
+0d7fc1b45397077e16fa187b26b73b1f873cee06 docs(expo-android-emulator): make menu handling conditional and narrow the scheme claim
+7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545 feat(skills): add expo-android-emulator for Expo and React Native launches
+84abde67eadba626c6817cf08b46969e18e8dae8 docs(android-emulator-harness): stop the slider and bundle examples on missing evidence
+8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 docs(android-emulator-harness): correct the emulator UI reference against headless results
+4d8aee6b8d0026115e20b904a968a61cbdab8a90 docs(android-emulator-harness): add the emulator UI reference for windowed and headless runs
+-- all commits in the range: 146; merges among them that are parents of the head's first-parent line:
+20019a5a695ddc29c0aaaf023480a5c569fada39 Merge commit '247cbfeb85ce82591aa8fe7acbe04a24c13a8aff' into fix/extract-maestro-driving-and-assertion-gates-228
+10007b7f4087241ad5f871f3b2df8959670b2645 Merge remote-tracking branch 'origin/main' into fix/extract-maestro-driving-and-assertion-gates-228
+84abde67eadba626c6817cf08b46969e18e8dae8 docs(android-emulator-harness): stop the slider and bundle examples on missing evidence
+58	24	skills/android-emulator-harness/SKILL.md
+35	10	skills/android-emulator-harness/references/capture.md
+26	10	skills/android-emulator-harness/references/driving.md
+
+== 2. Blob of each file of the change at the reviewed commit and at the head (same blob: the file did not move) ==
+CHANGED  skills/android-emulator-harness/SKILL.md  695e9700f13b -> f9143714e425
+CHANGED  skills/android-emulator-harness/references/driving.md  7f9da76cc7fc -> 87fe6633145d
+CHANGED  skills/android-emulator-harness/references/capture.md  2141420a1a6f -> 584651f80a63
+SAME  skills/android-emulator-harness/references/apk.md  f82561c4d45a -> f82561c4d45a
+SAME  skills/mobile-accessibility/SKILL.md  30e6346f0e8a -> 30e6346f0e8a
+
+== 3. Fenced code blocks of the two changed files: hash of each block at the reviewed commit and at the head ==
+8a760f03dbddd2bb 20019a5a695d skills/android-emulator-harness/references/capture.md block 1 (bash) starts at line 31
+bb89e9bd2a738fd8 bd10197d1000 skills/android-emulator-harness/references/capture.md block 1 (bash) starts at line 28
+2398b80d6c34a3ee 20019a5a695d skills/android-emulator-harness/references/capture.md block 2 (bash) starts at line 72
+2398b80d6c34a3ee bd10197d1000 skills/android-emulator-harness/references/capture.md block 2 (bash) starts at line 64
+0fa83e70d7cab435 20019a5a695d skills/android-emulator-harness/references/capture.md block 3 (bash) starts at line 100
+759c176dd5d43a29 bd10197d1000 skills/android-emulator-harness/references/capture.md block 3 (bash) starts at line 92
+c298d42848b0535a 20019a5a695d skills/android-emulator-harness/references/driving.md block 1 (bash) starts at line 41
+c298d42848b0535a bd10197d1000 skills/android-emulator-harness/references/driving.md block 1 (bash) starts at line 40
+a9b5586a6a3c27f4 20019a5a695d skills/android-emulator-harness/references/driving.md block 2 (json) starts at line 49
+a9b5586a6a3c27f4 bd10197d1000 skills/android-emulator-harness/references/driving.md block 2 (json) starts at line 48
+3ab6cf02cd79b288 20019a5a695d skills/android-emulator-harness/references/driving.md block 3 (bash) starts at line 76
+3ab6cf02cd79b288 bd10197d1000 skills/android-emulator-harness/references/driving.md block 3 (bash) starts at line 75
+49152c1bee734ef9 20019a5a695d skills/android-emulator-harness/references/driving.md block 4 (yaml) starts at line 117
+49152c1bee734ef9 bd10197d1000 skills/android-emulator-harness/references/driving.md block 4 (yaml) starts at line 113
+6eb261cb8612a1c5 20019a5a695d skills/android-emulator-harness/references/driving.md block 5 (bash) starts at line 156
+6eb261cb8612a1c5 bd10197d1000 skills/android-emulator-harness/references/driving.md block 5 (bash) starts at line 152
+049b1eca8ed09c2c 20019a5a695d skills/android-emulator-harness/references/driving.md block 6 (yaml) starts at line 179
+049b1eca8ed09c2c bd10197d1000 skills/android-emulator-harness/references/driving.md block 6 (yaml) starts at line 175
+2b63824aac4667a3 20019a5a695d skills/android-emulator-harness/references/driving.md block 7 (bash) starts at line 193
+2b63824aac4667a3 bd10197d1000 skills/android-emulator-harness/references/driving.md block 7 (bash) starts at line 189
+e42a81fd27c180ed 20019a5a695d skills/android-emulator-harness/references/driving.md block 8 (bash) starts at line 234
+1475f19414cdb657 bd10197d1000 skills/android-emulator-harness/references/driving.md block 8 (bash) starts at line 230
+6e9730380d40e2d8 20019a5a695d skills/android-emulator-harness/references/driving.md block 9 (bash) starts at line 269
+6e9730380d40e2d8 bd10197d1000 skills/android-emulator-harness/references/driving.md block 9 (bash) starts at line 253
+-- blocks whose hash differs between the two commits:
+DIFFERENT in skills/android-emulator-harness/references/driving.md
+DIFFERENT in skills/android-emulator-harness/references/capture.md
+
+== 4. Every changed line, without context ==
+@@ -13 +13,2 @@ description: >-
+-  camera/segmentation). Validated on Linux/WSL with KVM, Maestro 2.x, and JDK 17.
++  camera/segmentation, and expo-android-emulator for Expo / React Native launches).
++  Validated on Linux/WSL with KVM, Maestro 2.x, and JDK 17.
+@@ -44 +45,2 @@ block has run in the current shell.
+-   `adb install`, then the launch-type fork.
++   `adb install`, then the launch-type fork (**expo-android-emulator** for an Expo or
++   React Native app).
+@@ -47,2 +49,2 @@ block has run in the current shell.
+-   **mobile-accessibility** for what makes an app addressable. The Expo Go caveat is in
+-   section 4 below.
++   **mobile-accessibility** for what makes an app addressable. The caveat for Expo Go and
++   development builds is in section 4 below.
+@@ -53,0 +56,16 @@ block has run in the current shell.
++**When a step fails**, say which layer failed before changing anything:
++**android-emulator-triage** catalogs build, runtime (app-native and Expo / React
++Native), and Maestro automation failures, each with the log that holds its cause, and
++shows how to scope logcat to one reproduction.
++
++**The emulator's own chrome** (`references/emulator-ui.md`): the toolbar and the Extended
++controls window belong to the host window, not to the Android display, and `-no-window`
++removes them. For each toolbar button and Extended controls panel it lists, that file
++gives the `adb` or console command that stands in, or says that nothing does. It does not
++trace the Wear OS toolbar buttons, or every control inside a panel.
++
++**Proof of a driven flow** is the companion skill **android-emulator-flow-evidence**: one
++checked screenshot per step (taken with step 5's screenshot command), a recording made
++with `adb shell screenrecord`, and a manifest tying each step to its artifact and naming
++every gap, plus what emulator evidence cannot establish.
++
+@@ -63,16 +81,21 @@ permissions up front), dispatch the launcher intent, and read the landing activi
+-**Launch-type fork (check the landing activity):**
+-`$ADB shell dumpsys activity activities | grep topResumedActivity`
+-- `.MainActivity` → standalone, JS embedded. Done.
+-- `…DevLauncherActivity` → an Expo **dev** build; needs Metro. Start it
+-  (`bunx expo start` in the app dir), `adb reverse tcp:8081 tcp:8081`, then open the
+-  dev-client launch URL. The URL is your app's own custom scheme with the
+-  `expo-development-client` host (not literally `expo-development-client://`, and not a
+-  bare Metro URL):
+-  `adb shell am start -a android.intent.action.VIEW -d "<your-app-scheme>://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"`
+-  (with `adb reverse` in place use `localhost`; without it, url-encode `http://10.0.2.2:8081`).
+-  Prefer a **preview/standalone** build for unattended runs to avoid this entirely.
+-
+-**The dev menu.** Open the React Native / Expo developer menu with
+-`adb shell input keyevent 82` (or `Cmd+M` / `Ctrl+M`); it exposes the performance monitor, the
+-element inspector, and Open DevTools. The menu and React Native DevTools are identical to iOS; see
+-**expo-developer-tools** for what each item and panel does and how to read it.
++**Launch-type fork.** What the landing activity means for an Expo or React Native app,
++and what the launch needs next, is **expo-android-emulator**
++(`references/launch-kinds.md`). In short, from the read in `references/apk.md`:
++- The app's own launcher activity (`.MainActivity`) with the JS embedded in the APK →
++  standalone. Done. The same activity name also fits a debug build that expects Metro
++  and a development build that has loaded a project, so the name alone does not settle
++  it; that file has the reads that do.
++- `…DevLauncherActivity` → an Expo **development build** on its launcher screen. It
++  needs Metro, a route to it from the emulator (`10.0.2.2`, or `adb reverse`), and a
++  launch link on the app's own scheme with the Metro URL encoded into it
++  (`references/development-builds.md` there).
++- The package `host.exp.exponent` → Expo Go; the project opens inside it by an `exp://`
++  link (`references/expo-go.md` there).
++
++Prefer a **preview/standalone** build for unattended runs to avoid all of this.
++
++**The dev menu.** `adb shell input keyevent 82` opens the React Native / Expo developer
++menu on a debug build (or `Cmd+M` / `Ctrl+M` in the emulator window). Opening, closing,
++and the prompts a development build raises at launch are **expo-android-emulator**
++(`references/known-prompts.md`); what each menu item and React Native DevTools panel
++does, and how to read it, is **expo-developer-tools**.
+@@ -86,4 +109,8 @@ slider, a surface the hierarchy cannot see into).
+-**Expo Go caveat:** you cannot `launchApp` a custom `appId` in Expo Go; use
+-`openLink: exp://10.0.2.2:8081` instead (the host-loopback alias from inside the
+-emulator; `127.0.0.1` only reaches host Metro after `adb reverse tcp:8081 tcp:8081`).
+-A preview/standalone or dev build takes plain `launchApp`.
++**Expo Go and development builds:** a project in Expo Go has no package of its own to
++`launchApp`, and a plain `launchApp` restarts a development build from its launcher,
++where the developer menu or its onboarding is in front or not depending on what the
++build has already shown; both start the flow from a link instead. A run that does
++restart a development build waits for the bundle, checks for either before dismissing
++it, then asserts the app's screen. See **expo-android-emulator**
++(`references/expo-go.md`, `references/development-builds.md`, and
++`references/known-prompts.md`). A preview/standalone build takes plain `launchApp`.
+@@ -104,0 +132,7 @@ A preview/standalone or dev build takes plain `launchApp`.
++- **expo-android-emulator**: the Expo / React Native launch layer. Tells a standalone
++  build, a debug build that expects Metro, a development build, and Expo Go apart,
++  connects a development build to Metro, and clears the prompts those launches raise.
++  Overrides nothing; it takes over at the landing activity in section 3.
++- **android-emulator-triage**: the diagnostic companion, not a layer. A failure catalog
++  by build, runtime, and automation, with logcat scoped to one reproduction. Overrides
++  nothing; it reads the same logs the Assert step gates on.
+@@ -8 +8,2 @@ sources:
+-  - "Observed, reproducible (API 34 google_apis emulator): the gate on a clean launch, on a crash raised with adb shell am crash (the AndroidRuntime FATAL EXCEPTION line), and on input sent to a stopped app process (the ANR in lines and their delay); the screenshot's size against adb shell wm size"
++  - "Observed, reproducible (API 34 google_apis emulator): the gate on a clean launch, on a crash raised with adb shell am crash (the AndroidRuntime FATAL EXCEPTION line), and on input sent to a stopped app process (the ANR in lines and their delay); the ActivityTaskManager Displayed line in the dump of a run of the smoke flow; the screenshot's size against adb shell wm size"
++  - "grep --help (GNU grep 3.12: exit status 0 if any line is selected, 1 otherwise, 2 if an error occurs)"
+@@ -26 +27,3 @@ more than one device is attached.
+-Clear the log, act, dump the log, and search the dump. Any hit fails the check.
++Clear the log, act, dump the log, and search the dump. Any hit fails the check, and so
++does a dump that cannot be trusted: a quiet search over an empty or unrelated file says
++nothing about the app.
+@@ -33 +36 @@ GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'   # append your app's own error ta
+-grep -iE "$GATE" logcat.txt                     # must print nothing (grep exits 1)
++grep -iE "$GATE" logcat.txt                     # must print nothing and exit 1; 2 means grep itself failed
+@@ -48 +51 @@ What each pattern catches:
+-Three things make the gate trustworthy:
++Four things make the gate trustworthy:
+@@ -57,0 +61,4 @@ Three things make the gate trustworthy:
++- **Check that every step ran.** `logcat -c` and `logcat -d` must each exit 0, and the
++  search must exit exactly 1. grep exits 1 when it selected no line and 2 when an error
++  occurred (`grep --help`), so "printed nothing" is also what a pattern that does not
++  compile, or a dump file that was never written, looks like.
+@@ -59,2 +66,3 @@ Three things make the gate trustworthy:
+-  started. Check that the line your app logs when it is ready IS present:
+-  `grep -c "<your app's ready line>" logcat.txt` is at least 1.
++  started, and a log from some other moment. Check that the line your app logs when it is
++  ready IS present: `grep -c "<your app's ready line>" logcat.txt` is at least 1. Without
++  one, the gate has not passed, whatever the search printed.
+@@ -95 +103,2 @@ GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+-"$ADB" logcat -c
++READY='Displayed com.android.settings/'    # a line the app under test logs once it is up
++"$ADB" logcat -c; cleared=$?
+@@ -98,2 +107,9 @@ GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+-"$ADB" logcat -d > "$CHECK/logcat.txt"
+-if grep -iE "$GATE" "$CHECK/logcat.txt" > "$CHECK/gate-hits.txt"; then gate=fail; else gate=pass; fi
++"$ADB" logcat -d > "$CHECK/logcat.txt"; dumped=$?
++grep -iE "$GATE" "$CHECK/logcat.txt" > "$CHECK/gate-hits.txt"; hit=$?   # 0 a hit, 1 none, 2 grep failed
++grep -qF -- "$READY" "$CHECK/logcat.txt"; ready=$?                      # 0 present, 1 absent, 2 grep failed
++if   (( cleared != 0 ));         then gate="fail (logcat -c exited $cleared)"
++elif (( dumped != 0 ));          then gate="fail (logcat -d exited $dumped)"
++elif (( hit > 1 || ready > 1 )); then gate="fail (grep could not search the dump)"
++elif (( hit == 0 ));             then gate="fail (gate pattern found; see gate-hits.txt)"
++elif [[ -z $READY ]] || (( ready == 1 )); then gate="fail (ready line absent)"
++else gate=pass; fi
+@@ -100,0 +117 @@ echo "flow exit: $flow; logcat gate: $gate" > "$CHECK/verdict.txt"
++[[ $flow -eq 0 && $gate == pass ]]         # the bundle's own exit status
+@@ -102,0 +120,8 @@ echo "flow exit: $flow; logcat gate: $gate" > "$CHECK/verdict.txt"
++The gate is `pass` only when all of these hold: the clear and the dump each exited 0,
++both searches ran, the pattern matched nothing, and the ready line is in the dump. Each
++other case writes its own `fail (...)` reason, and the last line makes the status of the
++whole block non-zero. `READY` here matches the line `ActivityTaskManager` logged each time
++the smoke flow launched Settings (`Displayed com.android.settings/.Settings for user 0:`
++and a duration, observed on the API 34 image); replace it with a line your own app logs
++when it is ready.
++
+@@ -104 +129 @@ Read `screen.png`, then add what you saw to `verdict.txt`. The check passes only
+-the flow exited 0, the gate found nothing, and the screenshot shows what it should. A
++the flow exited 0, the gate passed, and the screenshot shows what it should. A
+@@ -8,0 +9 @@ sources:
++  - "Observed, reproducible (bash 5.3 and jq 1.8.1): the slider block's jq filter prints nothing for a hierarchy with no SeekBar (the Settings home screen) and null for a SeekBar node with no bounds attribute (a hand-written JSON file); in both cases, and for bounds of [0,0][0,0] (hand-written), the block sends no input"
+@@ -92,3 +93,6 @@ Work down; drop a rung only when the one above cannot do the job.
+-   layout. Absent from the hierarchy means the app never set a `testID`; that is a source
+-   gap (**mobile-accessibility**), and if you can edit the app, closing it beats dropping
+-   a rung.
++   layout. An `id` missing from the dump does not show that the app never set a `testID`:
++   the dump holds only what the current screen exposes. Check the screen state first (the
++   right screen, finished loading, the element actually rendered), then read the component
++   that should carry the `testID`. Only when the component sets none is it a source gap
++   (**mobile-accessibility**); then, if you can edit the app, closing it beats dropping a
++   rung.
+@@ -128,2 +132,2 @@ For your own app, `appId` is its package name, `id:` takes the `testID`s you set
+-text takes the labels on screen. An app running inside Expo Go is the exception to
+-`launchApp`; the Expo Go caveat is in the core `SKILL.md`.
++text takes the labels on screen. An app running inside Expo Go, or a development build, is the
++exception to `launchApp`; the caveat is in the core `SKILL.md`.
+@@ -233,5 +237,10 @@ B=$("$MAESTRO" hierarchy | jq -r 'first(.. | objects
+-read -r x0 y0 x1 y1 < <(echo "$B" | tr -c '0-9' ' ')   # "[189,711][1038,837]" -> 189 711 1038 837
+-y=$(( (y0 + y1) / 2 ))                                 # the center line of the track
+-x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the track
+-"$ADB" shell input swipe "$(x 10)" "$y" "$(x 90)" "$y" 500   # drag from 10% to 90% in 500 ms
+-"$ADB" shell input tap "$(x 40)" "$y"                        # or jump straight to 40%
++re='^\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]$'       # "[189,711][1038,837]" -> 189 711 1038 837
++if [[ $B =~ $re ]] && (( BASH_REMATCH[3] > BASH_REMATCH[1] && BASH_REMATCH[4] > BASH_REMATCH[2] )); then
++  x0=${BASH_REMATCH[1]} y0=${BASH_REMATCH[2]} x1=${BASH_REMATCH[3]} y1=${BASH_REMATCH[4]}
++  y=$(( (y0 + y1) / 2 ))                                 # the center line of the track
++  x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the track
++  "$ADB" shell input swipe "$(x 10)" "$y" "$(x 90)" "$y" 500   # drag from 10% to 90% in 500 ms
++  "$ADB" shell input tap "$(x 40)" "$y"                        # or jump straight to 40%
++else
++  echo "no usable SeekBar bounds (read '$B'); no input sent" >&2; false
++fi
+@@ -239,0 +249,7 @@ x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the
++The gestures sit inside the check on purpose: validate the bounds, then act. Anything
++that is not four numbers in that form enclosing an area sends nothing; the block prints
++the message and ends with a non-zero status. That covers no `SeekBar` on the screen (jq
++prints nothing), a node with no `bounds` attribute (jq prints `null`), and `[0,0][0,0]`
++(observed). Skip the check and the shell computes with empty values as 0, so the swipe
++and the tap both land on `0 0`, the top-left corner of the screen (observed).
++
+
+== 5. Dashes and line length on the added lines ==
+added lines: 112; with an em or en dash: 0; prose lines over 100 characters: 4
+
+== 6. capture.md sources entry for adb help at the head, against the installed adb help ==
+6:  - "adb help (logcat, -s SERIAL) and adb logcat --help on a booted API 34 emulator (-c, -d, -b and its default buffers)"
+Version 37.0.3-16887417
+lines of adb help: 172
+-- lines matching logcat or -s SERIAL:
+10: -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+121: logcat                   show device log (logcat --help for more)
+167: $ANDROID_LOG_TAGS        tags to be used by logcat (see logcat --help)
+-- lines containing exec (any case):
+(no line matched)
+-- where capture.md still names exec-out at the head (it rests on the developer.android.com entry):
+3:summary: gate a check on logcat, capture the screen with adb exec-out screencap -p and read it, and keep one artifact bundle per check
+10:  - https://developer.android.com/tools/adb (adb exec-out screencap -p > screen.png; exec-out returns raw data)
+73:"$ADB" exec-out screencap -p > screen.png
+77:`exec-out` returns the command's raw bytes, and `screencap` with no file name writes the
+106:"$ADB" exec-out screencap -p > "$CHECK/screen.png"
+
+== 7. The three review points in the text: where each phrase sits at the reviewed commit and at the head (line numbers; a phrase check shows presence only) ==
+  bd10197 driving.md  "means the app never set a `testID`"                                     92
+  20019a5 driving.md  "means the app never set a `testID`"                                     absent
+  bd10197 driving.md  "does not show that the app never set a `testID`"                        absent
+  20019a5 driving.md  "does not show that the app never set a `testID`"                        93
+  bd10197 driving.md  "the dump holds only what the current screen exposes"                    absent
+  20019a5 driving.md  "the dump holds only what the current screen exposes"                    94
+  bd10197 driving.md  "Check the screen state first"                                           absent
+  20019a5 driving.md  "Check the screen state first"                                           94
+  bd10197 driving.md  "Only when the component sets none is it a source gap"                   absent
+  20019a5 driving.md  "Only when the component sets none is it a source gap"                   96
+  bd10197 driving.md  "no usable SeekBar bounds"                                               absent
+  20019a5 driving.md  "no usable SeekBar bounds"                                               245
+  bd10197 driving.md  "validate the bounds, then act"                                          absent
+  20019a5 driving.md  "validate the bounds, then act"                                          249
+  bd10197 driving.md  "tr -c '0-9' ' '"                                                        233
+  20019a5 driving.md  "tr -c '0-9' ' '"                                                        absent
+  bd10197 capture.md  "Three things make the gate trustworthy"                                 48
+  20019a5 capture.md  "Three things make the gate trustworthy"                                 absent
+  bd10197 capture.md  "Four things make the gate trustworthy"                                  absent
+  20019a5 capture.md  "Four things make the gate trustworthy"                                  51
+  bd10197 capture.md  "Check that every step ran"                                              absent
+  20019a5 capture.md  "Check that every step ran"                                              61
+  bd10197 capture.md  "READY='Displayed com.android.settings/'"                                absent
+  20019a5 capture.md  "READY='Displayed com.android.settings/'"                                103
+  bd10197 capture.md  "then gate=fail; else gate=pass; fi"                                     99
+  20019a5 capture.md  "then gate=fail; else gate=pass; fi"                                     absent
+  bd10197 capture.md  "[[ $flow -eq 0 && $gate == pass ]]"                                     absent
+  20019a5 capture.md  "[[ $flow -eq 0 && $gate == pass ]]"                                     117
+  bd10197 capture.md  "the gate found nothing"                                                 104
+  20019a5 capture.md  "the gate found nothing"                                                 absent
+  bd10197 capture.md  "the gate passed"                                                        absent
+  20019a5 capture.md  "the gate passed"                                                        129
+
+== 8. capture.md sources entry for grep at the head, against the installed grep --help ==
+9:  - "grep --help (GNU grep 3.12: exit status 0 if any line is selected, 1 otherwise, 2 if an error occurs)"
+63:  occurred (`grep --help`), so "printed nothing" is also what a pattern that does not
+grep (GNU grep) 3.12
+69:fewer than two FILEs, assume -h.  Exit status is 0 if any line is selected,
+70:1 otherwise; if any error occurs and -q is not given, the exit status is 2.
+71-

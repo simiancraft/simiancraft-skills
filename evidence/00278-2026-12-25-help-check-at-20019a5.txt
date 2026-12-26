@@ -1,0 +1,138 @@
+# Installed maestro, adb, and java help text for the options the references cite
+# Captured at 20019a5a695ddc29c0aaaf023480a5c569fada39. Command: bash 00278-2026-12-25-help-check-at-20019a5.sh
+# The checkout path is written as <checkout> and the home directory as ~; nothing else was altered.
+
+
+== versions ==
+2.14.0
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+openjdk version "17.0.21.1" 2026-11-17
+
+== "$MAESTRO" --help (full) ==
+Usage: maestro [-hv] [--[no-]ansi] [--verbose] [-p=<platform>] [--udid=<deviceId>] [COMMAND]
+  -h, --help      Display help message
+      --[no-]ansi, --[no-]color
+                  Enable / disable colors and ansi output
+  -p, --platform=<platform>
+                  (Optional) Select a platform to run on
+      --udid, --device=<deviceId>
+                  (Optional) Device ID to run on explicitly, can be a comma separated list of IDs: --device "Emulator_1,Emulator_2"
+  -v, --version   Display CLI version
+      --verbose   Enable verbose logging
+Commands:
+  test                Test a Flow or set of Flows on a local iOS Simulator or Android Emulator
+  cloud               Upload your flows on Cloud by using `maestro cloud sample/app.apk flows_folder/` (https://app.maestro.dev)
+  record              Render a beautiful video of your Flow - Great for demos and bug reports
+  hierarchy           Print out the view hierarchy of the connected device
+  download-samples    Download sample apps and flows for trying out maestro without setting up your own app
+  login               Log into Maestro Cloud
+  logout              Log out of Maestro Cloud
+  bugreport           Report a bug - Help us improve your experience!
+  start-device        Starts or creates an iOS Simulator or Android Emulator similar to the ones in Maestro Cloud
+  list-devices        List local devices available, grouped by platform
+  list-cloud-devices  List devices available on Maestro Cloud, grouped by platform
+  check-syntax        Check the syntax of Maestro flow files and report every problem found
+  mcp                 Starts the Maestro MCP server, exposing Maestro device and automation commands as Model Context Protocol (MCP) tools over STDIO for LLM
+                        agents and automation clients.
+
+== judge: the device argument is optional, and --device exists ==
+1:Usage: maestro [-hv] [--[no-]ansi] [--verbose] [-p=<platform>] [--udid=<deviceId>] [COMMAND]
+7:      --udid, --device=<deviceId>
+8:                  (Optional) Device ID to run on explicitly, can be a comma separated list of IDs: --device "Emulator_1,Emulator_2"
+
+== "$MAESTRO" test --help (full) ==
+Usage: maestro test [-ch] [--analyze] [--flatten-debug-output] [--headless] [--[no-]ansi] [--[no-]reinstall-driver] [--api-key=<apiKey>] [--api-url=<apiUrl>]
+                    [--config=<configFile>] [--debug-output=<debugOutput>] [--format=<format>] [--output=<output>] [-p=<platform>] [-s=<legacyShardCount>]
+                    [--screen-size=<screenSize>] [--shard-all=<shardAll>] [--shard-split=<shardSplit>] [--test-output-dir=<testOutputDir>]
+                    [--test-suite-name=<testSuiteName>] [--udid=<deviceId>] [-e=<String=String>]... [--exclude-tags=<excludeTags>[,<excludeTags>...]]...
+                    [--include-tags=<includeTags>[,<includeTags>...]]... <flowFiles>...
+Test a Flow or set of Flows on a local iOS Simulator or Android Emulator
+      <flowFiles>...       One or more flow files or folders containing flow files
+      --analyze            [Beta] Enhance the test output analysis with AI Insights
+      --api-key=<apiKey>   [Beta] API key
+      --api-url=<apiUrl>   [Beta] API base URL
+  -c, --continuous
+      --config=<configFile>
+                           Optional YAML configuration file for the workspace. If not provided, Maestro will look for a config.yaml file in the workspace's
+                             root directory.
+      --debug-output=<debugOutput>
+                           Configures the debug output in this path, instead of default
+  -e, --env=<String=String>
+
+      --exclude-tags=<excludeTags>[,<excludeTags>...]
+                           List of tags that will remove the Flows containing the provided tags
+      --flatten-debug-output
+                           All file outputs from the test case are created in the folder without subfolders or timestamps for each run. It can be used with
+                             --debug-output. Useful for CI.
+      --format=<format>    Test report format (default=NOOP): JUNIT, HTML, HTML-DETAILED, NOOP
+  -h, --help               Display help message
+      --headless           (Web only) Run the tests in headless mode
+      --include-tags=<includeTags>[,<includeTags>...]
+                           List of tags that will remove the Flows that does not have the provided tags
+      --[no-]ansi, --[no-]color
+                           Enable / disable colors and ansi output
+      --output=<output>
+  -p, --platform=<platform>
+                           Select a platform to run on
+      --[no-]reinstall-driver
+                           Reinstalls driver before running the test. On iOS, reinstalls xctestrunner driver. On Android, reinstalls both driver and server
+                             apps. Set to false to skip reinstallation.
+  -s, --shards=<legacyShardCount>
+                           Number of parallel shards to distribute tests across
+      --screen-size=<screenSize>
+                           (Web only) Set the size of the headless browser. Use the format {Width}x{Height}. Usage is --screen-size 1920x1080
+      --shard-all=<shardAll>
+                           Run all the tests across N connected devices
+      --shard-split=<shardSplit>
+                           Run the tests across N connected devices, splitting the tests evenly across them
+      --test-output-dir=<testOutputDir>
+                           Directory for this run's artifacts — manifest.json, commands.json, logs/, takeScreenshot/, and startRecording/ written directly into
+                             it (overrides the default output location)
+      --test-suite-name=<testSuiteName>
+                           Test suite name
+      --udid, --device=<deviceId>
+                           Device ID to run on explicitly, can be a comma separated list of IDs: --device "Emulator_1,Emulator_2"
+
+== judge: -e/--env, --format, --output, --test-output-dir ==
+2:                    [--config=<configFile>] [--debug-output=<debugOutput>] [--format=<format>] [--output=<output>] [-p=<platform>] [-s=<legacyShardCount>]
+3:                    [--screen-size=<screenSize>] [--shard-all=<shardAll>] [--shard-split=<shardSplit>] [--test-output-dir=<testOutputDir>]
+17:  -e, --env=<String=String>
+24:      --format=<format>    Test report format (default=NOOP): JUNIT, HTML, HTML-DETAILED, NOOP
+31:      --output=<output>
+45:      --test-output-dir=<testOutputDir>
+
+== judge: every test option whose line mentions env or file (does any read a file of variables?) ==
+2:                    [--config=<configFile>] [--debug-output=<debugOutput>] [--format=<format>] [--output=<output>] [-p=<platform>] [-s=<legacyShardCount>]
+5:                    [--include-tags=<includeTags>[,<includeTags>...]]... <flowFiles>...
+7:      <flowFiles>...       One or more flow files or folders containing flow files
+12:      --config=<configFile>
+13:                           Optional YAML configuration file for the workspace. If not provided, Maestro will look for a config.yaml file in the workspace's
+17:  -e, --env=<String=String>
+22:                           All file outputs from the test case are created in the folder without subfolders or timestamps for each run. It can be used with
+
+== "$MAESTRO" hierarchy --help (full) ==
+Usage: maestro hierarchy [-h] [--compact] [--[no-]ansi] [--[no-]reinstall-driver]
+Print out the view hierarchy of the connected device
+      --compact   Output in CSV format with element_num,depth,attributes,parent_num columns
+  -h, --help      Display help message
+      --[no-]ansi, --[no-]color
+                  Enable / disable colors and ansi output
+      --[no-]reinstall-driver
+                  Reinstalls driver before running the test. On iOS, reinstalls xctestrunner driver. On Android, reinstalls both driver and server apps. Set to
+                    false to skip reinstallation.
+
+== "$MAESTRO" studio --help (full) ==
+Usage: maestro studio [-h] [--[no-]ansi]
+Launch Maestro Studio
+  -h, --help   Display help message
+      --[no-]ansi, --[no-]color
+               Enable / disable colors and ansi output
+
+== "$ADB" help: exec-out, logcat, -s SERIAL ==
+10: -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+121: logcat                   show device log (logcat --help for more)
+167: $ANDROID_LOG_TAGS        tags to be used by logcat (see logcat --help)
+
+== "$ADB" help: every line mentioning exec (the grep above uses a dash-anchored pattern; this one is plain) ==
+(no line matched)

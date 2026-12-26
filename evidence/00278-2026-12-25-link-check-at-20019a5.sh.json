@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "links"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/mobile-accessibility/SKILL.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "the script that produced 00278-2026-12-25-link-check-at-20019a5.txt",
+  "content_hash": "sha256:d290f52fdd644635896ce31800103e5daee0f882f6b87a64aa4b754125af15f1"
+}

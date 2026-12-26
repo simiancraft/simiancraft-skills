@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "the four failing steps of driving.md run twice more each, durations from commands.json (e-wait-repeats.sh); script in 00278-2026-12-25-device-walk-scripts-at-20019a5.txt",
+  "content_hash": "sha256:924459ec90dbe0c4e2fda46fc9ace879f418d5e18e2f9750c4bb4e9a9a17a4f2"
+}

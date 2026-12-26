@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/mobile-accessibility/SKILL.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "script: blobs, fenced code block hashes, and changed lines of the five files from 84abde6 to the head",
+  "content_hash": "sha256:1eb5dbc69ba61dc9e2e7038f9b94a3ac7235ecdecbb1ea1e702fb748404fd475"
+}

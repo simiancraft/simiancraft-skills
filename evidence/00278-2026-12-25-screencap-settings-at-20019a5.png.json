@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "adb exec-out screencap -p of the stock Settings app (c-capture.sh, section C5)",
+  "content_hash": "sha256:89bc0e2810dc8b563e5e8a86de5664c49069e3ab45f65307f43733ae38150332"
+}

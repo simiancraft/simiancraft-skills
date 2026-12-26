@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "logs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "script: run the slider block and the bundle block of bd10197 and of the head against stand-ins for adb and maestro",
+  "content_hash": "sha256:3a9292c9d955e48099d96cd46c4258caa5c64e1d48ecb719d38b341fe8179735"
+}

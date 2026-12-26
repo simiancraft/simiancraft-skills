@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "the scripts, wrappers, and flow files the device walk ran",
+  "content_hash": "sha256:1f6d0f4b6a9641612a061568a2d7e68cd9d425e6d56ce16b6a2f22844cbb8772"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/mobile-accessibility/SKILL.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "script: what the two merges of main did to the five files, and whether any line the change removes from main was written on main since the branch was cut",
+  "content_hash": "sha256:331354a8a56e23afc1aa4c0e22c2e6180437e8b7cdefc4a56cb6e72054b72de6"
+}

@@ -1,0 +1,211 @@
+# Run the slider block and the bundle block of bd10197 and of the head against stand-ins for adb and maestro
+# Captured at 20019a5a695ddc29c0aaaf023480a5c569fada39. Command: bash 00278-2026-12-25-stub-trials-at-20019a5.sh <checkout> bd10197d1000bd137a14dbd895ef070785291320 20019a5a695ddc29c0aaaf023480a5c569fada39
+# The checkout path is written as <checkout> and the home directory as ~; nothing else was altered.
+
+reviewed: bd10197d1000bd137a14dbd895ef070785291320
+head:     20019a5a695ddc29c0aaaf023480a5c569fada39
+bash: GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+jq: jq-1.8.1
+grep: grep (GNU grep) 3.12
+
+== 0. The four blocks as cut from the two commits (lines, sha256 of the first 16 hex digits) ==
+slider at bd10197: 7 lines, 1475f19414cdb657
+slider at 20019a5: 12 lines, e42a81fd27c180ed
+bundle at bd10197: 8 lines, 759c176dd5d43a29
+bundle at 20019a5: 17 lines, 0fa83e70d7cab435
+-- the slider block at the head:
+B=$("$MAESTRO" hierarchy | jq -r 'first(.. | objects
+  | select(.attributes?.class? == "android.widget.SeekBar") | .attributes.bounds)')
+re='^\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]$'       # "[189,711][1038,837]" -> 189 711 1038 837
+if [[ $B =~ $re ]] && (( BASH_REMATCH[3] > BASH_REMATCH[1] && BASH_REMATCH[4] > BASH_REMATCH[2] )); then
+  x0=${BASH_REMATCH[1]} y0=${BASH_REMATCH[2]} x1=${BASH_REMATCH[3]} y1=${BASH_REMATCH[4]}
+  y=$(( (y0 + y1) / 2 ))                                 # the center line of the track
+  x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the track
+  "$ADB" shell input swipe "$(x 10)" "$y" "$(x 90)" "$y" 500   # drag from 10% to 90% in 500 ms
+  "$ADB" shell input tap "$(x 40)" "$y"                        # or jump straight to 40%
+else
+  echo "no usable SeekBar bounds (read '$B'); no input sent" >&2; false
+fi
+-- the bundle block at the head:
+CHECK=/tmp/checks/search-opens; mkdir -p "$CHECK"
+GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+READY='Displayed com.android.settings/'    # a line the app under test logs once it is up
+"$ADB" logcat -c; cleared=$?
+"$MAESTRO" test flows/smoke.yaml --format junit --output "$CHECK/report.xml"; flow=$?
+"$ADB" exec-out screencap -p > "$CHECK/screen.png"
+"$ADB" logcat -d > "$CHECK/logcat.txt"; dumped=$?
+grep -iE "$GATE" "$CHECK/logcat.txt" > "$CHECK/gate-hits.txt"; hit=$?   # 0 a hit, 1 none, 2 grep failed
+grep -qF -- "$READY" "$CHECK/logcat.txt"; ready=$?                      # 0 present, 1 absent, 2 grep failed
+if   (( cleared != 0 ));         then gate="fail (logcat -c exited $cleared)"
+elif (( dumped != 0 ));          then gate="fail (logcat -d exited $dumped)"
+elif (( hit > 1 || ready > 1 )); then gate="fail (grep could not search the dump)"
+elif (( hit == 0 ));             then gate="fail (gate pattern found; see gate-hits.txt)"
+elif [[ -z $READY ]] || (( ready == 1 )); then gate="fail (ready line absent)"
+else gate=pass; fi
+echo "flow exit: $flow; logcat gate: $gate" > "$CHECK/verdict.txt"
+[[ $flow -eq 0 && $gate == pass ]]         # the bundle's own exit status
+
+== 1. Slider block: hierarchy fixtures ==
+s01-documented.json                ... "class":"android.widget.SeekBar","bounds":"[189,711][1038,837]"
+s02-empty-attributes.json          {"attributes":{} }
+s03-seekbar-no-bounds.json         ... "class":"android.widget.SeekBar"
+s04-bounds-empty-string.json       ... "class":"android.widget.SeekBar","bounds":""
+s05-bounds-all-zero.json           ... "class":"android.widget.SeekBar","bounds":"[0,0][0,0]"
+s06-bounds-no-brackets.json        ... "class":"android.widget.SeekBar","bounds":"189,711,1038,837"
+s07-bounds-negative.json           ... "class":"android.widget.SeekBar","bounds":"[-5,711][1038,837]"
+s08-bounds-right-before-left.json  ... "class":"android.widget.SeekBar","bounds":"[1038,711][189,837]"
+s09-no-output.json                 
+s10-not-json.json                  error: no devices/emulators found
+s11-bounds-zero-height.json        ... "class":"android.widget.SeekBar","bounds":"[189,711][1038,711]"
+s12-two-seekbars.json              ... "class":"android.widget.SeekBar","bounds":"[189,1000][1038,1126]"
+s13-bounds-trailing-space.json     ... "class":"android.widget.SeekBar","bounds":"[189,711][1038,837] "
+s14-bounds-decimal.json            ... "class":"android.widget.SeekBar","bounds":"[189.5,711][1038,837]"
+s15-bounds-whole-screen.json       ... "class":"android.widget.SeekBar","bounds":"[0,0][1080,2400]"
+s16-no-seekbar.json                {"attributes":{},"children":[{"attributes":{"class":"android.widget.TextView","text":"Network & internet","bounds":"[189,824][625,895]"},"children":[]}]}
+
+== 2. Slider block: each fixture at the reviewed commit and at the head (inputs = adb shell input calls sent) ==
+s01-documented
+    bd10197: inputs=2 status=0 | input swipe 273 774 953 774 500;input tap 528 774 | stderr: 
+    20019a5: inputs=2 status=0 | input swipe 273 774 953 774 500;input tap 528 774 | stderr: 
+s02-empty-attributes
+    bd10197: inputs=2 status=0 | input swipe 0 0 0 0 500;input tap 0 0 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read ''); no input sent 
+s03-seekbar-no-bounds
+    bd10197: inputs=2 status=0 | input swipe 0 0 0 0 500;input tap 0 0 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read 'null'); no input sent 
+s04-bounds-empty-string
+    bd10197: inputs=2 status=0 | input swipe 0 0 0 0 500;input tap 0 0 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read ''); no input sent 
+s05-bounds-all-zero
+    bd10197: inputs=2 status=0 | input swipe 0 0 0 0 500;input tap 0 0 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read '[0,0][0,0]'); no input sent 
+s06-bounds-no-brackets
+    bd10197: inputs=2 status=0 | input swipe 273 774 953 774 500;input tap 528 774 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read '189,711,1038,837'); no input sent 
+s07-bounds-negative
+    bd10197: inputs=2 status=0 | input swipe 108 774 934 774 500;input tap 418 774 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read '[-5,711][1038,837]'); no input sent 
+s08-bounds-right-before-left
+    bd10197: inputs=2 status=0 | input swipe 954 774 274 774 500;input tap 699 774 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read '[1038,711][189,837]'); no input sent 
+s09-no-output
+    bd10197: inputs=2 status=0 | input swipe 0 0 0 0 500;input tap 0 0 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read ''); no input sent 
+s10-not-json
+    bd10197: inputs=2 status=0 | input swipe 0 0 0 0 500;input tap 0 0 | stderr: jq: parse error: Invalid numeric literal at line 1, column 6 
+    20019a5: inputs=0 status=1 |  | stderr: jq: parse error: Invalid numeric literal at line 1, column 6 no usable SeekBar bounds (read ''); no input sent 
+s11-bounds-zero-height
+    bd10197: inputs=2 status=0 | input swipe 273 711 953 711 500;input tap 528 711 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read '[189,711][1038,711]'); no input sent 
+s12-two-seekbars
+    bd10197: inputs=2 status=0 | input swipe 273 774 953 774 500;input tap 528 774 | stderr: 
+    20019a5: inputs=2 status=0 | input swipe 273 774 953 774 500;input tap 528 774 | stderr: 
+s13-bounds-trailing-space
+    bd10197: inputs=2 status=0 | input swipe 273 774 953 774 500;input tap 528 774 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read '[189,711][1038,837] '); no input sent 
+s14-bounds-decimal
+    bd10197: inputs=2 status=0 | input swipe 241  658  500;input tap 397  | stderr: slider-bd10197.sh: line 4: 1038 837: arithmetic syntax error in expression (error token is "837") 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read '[189.5,711][1038,837]'); no input sent 
+s15-bounds-whole-screen
+    bd10197: inputs=2 status=0 | input swipe 108 1200 972 1200 500;input tap 432 1200 | stderr: 
+    20019a5: inputs=2 status=0 | input swipe 108 1200 972 1200 500;input tap 432 1200 | stderr: 
+s16-no-seekbar
+    bd10197: inputs=2 status=0 | input swipe 0 0 0 0 500;input tap 0 0 | stderr: 
+    20019a5: inputs=0 status=1 |  | stderr: no usable SeekBar bounds (read ''); no input sent 
+
+== 2b. Slider block at the head: tally ==
+sends 2 inputs, status 0: s01-documented
+sends 2 inputs, status 0: s12-two-seekbars
+sends 2 inputs, status 0: s15-bounds-whole-screen
+fixtures: 16; two inputs and status 0: 3; no input and status 1: 13; anything else: 0
+
+== 3. Bundle block: logcat dump fixtures ==
+b-anr.txt                        3 line(s), 339 byte(s)
+b-clean.txt                      3 line(s), 288 byte(s)
+b-clean-with-nul-bytes.txt       3 line(s), 242 byte(s)
+b-empty.txt                      0 line(s), 0 byte(s)
+b-fatal-lowercase.txt            3 line(s), 307 byte(s)
+b-fatal-no-ready.txt             2 line(s), 185 byte(s)
+b-fatal.txt                      4 line(s), 389 byte(s)
+b-fatal-with-nul-bytes.txt       4 line(s), 313 byte(s)
+b-other-app-displayed.txt        2 line(s), 258 byte(s)
+b-unrelated.txt                  2 line(s), 148 byte(s)
+-- b-clean.txt:
+12-20 17:00:00.900   600   700 I ActivityManager: Start proc 2222:com.android.settings/1000 for next-top-activity
+12-20 17:00:01.100   600   630 I ActivityTaskManager: Displayed com.android.settings/.Settings for user 0: +305ms
+12-20 17:00:02.000   900   900 D SettingsActivity: onResume
+
+== 4. Bundle block: each case at the reviewed commit and at the head ==
+b01 clean dump with the Displayed line; clear 0, dump 0, flow 0
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+b02 dump with FATAL EXCEPTION (and the Displayed line)
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: fail | gate-hits.txt lines: 1
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (gate pattern found; see gate-hits.txt) | gate-hits.txt lines: 1
+b03 dump with ANR in (and the Displayed line)
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: fail | gate-hits.txt lines: 1
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (gate pattern found; see gate-hits.txt) | gate-hits.txt lines: 1
+b04 logcat -d exits 1 and writes nothing
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (logcat -d exited 1) | gate-hits.txt lines: 0
+b05 logcat -d exits 1 after writing a clean dump
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (logcat -d exited 1) | gate-hits.txt lines: 0
+b06 dump holds only unrelated lines; dump exits 0
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (ready line absent) | gate-hits.txt lines: 0
+b07 dump is empty; dump exits 0
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (ready line absent) | gate-hits.txt lines: 0
+b08 logcat -c exits 1; the dump is clean
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (logcat -c exited 1) | gate-hits.txt lines: 0
+b09 GATE edited to a pattern that does not compile (ends in "|MyApp(")
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0 | stderr: grep: Unmatched ( or \( 
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (grep could not search the dump) | gate-hits.txt lines: 0 | stderr: grep: Unmatched ( or \( 
+b10 READY edited to the empty string (no such line at the reviewed commit)
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (ready line absent) | gate-hits.txt lines: 0
+b11 flow exits 1; the dump is clean
+    bd10197: status=0 | verdict.txt: flow exit: 1; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 1; logcat gate: pass | gate-hits.txt lines: 0
+b12 FATAL EXCEPTION and no Displayed line
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: fail | gate-hits.txt lines: 1
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (gate pattern found; see gate-hits.txt) | gate-hits.txt lines: 1
+b13 "fatal exception" in lower case
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: fail | gate-hits.txt lines: 1
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (gate pattern found; see gate-hits.txt) | gate-hits.txt lines: 1
+b14 only another app has a Displayed line
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (ready line absent) | gate-hits.txt lines: 0
+b15 the dump cannot be written (logcat.txt is a directory)
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0 | stderr: run.sh: line 6: check/logcat.txt: Is a directory grep: check/logcat.txt: Is a directory 
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (logcat -d exited 1) | gate-hits.txt lines: 0 | stderr: run.sh: line 7: check/logcat.txt: Is a directory grep: check/logcat.txt: Is a directory grep: check/logcat.txt: Is a directory 
+b16 FATAL EXCEPTION in a dump that also holds NUL bytes
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: fail | gate-hits.txt lines: 0 | stderr: grep: check/logcat.txt: binary file matches 
+    20019a5: status=1 | verdict.txt: flow exit: 0; logcat gate: fail (gate pattern found; see gate-hits.txt) | gate-hits.txt lines: 0 | stderr: grep: check/logcat.txt: binary file matches 
+b17 clean dump with the Displayed line that also holds NUL bytes
+    bd10197: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=0 | verdict.txt: flow exit: 0; logcat gate: pass | gate-hits.txt lines: 0
+b18 clear 1, dump 1, flow 1 together
+    bd10197: status=0 | verdict.txt: flow exit: 1; logcat gate: pass | gate-hits.txt lines: 0
+    20019a5: status=1 | verdict.txt: flow exit: 1; logcat gate: fail (logcat -c exited 1) | gate-hits.txt lines: 0
+b19 flow exits 1 and the dump has FATAL EXCEPTION
+    bd10197: status=0 | verdict.txt: flow exit: 1; logcat gate: fail | gate-hits.txt lines: 1
+    20019a5: status=1 | verdict.txt: flow exit: 1; logcat gate: fail (gate pattern found; see gate-hits.txt) | gate-hits.txt lines: 1
+
+== 4b. Bundle block at the head: tally ==
+cases: 19; status 0 with gate pass: 2; status 1: 17
+
+== 5. grep exit statuses the gate rests on (/usr/bin/grep) ==
+69:fewer than two FILEs, assume -h.  Exit status is 0 if any line is selected,
+70:1 otherwise; if any error occurs and -q is not given, the exit status is 2.
+no line selected: exit 1
+a line selected: exit 0
+pattern that does not compile: exit 2
+file that was never written: exit 2
+grep -qF -- '' on a file of unrelated lines: exit 0 (an empty READY matches every line, which is why the block tests -z first)
+-- the ready search uses -q, and the help text above says 2 on an error only when -q is not given; observed with -q:
+grep -qF on a file that was never written: exit 2
+grep -qF on a directory: exit 2
+grep -qF over a file holding the line and a file that was never written: exit 0 (the block searches one file)

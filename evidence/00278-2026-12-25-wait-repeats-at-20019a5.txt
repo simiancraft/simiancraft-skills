@@ -1,0 +1,44 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at 20019a5a695ddc29c0aaaf023480a5c569fada39
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5632" and "--device emulator-5632", because other emulators
+# that were not part of this run were attached to the same host. Each "$ ..." line is a command; "[exit N, T s]" is its
+# exit code and wall time. The home directory is written as ~ in this transcript; nothing else was altered.
+# Script: 00278-2026-12-25-device-walk-scripts-at-20019a5.txt
+# Device clock is local time (UTC-6); run on 2026-12-25.
+# $MAESTRO re-sends a command that Maestro answers with 'not connected' (bin/maestro in the scripts file).
+# The script was stopped by hand after the first of its two rounds (run 2), so its sections E2 to E4 did not run;
+# the wait-summary file tallies the same run folders. The folder of the round that was cut short was set aside first.
+
+
+==================================================================
+== E1. The four failing steps of driving.md (Waits and assertions), two more runs each; step durations from commands.json
+==================================================================
+
+run 2  flows/assert-missing.yaml  (- assertVisible: { id: "no-such-id" })  maestro exit 1
+    Assert that id: no-such-id is visible... FAILED
+    Assertion is false: id: no-such-id is visible
+    Assertion 'id: no-such-id is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":1853}
+    {"step":"assertConditionCommand","status":"FAILED","duration_ms":17179}
+
+run 2  flows/assert-missing-text.yaml  (- assertVisible: "No such text on this screen")  maestro exit 1
+    Assert that "No such text on this screen" is visible... FAILED
+    Assertion is false: "No such text on this screen" is visible
+    Assertion '"No such text on this screen" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":2840}
+    {"step":"assertConditionCommand","status":"FAILED","duration_ms":17145}
+
+run 2  flows/not-visible-but-present.yaml  (- assertNotVisible: "Network & internet")  maestro exit 1
+    Assert that "Network & internet" is not visible... FAILED
+    Assertion is false: "Network & internet" is not visible
+    Assertion '"Network & internet" is not visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":2190}
+    {"step":"assertConditionCommand","status":"FAILED","duration_ms":17086}
+
+run 2  flows/tap-missing.yaml  (- tapOn: { id: "no-such-id" })  maestro exit 1
+    Tap on id: no-such-id... FAILED
+    Element not found: Id matching regex: no-such-id
+    Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":2079}
+    {"step":"tapOnElement","status":"FAILED","duration_ms":17101}

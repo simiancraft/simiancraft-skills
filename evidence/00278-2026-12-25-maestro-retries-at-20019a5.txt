@@ -1,0 +1,123 @@
+# The logs the $MAESTRO wrapper of the device walk at 20019a5a695ddc29c0aaaf023480a5c569fada39 wrote (bin/maestro in 00278-2026-12-25-device-walk-scripts-at-20019a5.txt).
+# The home directory is written as ~.
+
+== retries.log: each 'not connected' answer the $MAESTRO wrapper met, with the count of attached devices at that moment (device clock, local time)
+22:57:50 attempt 1 answered not connected (8 devices attached): maestro hierarchy
+22:57:57 attempt 2 answered not connected (8 devices attached): maestro hierarchy
+22:58:04 attempt 3 answered not connected (6 devices attached): maestro hierarchy
+22:58:12 attempt 4 answered not connected (9 devices attached): maestro hierarchy
+22:58:19 attempt 5 answered not connected (11 devices attached): maestro hierarchy
+22:59:21 attempt 1 answered not connected (8 devices attached): maestro test flows/assert-missing-text.yaml --test-output-dir /tmp/proof4-228/work/mt3/assert-missing-text
+22:59:45 attempt 1 answered not connected (2 devices attached): maestro test flows/assert-missing-optional.yaml --test-output-dir /tmp/proof4-228/work/mt3/assert-missing-optional
+23:00:44 attempt 1 answered not connected (1 devices attached): maestro test flows/smoke.yaml --format junit --output /tmp/checks/search-opens/report.xml
+23:00:52 attempt 2 answered not connected (1 devices attached): maestro test flows/smoke.yaml --format junit --output /tmp/checks/search-opens/report.xml
+23:02:58 attempt 1 answered not connected (5 devices attached): maestro test flows/assert-missing-text.yaml --test-output-dir /tmp/proof4-228/work/mt4/assert-missing-text-2
+23:03:09 attempt 2 answered not connected (8 devices attached): maestro test flows/assert-missing-text.yaml --test-output-dir /tmp/proof4-228/work/mt4/assert-missing-text-2
+23:04:12 attempt 1 answered not connected (6 devices attached): maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/tap-missing-2
+23:04:20 attempt 2 answered not connected (7 devices attached): maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/tap-missing-2
+23:04:28 attempt 3 answered not connected (5 devices attached): maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/tap-missing-2
+23:04:37 attempt 4 answered not connected (7 devices attached): maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/tap-missing-2
+23:04:45 attempt 5 answered not connected (6 devices attached): maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/tap-missing-2
+23:04:54 attempt 6 answered not connected (5 devices attached): maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/tap-missing-2
+23:05:02 attempt 7 answered not connected (7 devices attached): maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/tap-missing-2
+23:06:11 attempt 1 answered not connected (1 devices attached): maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt3/tap-missing
+
+== nonzero.log: the tail of the output of every other Maestro run that exited non-zero after 23:00 local (logging began then)
+==== 23:01:24 exit 1: maestro test flows/smoke.yaml --format junit --output /tmp/checks/search-opens/report.xml
+
+Waiting for flows to complete...
+[Failed] smoke (21s) (Assertion is false: "Network & internet" is visible)
+
+1/1 Flow Failed
+
+==== 23:02:55 exit 1: maestro test flows/assert-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/assert-missing-2
+Assertion is false: id: no-such-id is visible
+
+Assertion 'id: no-such-id is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof4-228/work/mt4/assert-missing-2/2026-12-25_230230
+==== 23:03:43 exit 1: maestro test flows/assert-missing-text.yaml --test-output-dir /tmp/proof4-228/work/mt4/assert-missing-text-2
+Assertion is false: "No such text on this screen" is visible
+
+Assertion '"No such text on this screen" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof4-228/work/mt4/assert-missing-text-2/2026-12-25_230315
+==== 23:04:09 exit 1: maestro test flows/not-visible-but-present.yaml --test-output-dir /tmp/proof4-228/work/mt4/not-visible-but-present-2
+Assertion is false: "Network & internet" is not visible
+
+Assertion '"Network & internet" is not visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof4-228/work/mt4/not-visible-but-present-2/2026-12-25_230343
+==== 23:05:33 exit 1: maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt4/tap-missing-2
+Element not found: Id matching regex: no-such-id
+
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof4-228/work/mt4/tap-missing-2/2026-12-25_230508
+==== 23:06:08 exit 1: maestro test flows/assert-missing-text.yaml --test-output-dir /tmp/proof4-228/work/mt3/assert-missing-text
+Assertion is false: "No such text on this screen" is visible
+
+Assertion '"No such text on this screen" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof4-228/work/mt3/assert-missing-text/2026-12-25_230543
+==== 23:06:40 exit 1: maestro test flows/tap-missing.yaml --test-output-dir /tmp/proof4-228/work/mt3/tap-missing
+Element not found: Id matching regex: no-such-id
+
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof4-228/work/mt3/tap-missing/2026-12-25_230616
+==== 23:07:05 exit 1: maestro test flows/not-visible-but-present.yaml --test-output-dir /tmp/proof4-228/work/mt3/not-visible-but-present
+Assertion is false: "Network & internet" is not visible
+
+Assertion '"Network & internet" is not visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof4-228/work/mt3/not-visible-but-present/2026-12-25_230641

@@ -1,0 +1,124 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at 20019a5a695ddc29c0aaaf023480a5c569fada39: the first run of part D, stopped by hand in D3.
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5632" and "--device emulator-5632", because other emulators
+# that were not part of this run were attached to the same host. Each "$ ..." line is a command; "[exit N, T s]" is its
+# exit code and wall time. The home directory is written as ~ in this transcript; nothing else was altered.
+# Script: 00278-2026-12-25-device-walk-scripts-at-20019a5.txt
+# Device clock is local time (UTC-6); run on 2026-12-25.
+# In this run Maestro answered 'Device with id emulator-5632 is not connected' for every hierarchy read of D1, D2, and D2b,
+# and $MAESTRO was the plain wrapper that passes the answer on. The slider block therefore read nothing in D2 and sent no input.
+# D2c ran twice with a hierarchy that did connect. The run was stopped during D3 and part D was run again.
+
+
+==================================================================
+== D1. Settings > Sound: the SeekBar nodes and the text nodes beside them
+==================================================================
+
+$ "$ADB" shell am start -W -a android.settings.SOUND_SETTINGS | tail -1; sleep 3
+Complete
+[exit 0, 3.4 s]
+
+$ "$MAESTRO" hierarchy > /tmp/hierarchy-sound.json; jq -c '.. | objects | .attributes? | select(. != null) | select(.class == "android.widget.SeekBar")' /tmp/hierarchy-sound.json
+Device with id emulator-5632 is not connected
+[exit 0, 2.9 s]
+
+$ jq -r '.. | objects | .attributes? | select(. != null) | select((.text // "") != "") | [.text, .bounds] | @tsv' /tmp/hierarchy-sound.json | head -12
+[exit 0, 0.0 s]
+
+==================================================================
+== D1b. An id the app sets is in the dump of one screen and not of another (driving.md, the targeting ladder, rung 1): nodes with resource-id com.android.settings:id/search_action_bar in the Settings home dump of section A2, then in the Sound dump of D1
+==================================================================
+
+$ jq '[.. | objects | .attributes? | select(. != null) | select(.["resource-id"] == "com.android.settings:id/search_action_bar")] | length' /tmp/hierarchy.json /tmp/hierarchy-sound.json
+1
+[exit 0, 0.0 s]
+
+==================================================================
+== D2. The slider block of driving.md, verbatim (extracted from the file at the head), on Settings > Sound. For this step $ADB is bin/adb-vol, which also reads the media volume one second after each input call
+==================================================================
+
+$ cat slider.sh
+B=$("$MAESTRO" hierarchy | jq -r 'first(.. | objects
+  | select(.attributes?.class? == "android.widget.SeekBar") | .attributes.bounds)')
+re='^\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]$'       # "[189,711][1038,837]" -> 189 711 1038 837
+if [[ $B =~ $re ]] && (( BASH_REMATCH[3] > BASH_REMATCH[1] && BASH_REMATCH[4] > BASH_REMATCH[2] )); then
+  x0=${BASH_REMATCH[1]} y0=${BASH_REMATCH[2]} x1=${BASH_REMATCH[3]} y1=${BASH_REMATCH[4]}
+  y=$(( (y0 + y1) / 2 ))                                 # the center line of the track
+  x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the track
+  "$ADB" shell input swipe "$(x 10)" "$y" "$(x 90)" "$y" 500   # drag from 10% to 90% in 500 ms
+  "$ADB" shell input tap "$(x 40)" "$y"                        # or jump straight to 40%
+else
+  echo "no usable SeekBar bounds (read '$B'); no input sent" >&2; false
+fi
+[exit 0, 0.0 s]
+
+$ "$ADB" shell cmd media_session volume --get --stream 3 | tail -1
+[V] volume is 5 in range [0..15]
+[exit 0, 0.0 s]
+
+$ ADB=/tmp/proof4-228/bin/adb-vol; . ./slider.sh; echo "block status: $?"; echo "B=$B  x0=$x0 y0=$y0 x1=$x1 y1=$y1  y=$y  x(10)=$(x 10) x(40)=$(x 40) x(90)=$(x 90)"; echo "input calls: $(wc -l < vol.log)"; cat vol.log
+Device with id emulator-5632 is not connected
+no usable SeekBar bounds (read ''); no input sent
+block status: 1
+/tmp/proof4-228/lib.sh: line 7: x: command not found
+/tmp/proof4-228/lib.sh: line 7: x: command not found
+/tmp/proof4-228/lib.sh: line 7: x: command not found
+B=  x0= y0= x1= y1=  y=  x(10)= x(40)= x(90)=
+input calls: 0
+[exit 0, 2.4 s]
+
+$ "$ADB" shell cmd media_session volume --get --stream 3 | tail -1
+[V] volume is 5 in range [0..15]
+[exit 0, 0.0 s]
+
+==================================================================
+== D2b. The same block on the Settings home screen, which has no SeekBar
+==================================================================
+
+$ "$ADB" shell am start -W -n com.android.settings/.Settings | tail -1; sleep 3
+Complete
+[exit 0, 3.1 s]
+
+$ "$MAESTRO" hierarchy | jq '[.. | objects | select(.attributes?.class? == "android.widget.SeekBar")] | length'
+Device with id emulator-5632 is not connected
+[exit 0, 2.6 s]
+
+$ "$ADB" shell cmd media_session volume --get --stream 3 | tail -1
+[V] volume is 5 in range [0..15]
+[exit 0, 0.0 s]
+
+$ ADB=/tmp/proof4-228/bin/adb-vol; . ./slider.sh; echo "block status: $?"; echo "input calls: $(wc -l < vol.log)"; cat vol.log
+Device with id emulator-5632 is not connected
+no usable SeekBar bounds (read ''); no input sent
+block status: 1
+input calls: 0
+[exit 0, 2.6 s]
+
+$ "$ADB" shell cmd media_session volume --get --stream 3 | tail -1
+[V] volume is 5 in range [0..15]
+[exit 0, 0.0 s]
+
+==================================================================
+== D2c. The block twice more on Settings > Sound (volume before, after each input call, and the block's status)
+==================================================================
+
+$ echo "before: $("$ADB" shell cmd media_session volume --get --stream 3 | tail -1)"; ADB=/tmp/proof4-228/bin/adb-vol; . ./slider.sh; echo "block status: $?"; cat vol.log
+before: [V] volume is 5 in range [0..15]
+block status: 0
+after 'adb shell input swipe 273 774 953 774 500': [V] volume is 14 in range [0..15]
+after 'adb shell input tap 528 774': [V] volume is 6 in range [0..15]
+[exit 0, 8.2 s]
+
+$ echo "before: $("$ADB" shell cmd media_session volume --get --stream 3 | tail -1)"; ADB=/tmp/proof4-228/bin/adb-vol; . ./slider.sh; echo "block status: $?"; cat vol.log
+before: [V] volume is 6 in range [0..15]
+block status: 0
+after 'adb shell input swipe 273 774 953 774 500': [V] volume is 14 in range [0..15]
+after 'adb shell input tap 528 774': [V] volume is 6 in range [0..15]
+[exit 0, 8.5 s]
+
+==================================================================
+== D3. How long a missing element takes to fail (driving.md, Waits and assertions); the step durations are the ones Maestro records in commands.json; stderr of maestro is dropped here
+==================================================================
+
+$ cat flows/assert-missing.yaml | tail -1; "$MAESTRO" test flows/assert-missing.yaml --test-output-dir "$OUT/assert-missing" 2>/dev/null | grep -E 'FAILED|COMPLETED|WARNED|SKIPPED|Assertion|not found'

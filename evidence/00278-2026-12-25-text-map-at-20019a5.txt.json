@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md",
+    "skills/mobile-accessibility/SKILL.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "script: map each item the issue lists from main's core SKILL.md to its line at the head; list removed text with no counterpart",
+  "content_hash": "sha256:e2ecbfac5479c9cbd24818c7841b8d628198cc244591261e7ab5b3445fd640c9"
+}

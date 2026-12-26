@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "logs",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "20019a5a695ddc29c0aaaf023480a5c569fada39",
+  "capture_method": "the bundle block of capture.md on the device: three runs as written, a crash raised during the flow, a ready line that is never logged, adb with no serial and more than one device, and adb with an absent serial (g-bundle-controls-2.sh); script in 00278-2026-12-25-device-walk-scripts-at-20019a5.txt",
+  "content_hash": "sha256:547ea2a00908ea5ac2580e3f2262d0417a55c0e7bfbf1605a14c943cba2a4db4"
+}

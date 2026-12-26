@@ -1,0 +1,53 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at 20019a5a695ddc29c0aaaf023480a5c569fada39
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5632" and "--device emulator-5632", because other emulators
+# that were not part of this run were attached to the same host. Each "$ ..." line is a command; "[exit N, T s]" is its
+# exit code and wall time. The home directory is written as ~ in this transcript; nothing else was altered.
+# Script: 00278-2026-12-25-device-walk-scripts-at-20019a5.txt
+# Device clock is local time (UTC-6); run on 2026-12-25.
+# $MAESTRO re-sends a command that Maestro answers with 'not connected' (bin/maestro in the scripts file).
+# Run after 'D3 again'. Its 'D first run' rows are empty: the first run of part D left no finished run folder.
+
+
+== F1. Every assert and tapOn step: section, run folder under --test-output-dir, command, status, duration in ms
+B (flows)	<timestamp>/text-partial	assertConditionCommand	FAILED	17182
+B (flows)	<timestamp>/text-regex	assertConditionCommand	COMPLETED	1009
+B (flows)	<timestamp>/id-full	assertConditionCommand	COMPLETED	977
+B (flows)	<timestamp>/id-short	assertConditionCommand	COMPLETED	1019
+B (flows)	<timestamp>/assert-missing	assertConditionCommand	FAILED	17154
+B (flows)	<timestamp>/tap-missing	tapOnElement	FAILED	17099
+B (flows)	<timestamp>/text-content-description	assertConditionCommand	COMPLETED	1027
+B (flows)	<timestamp>/text-content-description	assertConditionCommand	COMPLETED	663
+B (flows)	<timestamp>/point-percent	tapOnPointV2Command	COMPLETED	2737
+B (flows)	<timestamp>/point-percent	assertConditionCommand	COMPLETED	128
+B (flows)	<timestamp>/point-absolute	tapOnPointV2Command	COMPLETED	2349
+B (flows)	<timestamp>/point-absolute	assertConditionCommand	COMPLETED	151
+B (flows)	login/<timestamp>/login-parts	tapOnElement	COMPLETED	4025
+B (flows)	login/<timestamp>/login-parts	assertConditionCommand	COMPLETED	133
+D	assert-missing/<timestamp>/assert-missing	assertConditionCommand	FAILED	17180
+D	assert-missing-optional/<timestamp>/assert-missing-optional	assertConditionCommand	WARNED	17224
+D	assert-missing-text/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17187
+D	not-visible-but-present/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17134
+D	tap-missing/<timestamp>/tap-missing	tapOnElement	FAILED	17099
+E (repeats)	assert-missing-2/<timestamp>/assert-missing	assertConditionCommand	FAILED	17179
+E (repeats)	assert-missing-text-2/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17145
+E (repeats)	not-visible-but-present-2/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17086
+E (repeats)	tap-missing-2/<timestamp>/tap-missing	tapOnElement	FAILED	17101
+
+== F2. Steps that did not succeed (FAILED or WARNED), by flow: runs, shortest, longest, and each duration
+all: 12 steps, 17086 to 17224 ms
+assert-missing             assertConditionCommand FAILED  runs=3 min=17154 max=17180 : 17154 17180 17179
+assert-missing-optional    assertConditionCommand WARNED  runs=1 min=17224 max=17224 : 17224
+assert-missing-text        assertConditionCommand FAILED  runs=2 min=17145 max=17187 : 17187 17145
+not-visible-but-present    assertConditionCommand FAILED  runs=2 min=17086 max=17134 : 17134 17086
+tap-missing                tapOnElement           FAILED  runs=3 min=17099 max=17101 : 17099 17099 17101
+text-partial               assertConditionCommand FAILED  runs=1 min=17182 max=17182 : 17182
+
+== F3. Steps that succeeded, by command: count, shortest, longest
+assertConditionCommand   count=8 min=128 max=1027
+tapOnElement             count=1 min=4025 max=4025
+tapOnPointV2Command      count=2 min=2349 max=2737
+
+== F4. Run folders (a folder holding commands.json) and how many of them hold manifest.json
+run folders: 19; with manifest.json: 19
