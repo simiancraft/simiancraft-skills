@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "written for the probe; bun fault-server.ts 46303 <request log>",
+  "content_hash": "sha256:5318305e158e672ca66786ce06e8b477140ba5d205a901eda854bbd53691bb9d"
+}

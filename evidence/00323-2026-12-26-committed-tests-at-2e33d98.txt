@@ -1,0 +1,28 @@
+# The committed describe "the prover's answer is believed only on the head it was given"
+# at 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1
+# bun 1.4.4, git version 2.53.0; checkout paths are printed as <checkout>, the test's temporary directory as <scratch>
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "believed only on the head it was given"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the prover's answer is believed only on the head it was given > believes a proof pinned to the lane head, naming its pull request [66.95ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=undefined [63.54ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=bun run ci [70.77ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand set at the head the coder gated [359.41ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the head moved [250.10ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the gated commit unknown [261.65ms]
+(pass) the prover's answer is believed only on the head it was given > does not leave a proof it refused for its record where the resume of a dead lane would believe it [120.61ms]
+(pass) the prover's answer is believed only on the head it was given > asks no record of an answer that is not proved [137.97ms]
+(pass) the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn [68.85ms]
+(pass) the prover's answer is believed only on the head it was given > removes the staging directory when the prover crashes, and on a proof-only turn [99.24ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof pinned to any other head: it describes a tree nobody will review [48.42ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof of a head the remote does not hold [37.33ms]
+(pass) the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch [90.69ms]
+(pass) the prover's answer is believed only on the head it was given > refuses an unprovable that tells the coder nothing to fix [46.04ms]
+
+ 14 pass
+ 148 filtered out
+ 0 fail
+ 118 expect() calls
+Ran 14 tests across 1 file. [1.77s]
+exit code: 0

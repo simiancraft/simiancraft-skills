@@ -1,0 +1,41 @@
+# The committed describe "the prover's answer is believed only on the head it was given"
+# test file at 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1, skills/prove-github-issue/lib/prove.ts at 480abe7b073e2e6708313f9716918a8ae12c8286 (the base)
+# bun 1.4.4, git version 2.53.0; checkout paths are printed as <checkout>, the test's temporary directory as <scratch>
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "believed only on the head it was given"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the prover's answer is believed only on the head it was given > believes a proof pinned to the lane head, naming its pull request [131.06ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=undefined [72.47ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=bun run ci [40.52ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand set at the head the coder gated [466.51ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the head moved [362.03ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the gated commit unknown [230.19ms]
+(pass) the prover's answer is believed only on the head it was given > does not leave a proof it refused for its record where the resume of a dead lane would believe it [118.98ms]
+(pass) the prover's answer is believed only on the head it was given > asks no record of an answer that is not proved [106.72ms]
+(pass) the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn [129.07ms]
+(pass) the prover's answer is believed only on the head it was given > removes the staging directory when the prover crashes, and on a proof-only turn [115.27ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof pinned to any other head: it describes a tree nobody will review [41.08ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof of a head the remote does not hold [32.76ms]
+3175 |       { branch: 'fix/thirtynine-39', gated: sha },
+3176 |       { kind: 'handoff', text: 'h' },
+3177 |     );
+3178 |     expect(result.verdict).toBe('failed');
+3179 |     // Git's own words follow the colon; their wording is git's, so only their presence is pinned.
+3180 |     expect(result.reason).toMatch(
+                                 ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /could not read unreachable\/fix\/thirtynine-39: \S.*unreachable/
+Received: "proved a8722b03e7ee, but unreachable/fix/thirtynine-39 is not there; log ends: 2026-12-26T08:37:52.696Z prover on #39 via fixture:<scratch>/proved-39.json in loop-39-prover-<id>.scope | fixture prover: <scratch>/proved-39.json -> loop-proof.json | exit code: 0"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:3180:27)
+(fail) the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch [55.47ms]
+(pass) the prover's answer is believed only on the head it was given > refuses an unprovable that tells the coder nothing to fix [40.97ms]
+
+ 13 pass
+ 148 filtered out
+ 1 fail
+ 117 expect() calls
+Ran 14 tests across 1 file. [1.99s]
+exit code: 1

@@ -1,0 +1,291 @@
+diff --git a/skills/fix-github-issue/lib/work-lanes.test.ts b/skills/fix-github-issue/lib/work-lanes.test.ts
+index 905ba877..e03ee16c 100644
+--- a/skills/fix-github-issue/lib/work-lanes.test.ts
++++ b/skills/fix-github-issue/lib/work-lanes.test.ts
+@@ -3624,3 +3624,286 @@ describe('a proof-only issue: nothing to code, so the prover takes it with no br
+     expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+   });
+ });
++
++describe('probe 303: what the prover check says of each read of the remote', () => {
++  type Scene = {
++    id: string;
++    what: string;
++    /** The remote the project names; `origin` is the fixture's real remote. */
++    remote: string;
++    /** Where that remote points, when it is not the fixture's own. */
++    url?: string;
++    push?: boolean;
++    /** The lane holds one commit more than was pushed. */
++    behind?: boolean;
++    /** What the stand-in `git` does on `ls-remote`; only with PROBE_GIT_MODE_FILE set. */
++    mode?: string;
++  };
++  const port = Number(process.env.PROBE_PORT ?? 46303);
++  const http = (kind: string) => `http://127.0.0.1:${port}/${kind}/o/r.git`;
++  const scenes: Scene[] = [
++    { id: 'A1', what: 'readable remote holds the proved head', remote: 'origin' },
++    { id: 'A2', what: 'readable remote has no such branch', remote: 'origin', push: false },
++    {
++      id: 'A3',
++      what: 'readable remote holds an older commit of the branch',
++      remote: 'origin',
++      behind: true,
++    },
++    { id: 'B1', what: 'remote name git cannot resolve', remote: 'unreachable' },
++    {
++      id: 'B2',
++      what: 'local path that is not there',
++      remote: 'gone',
++      url: '/nonexistent/probe-303/o/r.git',
++    },
++    {
++      id: 'N1',
++      what: 'host name that does not resolve',
++      remote: 'dns',
++      url: 'https://remote-outage.invalid/o/r.git',
++    },
++    {
++      id: 'N2',
++      what: 'connection refused',
++      remote: 'refused',
++      url: 'http://127.0.0.1:1/o/r.git',
++    },
++    {
++      id: 'N3',
++      what: 'network unreachable (IPv6 documentation address)',
++      remote: 'unroutable',
++      url: 'http://[2001:db8::1]:3128/o/r.git',
++    },
++    {
++      id: 'N4',
++      what: 'connection closed without an answer',
++      remote: 'closed',
++      url: `http://127.0.0.1:${port + 1}/o/r.git`,
++    },
++    {
++      id: 'N5',
++      what: 'ssh transport, connection refused',
++      remote: 'sshrefused',
++      url: 'ssh://git@127.0.0.1:1/o/r.git',
++    },
++    { id: 'H1', what: 'HTTP 401, no credential to offer', remote: 'h401', url: http('s401') },
++    {
++      id: 'H2',
++      what: 'HTTP 401, credential in the address refused',
++      remote: 'h401cred',
++      url: `http://probe-user:PROBE-SECRET-303@127.0.0.1:${port}/s401/o/r.git`,
++    },
++    { id: 'H3', what: 'HTTP 403', remote: 'h403', url: http('s403') },
++    {
++      id: 'H4',
++      what: 'HTTP 403, credential in the address',
++      remote: 'h403cred',
++      url: `http://probe-user:PROBE-SECRET-303@127.0.0.1:${port}/s403/o/r.git`,
++    },
++    { id: 'H5', what: 'HTTP 404', remote: 'h404', url: http('s404') },
++    { id: 'H6', what: 'HTTP 429 (rate limit)', remote: 'h429', url: http('s429') },
++    { id: 'H7', what: 'HTTP 500 with an HTML body', remote: 'h500', url: http('s500') },
++    { id: 'H8', what: 'HTTP 503 with an HTML body', remote: 'h503', url: http('s503') },
++    { id: 'H9', what: 'HTTP 200 with an HTML page', remote: 'hhtml', url: http('html') },
++    {
++      id: 'C1',
++      what: 'answer cut after the service line',
++      remote: 'cut1',
++      url: http('cut-header'),
++    },
++    { id: 'C2', what: 'answer cut inside a ref line', remote: 'cut2', url: http('cut-refs') },
++    {
++      id: 'G1',
++      what: 'github.com, a repository that cannot be read, no credential',
++      remote: 'live',
++      url: 'https://github.com/simiancraft/no-such-repository-probe-303.git',
++    },
++    {
++      id: 'S1',
++      what: 'git exits 1 and prints nothing',
++      remote: 'origin',
++      mode: 'silent',
++    },
++    { id: 'S2', what: 'git is killed by a signal', remote: 'origin', mode: 'kill' },
++    {
++      id: 'S3',
++      what: 'git exits 0 with a warning and no ref',
++      remote: 'origin',
++      mode: 'warn-exit-0',
++    },
++  ];
++  const only = process.env.PROBE_ONLY?.split(',');
++  const modeFile = process.env.PROBE_GIT_MODE_FILE;
++
++  it('prints one block a scene', async () => {
++    const out: string[] = [];
++    let n = 9300;
++    for (const scene of scenes) {
++      n += 1;
++      if (only && !only.includes(scene.id)) continue;
++      if (scene.mode && !modeFile) continue;
++      if (!scene.mode && modeFile) continue;
++      const dir = lane(n);
++      const branch = `fix/probe-${n}`;
++      const pushed = code(dir, branch, scene.push !== false);
++      let sha = pushed;
++      if (scene.behind) {
++        writeFileSync(join(dir, 'later.txt'), 'later\n');
++        git(dir, 'add', '.');
++        git(dir, 'commit', '-q', '-m', 'fix: later');
++        sha = git(dir, 'rev-parse', 'HEAD');
++      }
++      if (scene.url) {
++        try {
++          git(repo, 'remote', 'remove', scene.remote);
++        } catch {}
++        git(repo, 'remote', 'add', scene.remote, scene.url);
++      }
++      const answer = answerFile(`probe-${n}`, {
++        issue: n,
++        verdict: 'proved',
++        reason: 'proved',
++        pr: n,
++        sha,
++      });
++      if (scene.mode && modeFile) writeFileSync(modeFile, scene.mode);
++      const result = await runProve(
++        context(new FakeTracker(BOT), answer, { ...PROJECT, remote: scene.remote }),
++        issue(n),
++        dir,
++        { branch, gated: sha },
++        { kind: 'handoff', text: 'h' },
++      );
++      if (scene.mode && modeFile) writeFileSync(modeFile, '');
++      // The part before the log tail is the check's own sentence; names that differ a run are masked.
++      const [sentence] = result.reason.split('; log ends: ');
++      const shown = sentence
++        .replaceAll(sha.slice(0, 12), '<head>')
++        .replaceAll(pushed.slice(0, 12), '<pushed>')
++        .replaceAll(scratch, '<scratch>');
++      const kind =
++        result.verdict === 'proved'
++          ? 'proved'
++          : shown.includes('could not read')
++            ? 'unreadable'
++            : shown.includes('not there')
++              ? 'not there'
++              : 'other';
++      out.push(
++        `scene ${scene.id}: ${scene.what}`,
++        `  on the fixture remote: ${scene.push === false ? 'no branch' : scene.behind ? 'an older commit' : 'the proved head'}`,
++        `  verdict: ${result.verdict}`,
++        `  kind: ${kind}`,
++        `  lines in the sentence: ${shown.split('\n').length}`,
++        `  holds the placeholder secret: ${result.reason.includes('PROBE-SECRET-303') ? 'yes' : 'no'}`,
++        `  sentence: ${JSON.stringify(shown)}`,
++        '',
++      );
++    }
++    const text = out.join('\n');
++    console.log(text);
++    if (process.env.PROBE_OUT) writeFileSync(process.env.PROBE_OUT, text);
++  }, 300_000);
++});
++
++describe('probe 303 pipeline: a remote that answers the coder and refuses the prover', () => {
++  it('prints what the pipeline records', async () => {
++    const port = Number(process.env.PROBE_PORT ?? 46303);
++    const out: string[] = [];
++    for (const [n, spent] of [
++      [9351, 0],
++      [9352, 2],
++    ] as const) {
++      const branch = `fix/probe-pipeline-${n}`;
++      const answer = answerFile(`pipeline-${n}`, { issue: n, verdict: 'failed', reason: 'unused' });
++      writeFileSync(
++        answer.replace(/\.json$/, '.coder.json'),
++        JSON.stringify({
++          issue: n,
++          verdict: 'coded',
++          reason: 'done',
++          branch,
++          sha: '@LANE@',
++          gated: '@LANE@',
++          handoff: 'changed one file',
++        }),
++      );
++      // The coder commits and pushes to the fixture's real remote, which answers its check.
++      writeFileSync(
++        answer.replace(/\.json$/, '.coder.sh'),
++        [
++          `git switch -q -c ${branch}`,
++          'echo change > change.txt',
++          'git add change.txt',
++          "git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m 'fix: probe'",
++          `git push -q origin HEAD:refs/heads/${branch}`,
++          'sed -i "s/@LANE@/$(git rev-parse HEAD)/g" loop-code.json',
++        ].join('\n'),
++      );
++      writeFileSync(
++        answer.replace(/\.json$/, '.prover.json'),
++        JSON.stringify({ issue: n, verdict: 'proved', reason: 'proved', pr: n, sha: '@LANE@' }),
++      );
++      // During the prover's turn the remote starts answering 429; the branch is still on it.
++      writeFileSync(
++        answer.replace(/\.json$/, '.prover.sh'),
++        [
++          'sed -i "s/@LANE@/$(git rev-parse HEAD)/" loop-proof.json',
++          `git remote set-url origin http://127.0.0.1:${port}/s429/o/r.git`,
++        ].join('\n'),
++      );
++      const labelsSpent = spent ? [{ name: `loop/attempts: ${spent}` }] : [];
++      const io = new FakeTracker(BOT, [fakeIssue(n, { labels: labelsSpent })]);
++      const write = io.write.bind(io);
++      io.write = (op) => (op.argv[1] === 'pr' ? undefined : write(op));
++      const ctx = context(io, answer);
++      const lanes: string[] = [];
++      ctx.onLane = (event) => void lanes.push(event.lane);
++      const original = Bun.spawnSync;
++      const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) =>
++        args[0] === 'gh'
++          ? { exitCode: 0, stdout: Buffer.from('[]'), stderr: Buffer.from('') }
++          : original(args, opts as Parameters<typeof Bun.spawnSync>[1])) as typeof Bun.spawnSync);
++      let outcome: Awaited<ReturnType<typeof fixIssue>> | undefined;
++      let head = '';
++      try {
++        outcome = await fixIssue(ctx, {
++          ...issue(n),
++          labels: [...issue(n).labels, ...labelsSpent],
++        });
++      } finally {
++        spy.mockRestore();
++        git(repo, 'remote', 'set-url', 'origin', join(scratch, 'origin.git'));
++        head = git(repo, 'ls-remote', 'origin', `refs/heads/${branch}`).split(/\s/)[0] ?? '';
++      }
++      const mask = (text: string) =>
++        text
++          .replaceAll(head, '<head, 40 characters>')
++          .replaceAll(head.slice(0, 12), '<head>')
++          .replaceAll(scratch, '<scratch>')
++          .replace(/run=\S+/g, 'run=<run>')
++          .replace(/; log ends: .*/, '; log ends: <the last lines of the turn log>')
++          .replace(/ at=\S+ expires=\S+ token=\S+/, ' at=<time> expires=<time> token=<token>');
++      const node = io.view(n);
++      out.push(
++        `issue ${n}: ${spent} attempts spent before this one`,
++        `  the remote held the branch throughout: ${head ? 'yes' : 'no'}`,
++        `  outcome: ${outcome?.outcome}`,
++        `  lanes the card moved through: ${lanes.join(' ')}`,
++        `  labels after: ${(node?.labels.map((l) => l.name) ?? []).filter((l) => l.startsWith('loop/')).join(', ')}`,
++        `  outcome reason: ${JSON.stringify(mask(outcome?.reason ?? ''))}`,
++      );
++      for (const [i, comment] of (node?.comments ?? []).entries())
++        out.push(
++          `  comment ${i + 1}:`,
++          ...mask(comment.body)
++            .split('\n')
++            .map((line) => `    | ${line}`),
++        );
++      out.push('');
++    }
++    const text = out.join('\n');
++    console.log(text);
++  }, 120_000);
++});

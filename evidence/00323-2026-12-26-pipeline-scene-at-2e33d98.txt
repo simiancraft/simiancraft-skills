@@ -1,0 +1,53 @@
+# Probe 303, pipeline scene: fixIssue with fixture seats; the remote answers the coder's check, then answers 429 from the prover's turn on
+# at 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1 with probe.patch applied
+$ GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 PROBE_PORT=46303 bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "probe 303 pipeline"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+issue 9351: 0 attempts spent before this one
+  the remote held the branch throughout: yes
+  outcome: failed
+  lanes the card moved through: D1 D2 B1
+  labels after: loop/coded-by: fixture, loop/attempts: 1
+  outcome reason: "proved <head>, but could not read origin/fix/probe-pipeline-9351: remote: Too Many Requests\nfatal: unable to access 'http://127.0.0.1:46303/s429/o/r.git/': The requested URL returned error: 429; log ends: <the last lines of the turn log>"
+  comment 1:
+    | <!-- carve-claim kind=working run=<run> at=<time> expires=<time> token=<token> -->
+  comment 2:
+    | <!-- loop-step coded run=<run> branch=fix/probe-pipeline-9351 sha=<head, 40 characters> gated=<head, 40 characters> touches=code maker=fixture -->
+    | **Coded** at `<head>` on `fix/probe-pipeline-9351`; proving next.
+    | 
+    | changed one file
+  comment 3:
+    | <!-- carve-unclaim kind=working run=<run> -->
+
+issue 9352: 2 attempts spent before this one
+  the remote held the branch throughout: yes
+  outcome: dlq
+  lanes the card moved through: D1 D2 Q3
+  labels after: loop/coded-by: fixture, loop/dlq: work
+  outcome reason: "work dead letter: The worker failed 3 times on this issue and the loop stops trying. Last failure: proved <head>, but could not read origin/fix/probe-pipeline-9352: remote: Too Many Requests"
+  comment 1:
+    | <!-- carve-claim kind=working run=<run> at=<time> expires=<time> token=<token> -->
+  comment 2:
+    | <!-- loop-step coded run=<run> branch=fix/probe-pipeline-9352 sha=<head, 40 characters> gated=<head, 40 characters> touches=code maker=fixture -->
+    | **Coded** at `<head>` on `fix/probe-pipeline-9352`; proving next.
+    | 
+    | changed one file
+  comment 3:
+    | <!-- loop-note -->
+    | Moved to the work dead-letter queue.
+    | 
+    | The worker failed 3 times on this issue and the loop stops trying. Last failure: proved <head>, but could not read origin/fix/probe-pipeline-9352: remote: Too Many Requests
+    | fatal: unable to access 'http://127.0.0.1:46303/s429/o/r.git/': The requested URL returned error: 429; log ends: <the last lines of the turn log>
+    | 
+    | Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+  comment 4:
+    | <!-- carve-unclaim kind=working run=<run> -->
+
+(pass) probe 303 pipeline: a remote that answers the coder and refuses the prover > prints what the pipeline records [358.85ms]
+
+ 1 pass
+ 161 filtered out
+ 0 fail
+Ran 1 test across 1 file. [397.00ms]
+exit code: 0

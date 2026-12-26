@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "render"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/labels.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "the dead-letter comment of the pipeline scene at 2e33d98 sent to POST /markdown (mode gfm)",
+  "content_hash": "sha256:f13ddbcbdeca112bbc8ab17edcc46533ac181b5e9bdf99a1e82f2fefa025f898"
+}

@@ -1,0 +1,37 @@
+# Probe 303, stand-in scenes: a git first on PATH that passes every call to /usr/bin/git except a marked ls-remote
+# at 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1 with probe.patch applied
+$ PATH=<evidence>/bin:$PATH PROBE_GIT_MODE_FILE=<evidence>/mode GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "probe 303: what"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+scene S1: git exits 1 and prints nothing
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: unreadable
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but could not read origin/fix/probe-9323: "
+
+scene S2: git is killed by a signal
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: unreadable
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but could not read origin/fix/probe-9324: "
+
+scene S3: git exits 0 with a warning and no ref
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but origin/fix/probe-9325 is not there"
+
+(pass) probe 303: what the prover check says of each read of the remote > prints one block a scene [277.25ms]
+
+ 1 pass
+ 161 filtered out
+ 0 fail
+Ran 1 test across 1 file. [322.00ms]
+exit code: 0

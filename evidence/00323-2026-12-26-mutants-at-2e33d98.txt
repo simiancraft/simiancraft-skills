@@ -1,0 +1,71 @@
+# Fourteen single edits to skills/prove-github-issue/lib/prove.ts at 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1, each run under the committed tests
+# bun 1.4.4; run in a scratch checkout, the file restored after every edit
+$ bun mutants.ts
+file under edit: skills/prove-github-issue/lib/prove.ts
+focused run: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "believed only on the head it was given"
+unedited: exit 0, 0 failing
+
+M01: the new check removed (the base behaviour)
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M02: the check reversed: exit 0 is the unreadable one
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > believes a proof pinned to the lane head, naming its pull request
+    fails: the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=undefined
+    fails: the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=bun run ci
+    fails: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand set at the head the coder gated
+    fails: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the head moved
+    fails: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the gated commit unknown
+    fails: the prover's answer is believed only on the head it was given > does not leave a proof it refused for its record where the resume of a dead lane would believe it
+    fails: the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn
+    fails: the prover's answer is believed only on the head it was given > refuses a proof of a head the remote does not hold
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M03: only a positive exit code counts (a git killed by a signal has none)
+  SURVIVED the focused describe and the whole test file
+
+M04: only exit code 128 counts
+  SURVIVED the focused describe and the whole test file
+
+M05: git's error left out of the reason
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M06: stdout quoted in place of stderr
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M07: git's error not trimmed
+  SURVIVED the focused describe and the whole test file
+
+M08: the wording changed to "could not reach"
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M09: the branch left out of the reason
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M10: the remote left out of the reason
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M11: the comparison run before the exit code is read
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M12: an unreadable remote believed: the check returns nothing and the proof stands
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M13: the unreadable reason given the old words as well ("is not there")
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+M14: the verdict of an unreadable remote changed from failed to needs-human
+  KILLED by the focused describe
+    fails: the prover's answer is believed only on the head it was given > reports a remote it cannot read as unreadable, with the error, not as a missing branch
+
+14 edits: 11 killed, 3 survived
+exit code: 0

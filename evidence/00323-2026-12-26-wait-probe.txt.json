@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "bash wait-probe.sh 46305 with fault-server.ts listening; git 2.53.0",
+  "content_hash": "sha256:95dbb4fe1df909c6a93de9bbf735862535c099167e44a546522864343bc4df76"
+}

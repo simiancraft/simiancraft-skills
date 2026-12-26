@@ -1,0 +1,206 @@
+# Probe 303: one lane a scene, the branch pushed to the fixture's real remote, then the check run through runProve
+# at 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1 with probe.patch applied and skills/prove-github-issue/lib/prove.ts from 480abe7b073e2e6708313f9716918a8ae12c8286 (the base)
+# bun 1.4.4, git version 2.53.0, git run with no user or system configuration and terminal prompts off
+# <head> is the first 12 characters of the proved commit, <pushed> of the older commit the remote holds
+$ GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 PROBE_PORT=46303 bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "probe 303: what"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+scene A1: readable remote holds the proved head
+  on the fixture remote: the proved head
+  verdict: proved
+  kind: proved
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved"
+
+scene A2: readable remote has no such branch
+  on the fixture remote: no branch
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but origin/fix/probe-9302 is not there"
+
+scene A3: readable remote holds an older commit of the branch
+  on the fixture remote: an older commit
+  verdict: failed
+  kind: other
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but origin/fix/probe-9303 is <pushed>"
+
+scene B1: remote name git cannot resolve
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but unreachable/fix/probe-9304 is not there"
+
+scene B2: local path that is not there
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but gone/fix/probe-9305 is not there"
+
+scene N1: host name that does not resolve
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but dns/fix/probe-9306 is not there"
+
+scene N2: connection refused
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but refused/fix/probe-9307 is not there"
+
+scene N3: network unreachable (IPv6 documentation address)
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but unroutable/fix/probe-9308 is not there"
+
+scene N4: connection closed without an answer
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but closed/fix/probe-9309 is not there"
+
+scene N5: ssh transport, connection refused
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but sshrefused/fix/probe-9310 is not there"
+
+scene H1: HTTP 401, no credential to offer
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but h401/fix/probe-9311 is not there"
+
+scene H2: HTTP 401, credential in the address refused
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but h401cred/fix/probe-9312 is not there"
+
+scene H3: HTTP 403
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but h403/fix/probe-9313 is not there"
+
+scene H4: HTTP 403, credential in the address
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but h403cred/fix/probe-9314 is not there"
+
+scene H5: HTTP 404
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but h404/fix/probe-9315 is not there"
+
+scene H6: HTTP 429 (rate limit)
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but h429/fix/probe-9316 is not there"
+
+scene H7: HTTP 500 with an HTML body
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but h500/fix/probe-9317 is not there"
+
+scene H8: HTTP 503 with an HTML body
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but h503/fix/probe-9318 is not there"
+
+scene H9: HTTP 200 with an HTML page
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but hhtml/fix/probe-9319 is not there"
+
+scene C1: answer cut after the service line
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but cut1/fix/probe-9320 is not there"
+
+scene C2: answer cut inside a ref line
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but cut2/fix/probe-9321 is not there"
+
+scene G1: github.com, a repository that cannot be read, no credential
+  on the fixture remote: the proved head
+  verdict: failed
+  kind: not there
+  lines in the sentence: 1
+  holds the placeholder secret: no
+  sentence: "proved <head>, but live/fix/probe-9322 is not there"
+
+(pass) probe 303: what the prover check says of each read of the remote > prints one block a scene [1908.00ms]
+
+ 1 pass
+ 161 filtered out
+ 0 fail
+Ran 1 test across 1 file. [1.96s]
+exit code: 0
+
+# requests the local server saw during this run
+connection on 46304: closed without an answer
+GET /s401/o/r.git/info/refs?service=git-upload-pack authorization=none -> 401
+GET /s401/o/r.git/info/refs?service=git-upload-pack authorization=none -> 401
+GET /s401/o/r.git/info/refs?service=git-upload-pack authorization=sent -> 401
+GET /s403/o/r.git/info/refs?service=git-upload-pack authorization=none -> 403
+GET /s403/o/r.git/info/refs?service=git-upload-pack authorization=none -> 403
+GET /s404/o/r.git/info/refs?service=git-upload-pack authorization=none -> 404
+GET /s429/o/r.git/info/refs?service=git-upload-pack authorization=none -> 429
+GET /s500/o/r.git/info/refs?service=git-upload-pack authorization=none -> 500
+GET /s503/o/r.git/info/refs?service=git-upload-pack authorization=none -> 503
+GET /html/o/r.git/info/refs?service=git-upload-pack authorization=none -> 200
+GET /cut-header/o/r.git/info/refs?service=git-upload-pack authorization=none -> 200
+GET /cut-refs/o/r.git/info/refs?service=git-upload-pack authorization=none -> 200

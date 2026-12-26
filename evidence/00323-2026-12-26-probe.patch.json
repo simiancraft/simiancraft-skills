@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "git diff of the probe blocks added to skills/fix-github-issue/lib/work-lanes.test.ts at 2e33d98; apply with git apply",
+  "content_hash": "sha256:f47e8ef9ca0e75153e265ef2ef4f6097fd72317d569bdddc6edeae1d9b4bcd23"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "git diff --numstat, git rev-list --parents, git rev-parse, and grep at 2e33d98",
+  "content_hash": "sha256:f766c1c64e7c9310acc81fa96e5c912f44ced0f9dfe6d3c7ed7b181638d3bade"
+}

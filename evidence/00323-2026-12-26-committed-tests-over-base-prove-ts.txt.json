@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "control"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "the same command in a checkout at 2e33d98 after git checkout 480abe7b -- skills/prove-github-issue/lib/prove.ts",
+  "content_hash": "sha256:75ed9bd7b28121f2566db0565790bdd0cef3c615c60cde754c94482723274af3"
+}

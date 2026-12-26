@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "written for the stand-in scenes; passes every call but a marked ls-remote to /usr/bin/git",
+  "content_hash": "sha256:47b6eacc50db2e4cfeaf0c76df426eef9f171ee493adde291b75a3f237ff48b4"
+}

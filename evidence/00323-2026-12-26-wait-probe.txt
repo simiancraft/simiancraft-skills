@@ -1,0 +1,17 @@
+# What plain git does with a remote that never answers; no file of the repository is run
+$ bash wait-probe.sh 46305   (46305: a local listener that accepts and never answers)
+git: git version 2.53.0
+scene W1: a listener that accepts and never answers
+  address: http://127.0.0.1:46305/o/r.git
+  time limit put on the command here: 90 s
+  exit code: 124 (still waiting when the limit killed it)
+  seconds taken: 90
+  stdout bytes: 0
+  stderr: 
+scene W2: an address that drops every packet (192.0.2.1, a documentation address)
+  address: http://192.0.2.1:3128/o/r.git
+  time limit put on the command here: 400 s
+  exit code: 128
+  seconds taken: 137
+  stdout bytes: 0
+  stderr: fatal: unable to access 'http://192.0.2.1:3128/o/r.git/': Failed to connect to 192.0.2.1 port 3128 after 136146 ms: Could not connect to server|

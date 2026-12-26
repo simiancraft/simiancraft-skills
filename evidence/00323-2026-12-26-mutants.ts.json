@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "written for the mutation pass; bun mutants.ts from the root of a scratch checkout",
+  "content_hash": "sha256:f39b3e31be8b3fe4ce8655376ce09a75fdcccf41a418461e5d90ba39c5f6e538"
+}

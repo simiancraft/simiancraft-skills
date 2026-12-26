@@ -1,0 +1,16 @@
+# What the change touches, read from git
+$ git diff --numstat 480abe7b073e2e6708313f9716918a8ae12c8286 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1
+26	0	skills/fix-github-issue/lib/work-lanes.test.ts
+3	1	skills/prove-github-issue/SKILL.md
+8	1	skills/prove-github-issue/lib/prove.ts
+$ git rev-list --parents -1 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1
+2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1 480abe7b073e2e6708313f9716918a8ae12c8286
+$ git rev-parse 480abe7b:skills/fix-github-issue/lib/pipeline.ts 2e33d983:skills/fix-github-issue/lib/pipeline.ts   (the caller of the check: the same blob)
+7c06f39aee0e4a788582c2dd2822a17ff61cf0b5
+7c06f39aee0e4a788582c2dd2822a17ff61cf0b5
+$ git rev-parse 480abe7b:skills/code-github-issue/lib/code.ts 2e33d983:skills/code-github-issue/lib/code.ts   (the coder's check: the same blob)
+b508f0b07a22ba64660e9929f27f6c1dd52fff35
+b508f0b07a22ba64660e9929f27f6c1dd52fff35
+$ grep -n "could not read \${ctx.project.remote}" skills/code-github-issue/lib/code.ts skills/prove-github-issue/lib/prove.ts   (at 2e33d98)
+skills/code-github-issue/lib/code.ts:212:    return `could not read ${ctx.project.remote}/${branch}: ${remote.stderr.toString().trim()}`;
+skills/prove-github-issue/lib/prove.ts:322:          `proved ${head.slice(0, 12)}, but could not read ${ctx.project.remote}/${coded.branch}: ${remote.stderr.toString().trim()}; log ends: ${logTail(log

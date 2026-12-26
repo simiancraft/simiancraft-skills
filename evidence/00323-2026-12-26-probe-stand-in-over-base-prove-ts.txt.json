@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "probe",
+    "control"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "the same run with skills/prove-github-issue/lib/prove.ts checked out from 480abe7b",
+  "content_hash": "sha256:2bddee37c75797ae884dae4d8d34a7ca1041a58933040af91cca53dea3cdaef2"
+}

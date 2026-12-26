@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"believed only on the head it was given\" in a checkout at 2e33d98",
+  "content_hash": "sha256:9b07f21c5c39dab4761a5ef6b963edf2ae200389df960642ece912c8e0afcc0f"
+}

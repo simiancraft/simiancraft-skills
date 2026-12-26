@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "written to time plain git against a remote that never answers",
+  "content_hash": "sha256:c3463ba93c380862e8485517ae581df78d0b4d7be6574ed2c67c07dbdae4f3c9"
+}

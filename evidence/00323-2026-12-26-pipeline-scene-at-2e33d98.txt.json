@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1",
+  "capture_method": "probe.patch applied at 2e33d98, fault-server.ts listening on 46303, then the bun test line printed in the transcript",
+  "content_hash": "sha256:ea8847cbb126eec606e62a87874c3bccd39c4949db8b8cede6b31d2748e2082b"
+}

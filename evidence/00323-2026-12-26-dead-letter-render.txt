@@ -1,0 +1,40 @@
+# How the work dead-letter comment renders when the reason holds git's several lines
+# Source 1 is comment 3 of issue 9352 in the pipeline scene at 2e33d98384bf0f1ec71b818cbd2a1e7b28f10ee1, as the pipeline wrote it,
+# with the two masked names (<head>, <the last lines of the turn log>) replaced by plain text so the renderer does not read them as tags.
+# Source 2 is the same comment with the sentence of probe scene B1 (five lines, one of them blank) in place of the 429 sentence.
+# Rendered by GitHub's Markdown renderer: POST /markdown, mode gfm.
+
+===== source (429) =====
+<!-- loop-note -->
+Moved to the work dead-letter queue.
+
+The worker failed 3 times on this issue and the loop stops trying. Last failure: proved 0123456789ab, but could not read origin/fix/probe-pipeline-9352: remote: Too Many Requests
+fatal: unable to access 'http://127.0.0.1:46303/s429/o/r.git/': The requested URL returned error: 429; log ends: (the last lines of the turn log)
+
+Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+===== rendered (429) =====
+
+<p>Moved to the work dead-letter queue.</p>
+<p>The worker failed 3 times on this issue and the loop stops trying. Last failure: proved 0123456789ab, but could not read origin/fix/probe-pipeline-9352: remote: Too Many Requests<br>
+fatal: unable to access '<a href="http://127.0.0.1:46303/s429/o/r.git/" rel="nofollow">http://127.0.0.1:46303/s429/o/r.git/</a>': The requested URL returned error: 429; log ends: (the last lines of the turn log)</p>
+<p>Remove the <code class="notranslate">loop/dlq: work</code> label, or run the fix command with <code class="notranslate">--redrive</code>, to put it back with a fresh budget.</p>
+
+===== source (b1) =====
+<!-- loop-note -->
+Moved to the work dead-letter queue.
+
+The worker failed 3 times on this issue and the loop stops trying. Last failure: proved 0123456789ab, but could not read unreachable/fix/probe-9304: fatal: 'unreachable' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.; log ends: (the last lines of the turn log)
+
+Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+===== rendered (b1) =====
+
+<p>Moved to the work dead-letter queue.</p>
+<p>The worker failed 3 times on this issue and the loop stops trying. Last failure: proved 0123456789ab, but could not read unreachable/fix/probe-9304: fatal: 'unreachable' does not appear to be a git repository<br>
+fatal: Could not read from remote repository.</p>
+<p>Please make sure you have the correct access rights<br>
+and the repository exists.; log ends: (the last lines of the turn log)</p>
+<p>Remove the <code class="notranslate">loop/dlq: work</code> label, or run the fix command with <code class="notranslate">--redrive</code>, to put it back with a fresh budget.</p>
