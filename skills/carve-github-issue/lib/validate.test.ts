@@ -484,6 +484,26 @@ describe('validateCarving', () => {
     // A first carving has no record to keep faith with.
     expect(faultsOf(carving(), revisited)).toEqual([]);
   });
+  test('an amend may leave a withdrawn criterion without an owner, and no criterion that is still asked for', () => {
+    const amend = (a3: Carving['ledger'][number]) =>
+      carving({
+        mode: 'revisit',
+        verdict: 'amend',
+        criteria: [...carving().criteria, { id: 'A3', text: 'old ask' }],
+        ledger: [...carving().ledger, a3],
+      });
+    const a3 = { id: 'A3', text: 'old ask', owner: null };
+    expect(faultsOf(amend({ ...a3, status: 'withdrawn', cite: 'body' }), tree, 'revisit')).toEqual(
+      [],
+    );
+    expect(faultsOf(amend({ ...a3, status: 'withdrawn', cite: 'IC_5' }), tree, 'revisit')).toEqual(
+      [],
+    );
+    for (const status of ['open', 'orphaned', 'completed'] as const)
+      expect(faultsOf(amend({ ...a3, status }), tree, 'revisit')).toEqual([
+        'criterion A3 is owned by no piece of the chosen cut',
+      ]);
+  });
   test('depthOf is the ancestor count', () => {
     expect(depthOf(tree)).toBe(0);
   });

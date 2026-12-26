@@ -39,13 +39,21 @@ On a `carve` or `amend`:
 1. **The inventory is real and complete.** Every criterion in it is in the thread; nothing the
    thread asks for is missing from it. Ids carried forward name the same criterion as before.
    On a revisit the inventory starts from the previous ledger, which comes from the newest
-   record: a criterion that ledger carries as `withdrawn`, or one found only in an older record
-   or in the body as it read before an edit, is `overreach` when the answer gives it an owner
-   and the thread has not asked for it again since.
-2. **Cover.** The union of the pieces is the parent: no criterion unowned (`gap`), nothing the
-   parent did not ask for (`overreach`). For a width cut (interchangeable instances) judge
-   partition integrity instead: each instance in exactly one chunk, the manifest stable and
-   deduplicated, the same acceptance per chunk (`partition-intact` or `partition-broken`).
+   record. A criterion that ledger carries as `withdrawn` stays in the inventory, as a
+   `withdrawn` row with no owner. Giving it an owner, or bringing in a criterion found only in
+   an older record or in the body as it read before an edit, is `overreach` unless the thread
+   has asked for it again since.
+2. **Cover.** The union of the pieces is the parent: no criterion that needs an owner is left
+   without one (`gap`), nothing the parent did not ask for (`overreach`). Every criterion needs
+   an owner except a `withdrawn` one whose withdrawal holds and, in a partial cut, a `deferred`
+   one (check 7). Check each `withdrawn` row against what it cites: the cited comment must
+   retract the criterion, or, where the cite starts `body`, the trunk's body as it stands must
+   no longer ask for it (removed, or answered by the body itself). A row whose withdrawal holds
+   is covered with no owner and is not a `gap`. A row whose withdrawal does not hold is a
+   criterion the thread still asks for and no piece owns: `gap`. For a width cut
+   (interchangeable instances) judge partition integrity instead: each instance in exactly one
+   chunk, the manifest stable and deduplicated, the same acceptance per chunk (`partition-intact`
+   or `partition-broken`).
 3. **Each piece stands alone**: one bounded outcome, its own acceptance and proof available at its
    close, and the base usable after it lands in its stated order.
 4. **Dependencies are necessary and minimal**; every groundwork item has one owner, and no
