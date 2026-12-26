@@ -1,0 +1,17 @@
+# skills/fix-github-issue/lib/pool.test.ts, repeated 200 times per row, nothing edited
+# commit checked out: db0dc3e21ae010659843ae9352e00ea6cccacb7b; git status --porcelain prints 0 line(s)
+# bun 1.4.4; captured 2026-12-26T06:47:37Z; 128 processors; load average at the start: 32.45 33.08 34.19
+
+unpinned
+  runs that failed: 0 of 200
+
+pinned to processor 113
+  runs that failed: 0 of 200
+
+pinned to processor 113 beside 2 spinning shells on it
+  runs that failed: 0 of 200
+
+pinned to processor 113 beside 8 spinning shells on it
+  runs that failed: 0 of 200
+
+# load average at the end: 42.58 35.98 35.08
