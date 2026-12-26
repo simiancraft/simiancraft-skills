@@ -182,7 +182,8 @@ export function movedFromBase(ctx: Context, cwd: string, base: string): string |
  * Runs the prover on the lane's current head and returns its answer, or `failed` when the answer
  * cannot be believed: a crash, a kill at the cap, a verdict the driver does not know, a `proved`
  * pinned to a head that is not the lane's or carrying no passing record of the deciding command at
- * that head, or an `unprovable` that tells the coder nothing. The turn is given the configured CI
+ * that head, or an `unprovable` that tells the coder nothing. A remote that cannot be read is
+ * reported as unreadable, with git's error, never as a missing branch. The turn is given the configured CI
  * environment, so the runs the gate asks for are in it. On a
  * `proof-only` brief there is no branch to pin to, so the pin is the brief's `base`: `proved` is
  * believed when it carries the proof, names that commit, and the lane still holds nothing else.
@@ -314,6 +315,12 @@ export async function runProve(
         ['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${coded.branch}`],
         { cwd, stdout: 'pipe', stderr: 'pipe' },
       );
+      // A read that failed says nothing about the branch: empty output is "not there" only at exit 0.
+      if (remote.exitCode !== 0)
+        return fail(
+          issue.number,
+          `proved ${head.slice(0, 12)}, but could not read ${ctx.project.remote}/${coded.branch}: ${remote.stderr.toString().trim()}; log ends: ${logTail(logPath)}`,
+        );
       const onRemote = remote.stdout.toString().trim().split(/\s+/)[0] ?? '';
       if (onRemote !== head)
         return fail(
