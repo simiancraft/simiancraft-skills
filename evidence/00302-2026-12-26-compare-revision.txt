@@ -1,0 +1,142 @@
+# command:  python3 00302-2026-12-26-compare-revision.py 2897f7aea2b6302e38287ca86c60fd9c2c3986bd
+# reads:    transcripts stored on the evidence branch, with git show
+# captured: 2026-12-26T06:21Z; Python 3.14.4
+#
+#
+evidence commit 2897f7aea2b6302e38287ca86c60fd9c2c3986bd
+
+freshness-scenes-v3: freshness-scenes-v3-at-109267b (162 lines) against freshness-scenes-v3-at-1052cc1 (163 lines)
+  10 lines differ at the same line number; 61 scenes, 1 differ in any line, 1 in an answer line
+  any line:    58
+    scene 58  ({ ...import('./locales/' + name) }); its target moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+
+catch-up-probe: catch-up-probe-at-109267b (52 lines) against catch-up-probe-at-1052cc1 (52 lines)
+  0 lines differ at the same line number; 10 scenes, 0 differ in any line, 0 in an answer line
+  any line:    none
+
+operand-table-v3: operand-table-v3-at-109267b (333 lines) against operand-table-v3-at-1052cc1 (332 lines)
+  9 lines differ at the same line number; 162 rows, 1 differ in any line, 1 in an answer line
+  any line:    141
+    row 141  computed "({ ...import(name) })"
+        left:  followed=[] reported=no  => MISSED  (parses: yes)
+        right: followed=[] reported=yes  => fails closed  (parses: yes)
+
+real-load: real-load-at-109267b (122 lines) against real-load-at-1052cc1 (121 lines)
+  8 lines differ at the same line number; 38 rows, 1 differ in any line, 1 in an answer line
+  any line:    24
+    row 24  probe    ({ ...import('./locales/' + name) })
+        left:  run with name = 'fr': the locale module ran / walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => A REAL LOAD THE WALK NEITHER REPORTS NOR FOLLOWS
+        right: run with name = 'fr': the locale module ran / walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+
+real-load-added: real-load-added-at-109267b-02 (87 lines) against real-load-added-at-1052cc1 (85 lines)
+  87 lines differ at the same line number; 26 rows, 2 differ in any line, 2 in an answer line
+  any line:    20 21
+    row 20  spread   [...import('./locales/' + name)]
+        left:  run with name = 'fr': the child printed: threw TypeError | the locale module ran / walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => A REAL LOAD THE WALK NEITHER REPORTS NOR FOLLOWS
+        right: run with name = 'fr': the child printed: threw TypeError | the locale module ran / walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+    row 21  spread   Math.max(...import('./locales/' + name))
+        left:  run with name = 'fr': the child printed: threw TypeError | the locale module ran / walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => A REAL LOAD THE WALK NEITHER REPORTS NOR FOLLOWS
+        right: run with name = 'fr': the child printed: threw TypeError | the locale module ran / walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+
+escaped-quote-load: escaped-quote-load-at-109267b (16 lines) against escaped-quote-load-at-1052cc1 (16 lines)
+  0 lines differ at the same line number; 5 rows, 0 differ in any line, 0 in an answer line
+  any line:    none
+
+freshness-scenes-v4: freshness-scenes-v4-at-109267b (209 lines) against freshness-scenes-v4-at-1052cc1 (220 lines)
+  65 lines differ at the same line number; 84 scenes, 12 differ in any line, 12 in an answer line
+  any line:    58 62 63 64 65 66 69 70 71 73 82 83
+    scene 58  ({ ...import('./locales/' + name) }); its target moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+    scene 62  [...import('./locales/' + name)]; its target moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+    scene 63  Math.max(...import('./locales/' + name)); its target moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+    scene 64  ({ ...import(name) }); its target moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+    scene 65  ({ ...import /* locale */ ('./locales/' + name) }); its target moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+    scene 66  ({ ...import('./locales/' + name) }); an unrelated file moves (the cost)
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/unrelated.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+    scene 69  ({ ...import(('./locales/fr' as string)) }), one literal; its target moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"]
+    scene 70  a spread import in a module the change imports (not edited by it); the locale moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"] / log: import closure incomplete (a computed import() or require() in src/shared.ts); every base change counts as inside it
+    scene 71  a spread import two imports down; the locale moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/locales/fr.ts"] / log: import closure incomplete (a computed import() or require() in src/deep.ts); every base change counts as inside it
+    scene 73  release artifact arrives; the work loads by ({ ...import('../changelog/' + name) })
+        left:  behindBeyondNoise returned []
+        right: behindBeyondNoise returned ["changelog/1.0.1.md"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); keeping the catch-up
+    scene 82  a comment that says "rows...import(name)"; an unrelated file moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/unrelated.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+    scene 83  a string that says 'loading...import(' + name; an unrelated file moves
+        left:  staleAgainstBase returned []
+        right: staleAgainstBase returned ["src/unrelated.ts"] / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+
+freshness-scenes-v4: freshness-scenes-v4-at-43e26be (169 lines) against freshness-scenes-v4-at-1052cc1 (220 lines)
+  208 lines differ at the same line number; 84 scenes, 54 differ in any line, 52 in an answer line
+  any line:    01 02 03 04 10 11 12 15 16 17 18 21 22 23 24 25 26 27 28 29 33 36 37 38 39 40 42 43 44 45 46 47 48 49 50 51 52 53 54 56 58 59 62 63 64 65 66 69 70 71 73 82 83 84
+  answer line: 01 02 03 04 10 11 12 15 16 17 18 23 24 25 26 27 28 29 33 36 37 38 39 40 42 43 44 45 46 47 48 49 50 51 52 53 54 56 58 59 62 63 64 65 66 69 70 71 73 82 83 84
+
+catch-up-probe-v2: catch-up-probe-v2-at-109267b (80 lines) against catch-up-probe-v2-at-1052cc1 (89 lines)
+  36 lines differ at the same line number; 17 scenes, 4 differ in any line, 4 in an answer line
+  any line:    11 12 13 16
+    scene 11  ({ ...import('./locales/' + name) }); its target moves on the base
+        left:  said: the base moved (src/locales/fr.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/locales/fr.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/locales/fr.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 12  [...import(name)]; its target moves on the base
+        left:  said: the base moved (src/locales/fr.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/locales/fr.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/locales/fr.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 13  ({ ...import('./locales/' + name) }); an unrelated file moves (the cost)
+        left:  said: the base moved (src/unrelated.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/unrelated.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/unrelated.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 16  landing, release noise only; the work loads by ({ ...import('../changelog/' + name) })
+        left:  said: the base moved only by release noise (changelog/1.0.1.md); the merge brings it in, so no catch-up / catchUp returned null / lane head unchanged; remote branch unchanged
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); keeping the catch-up / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (changelog/1.0.1.md); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["changelog/1.0.1.md"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+
+catch-up-probe-v2: catch-up-probe-v2-at-43e26be (69 lines) against catch-up-probe-v2-at-1052cc1 (89 lines)
+  83 lines differ at the same line number; 17 scenes, 9 differ in any line, 9 in an answer line
+  any line:    01 02 03 04 09 11 12 13 16
+    scene 01  concatenation with a quoted prefix; its target moves on the base
+        left:  said: the base moved (src/locales/fr.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/locales/fr.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/locales/fr.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 02  interpolated template; its target moves on the base
+        left:  said: the base moved (src/locales/fr.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/locales/fr.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/locales/fr.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 03  variable in require(); its target moves on the base
+        left:  said: the base moved (src/locales/fr.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/locales/fr.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/locales/fr.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 04  concatenation; an unrelated file moves (the cost)
+        left:  said: the base moved (src/unrelated.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/unrelated.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/unrelated.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 09  landing, release noise only; the work loads by a computed operand
+        left:  said: the base moved only by release noise (changelog/1.0.1.md); the merge brings it in, so no catch-up / catchUp returned null / lane head unchanged; remote branch unchanged
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); keeping the catch-up / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (changelog/1.0.1.md); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["changelog/1.0.1.md"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 11  ({ ...import('./locales/' + name) }); its target moves on the base
+        left:  said: the base moved (src/locales/fr.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/locales/fr.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/locales/fr.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 12  [...import(name)]; its target moves on the base
+        left:  said: the base moved (src/locales/fr.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/locales/fr.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/locales/fr.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 13  ({ ...import('./locales/' + name) }); an unrelated file moves (the cost)
+        left:  said: the base moved (src/unrelated.ts); catching up before the review / catchUp returned overlap=[] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (src/unrelated.ts); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["src/unrelated.ts"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+    scene 16  landing, release noise only; the work loads by ({ ...import('../changelog/' + name) })
+        left:  said: the base moved only by release noise (changelog/1.0.1.md); the merge brings it in, so no catch-up / catchUp returned null / lane head unchanged; remote branch unchanged
+        right: log: import closure incomplete (a computed import() or require() in src/feature.ts); keeping the catch-up / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / said: the base moved (changelog/1.0.1.md); catching up before the review / log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it / catchUp returned overlap=["changelog/1.0.1.md"] netChangeIntact=true merged=true / lane head moved by the merge; remote branch pushed
+
+spread-load: spread-load-at-109267b (206 lines) against spread-load-at-1052cc1 (203 lines)
+  43 lines differ at the same line number; 64 rows, 30 differ in any line, 30 in an answer line
+  any line:    01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 26 27 29 30 31 32 33 55 56 58 62 63 64
+# exit: 0
