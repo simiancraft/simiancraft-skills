@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "written for this proof: the mutation pass over the shared-table code",
+  "content_hash": "sha256:db28ee5a82fafa5c86d17a4c819ae6d80037b135a676cc309508d0795df08dfe"
+}

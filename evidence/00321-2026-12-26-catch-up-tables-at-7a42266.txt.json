@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "freshness",
+    "pipeline"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "bun 00321-2026-12-26-catch-up-tables.ts from the root of a checkout at 7a42266",
+  "content_hash": "sha256:67f8a5651195f808d9957e529b5a26949a3b6647c59ac85eb08694de05124018"
+}

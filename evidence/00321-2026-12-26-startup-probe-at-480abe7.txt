@@ -1,0 +1,88 @@
+# What loadProjectConfig does with a sharedTables value, at 480abe7b073e2e6708313f9716918a8ae12c8286 (the commit before the change, which does not know the key).
+# Command, from the root of a checkout of that commit: bun 00321-2026-12-26-startup-probe.ts
+# Each row runs the loader in a child process, as an entry script does, and prints its exit code
+# and the fault lines that name the key.
+# Last line of the run: 27 rows; 5 as expected under the change
+
+row 01  the key omitted
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is absent
+row 02  declaredIn ['.sql.ts'] and the pgTable pattern (2 tables in 3 matched files)
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is set
+row 03  declaredIn ['db/'], a prefix: one declaring file among those matched is enough
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is set
+row 04  declaredIn ['db/kinds.sql.ts', 'db/glyphs.sql.ts']: an enum-only file beside a declaring one
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is set
+row 05  null
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 06  an array
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 07  a string ('db/')
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 08  an empty object
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 09  declaredIn alone
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 10  declaration alone
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 11  declaredIn empty
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 12  declaredIn a string, not an array
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 13  declaredIn holding an empty pattern
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 14  declaredIn holding a number
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 15  declaration empty
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 16  declaration a regular expression object, not its source
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 17  declaration that is not a regular expression ('pgTable(')
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 18  declaration with no named group
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 19  declaration with the symbol group only
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 20  declaration with the name group only
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 21  declaredIn that matches no tracked file ('schema/')
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 22  declaredIn that matches only a file nobody tracks
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 23  a pattern that derives no table from the files matched
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 24  declaredIn that matches the enum-only file alone ('db/kinds.sql.ts')
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 25  a matched declaration path that is a directory in the checkout
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+row 26  a tracked symbolic link among the matched files, pointing at a declaring file outside the tree
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is set
+row 27  the config directory is not a git repository
+      exit 0: starts; expected under the change: refuses  DIFFERS
+      started; project.sharedTables is set
+27 rows; 5 as expected under the change

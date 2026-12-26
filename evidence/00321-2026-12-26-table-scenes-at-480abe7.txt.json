@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "freshness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "480abe7b073e2e6708313f9716918a8ae12c8286",
+  "capture_method": "bun 00321-2026-12-26-table-scenes.ts from the root of a checkout at 480abe7",
+  "content_hash": "sha256:a67509e5274e39f2ec732d4d6a7937d746dc4134c39216e700cc9b0292a161e5"
+}

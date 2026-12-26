@@ -1,0 +1,38 @@
+# Seven added scenes for the shared-table freshness rule, at 480abe7b073e2e6708313f9716918a8ae12c8286 (the commit before the change, which does not know the key).
+# Command, from the root of a checkout of that commit: bun 00321-2026-12-26-table-scenes-added.ts
+# Last line of the run: 7 scenes; 2 answered as the rule expects before the merge; differing: 001 002 003 004 007
+
+scene 001  a nested template that holds a closing brace, then the name
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 002  an interpolation holding a string with a brace and a string with a backtick, then the name
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 003  an interpolation holding an object literal and then a nested template, then the name
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 004  the symbol inside a longer identifier first, and whole later in the file
+      before the merge: []
+      expected under the rule: ["src/later.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 005  a tag whose name ends in sql (mysql`...glyphs`) is not the sql tag
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 006  a tag whose name begins with sql (sqlx`...glyphs`) is not the sql tag
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 007  a tracked file the change edited is missing from the lane (deleted, uncommitted)
+      before the merge: []
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  DIFFERS
+7 scenes; 2 answered as the rule expects before the merge; differing: 001 002 003 004 007

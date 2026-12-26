@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "written for this proof: the spike's traces over an export of the adopter's pinned tree",
+  "content_hash": "sha256:7282c81ce91f0f0eb2e85b1f403160ef91eccb7a25e84a04a5c8fbd2285613a3"
+}

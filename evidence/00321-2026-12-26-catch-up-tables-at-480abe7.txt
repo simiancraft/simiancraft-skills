@@ -1,0 +1,58 @@
+# The pipeline's own catchUp over a lane whose config declares shared tables, at 480abe7b073e2e6708313f9716918a8ae12c8286 (the commit before the change, which does not know the key).
+# Command, from the root of a checkout of that commit: bun 00321-2026-12-26-catch-up-tables.ts
+# The overlap catchUp returns is what the driver reads to send a proof back or let it stand.
+
+scene 01  the change edits the reader; the base edits the writer of the same table
+      said: the base moved (db/glyphs/mutation.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 02  the same pair with no sharedTables in the config
+      said: the base moved (db/glyphs/mutation.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 03  the change edits the reader; the base edits a module naming another table
+      said: the base moved (db/prompts/mutation.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 04  the change edits the reader; the base edits a module naming no table
+      said: the base moved (src/unrelated.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 05  the change names no table; the base edits the writer
+      said: the base moved (db/glyphs/mutation.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 06  the change edits the reader; the base adds SQL text naming the table
+      said: the base moved (db/report.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 07  the change edits the reader; the base empties the writer, which no longer names the table
+      said: the base moved (db/glyphs/mutation.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 08  the change edits the reader; the base adds a name built at run time
+      said: the base moved (db/dynamic.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 09  the change builds a name at run time; the base edits a module naming another table
+      said: the base moved (db/prompts/mutation.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 10  the change edits the reader; the base changes the lockfile and the writer
+      said: the base moved (bun.lock, db/glyphs/mutation.ts); catching up before the review
+      catchUp returned overlap=["bun.lock"] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 11  landing, release noise only, and the noise spells the symbol
+      said: the base moved only by release noise (changelog/1.0.1.md); the merge brings it in, so no catch-up
+      catchUp returned null
+      lane head unchanged; remote branch unchanged
+scene 12  landing, release noise and the writer
+      said: the base moved (changelog/1.0.1.md, db/glyphs/mutation.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+scene 13  landing; the base edits a module naming no table
+      said: the base moved (src/unrelated.ts); catching up before the review
+      catchUp returned overlap=[] netChangeIntact=true merged=true
+      lane head moved by the merge; remote branch pushed
+13 scenes
+exit 0

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "written for this proof: a directory at a changed source path, at two commits",
+  "content_hash": "sha256:4846c6b89837419e88af50751e5615fd9120b158db5725058fca47c171f39065"
+}

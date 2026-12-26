@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "written for this proof: the scene probe for the shared-table rule",
+  "content_hash": "sha256:cba4446b377286856ba4e9c5108840f75caa3082ba5f5a7d79ef7c072d555be6"
+}

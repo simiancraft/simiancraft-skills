@@ -1,0 +1,24 @@
+# Four probes stored on the evidence branch by earlier freshness changes, none of which sets sharedTables, run unchanged
+# at 7a42266034a15fcd332e000cdb7354ced1618abd and at 480abe7b073e2e6708313f9716918a8ae12c8286, and their whole output compared.
+# Command for each, from the root of a checkout: bun <the stored script>; each script is at evidence/<name> on the evidence branch.
+# A config without the key should answer every scene exactly as before the change.
+
+00302-2026-12-26-freshness-scenes-v4.ts
+    at 7a42266: 221 lines, sha256 85cb9100598f5502b06704fe4a128ecb3bc757699c9596588e0ad00ff96da234
+    at 480abe7: 221 lines, sha256 85cb9100598f5502b06704fe4a128ecb3bc757699c9596588e0ad00ff96da234
+    lines that differ: 0; last lines at 7a42266: 84 scenes | exit 0
+
+00301-2026-12-26-consumer-probe-v5.ts
+    at 7a42266: 497 lines, sha256 fa9748869c5f114bf06f50f43e33159cf3a75fe90590e0ef1cc56ce515b2cf32
+    at 480abe7: 497 lines, sha256 fa9748869c5f114bf06f50f43e33159cf3a75fe90590e0ef1cc56ce515b2cf32
+    lines that differ: 0; last lines at 7a42266: 154   the forward walk from main.ts holds [] of the lane's change | exit 0
+
+00301-2026-12-26-catch-up-probe-v5.ts
+    at 7a42266: 241 lines, sha256 a388f30a8c72777a7d44b769f14a0e1a2e174300c0d63161a9122335dde05902
+    at 480abe7: 241 lines, sha256 a388f30a8c72777a7d44b769f14a0e1a2e174300c0d63161a9122335dde05902
+    lines that differ: 0; last lines at 7a42266: tracker writes during the scenes: 0 | exit 0
+
+00302-2026-12-26-catch-up-probe-v2.ts
+    at 7a42266: 90 lines, sha256 a8e5267f9b085a7fba94acb6aff488f5f63f9f56233bcf47f56b6e3f4cadb528
+    at 480abe7: 90 lines, sha256 a8e5267f9b085a7fba94acb6aff488f5f63f9f56233bcf47f56b6e3f4cadb528
+    lines that differ: 0; last lines at 7a42266: 17 scenes | exit 0

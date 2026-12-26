@@ -1,0 +1,249 @@
+# One text edit at a time to the shared-table code at 7a42266034a15fcd332e000cdb7354ced1618abd, then the module test file; an edit the tests
+# let through is then run against the table scenes, and the scenes whose lines change are named.
+# The closing tally line is read with the last scene, so scene 108 is listed whenever any scene changes.
+# Command, from the root of a scratch checkout of that commit: bun 00321-2026-12-26-mutants.ts 00321-2026-12-26-table-scenes.ts
+# Run here as two slices (1-37 and 38-74) in two scratch checkouts, joined below.
+# Counted from the lines below: 74 edits, 57 caught by the test file, 17 passed it, 0 not applied.
+
+edit 01  the table hits are not joined to the answer  [staleness.ts]
+         caught: exit 1, 178 pass, 10 fail
+         first failing: staleAgainstBase: modules that share a database table > says yes when the base changed a writer of the table the change reads, with no import between them
+edit 02  a scan that could not finish is read as no hit  [staleness.ts]
+         caught: exit 1, 184 pass, 4 fail
+         first failing: staleAgainstBase: modules that share a database table > counts every incoming file when a file the change edited cannot be read as one
+edit 03  a scan that could not finish writes no log line  [staleness.ts]
+         caught: exit 1, 184 pass, 4 fail
+         first failing: staleAgainstBase: modules that share a database table > counts every incoming file when a file the change edited cannot be read as one
+edit 04  a hit writes no log line  [staleness.ts]
+         caught: exit 1, 185 pass, 3 fail
+         first failing: staleAgainstBase: modules that share a database table > says yes when the base changed a writer of the table the change reads, with no import between them
+edit 05  the scan is handed every changed file, release noise included  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > does not count a release artifact that names the table
+edit 06  the rule runs with no sharedTables in the config  [staleness.ts]
+         caught: exit 1, 178 pass, 10 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says no when the movement is outside the import closure, though the lane is behind
+edit 07  the rule never runs  [staleness.ts]
+         caught: exit 1, 174 pass, 14 fail
+         first failing: staleAgainstBase: modules that share a database table > says yes when the base changed a writer of the table the change reads, with no import between them
+edit 08  zero derived tables is not a failure  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > counts every incoming file when the declaration files derive no table in the lane
+edit 09  a change that names no table still scans the base  [staleness.ts]
+         caught: exit 1, 186 pass, 2 fail
+         first failing: staleAgainstBase: modules that share a database table > says no when the change itself names no table, whatever the base changed
+edit 10  a run-time name in the change is ignored  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > takes a relation name built at run time in the change for every table
+edit 11  a run-time name in the change still narrows to the tables it names  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > takes a relation name built at run time in the change for every table
+edit 12  every table is a candidate whatever the change names  [staleness.ts]
+         caught: exit 1, 183 pass, 5 fail
+         first failing: staleAgainstBase: modules that share a database table > says no when the base changed a module that names another table, or names none
+edit 13  a path the change removed is read from the lane anyway  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > reads past a path that a directory replaced, in the change and on the base
+edit 14  the incoming file is read at the pinned base only  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > says yes when the base stopped naming the table, or removed the file that named it
+edit 15  the incoming file is read at the merge base only  [staleness.ts]
+         caught: exit 1, 182 pass, 6 fail
+         first failing: staleAgainstBase: modules that share a database table > matches the symbol as a whole word, not inside a longer identifier
+edit 16  the earlier side is the proof head, not the merge base  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 17  a run-time name on the base is ignored  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > takes a relation name built at run time on the base for every table
+edit 18  a named table on the base is ignored unless a run-time name sits beside it  [staleness.ts]
+         caught: exit 1, 179 pass, 9 fail
+         first failing: staleAgainstBase: modules that share a database table > says yes when the base changed a writer of the table the change reads, with no import between them
+edit 19  the incoming blobs are not charged to the budget  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > counts every incoming file when the scan would pass its byte cap, and only when it has to scan
+edit 20  a failed scan is swallowed as no hit  [staleness.ts]
+         caught: exit 1, 184 pass, 4 fail
+         first failing: staleAgainstBase: modules that share a database table > counts every incoming file when a file the change edited cannot be read as one
+edit 21  a submodule among the incoming files is skipped  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > counts every incoming file when one of them is a submodule, which holds no text
+edit 22  a directory at an incoming path is an error  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > reads past a path that a directory replaced, in the change and on the base
+edit 23  pathspecs are not literal  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > reads an incoming file whose name git would take for pathspec magic
+edit 24  the byte cap is never enforced  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > counts every incoming file when the scan would pass its byte cap, and only when it has to scan
+edit 25  the file cap is never enforced  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 26  the byte cap is a byte lower (>=)  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 27  a directory at a changed path reads as nothing  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > counts every incoming file when a file the change edited cannot be read as one
+edit 28  a symbolic link is followed to the file it points at  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > does not follow a symbolic link the change adds to the text it points at
+edit 29  a missing path is an error (ENOENT)  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 30  a path under a file is an error (ENOTDIR)  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 31  the symbol matches inside a longer identifier  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > matches the symbol as a whole word, not inside a longer identifier
+edit 32  the symbol matches with an identifier character before it  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > matches the symbol as a whole word, not inside a longer identifier
+edit 33  the symbol matches with an identifier character after it  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > matches the symbol as a whole word, not inside a longer identifier
+edit 34  a dollar sign is not an identifier character  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > matches the symbol as a whole word, not inside a longer identifier
+edit 35  only the first occurrence of the symbol is looked at  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 36  the symbol is not looked for  [staleness.ts]
+         caught: exit 1, 176 pass, 12 fail
+         first failing: staleAgainstBase: modules that share a database table > says yes when the base changed a writer of the table the change reads, with no import between them
+edit 37  the SQL name is not looked for  [staleness.ts]
+         caught: exit 1, 186 pass, 2 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edits 1 to 37: 37 applied, 31 caught by the test file, 6 passed it
+  passed: 16 the earlier side is the proof head, not the merge base
+  passed: 25 the file cap is never enforced
+  passed: 26 the byte cap is a byte lower (>=)
+  passed: 29 a missing path is an error (ENOENT)
+  passed: 30 a path under a file is an error (ENOTDIR)
+  passed: 35 only the first occurrence of the symbol is looked at
+
+edit 38  the SQL name is looked for in the whole text  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edit 39  the SQL name is matched in its declared case only  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edit 40  a .sql file is not SQL throughout  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edit 41  a .SQL ending in upper case is not a .sql file  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 021, 108
+edit 42  a tagged template is not SQL  [staleness.ts]
+         caught: exit 1, 186 pass, 2 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edit 43  type arguments are not read past  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edit 44  no gap is allowed between the tag and its template  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 030, 031, 044, 108
+edit 45  a longer identifier ending in sql is the tag  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 46  a longer identifier beginning with sql is the tag  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 47  sql.raw is not a member that takes SQL  [staleness.ts]
+         caught: exit 1, 186 pass, 2 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edit 48  sql.identifier is not a member that takes a name  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > takes a relation name built at run time on the base for every table
+edit 49  a computed operand is not a run-time name  [staleness.ts]
+         caught: exit 1, 186 pass, 2 fail
+         first failing: staleAgainstBase: modules that share a database table > takes a relation name built at run time on the base for every table
+edit 50  a literal operand's text is not SQL  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edit 51  a literal operand is a run-time name  [staleness.ts]
+         caught: exit 1, 186 pass, 2 fail
+         first failing: staleAgainstBase: modules that share a database table > reads the SQL name inside SQL text, in any case, and nowhere else
+edit 52  a nested template in an interpolation is not read past  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 53  a string in an interpolation is not read past  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 54  an interpolation ends at its first closing brace  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 55  an escaped backtick ends the template  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 037, 108
+edit 56  a template that never closes reads as nothing  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 093, 108
+edit 57  a declaration that fills one group is a table  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > reads each declaration the pattern matches, and skips one that fills only one group
+edit 58  the pattern is matched once per file  [staleness.ts]
+         caught: exit 1, 171 pass, 17 fail
+         first failing: staleAgainstBase: modules that share a database table > says yes when the base changed a writer of the table the change reads, with no import between them
+edit 59  the pattern has no multi-line flag  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > reads each declaration the pattern matches, and skips one that fills only one group
+edit 60  every tracked file is a declaration file  [staleness.ts]
+         caught: exit 1, 186 pass, 2 fail
+         first failing: sharedTables: the config key and what it finds at startup > refuses a key that finds no declaration file, or derives no table from those it finds
+edit 61  startup: no declaration file is not a fault  [staleness.ts]
+         caught: exit 1, 186 pass, 2 fail
+         first failing: sharedTables: the config key and what it finds at startup > refuses a key that finds no declaration file, or derives no table from those it finds
+edit 62  startup: zero derived tables is not a fault  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > refuses a key that finds no declaration file, or derives no table from those it finds
+edit 63  startup: a failed listing is not a fault  [staleness.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > refuses a key that finds no declaration file, or derives no table from those it finds
+edit 64  startup: an unreadable declaration path is not a fault  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 65  startup: the tree is never read  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > refuses startup through loadProjectConfig, and starts on a key that finds its tables
+edit 66  startup: the shape is never checked  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > refuses startup through loadProjectConfig, and starts on a key that finds its tables
+edit 67  startup: the fault is found and not reported  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > refuses startup through loadProjectConfig, and starts on a key that finds its tables
+edit 68  shape: an empty declaredIn is accepted  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > accepts an omitted key and a well-formed one, and rejects every other shape
+edit 69  shape: a non-string pattern is accepted  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > accepts an omitted key and a well-formed one, and rejects every other shape
+edit 70  shape: an empty pattern is accepted  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > accepts an omitted key and a well-formed one, and rejects every other shape
+edit 71  shape: an empty declaration is accepted  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > accepts an omitted key and a well-formed one, and rejects every other shape
+edit 72  shape: a missing name group is accepted  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > accepts an omitted key and a well-formed one, and rejects every other shape
+edit 73  shape: a missing symbol group is accepted  [config.ts]
+         caught: exit 1, 187 pass, 1 fail
+         first failing: sharedTables: the config key and what it finds at startup > accepts an omitted key and a well-formed one, and rejects every other shape
+edit 74  shape: an array is taken for the object  [config.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edits 38 to 74: 37 applied, 26 caught by the test file, 11 passed it
+  passed: 41 a .SQL ending in upper case is not a .sql file
+  passed: 44 no gap is allowed between the tag and its template
+  passed: 45 a longer identifier ending in sql is the tag
+  passed: 46 a longer identifier beginning with sql is the tag
+  passed: 52 a nested template in an interpolation is not read past
+  passed: 53 a string in an interpolation is not read past
+  passed: 54 an interpolation ends at its first closing brace
+  passed: 55 an escaped backtick ends the template
+  passed: 56 a template that never closes reads as nothing
+  passed: 64 startup: an unreadable declaration path is not a fault
+  passed: 74 shape: an array is taken for the object

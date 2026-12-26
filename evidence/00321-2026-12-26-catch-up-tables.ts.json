@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "written for this proof: the pipeline's catchUp over a lane whose config declares shared tables",
+  "content_hash": "sha256:d242f36b998a79e3f35d3ff803a6966428100bb616923772003b368981f12421"
+}

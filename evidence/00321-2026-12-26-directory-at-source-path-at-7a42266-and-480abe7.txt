@@ -1,0 +1,10 @@
+# A path the change edited, with a source ending, that is a directory in the lane: staleAgainstBase at two commits.
+# Command, from the root of a checkout: bun 00321-2026-12-26-directory-at-source-path.ts ("head" is 7a42266, "main" is 480abe7).
+# The throw is in the import walk, which this change does not touch; it is the same at both commits.
+
+== head
+sharedTables absent: THREW EISDIR: illegal operation on a directory, read
+sharedTables set:    THREW EISDIR: illegal operation on a directory, read
+== main
+sharedTables absent: THREW EISDIR: illegal operation on a directory, read
+sharedTables set:    THREW EISDIR: illegal operation on a directory, read

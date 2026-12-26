@@ -1,0 +1,120 @@
+# One incoming file built to make the SQL reader retry, at 7a42266034a15fcd332e000cdb7354ced1618abd. Each call runs in a child process under a 30 s limit.
+# Command, from the root of a checkout of that commit: bun 00321-2026-12-26-scan-cost.ts hostile
+# Times are from one run on a shared host under load; read them for their growth, row to row.
+
+shape: plain text of the same length (the control): "x" repeated
+  row 01   100000 repeats,   600000 bytes
+          sharedTables set:        19 ms in the call (30 ms for the process); 0 file(s) answered
+          sharedTables absent:      9 ms in the call (19 ms for the process); 0 file(s) answered
+  row 02  1000000 repeats,  6000000 bytes
+          sharedTables set:        22 ms in the call (31 ms for the process); 0 file(s) answered
+          sharedTables absent:      9 ms in the call (20 ms for the process); 0 file(s) answered
+shape: the tag with type arguments and no template after it: "sql<a>\n" repeated
+  row 03     1000 repeats,     7000 bytes
+          sharedTables set:        19 ms in the call (28 ms for the process); 0 file(s) answered
+          sharedTables absent:     11 ms in the call (20 ms for the process); 0 file(s) answered
+  row 04     4000 repeats,    28000 bytes
+          sharedTables set:        71 ms in the call (80 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+  row 05    16000 repeats,   112000 bytes
+          sharedTables set:       823 ms in the call (834 ms for the process); 0 file(s) answered
+          sharedTables absent:      9 ms in the call (18 ms for the process); 0 file(s) answered
+  row 06    64000 repeats,   448000 bytes
+          sharedTables set:     11726 ms in the call (11737 ms for the process); 0 file(s) answered
+          sharedTables absent:      8 ms in the call (18 ms for the process); 0 file(s) answered
+shape: the tag, then a type that never closes: "sql<a " repeated
+  row 07     1000 repeats,     6000 bytes
+          sharedTables set:        20 ms in the call (29 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+  row 08     4000 repeats,    24000 bytes
+          sharedTables set:        55 ms in the call (67 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (20 ms for the process); 0 file(s) answered
+  row 09    16000 repeats,    96000 bytes
+          sharedTables set:       595 ms in the call (606 ms for the process); 0 file(s) answered
+          sharedTables absent:     12 ms in the call (22 ms for the process); 0 file(s) answered
+  row 10    64000 repeats,   384000 bytes
+          sharedTables set:      8561 ms in the call (8574 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (20 ms for the process); 0 file(s) answered
+shape: the tag, then a comment that never closes: "sql/*" repeated
+  row 11     1000 repeats,     5000 bytes
+          sharedTables set:        16 ms in the call (25 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+  row 12     4000 repeats,    20000 bytes
+          sharedTables set:        29 ms in the call (38 ms for the process); 0 file(s) answered
+          sharedTables absent:      9 ms in the call (18 ms for the process); 0 file(s) answered
+  row 13    16000 repeats,    80000 bytes
+          sharedTables set:       247 ms in the call (260 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+  row 14    64000 repeats,   320000 bytes
+          sharedTables set:      3878 ms in the call (3889 ms for the process); 0 file(s) answered
+          sharedTables absent:     11 ms in the call (21 ms for the process); 0 file(s) answered
+shape: templates that open an interpolation and never close: "sql`${" repeated
+  row 15      500 repeats,     3000 bytes
+          sharedTables set:        24 ms in the call (33 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (20 ms for the process); 0 file(s) answered
+  row 16     2000 repeats,    12000 bytes
+          sharedTables set:        53 ms in the call (65 ms for the process); 0 file(s) answered
+          sharedTables absent:     12 ms in the call (22 ms for the process); 0 file(s) answered
+  row 17     8000 repeats,    48000 bytes
+          sharedTables set:       570 ms in the call (594 ms for the process); 0 file(s) answered
+          sharedTables absent:      9 ms in the call (19 ms for the process); 0 file(s) answered
+  row 18    32000 repeats,   192000 bytes
+          sharedTables set:        24 ms in the call (34 ms for the process); 1 file(s) answered; log: shared tables not judged (Maximum call stack size exceeded.); every base change counts as reaching one
+          sharedTables absent:     15 ms in the call (25 ms for the process); 0 file(s) answered
+shape: one template with many interpolations, each holding a nested tagged template
+  row 19     1000 repeats,    10005 bytes
+          sharedTables set:        24 ms in the call (33 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+  row 20     4000 repeats,    40005 bytes
+          sharedTables set:        23 ms in the call (34 ms for the process); 0 file(s) answered
+          sharedTables absent:     11 ms in the call (20 ms for the process); 0 file(s) answered
+  row 21    16000 repeats,   160005 bytes
+          sharedTables set:        25 ms in the call (35 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (20 ms for the process); 0 file(s) answered
+  row 22    64000 repeats,   640005 bytes
+          sharedTables set:        30 ms in the call (40 ms for the process); 0 file(s) answered
+          sharedTables absent:     12 ms in the call (22 ms for the process); 0 file(s) answered
+shape: templates that never close: "sql`a " repeated with no second backtick... one opening backtick each
+  row 23     1000 repeats,     6000 bytes
+          sharedTables set:        19 ms in the call (30 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (20 ms for the process); 0 file(s) answered
+  row 24     4000 repeats,    24000 bytes
+          sharedTables set:        21 ms in the call (32 ms for the process); 0 file(s) answered
+          sharedTables absent:      9 ms in the call (18 ms for the process); 0 file(s) answered
+  row 25    16000 repeats,    96000 bytes
+          sharedTables set:        20 ms in the call (30 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+  row 26    64000 repeats,   384000 bytes
+          sharedTables set:        27 ms in the call (37 ms for the process); 0 file(s) answered
+          sharedTables absent:     13 ms in the call (23 ms for the process); 0 file(s) answered
+shape: the member with an operand in deep parentheses: "sql.raw(" then "(" repeated
+  row 27     1000 repeats,     1008 bytes
+          sharedTables set:        16 ms in the call (25 ms for the process); 1 file(s) answered; log: the base reached a table this change names: src/hostile.txt builds a relation name at run time
+          sharedTables absent:      9 ms in the call (18 ms for the process); 0 file(s) answered
+  row 28    16000 repeats,    16008 bytes
+          sharedTables set:        19 ms in the call (27 ms for the process); 1 file(s) answered; log: the base reached a table this change names: src/hostile.txt builds a relation name at run time
+          sharedTables absent:      9 ms in the call (18 ms for the process); 0 file(s) answered
+  row 29    64000 repeats,    64008 bytes
+          sharedTables set:        15 ms in the call (25 ms for the process); 1 file(s) answered; log: the base reached a table this change names: src/hostile.txt builds a relation name at run time
+          sharedTables absent:      9 ms in the call (19 ms for the process); 0 file(s) answered
+shape: the member repeated with an operand that never ends: "sql.raw('" repeated
+  row 30     1000 repeats,     9000 bytes
+          sharedTables set:        21 ms in the call (31 ms for the process); 1 file(s) answered; log: the base reached a table this change names: src/hostile.txt builds a relation name at run time
+          sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+  row 31     4000 repeats,    36000 bytes
+          sharedTables set:        20 ms in the call (30 ms for the process); 1 file(s) answered; log: the base reached a table this change names: src/hostile.txt builds a relation name at run time
+          sharedTables absent:     11 ms in the call (21 ms for the process); 0 file(s) answered
+  row 32    16000 repeats,   144000 bytes
+          sharedTables set:        21 ms in the call (30 ms for the process); 1 file(s) answered; log: the base reached a table this change names: src/hostile.txt builds a relation name at run time
+          sharedTables absent:     11 ms in the call (20 ms for the process); 0 file(s) answered
+  row 33    64000 repeats,   576000 bytes
+          sharedTables set:        48 ms in the call (61 ms for the process); 1 file(s) answered; log: the base reached a table this change names: src/hostile.txt builds a relation name at run time
+          sharedTables absent:     10 ms in the call (20 ms for the process); 0 file(s) answered
+shape: the symbol repeated inside a longer word: "xglyphs_tablex " repeated
+  row 34    16000 repeats,   240000 bytes
+          sharedTables set:        16 ms in the call (26 ms for the process); 0 file(s) answered
+          sharedTables absent:     12 ms in the call (21 ms for the process); 0 file(s) answered
+  row 35    64000 repeats,   960000 bytes
+          sharedTables set:        16 ms in the call (26 ms for the process); 0 file(s) answered
+          sharedTables absent:     10 ms in the call (20 ms for the process); 0 file(s) answered
+exit 0

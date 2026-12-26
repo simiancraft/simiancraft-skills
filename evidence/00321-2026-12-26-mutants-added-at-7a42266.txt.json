@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.test.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "bun 00321-2026-12-26-mutants.ts 00321-2026-12-26-table-scenes-added.ts <first-last> from the root of a scratch checkout at 7a42266",
+  "content_hash": "sha256:892427b90713c104299db94e27ba913bf822585441d34abfe347baca6e2f7dda"
+}

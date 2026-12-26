@@ -1,0 +1,26 @@
+# What one staleAgainstBase call costs as the base changes more files that name the table, and where the file cap falls, at 7a42266034a15fcd332e000cdb7354ced1618abd.
+# Command, from the root of a checkout of that commit: bun 00321-2026-12-26-scan-cost.ts count
+# Times are from one run on a shared host under load; read them for their order of size.
+
+row 01  10 modules edited
+      sharedTables set:        40 ms in the call (50 ms for the process); 10 file(s) answered; log: the base reached a table this change names: src/gen/m0000.ts names glyphs; src/gen/m0001.ts names glyphs; src/
+      sharedTables absent:      8 ms in the call (18 ms for the process); 0 file(s) answered
+row 02  100 modules edited
+      sharedTables set:       214 ms in the call (223 ms for the process); 100 file(s) answered; log: the base reached a table this change names: src/gen/m0000.ts names glyphs; src/gen/m0001.ts names glyphs; src/
+      sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+row 03  500 modules edited
+      sharedTables set:      1003 ms in the call (1012 ms for the process); 500 file(s) answered; log: the base reached a table this change names: src/gen/m0000.ts names glyphs; src/gen/m0001.ts names glyphs; src/
+      sharedTables absent:     10 ms in the call (19 ms for the process); 0 file(s) answered
+row 04  998 modules edited (2 + 1 + 1,996 = 1,999 files read)
+      sharedTables set:      1966 ms in the call (1977 ms for the process); 998 file(s) answered; log: the base reached a table this change names: src/gen/m0000.ts names glyphs; src/gen/m0001.ts names glyphs; src/
+      sharedTables absent:     15 ms in the call (27 ms for the process); 0 file(s) answered
+row 05  999 modules edited (2 + 1 + 1,998 = 2,001 files read: past the cap)
+      sharedTables set:        29 ms in the call (40 ms for the process); 999 file(s) answered; log: shared tables not judged (the scan would read more than 2000 files); every base change counts as reaching one
+      sharedTables absent:     11 ms in the call (21 ms for the process); 0 file(s) answered
+row 06  1,997 modules added (2 + 1 + 1,997 = 2,000 files read: at the cap)
+      sharedTables set:      1889 ms in the call (1899 ms for the process); 1997 file(s) answered; log: the base reached a table this change names: src/gen/m0000.ts names glyphs; src/gen/m0001.ts names glyphs; src/
+      sharedTables absent:     11 ms in the call (20 ms for the process); 0 file(s) answered
+row 07  1,998 modules added (2 + 1 + 1,998 = 2,001 files read: past the cap)
+      sharedTables set:        32 ms in the call (43 ms for the process); 1998 file(s) answered; log: shared tables not judged (the scan would read more than 2000 files); every base change counts as reaching one
+      sharedTables absent:     12 ms in the call (21 ms for the process); 0 file(s) answered
+exit 0

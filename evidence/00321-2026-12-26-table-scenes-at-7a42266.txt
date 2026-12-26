@@ -1,0 +1,617 @@
+# Scenes for the shared-table freshness rule, at 7a42266034a15fcd332e000cdb7354ced1618abd (the change).
+# Command, from the root of a checkout of that commit: bun 00321-2026-12-26-table-scenes.ts
+# Each scene asks staleAgainstBase what the base reached: before the lane merges the base,
+# after it for the same proof, and for a proof made at the merged head. "expected under the
+# rule" is what a checkout that knows the rule should answer before the merge.
+# Last line of the run: 108 scenes; 98 answered as the rule expects before the merge; differing: 091 092 097 099 101 102 105 106 107 108
+
+scene 001  the base edits the writer of the table the change reads; no import joins them
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 002  the same pair with no sharedTables in the config
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 003  the base edits a module that names another table
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 004  the base edits a module that names no table
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 005  the change names no table; the base edits the writer
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 006  a second writer of the table in another folder, added by the base
+      before the merge: ["src/jobs/sweep.ts"]
+        log: the base reached a table this change names: src/jobs/sweep.ts names glyphs
+      expected under the rule: ["src/jobs/sweep.ts"]  AS EXPECTED
+      after the merge, the same proof: ["src/jobs/sweep.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 007  three base changes at once: the writer, another table, no table
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 008  two landings, the writer in the first and another table in the second
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 009  the table reached as a member of the schema object (schema.glyphs_table)
+      before the merge: ["src/resolver.ts"]
+        log: the base reached a table this change names: src/resolver.ts names glyphs
+      expected under the rule: ["src/resolver.ts"]  AS EXPECTED
+      after the merge, the same proof: ["src/resolver.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 010  the table reached as a relational query key (db.query.glyphs_table)
+      before the merge: ["src/resolver.ts"]
+        log: the base reached a table this change names: src/resolver.ts names glyphs
+      expected under the rule: ["src/resolver.ts"]  AS EXPECTED
+      after the merge, the same proof: ["src/resolver.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 011  the symbol inside longer identifiers only (archived_glyphs_table, glyphs_tables, $glyphs_table)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 012  a changed test file that names the table (documented cost: no notion of a test)
+      before the merge: ["db/models/glyphs/mutation.test.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.test.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.test.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.test.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 013  a markdown file that spells the symbol (documented cost: text, not syntax)
+      before the merge: ["docs/notes.md"]
+        log: the base reached a table this change names: docs/notes.md names glyphs
+      expected under the rule: ["docs/notes.md"]  AS EXPECTED
+      after the merge, the same proof: ["docs/notes.md"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 014  a markdown file that spells only the SQL name, outside SQL
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 015  the change edits the declaration file itself; the base edits the writer
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 016  the change declares a new table and reads it; the base edits the glyphs writer
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 017  the change declares a new table and reads it; the base adds SQL text naming it
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names icons
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 018  sql`...glyphs`: the SQL name in a tagged template, no symbol
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 019  the same template naming the other table
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 020  a .sql file outside the migrations that names the table
+      before the merge: ["scripts/backfill.sql"]
+        log: the base reached a table this change names: scripts/backfill.sql names glyphs
+      expected under the rule: ["scripts/backfill.sql"]  AS EXPECTED
+      after the merge, the same proof: ["scripts/backfill.sql"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 021  a .SQL file (upper-case ending)
+      before the merge: ["scripts/BACKFILL.SQL"]
+        log: the base reached a table this change names: scripts/BACKFILL.SQL names glyphs
+      expected under the rule: ["scripts/BACKFILL.SQL"]  AS EXPECTED
+      after the merge, the same proof: ["scripts/BACKFILL.SQL"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 022  a .sql file naming the other table
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 023  the SQL name in another case (GLYPHS)
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 024  the SQL name quoted and schema-qualified ("public"."glyphs")
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 025  the SQL name as a column qualifier (glyphs.id)
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 026  the SQL name inside a longer word only (glyphs_archive, subglyphs)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 027  a typed tag: sql<number>`...glyphs`
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 028  a typed tag with a gap and nested type arguments: sql<Row<number>> `...`
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 029  a member tag: db.sql`...glyphs`
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 030  a line break between the tag and its template
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 031  a comment between the tag and its template
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 032  a template over several lines
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 033  the name after an interpolation
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 034  the name after an interpolation that holds an object literal and a string with a brace
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 035  the name after nested sql templates inside an interpolation
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 036  the name inside a nested template only
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 037  the name after an escaped backtick in the template
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 038  the word after a template that has closed (code, not SQL)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 039  sql.raw('... glyphs'), one literal
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 040  sql.raw("... glyphs"), double quotes
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 041  sql.raw(`... glyphs`), a template with no interpolation
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 042  sql.identifier('glyphs'), one literal
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 043  sql.identifier('prompts'), one literal naming the other table
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 044  sql . raw ( 'glyphs' ), gaps around the member
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 045  the SQL name in a plain string, a comment, and an untagged template
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 046  the query in a plain string handed to db.execute (documented limit)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 047  the tag under another name: import { sql as q } (documented limit)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 048  the change names the table in SQL text alone; the base edits the writer (symbol)
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 049  the change is a .sql file naming the table; the base adds a template naming it
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 050  the base rewrites the writer so it no longer names the table
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 051  the base removes the writer
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 052  the base moves the writer to another path (both paths are reported)
+      before the merge: ["db/models/glyphs/mutation.ts","db/models/glyphs/write.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs; db/models/glyphs/write.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts","db/models/glyphs/write.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts","db/models/glyphs/write.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 053  the base takes the SQL name out of a template that held it
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 054  the base adds the naming in one landing and removes it in the next (net: nothing names it)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+      note: the two landings cancel, so the base did not change the file between the merge base and its tip
+scene 055  the change removes its own last mention of the table; the base edits the writer (documented limit)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 056  the change removes the reader file; the base edits the writer (documented limit)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 057  the base adds sql.identifier(relation), a variable
+      before the merge: ["db/dynamic.ts"]
+        log: the base reached a table this change names: db/dynamic.ts builds a relation name at run time
+      expected under the rule: ["db/dynamic.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/dynamic.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 058  the base adds sql.raw(query), a variable
+      before the merge: ["db/dynamic.ts"]
+        log: the base reached a table this change names: db/dynamic.ts builds a relation name at run time
+      expected under the rule: ["db/dynamic.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/dynamic.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 059  the base adds sql.raw('select ' + columns), a concatenation
+      before the merge: ["db/dynamic.ts"]
+        log: the base reached a table this change names: db/dynamic.ts builds a relation name at run time
+      expected under the rule: ["db/dynamic.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/dynamic.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 060  the base adds sql.raw(`... ${name}`), an interpolated template
+      before the merge: ["db/dynamic.ts"]
+        log: the base reached a table this change names: db/dynamic.ts builds a relation name at run time
+      expected under the rule: ["db/dynamic.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/dynamic.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 061  the base adds a run-time name; the change names no table
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 062  the base takes a run-time name out of a file that held one
+      before the merge: ["db/dynamic.ts"]
+        log: the base reached a table this change names: db/dynamic.ts builds a relation name at run time
+      expected under the rule: ["db/dynamic.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/dynamic.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 063  the change builds a name at run time; the base edits a module naming the other table
+      before the merge: ["db/models/prompts/mutation.ts"]
+        log: the base reached a table this change names: db/models/prompts/mutation.ts names prompts
+      expected under the rule: ["db/models/prompts/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/prompts/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 064  the change builds a name at run time; the base edits a module naming no table
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 065  the change builds a name at run time; so does a file the base adds, naming no table
+      before the merge: ["db/other-dynamic.ts"]
+        log: the base reached a table this change names: db/other-dynamic.ts builds a relation name at run time
+      expected under the rule: ["db/other-dynamic.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/other-dynamic.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 066  the base adds sql['raw'](query) (documented limit: only .raw and .identifier are read)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 067  the base adds sql.unsafe(query), another member (documented limit)
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 068  the base changes the lockfile and the writer: the lockfile answers alone
+      before the merge: ["bun.lock"]
+      expected under the rule: ["bun.lock"]  AS EXPECTED
+      after the merge, the same proof: ["bun.lock"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 069  the base adds a migration naming the table; the change names no table
+      before the merge: ["db/migrations/0002.sql"]
+      expected under the rule: ["db/migrations/0002.sql"]  AS EXPECTED
+      after the merge, the same proof: ["db/migrations/0002.sql"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 070  the base changes a declaration file listed in alwaysInvalidates, and the writer
+      before the merge: ["db/models/prompts/prompts.sql.ts"]
+      expected under the rule: ["db/models/prompts/prompts.sql.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/prompts/prompts.sql.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 071  a release artifact that spells the symbol
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 072  a release artifact that spells the symbol, and the writer
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 073  a version-only package.json bump, and the writer
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 074  a version-only package.json bump alone
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 075  the closure and the tables together: the change imports a helper the base edits, and the base edits the writer
+      before the merge: ["db/models/glyphs/mutation.ts","src/limit.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts","src/limit.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts","src/limit.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 076  a path the change edited is a directory in the lane (uncommitted)
+      before the merge: ["src/format.ts"]
+        log: shared tables not judged (db/notes.md is not a file); every base change counts as reaching one
+      expected under the rule: every incoming file ["src/format.ts"]  AS EXPECTED
+scene 077  one incoming path is a submodule
+      before the merge: ["src/format.ts","vendor/lib"]
+        log: shared tables not judged (vendor/lib is not a file at <sha>); every base change counts as reaching one
+      expected under the rule: every incoming file ["src/format.ts","vendor/lib"]  AS EXPECTED
+      after the merge, the same proof: ["src/format.ts","vendor/lib"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 078  the change itself moves a submodule; the base edits a module naming no table
+      before the merge: ["src/format.ts"]
+        log: shared tables not judged (vendor/lib is not a file); every base change counts as reaching one
+      expected under the rule: every incoming file ["src/format.ts"]  AS EXPECTED
+      after the merge, the same proof: ["src/format.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+      note: a changed path that is tracked and is not a file: the scan is not judged
+scene 079  one incoming file is larger than the byte cap (16 MiB + 1)
+      before the merge: ["assets/large.txt"]
+        log: shared tables not judged (the scan would read more than 16777216 bytes); every base change counts as reaching one
+      expected under the rule: every incoming file ["assets/large.txt"]  AS EXPECTED
+      after the merge, the same proof: ["assets/large.txt"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 080  the same large file; the change names no table, so nothing is scanned
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 081  the declaration pattern derives no table in the lane
+      before the merge: ["src/format.ts"]
+        log: shared tables not judged (sharedTables derives no table in this tree); every base change counts as reaching one
+      expected under the rule: every incoming file ["src/format.ts"]  AS EXPECTED
+      after the merge, the same proof: ["src/format.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 082  declaredIn matches no file in the lane
+      before the merge: ["src/format.ts"]
+        log: shared tables not judged (sharedTables derives no table in this tree); every base change counts as reaching one
+      expected under the rule: every incoming file ["src/format.ts"]  AS EXPECTED
+      after the merge, the same proof: ["src/format.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 083  an incoming blob is missing from the lane (a read that fails unexpectedly)
+      set up: removed the fetched blob 5919647da0 from the lane's object store
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: shared tables not judged (git cat-file blob 5919647da024911a06da661ec6b857<sha> fatal: git cat-file 5919647da024911a06da661ec6b857<sha>: bad file); every base change counts as reaching one
+      expected under the rule: every incoming file ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+scene 084  a declaration file is a directory in the lane (uncommitted)
+      before the merge: ["src/format.ts"]
+        log: shared tables not judged (db/models/prompts/prompts.sql.ts is not a file); every base change counts as reaching one
+      expected under the rule: every incoming file ["src/format.ts"]  AS EXPECTED
+scene 085  an incoming file whose name git would read as pathspec magic
+      before the merge: [":(top) *.ts"]
+        log: the base reached a table this change names: :(top) *.ts names glyphs
+      expected under the rule: [":(top) *.ts"]  AS EXPECTED
+      after the merge, the same proof: [":(top) *.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 086  an incoming file whose name holds a space and a non-ASCII letter
+      before the merge: ["db/gl yphs é.ts"]
+        log: the base reached a table this change names: db/gl yphs é.ts names glyphs
+      expected under the rule: ["db/gl yphs é.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/gl yphs é.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 087  the change adds a symbolic link to a file outside the tree that names the table
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 088  the change adds a symbolic link whose target path spells the symbol
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/models/glyphs/mutation.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+      note: a link's text is its target path, which is what git stores for it
+scene 089  a file with CRLF line ends naming the table in a template
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 090  an interpolation holding a regular expression with a brace, then the name
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 091  an interpolation holding a regular expression with a brace and a backtick, then the name
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+      note: the case the hand-off reasoned about and did not build
+scene 092  an interpolation holding a comment with a brace and a backtick, then the name
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 093  an interpolation holding a comment with an apostrophe, then the name
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 094  an interpolation holding a line comment with a brace, then the name on the next line
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 095  a template after a regular expression literal that holds a backtick
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 096  a comment that spells a whole tagged template naming the table
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+      note: documented cost: the scan reads text, so a comment that spells a template counts
+scene 097  a typed tag whose type is an object with a semicolon: sql<{ id: number; label: string }[]>`...glyphs`
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 098  the same type written with a comma: sql<{ id: number, label: string }[]>`...glyphs`
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 099  a typed tag whose type spans lines with semicolons
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 100  a typed tag whose type holds an arrow: sql<() => number>`...glyphs`
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 101  the change itself names the table only under a typed tag whose type holds a semicolon; the base edits the writer
+      before the merge: []
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 102  sql.identifier('public', 'glyphs'): the table is the second operand
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 103  sql.raw('... \'x\' ... glyphs'): a literal that holds a backslash is read as built at run time
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts builds a relation name at run time
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 104  sql.raw('select ' + 'id from glyphs'): two literals joined are read as built at run time
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts builds a relation name at run time
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 105  an interpolation holding a line comment with a brace and a backtick, then the name
+      before the merge: []
+      expected under the rule: ["db/report.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 106  sql?.raw(query), an optional member
+      before the merge: []
+      expected under the rule: ["db/dynamic.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 107  sql.raw?.(query), an optional call
+      before the merge: []
+      expected under the rule: ["db/dynamic.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 108  sql.raw<Row>(query), a member with type arguments
+      before the merge: []
+      expected under the rule: ["db/dynamic.ts"]  DIFFERS
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+108 scenes; 98 answered as the rule expects before the merge; differing: 091 092 097 099 101 102 105 106 107 108

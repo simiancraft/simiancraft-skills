@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "written for this proof: the cost and hostile-input probe for the table scan",
+  "content_hash": "sha256:41837d94e1b90bf1ba401f281de737d740b63a1b60923c956f005864095436d7"
+}

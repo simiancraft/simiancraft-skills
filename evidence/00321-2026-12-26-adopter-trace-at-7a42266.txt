@@ -1,0 +1,37 @@
+# The traces of the spike (issue 222, section 4) through staleAgainstBase at 7a42266034a15fcd332e000cdb7354ced1618abd, over an export of the
+# adopter commit that spike pinned (a024e24a8dbb). Source only; nothing in the adopter was run or written.
+# Command, from the root of a checkout of 7a42266: bun 00321-2026-12-26-adopter-trace.ts <directory holding the exported tree>
+# The export is `git archive a024e24a8dbb | tar -x -C <directory>` in a clone of the adopter, which is private:
+# a reader without access to it can re-check the script and this transcript, and not the run.
+# Only the paths the spike answer already names are printed. The config is the one in section 6 of that answer;
+# alwaysInvalidates holds the two database entries that answer names, a lockfile, and package.json.
+# Trace B of the spike (a second writer in another folder) was not rerun.
+
+tracked files: 9145; files ending .sql.ts: 90; pgTable( calls in them: 110; tables the pattern derives: 110
+startup check on this tree: no fault (5 ms)
+import closure of the reader: 692 files; holds the writer: false; holds the control: false; schema files in it: 90
+trace A  the base changes the writer (db/models/glyphs/mutation.ts)
+      sharedTables absent: fresh []  (52 ms)
+      sharedTables set:    stale ["db/models/glyphs/mutation.ts"]  (63 ms)
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+trace C  the base changes the control, which names another table (db/models/prompts/mutation.ts)
+      sharedTables absent: fresh []  (43 ms)
+      sharedTables set:    fresh []  (47 ms)
+trace D  the base changes a second control: a module that names no table
+      sharedTables absent: fresh []  (42 ms)
+      sharedTables set:    fresh []  (46 ms)
+trace E  the base changes the declaration file (db/models/glyphs/glyphs.sql.ts)
+      sharedTables absent: stale ["db/models/glyphs/glyphs.sql.ts"]  (18 ms)
+      sharedTables set:    stale ["db/models/glyphs/glyphs.sql.ts"]  (8 ms)
+trace F  the base changes a new migration whose SQL names the table
+      sharedTables absent: stale ["db/migrations/9999_proof.sql"]  (16 ms)
+      sharedTables set:    stale ["db/migrations/9999_proof.sql"]  (8 ms)
+trace G  the base changes synthetic: a new file naming "glyphs" only inside an sql template
+      sharedTables absent: fresh []  (41 ms)
+      sharedTables set:    stale ["db/proof-sql-only.ts"]  (46 ms)
+        log: the base reached a table this change names: db/proof-sql-only.ts names glyphs
+trace H  the base changes synthetic: a new file calling sql.identifier(relation)
+      sharedTables absent: fresh []  (48 ms)
+      sharedTables set:    stale ["db/proof-run-time.ts"]  (44 ms)
+        log: the base reached a table this change names: db/proof-run-time.ts builds a relation name at run time
+exit 0

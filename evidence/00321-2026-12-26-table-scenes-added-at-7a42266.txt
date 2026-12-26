@@ -1,0 +1,43 @@
+# Seven added scenes for the shared-table freshness rule, at 7a42266034a15fcd332e000cdb7354ced1618abd (the change).
+# Command, from the root of a checkout of that commit: bun 00321-2026-12-26-table-scenes-added.ts
+# Last line of the run: 7 scenes; 7 answered as the rule expects before the merge; differing: none
+
+scene 001  a nested template that holds a closing brace, then the name
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 002  an interpolation holding a string with a brace and a string with a backtick, then the name
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 003  an interpolation holding an object literal and then a nested template, then the name
+      before the merge: ["db/report.ts"]
+        log: the base reached a table this change names: db/report.ts names glyphs
+      expected under the rule: ["db/report.ts"]  AS EXPECTED
+      after the merge, the same proof: ["db/report.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 004  the symbol inside a longer identifier first, and whole later in the file
+      before the merge: ["src/later.ts"]
+        log: the base reached a table this change names: src/later.ts names glyphs
+      expected under the rule: ["src/later.ts"]  AS EXPECTED
+      after the merge, the same proof: ["src/later.ts"]  same answer
+      after the merge, a proof made at the merged head: []
+scene 005  a tag whose name ends in sql (mysql`...glyphs`) is not the sql tag
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 006  a tag whose name begins with sql (sqlx`...glyphs`) is not the sql tag
+      before the merge: []
+      expected under the rule: []  AS EXPECTED
+      after the merge, the same proof: []  same answer
+      after the merge, a proof made at the merged head: []
+scene 007  a tracked file the change edited is missing from the lane (deleted, uncommitted)
+      before the merge: ["db/models/glyphs/mutation.ts"]
+        log: the base reached a table this change names: db/models/glyphs/mutation.ts names glyphs
+      expected under the rule: ["db/models/glyphs/mutation.ts"]  AS EXPECTED
+7 scenes; 7 answered as the rule expects before the merge; differing: none

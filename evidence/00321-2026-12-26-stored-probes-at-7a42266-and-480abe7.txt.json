@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "freshness"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "bun <stored script> at both commits; sha256 of each whole output",
+  "content_hash": "sha256:75acd3a46dedfb8aae1ccdb6f652971ad66d9464bee6e83692e22a077a0b6188"
+}

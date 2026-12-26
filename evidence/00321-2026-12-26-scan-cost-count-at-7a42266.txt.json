@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "cost"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "bun 00321-2026-12-26-scan-cost.ts count from the root of a checkout at 7a42266",
+  "content_hash": "sha256:c96fd7916c97b850ef838a29f607c53d766591395fc1a3b1ab6ade6be6040480"
+}

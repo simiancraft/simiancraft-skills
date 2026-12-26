@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "written for this proof: seven scenes added after the mutation pass, on the same harness",
+  "content_hash": "sha256:b4808a8eacd811d27eae5f23151859a3ce10982a03f4c5e9cef1badba4b4a41d"
+}

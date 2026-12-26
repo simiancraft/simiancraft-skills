@@ -1,0 +1,29 @@
+# Eight of the edits the test file let through, run again at 7a42266034a15fcd332e000cdb7354ced1618abd against the seven added scenes.
+# Command for each range, from the root of a scratch checkout: bun 00321-2026-12-26-mutants.ts 00321-2026-12-26-table-scenes-added.ts <first-last>
+# Ranges run: 29-30, 35-35, 45-46, 52-54. The closing tally line is read with the last scene, so scene 007 is
+# listed whenever any scene changes; under edit 29 scene 007 is also the scene that changes.
+
+edit 29  a missing path is an error (ENOENT)  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 007
+edit 30  a path under a file is an error (ENOTDIR)  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 35  only the first occurrence of the symbol is looked at  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 004, 007
+edit 45  a longer identifier ending in sql is the tag  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 005, 007
+edit 46  a longer identifier beginning with sql is the tag  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: none
+edit 52  a nested template in an interpolation is not read past  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 001, 007
+edit 53  a string in an interpolation is not read past  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 002, 007
+edit 54  an interpolation ends at its first closing brace  [staleness.ts]
+         PASSED: exit 0, 188 pass, 0 fail
+         table scenes that change under this edit: 003, 007

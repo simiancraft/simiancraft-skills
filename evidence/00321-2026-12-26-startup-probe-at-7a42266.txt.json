@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "config"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "7a42266034a15fcd332e000cdb7354ced1618abd",
+  "capture_method": "bun 00321-2026-12-26-startup-probe.ts from the root of a checkout at 7a42266",
+  "content_hash": "sha256:724bd50fac6b95963f93727dbdcae5cb9fbada23c7e37ee9705d37b11d9a7a2c"
+}

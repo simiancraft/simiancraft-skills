@@ -1,0 +1,88 @@
+# What loadProjectConfig does with a sharedTables value, at 7a42266034a15fcd332e000cdb7354ced1618abd (the change).
+# Command, from the root of a checkout of that commit: bun 00321-2026-12-26-startup-probe.ts
+# Each row runs the loader in a child process, as an entry script does, and prints its exit code
+# and the fault lines that name the key.
+# Last line of the run: 27 rows; 27 as expected under the change
+
+row 01  the key omitted
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is absent
+row 02  declaredIn ['.sql.ts'] and the pgTable pattern (2 tables in 3 matched files)
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is set
+row 03  declaredIn ['db/'], a prefix: one declaring file among those matched is enough
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is set
+row 04  declaredIn ['db/kinds.sql.ts', 'db/glyphs.sql.ts']: an enum-only file beside a declaring one
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is set
+row 05  null
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 06  an array
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 07  a string ('db/')
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 08  an empty object
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 09  declaredIn alone
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 10  declaration alone
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 11  declaredIn empty
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 12  declaredIn a string, not an array
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 13  declaredIn holding an empty pattern
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 14  declaredIn holding a number
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 15  declaration empty
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 16  declaration a regular expression object, not its source
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables must carry declaredIn, a non-empty array of path patterns, and declaration, a regular expression source, when present
+row 17  declaration that is not a regular expression ('pgTable(')
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaration is not a regular expression: Invalid regular expression: missing )
+row 18  declaration with no named group
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaration must hold the named groups (?<symbol>...) and (?<name>...)
+row 19  declaration with the symbol group only
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaration must hold the named groups (?<symbol>...) and (?<name>...)
+row 20  declaration with the name group only
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaration must hold the named groups (?<symbol>...) and (?<name>...)
+row 21  declaredIn that matches no tracked file ('schema/')
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaredIn matches no tracked file
+row 22  declaredIn that matches only a file nobody tracks
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaredIn matches no tracked file
+row 23  a pattern that derives no table from the files matched
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaration derives no table from the 3 tracked file(s) declaredIn matches
+row 24  declaredIn that matches the enum-only file alone ('db/kinds.sql.ts')
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaration derives no table from the 1 tracked file(s) declaredIn matches
+row 25  a matched declaration path that is a directory in the checkout
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables.declaredIn matches a path that cannot be read (db/kinds.sql.ts is not a file)
+row 26  a tracked symbolic link among the matched files, pointing at a declaring file outside the tree
+      exit 0: starts; expected under the change: starts  AS EXPECTED
+      started; project.sharedTables is set
+row 27  the config directory is not a git repository
+      exit 1: refuses; expected under the change: refuses  AS EXPECTED
+      - project.sharedTables: the tracked files could not be listed (fatal: not a git repository (or any of the parent directories): .git)
+27 rows; 27 as expected under the change
