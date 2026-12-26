@@ -2710,8 +2710,11 @@ describe("the CI job's environment, for the gate runs on a change already made",
     expect(set).toContain(
       "The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are `LOOP_TEST_APP_REGION`, `LOOP_TEST_STAGE_LINK`.",
     );
-    expect(set).toContain('`printenv LOOP_TEST_APP_REGION LOOP_TEST_STAGE_LINK` exits 0');
-    expect(set).toContain('return `needs-human` naming it');
+    expect(set).toContain(
+      'each of which prints nothing and exits 0 only when its variable arrived: `printenv LOOP_TEST_APP_REGION >/dev/null`, `printenv LOOP_TEST_STAGE_LINK >/dev/null`.',
+    );
+    expect(set).not.toContain(`printenv ${NAMES.join(' ')}`);
+    expect(set).toContain('if a check fails, return `needs-human` naming its variable');
     expect(set).toContain(`Add \`environment\` to \`gateRun\`: \`${JSON.stringify(NAMES)}\``);
     expect(set).toContain('say it ran with those CI variables set, by name and never by value');
     // The names reach the prompt; the values stay in the config.
@@ -2723,6 +2726,28 @@ describe("the CI job's environment, for the gate runs on a change already made",
     expect(lane).toContain("say it was a local run without the CI job's environment");
     expect(lane).not.toContain('environment` to `gateRun`');
     expect(lane).not.toContain('printenv');
+  });
+
+  it('gives the prover one check a variable, so a missing second one fails by itself and no value is printed', () => {
+    const text = gateText(project, head, '');
+    const checks = [...text.matchAll(/`(printenv [^`]+)`/g)].map((match) => match[1] ?? '');
+    expect(checks).toEqual(NAMES.map((name) => `printenv ${name} >/dev/null`));
+    /** Each check's exit code and output in a shell holding only the given variables. */
+    const run = (held: Record<string, string>) =>
+      checks.map((check) => {
+        const { exitCode, stdout, stderr } = Bun.spawnSync(['sh', '-c', check], {
+          env: { PATH: process.env.PATH ?? '', ...held },
+        });
+        return { exitCode, output: `${stdout}${stderr}` };
+      });
+    expect(run(ciEnvironment)).toEqual([
+      { exitCode: 0, output: '' },
+      { exitCode: 0, output: '' },
+    ]);
+    expect(run({ LOOP_TEST_APP_REGION: ciEnvironment.LOOP_TEST_APP_REGION })).toEqual([
+      { exitCode: 0, output: '' },
+      { exitCode: 1, output: '' },
+    ]);
   });
 
   it('sets the variables over the inherited ones for a prover turn on a change, and for no coder or proof-only turn', async () => {

@@ -165,6 +165,15 @@ export function ciEnvironmentNames(project: Pick<ProjectConfig, 'ciEnvironment'>
 }
 
 /**
+ * One presence check per configured variable, each exiting 0 only when its variable is set. They
+ * are separate commands because not every `printenv` reads more than one name, and a failing one
+ * names what is missing; the output is the value, so it is discarded and stays out of a transcript.
+ */
+export function ciEnvironmentChecks(project: Pick<ProjectConfig, 'ciEnvironment'>): string[] {
+  return ciEnvironmentNames(project).map((name) => `printenv ${name} >/dev/null`);
+}
+
+/**
  * Absent platform extensions leave the closure walk as it is; a supplied list must be single
  * extensions with their leading dot, since `'web'` would name `uriweb.ts` and match no file.
  */

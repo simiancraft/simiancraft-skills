@@ -16,7 +16,11 @@ import {
   renderPrompt,
   runAgent,
 } from '../../fix-github-issue/lib/agent.ts';
-import { ciEnvironmentNames, type ProjectConfig } from '../../fix-github-issue/lib/config.ts';
+import {
+  ciEnvironmentChecks,
+  ciEnvironmentNames,
+  type ProjectConfig,
+} from '../../fix-github-issue/lib/config.ts';
 import { type Context, pipelineSeat } from '../../fix-github-issue/lib/context.ts';
 import { PROOF_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import { sh } from '../../fix-github-issue/lib/shell.ts';
@@ -129,7 +133,10 @@ function gateEnvironmentText(project: ProjectConfig): string {
   if (names.length === 0)
     return "No CI environment is configured, so these runs are in this checkout's own environment. Where the pull request renders the deciding command's receipt, say it was a local run without the CI job's environment: a pass here is not shown to be a pass there.";
   const listed = names.map((name) => `\`${name}\``).join(', ');
-  return `The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are ${listed}. Before the first run, check that each reached your shell (\`printenv ${names.join(' ')}\` exits 0), and leave them as they are; if one did not, return \`needs-human\` naming it, since a run without it is not in CI's environment. Add \`environment\` to \`gateRun\`: \`${JSON.stringify(names)}\`, the names and never the values. Where the pull request renders the deciding command's receipt, say it ran with those CI variables set, by name and never by value.`;
+  const checks = ciEnvironmentChecks(project)
+    .map((check) => `\`${check}\``)
+    .join(', ');
+  return `The driver has set the CI job's environment for this turn, so these runs see what CI's will; the variables are ${listed}. Before the first run, check that each reached your shell, one command a variable, each of which prints nothing and exits 0 only when its variable arrived: ${checks}. Leave the variables as they are; if a check fails, return \`needs-human\` naming its variable, since a run without it is not in CI's environment. Add \`environment\` to \`gateRun\`: \`${JSON.stringify(names)}\`, the names and never the values. Where the pull request renders the deciding command's receipt, say it ran with those CI variables set, by name and never by value.`;
 }
 
 function ciCoverageText(project: ProjectConfig): string {

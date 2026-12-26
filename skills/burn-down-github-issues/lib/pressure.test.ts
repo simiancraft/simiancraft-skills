@@ -11,6 +11,7 @@ import { claim, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import {
+  ciEnvironmentChecks,
   ciEnvironmentNames,
   DEFAULT_STUCK_CHECK_MINUTES,
 } from '../../fix-github-issue/lib/config.ts';
@@ -1522,6 +1523,7 @@ describe('runtime moves and settlement', () => {
           vars: {},
         };
         const api = loadFunctions(pipeline, ['runReviewer', 'reviewGateEnvironment'], {
+          ciEnvironmentChecks,
           ciEnvironmentNames,
           reviewFreshness: () => 'fresh',
           renderPrompt: (_ctx: unknown, _file: string, vars: Record<string, string>) => {
