@@ -9,10 +9,96 @@
 
 import type { CloseEvent, Context } from './context.ts';
 import { loopNote } from './note.ts';
-import { mutate, sh } from './shell.ts';
+import {
+  ghWaiting,
+  mutate,
+  mutateWaiting,
+  RateLimitWaitExhausted,
+  RunStopping,
+  sh,
+  throughRateLimit,
+} from './shell.ts';
 
 /** The shape every function here reads. Callers carry richer issues; these only need the labels. */
 export type LabelledIssue = { number: number; labels: Array<{ name: string }> };
+
+/**
+ * One command of a transition: a mutation (the line it is logged as, and its argv), a `gh` read
+ * (the arguments after `gh`, answered with what it printed), or a view of an injected tracker.
+ */
+type Step = { write: string; cmd: string[] } | { read: string[] } | { view: number };
+
+/**
+ * A transition, written once as the commands it makes, in order. Who makes them is the caller's:
+ * `atOnce` makes each through the synchronous shell, where a refusal for rate is thrown on the
+ * spot, and `waiting` waits each one out. A command that fails is thrown where the transition asked
+ * for it, so what a transition does about a failure is the same under both.
+ */
+type Transition<T> = Generator<Step, T, unknown>;
+
+function* write(description: string, cmd: string[]): Transition<void> {
+  yield { write: description, cmd };
+}
+
+function* read(args: string[]): Transition<string> {
+  return (yield { read: args }) as string;
+}
+
+function* view(issue: number): Transition<unknown> {
+  return yield { view: issue };
+}
+
+/** Makes a transition's commands at once: the contract every transition here has always had. */
+function atOnce<T>(ctx: Context, transition: Transition<T>): T {
+  let turn = transition.next();
+  while (!turn.done) {
+    const step = turn.value;
+    let answer: unknown;
+    try {
+      if ('write' in step) mutate(ctx, step.write, step.cmd);
+      else if ('read' in step) answer = sh(ctx, ['gh', ...step.read]);
+      else answer = ctx.io?.view?.(step.view);
+    } catch (error) {
+      turn = transition.throw(error);
+      continue;
+    }
+    turn = transition.next(answer);
+  }
+  return turn.value;
+}
+
+/**
+ * Makes a transition's commands for a caller that can wait: each one is waited on through a
+ * refusal for rate (`mutateWaiting`, `ghWaiting`, and an injected tracker's view the same way).
+ * Only the refused command is made again, so a step GitHub took (a count, a comment, a close) is
+ * never made twice. A refusal that outlasts every wait (`RateLimitWaitExhausted`) and a stopping
+ * run (`RunStopping`) end the transition where they struck: no later step is made.
+ */
+async function waiting<T>(ctx: Context, transition: Transition<T>): Promise<T> {
+  let turn = transition.next();
+  while (!turn.done) {
+    const step = turn.value;
+    let answer: unknown;
+    try {
+      if ('write' in step) await mutateWaiting(ctx, step.write, step.cmd);
+      else if ('read' in step) answer = await ghWaiting(ctx, step.read);
+      else answer = await throughRateLimit(ctx, () => ctx.io?.view?.(step.view));
+    } catch (error) {
+      turn = transition.throw(error);
+      continue;
+    }
+    turn = transition.next(answer);
+  }
+  return turn.value;
+}
+
+/**
+ * A failure that is no answer to the command: GitHub refused it for rate through every wait, or
+ * the run began stopping. Neither is the refusal a transition expects of a command (a label that
+ * already exists, one that is gone, a thread that cannot be read), so each is thrown as it came.
+ */
+const unanswered = (error: unknown): boolean =>
+  error instanceof RateLimitWaitExhausted || error instanceof RunStopping;
 
 /** Every label the collection writes, with its color and description; GitHub caps a description at 100 characters. */
 /**
@@ -72,15 +158,30 @@ export function loopLabels(): Array<[string, string, string]> {
 }
 
 export function ensureLabels(ctx: Context): void {
-  const existing = new Set(
-    sh(ctx, ['gh', 'label', 'list', '--limit', '200', '--json', 'name', '--jq', '.[].name']).split(
-      '\n',
-    ),
-  );
+  atOnce(ctx, ensureLabelsSteps());
+}
+
+/** `ensureLabels`, waiting out a refusal for rate; a label already created is not created again. */
+export function ensureLabelsWaiting(ctx: Context): Promise<void> {
+  return waiting(ctx, ensureLabelsSteps());
+}
+
+function* ensureLabelsSteps(): Transition<void> {
+  const listed = yield* read([
+    'label',
+    'list',
+    '--limit',
+    '200',
+    '--json',
+    'name',
+    '--jq',
+    '.[].name',
+  ]);
+  const existing = new Set(listed.split('\n'));
   for (const [name, color, description] of loopLabels()) {
     if (existing.has(name)) continue;
     // --force: two drivers starting together can both see the label missing; the loser must not abort.
-    mutate(ctx, `create label ${name}`, [
+    yield* write(`create label ${name}`, [
       'gh',
       'label',
       'create',
@@ -176,11 +277,33 @@ const forgetLabel = (ctx: Context, label: string) => ensuredLabels.delete(labelK
  * color or description on every count. Any other refusal is the caller's to know about.
  */
 export function ensureLabel(ctx: Context, label: string, color: string, description: string): void {
+  atOnce(ctx, ensureLabelSteps(ctx, label, color, description));
+}
+
+/**
+ * `ensureLabel`, waiting out a refusal for rate. A label whose create was refused through every
+ * wait, or cut short by a stop, is not remembered as ensured.
+ */
+export function ensureLabelWaiting(
+  ctx: Context,
+  label: string,
+  color: string,
+  description: string,
+): Promise<void> {
+  return waiting(ctx, ensureLabelSteps(ctx, label, color, description));
+}
+
+function* ensureLabelSteps(
+  ctx: Context,
+  label: string,
+  color: string,
+  description: string,
+): Transition<void> {
   const key = labelKey(ctx, label);
   if (ensuredLabels.has(key)) return;
   try {
     // A mutation like any other: a dry run logs it and a fake tracker receives it.
-    mutate(ctx, `ensure label ${label} exists`, [
+    yield* write(`ensure label ${label} exists`, [
       'gh',
       'label',
       'create',
@@ -191,7 +314,9 @@ export function ensureLabel(ctx: Context, label: string, color: string, descript
       description,
     ]);
   } catch (error) {
-    if (!/already exists/i.test((error as Error).message)) throw error;
+    // Never for a refusal that outlasted the waits or a stop: the message carries the command
+    // line, and a description can hold these words.
+    if (unanswered(error) || !/already exists/i.test((error as Error).message)) throw error;
   }
   // A dry run made nothing, so it has ensured nothing.
   if (!ctx.dryRun) ensuredLabels.add(key);
@@ -205,13 +330,36 @@ export function ensureLabel(ctx: Context, label: string, color: string, descript
  * knife alone writes carves, and so on.
  */
 export function recordCount(ctx: Context, kind: Counter, issue: number, previous: number): number {
+  return atOnce(ctx, recordCountSteps(ctx, kind, issue, previous));
+}
+
+/**
+ * `recordCount`, waiting out a refusal for rate. Only the refused command is made again: a count
+ * GitHub took is not added a second time while the old one's removal waits, and a refusal that
+ * outlasts every wait leaves what a crash at that step would, which `countOf` reads the same way.
+ */
+export function recordCountWaiting(
+  ctx: Context,
+  kind: Counter,
+  issue: number,
+  previous: number,
+): Promise<number> {
+  return waiting(ctx, recordCountSteps(ctx, kind, issue, previous));
+}
+
+function* recordCountSteps(
+  ctx: Context,
+  kind: Counter,
+  issue: number,
+  previous: number,
+): Transition<number> {
   const next = previous + 1;
   const label = `loop/${kind}: ${next}`;
-  ensureLabel(ctx, label, COUNTER_LABEL[kind].color, COUNTER_LABEL[kind].description);
+  yield* ensureLabelSteps(ctx, label, COUNTER_LABEL[kind].color, COUNTER_LABEL[kind].description);
   // Add the new count before removing the old one. A crash between the two leaves both labels,
   // and countOf reads the max; the other order would refund every spent round on a crash.
   const mark = () =>
-    mutate(ctx, `mark #${issue} at ${label}`, [
+    write(`mark #${issue} at ${label}`, [
       'gh',
       'issue',
       'edit',
@@ -220,18 +368,18 @@ export function recordCount(ctx: Context, kind: Counter, issue: number, previous
       label,
     ]);
   try {
-    mark();
+    yield* mark();
   } catch (error) {
     // The label was ensured earlier in this process and may have been deleted since: gh then says
     // `'<label>' not found`. Ensure it afresh and try once more; a second refusal, and any other
     // failure (the issue gone, access lost, a rate limit), is the caller's to know about.
-    if (!/not found/i.test((error as Error).message)) throw error;
+    if (unanswered(error) || !/not found/i.test((error as Error).message)) throw error;
     forgetLabel(ctx, label);
-    ensureLabel(ctx, label, COUNTER_LABEL[kind].color, COUNTER_LABEL[kind].description);
-    mark();
+    yield* ensureLabelSteps(ctx, label, COUNTER_LABEL[kind].color, COUNTER_LABEL[kind].description);
+    yield* mark();
   }
   if (previous > 0) {
-    mutate(ctx, `clear loop/${kind}: ${previous} on #${issue}`, [
+    yield* write(`clear loop/${kind}: ${previous} on #${issue}`, [
       'gh',
       'issue',
       'edit',
@@ -248,24 +396,36 @@ export function recordCount(ctx: Context, kind: Counter, issue: number, previous
  * caller's snapshot, since an earlier add-before-remove crash can have left lower counts behind.
  */
 export function clearCount(ctx: Context, kind: Counter, issue: number): void {
+  atOnce(ctx, clearCountSteps(ctx, kind, issue));
+}
+
+/** `clearCount`, waiting out a refusal for rate on the read and on each removal. */
+export function clearCountWaiting(ctx: Context, kind: Counter, issue: number): Promise<void> {
+  return waiting(ctx, clearCountSteps(ctx, kind, issue));
+}
+
+function* clearCountSteps(ctx: Context, kind: Counter, issue: number): Transition<void> {
   const prefix = `loop/${kind}:`;
+  let names: string[];
   // Read through the context's tracker when it has one, so a fake tracker under test is the one read.
-  const viewed = ctx.io?.view?.(issue) as { labels?: Array<{ name: string }> } | null | undefined;
-  const names = ctx.io?.view
-    ? (viewed?.labels ?? []).map((l) => l.name)
-    : sh(ctx, [
-        'gh',
-        'issue',
-        'view',
-        String(issue),
-        '--json',
-        'labels',
-        '--jq',
-        '.labels[].name',
-      ]).split('\n');
+  if (ctx.io?.view) {
+    const viewed = (yield* view(issue)) as { labels?: Array<{ name: string }> } | null | undefined;
+    names = (viewed?.labels ?? []).map((l) => l.name);
+  } else {
+    const listed = yield* read([
+      'issue',
+      'view',
+      String(issue),
+      '--json',
+      'labels',
+      '--jq',
+      '.labels[].name',
+    ]);
+    names = listed.split('\n');
+  }
   const current = names.filter((name) => name.startsWith(prefix));
   for (const label of current) {
-    mutate(ctx, `clear ${label} on #${issue}`, [
+    yield* write(`clear ${label} on #${issue}`, [
       'gh',
       'issue',
       'edit',
@@ -294,26 +454,28 @@ export function codedByMakers(labels: Array<{ name: string }>): string[] {
 
 /** Records, before a coding turn can push anything, that a model from `maker` is coding the issue. */
 export function recordCodedBy(ctx: Context, issue: number, maker: string): void {
+  atOnce(ctx, recordCodedBySteps(ctx, issue, maker));
+}
+
+/** `recordCodedBy`, waiting out a refusal for rate, so the record is on the issue before the turn. */
+export function recordCodedByWaiting(ctx: Context, issue: number, maker: string): Promise<void> {
+  return waiting(ctx, recordCodedBySteps(ctx, issue, maker));
+}
+
+function* recordCodedBySteps(ctx: Context, issue: number, maker: string): Transition<void> {
   const label = `${CODED_BY}${maker}`;
   const description = 'A model from this maker took a coding turn on this issue';
-  ensureLabel(ctx, label, 'd4c5f9', description);
+  yield* ensureLabelSteps(ctx, label, 'd4c5f9', description);
   const mark = () =>
-    mutate(ctx, `mark #${issue} ${label}`, [
-      'gh',
-      'issue',
-      'edit',
-      String(issue),
-      '--add-label',
-      label,
-    ]);
+    write(`mark #${issue} ${label}`, ['gh', 'issue', 'edit', String(issue), '--add-label', label]);
   try {
-    mark();
+    yield* mark();
   } catch (error) {
     // As in recordCount: a label deleted since this process ensured it is ensured afresh, once.
-    if (!/not found/i.test((error as Error).message)) throw error;
+    if (unanswered(error) || !/not found/i.test((error as Error).message)) throw error;
     forgetLabel(ctx, label);
-    ensureLabel(ctx, label, 'd4c5f9', description);
-    mark();
+    yield* ensureLabelSteps(ctx, label, 'd4c5f9', description);
+    yield* mark();
   }
 }
 
@@ -351,10 +513,32 @@ const DLQ_COUNTER: Partial<Record<DlqPhase, Counter>> = {
  * surviving, lifting the letter would hand the issue back with no budget at all.
  */
 export function sendToDlq(ctx: Context, issue: number, phase: DlqPhase, reason: string): void {
+  atOnce(ctx, sendToDlqSteps(ctx, issue, phase, reason));
+}
+
+/**
+ * `sendToDlq`, waiting out a refusal for rate. Only the refused command is made again, so the
+ * reason is posted once however long the label after it waits.
+ */
+export function sendToDlqWaiting(
+  ctx: Context,
+  issue: number,
+  phase: DlqPhase,
+  reason: string,
+): Promise<void> {
+  return waiting(ctx, sendToDlqSteps(ctx, issue, phase, reason));
+}
+
+function* sendToDlqSteps(
+  ctx: Context,
+  issue: number,
+  phase: DlqPhase,
+  reason: string,
+): Transition<void> {
   const label = dlqLabel(phase);
   // Reason first, label second: a crash between the two leaves an explained issue that is not yet
   // ejected, which the next run finishes; the other order hides an issue with no explanation.
-  mutate(ctx, `comment on #${issue}`, [
+  yield* write(`comment on #${issue}`, [
     'gh',
     'issue',
     'comment',
@@ -364,7 +548,7 @@ export function sendToDlq(ctx: Context, issue: number, phase: DlqPhase, reason: 
       `Moved to the ${phase} dead-letter queue.\n\n${reason}\n\nRemove the \`${label}\` label, or run the fix command with \`--redrive\`, to put it back with a fresh budget.`,
     ),
   ]);
-  mutate(ctx, `send #${issue} to the ${phase} DLQ`, [
+  yield* write(`send #${issue} to the ${phase} DLQ`, [
     'gh',
     'issue',
     'edit',
@@ -373,14 +557,27 @@ export function sendToDlq(ctx: Context, issue: number, phase: DlqPhase, reason: 
     label,
   ]);
   const counter = DLQ_COUNTER[phase];
-  if (counter) clearCount(ctx, counter, issue);
+  if (counter) yield* clearCountSteps(ctx, counter, issue);
 }
 
 /** Lifts every dead-letter label an issue carries, the bare legacy one included. Returns what came off. */
 export function liftDlq(ctx: Context, issue: number, labels: Array<{ name: string }>): string[] {
+  return atOnce(ctx, liftDlqSteps(issue, labels));
+}
+
+/** `liftDlq`, waiting out a refusal for rate; a label already lifted is not lifted again. */
+export function liftDlqWaiting(
+  ctx: Context,
+  issue: number,
+  labels: Array<{ name: string }>,
+): Promise<string[]> {
+  return waiting(ctx, liftDlqSteps(issue, labels));
+}
+
+function* liftDlqSteps(issue: number, labels: Array<{ name: string }>): Transition<string[]> {
   const lifted = labels.map((l) => l.name).filter(isDlqLabel);
   for (const name of lifted)
-    mutate(ctx, `lift ${name} on #${issue}`, [
+    yield* write(`lift ${name} on #${issue}`, [
       'gh',
       'issue',
       'edit',
@@ -421,6 +618,29 @@ export function repairDurableState(
   skipLabels: string[],
   caps: Partial<Record<Counter, number>> = { reviews: ctx.knobs.maxReviewRounds },
 ): void {
+  atOnce(ctx, repairDurableStateSteps(ctx, all, skipLabels, caps));
+}
+
+/**
+ * `repairDurableState`, waiting out a refusal for rate. A repair GitHub took is not made again,
+ * and a refusal that outlasts every wait ends the pass there: what is left is still half-written,
+ * as it was, and the next run's repair finds it.
+ */
+export function repairDurableStateWaiting(
+  ctx: Context,
+  all: LabelledIssue[],
+  skipLabels: string[],
+  caps: Partial<Record<Counter, number>> = { reviews: ctx.knobs.maxReviewRounds },
+): Promise<void> {
+  return waiting(ctx, repairDurableStateSteps(ctx, all, skipLabels, caps));
+}
+
+function* repairDurableStateSteps(
+  ctx: Context,
+  all: LabelledIssue[],
+  skipLabels: string[],
+  caps: Partial<Record<Counter, number>>,
+): Transition<void> {
   for (const issue of all) {
     const names = issue.labels.map((l) => l.name);
     const counts = names.filter((name) => /^loop\/reviews:/.test(name));
@@ -430,7 +650,7 @@ export function repairDurableState(
 
     if (dlq && counts.length > 0) {
       for (const label of counts) {
-        mutate(ctx, `repair: clear ${label} on DLQed #${issue.number}`, [
+        yield* write(`repair: clear ${label} on DLQed #${issue.number}`, [
           'gh',
           'issue',
           'edit',
@@ -450,7 +670,7 @@ export function repairDurableState(
       ctx.log(
         `repair: #${issue.number} sits at the review cap without loop/dlq; finishing the ejection`,
       );
-      sendToDlq(
+      yield* sendToDlqSteps(
         ctx,
         issue.number,
         'review',
@@ -464,7 +684,7 @@ export function repairDurableState(
       ctx.log(
         `repair: #${issue.number} sits at the ${kind} cap with no hold; a person redrove it, so the counter resets`,
       );
-      clearCount(ctx, kind, issue.number);
+      yield* clearCountSteps(ctx, kind, issue.number);
     }
   }
 }
@@ -489,12 +709,42 @@ export async function closeIssue(
   comment: string,
   event: Omit<CloseEvent, 'issue' | 'closedAt'>,
 ): Promise<void> {
+  const closedAt = atOnce(ctx, closeIssueSteps(ctx, issue, comment, event));
+  if (closedAt === null || !ctx.onClosed) return;
+  await tellClosed(ctx, { ...event, issue, closedAt });
+}
+
+/**
+ * `closeIssue`, waiting out a refusal for rate. Only the refused command is made again, so the
+ * announcement is posted once and the close is made once however long a later step waits. A
+ * refusal that outlasts every wait, and a stop, are thrown as they came, the read for an
+ * unfinished announcement included: an unread thread is not taken for one with no announcement.
+ * The driver is told only of a close that was made and read back.
+ */
+export async function closeIssueWaiting(
+  ctx: Context,
+  issue: number,
+  comment: string,
+  event: Omit<CloseEvent, 'issue' | 'closedAt'>,
+): Promise<void> {
+  const closedAt = await waiting(ctx, closeIssueSteps(ctx, issue, comment, event));
+  if (closedAt === null || !ctx.onClosed) return;
+  await tellClosed(ctx, { ...event, issue, closedAt });
+}
+
+/** The commands of a close. Answers when the issue closed, or null for a dry run, which closed nothing. */
+function* closeIssueSteps(
+  ctx: Context,
+  issue: number,
+  comment: string,
+  event: Omit<CloseEvent, 'issue' | 'closedAt'>,
+): Transition<string | null> {
   const marker = closeMarker(
     event.kind === 'merged' ? 'merged' : event.reason.split(/\s/)[0] || event.kind,
     event.by,
   );
-  if (!pendingClose(ctx, issue, marker)) {
-    mutate(ctx, `comment on #${issue}`, [
+  if (!(yield* pendingCloseSteps(ctx, issue, marker))) {
+    yield* write(`comment on #${issue}`, [
       'gh',
       'issue',
       'comment',
@@ -507,52 +757,59 @@ export async function closeIssue(
     event.kind === 'closed' && /^(obsolete|not-planned|superseded)/.test(event.reason)
       ? 'not planned'
       : 'completed';
-  mutate(ctx, `close #${issue}`, ['gh', 'issue', 'close', String(issue), '--reason', stateReason]);
-  if (ctx.dryRun) return;
-  const viewed = ctx.io?.view?.(issue) as { closedAt?: string | null } | null | undefined;
-  const closedAt =
-    (ctx.io?.view
-      ? viewed?.closedAt
-      : sh(ctx, [
-          'gh',
-          'issue',
-          'view',
-          String(issue),
-          '--json',
-          'closedAt',
-          '--jq',
-          '.closedAt',
-        ])) || new Date().toISOString();
-  if (!ctx.onClosed) return;
+  yield* write(`close #${issue}`, ['gh', 'issue', 'close', String(issue), '--reason', stateReason]);
+  if (ctx.dryRun) return null;
+  let closedAt: string | null | undefined;
+  if (ctx.io?.view) {
+    closedAt = ((yield* view(issue)) as { closedAt?: string | null } | null | undefined)?.closedAt;
+  } else {
+    closedAt = yield* read([
+      'issue',
+      'view',
+      String(issue),
+      '--json',
+      'closedAt',
+      '--jq',
+      '.closedAt',
+    ]);
+  }
+  return closedAt || new Date().toISOString();
+}
+
+/** Tells the driver of a close. A throw of the driver's is logged, never propagated. */
+async function tellClosed(ctx: Context, event: CloseEvent): Promise<void> {
   try {
-    await ctx.onClosed({ ...event, issue, closedAt });
+    await ctx.onClosed?.(event);
   } catch (error) {
-    ctx.log(`  onClosed for #${issue} threw: ${(error as Error).message}`);
+    ctx.log(`  onClosed for #${event.issue} threw: ${(error as Error).message}`);
   }
 }
 
 const CLOSE_ANNOUNCEMENT_FRESH_MS = 30 * 60 * 1000;
 
 /** True when this account already announced this close on the thread recently and the issue is still open. */
-function pendingClose(ctx: Context, issue: number, marker: string): boolean {
+function* pendingCloseSteps(ctx: Context, issue: number, marker: string): Transition<boolean> {
   if (ctx.dryRun) return false;
-  let view: { state: string; comments: Array<{ author: string; body: string; createdAt: string }> };
+  let thread: {
+    state: string;
+    comments: Array<{ author: string; body: string; createdAt: string }>;
+  };
   if (ctx.io?.view) {
-    const node = ctx.io.view(issue) as {
+    const node = (yield* view(issue)) as {
       state: string;
       comments: Array<{ author: string; body: string; createdAt: string }>;
     } | null;
     if (!node) return false;
-    view = node;
+    thread = node;
   } else {
     try {
       const raw = JSON.parse(
-        sh(ctx, ['gh', 'issue', 'view', String(issue), '--json', 'state,comments']),
+        yield* read(['issue', 'view', String(issue), '--json', 'state,comments']),
       ) as {
         state: string;
         comments: Array<{ author: { login: string } | null; body: string; createdAt: string }>;
       };
-      view = {
+      thread = {
         state: raw.state,
         comments: raw.comments.map((c) => ({
           author: c.author?.login ?? 'ghost',
@@ -560,12 +817,14 @@ function pendingClose(ctx: Context, issue: number, marker: string): boolean {
           createdAt: c.createdAt,
         })),
       };
-    } catch {
+    } catch (error) {
+      // A thread GitHub would not show for rate, or a stop, is not a thread with no announcement.
+      if (unanswered(error)) throw error;
       return false;
     }
   }
-  if (view.state !== 'OPEN') return false;
-  return view.comments.some(
+  if (thread.state !== 'OPEN') return false;
+  return thread.comments.some(
     (c) =>
       c.author === ctx.botLogin &&
       c.body.startsWith(marker) &&
@@ -578,9 +837,18 @@ function pendingClose(ctx: Context, issue: number, marker: string): boolean {
  * issue is one a person now owns, so it has to say what stopped it.
  */
 export function parkIssue(ctx: Context, issue: number, reason: string): void {
+  atOnce(ctx, parkIssueSteps(issue, reason));
+}
+
+/** `parkIssue`, waiting out a refusal for rate; the reason is posted once however long the label waits. */
+export function parkIssueWaiting(ctx: Context, issue: number, reason: string): Promise<void> {
+  return waiting(ctx, parkIssueSteps(issue, reason));
+}
+
+function* parkIssueSteps(issue: number, reason: string): Transition<void> {
   // Comment first, then the label that hides the issue from selection: a crash between the two
   // leaves an issue that is still selectable, never one held without a reason on its thread.
-  mutate(ctx, `comment on #${issue}`, [
+  yield* write(`comment on #${issue}`, [
     'gh',
     'issue',
     'comment',
@@ -588,7 +856,7 @@ export function parkIssue(ctx: Context, issue: number, reason: string): void {
     '--body',
     loopNote(reason),
   ]);
-  mutate(ctx, `park #${issue}`, [
+  yield* write(`park #${issue}`, [
     'gh',
     'issue',
     'edit',
