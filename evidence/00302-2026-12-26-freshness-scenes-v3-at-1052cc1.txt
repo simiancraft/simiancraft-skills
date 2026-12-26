@@ -1,0 +1,169 @@
+# commit:   1052cc17c6b8948c2d3e66d460b17df85c1dfc50
+# command:  bun 00302-2026-12-25-freshness-scenes-v3.ts   (from the root of a checkout of the commit)
+# captured: 2026-12-26T06:08Z; bun 1.4.4, git version 2.53.0
+# paths:    the checkout's absolute path is printed as <checkout>
+#
+scene 01  concatenation with a quoted prefix; its target moves on the base
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 02  interpolated template; its target moves on the base
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 03  variable in require(); its target moves on the base
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 04  variable in import(); its target moves on the base
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 05  literal dynamic import; an unrelated file moves
+      staleAgainstBase returned []
+scene 06  literal dynamic import; its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+scene 07  literal require(); an unrelated file moves
+      staleAgainstBase returned []
+scene 08  computed load in a module the change never reaches; the locale moves
+      staleAgainstBase returned []
+scene 09  computed load in a module the change never reaches; a third file moves
+      staleAgainstBase returned []
+scene 10  concatenation; an unrelated file moves (the cost)
+      staleAgainstBase returned ["src/unrelated.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 11  computed load in a module the change imports (not edited by it); the locale moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/shared.ts); every base change counts as inside it
+scene 12  computed load two imports down; the locale moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/deep.ts); every base change counts as inside it
+scene 13  static import only; an unrelated file moves
+      staleAgainstBase returned []
+scene 14  static import only; the imported module moves
+      staleAgainstBase returned ["src/shared.ts"]
+scene 15  import(/* @vite-ignore */ url); the locale moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 16  lazy(() => import(path)) across lines; the locale moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 17  await import(pathToFileURL(entry).href); the locale moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 18  release artifact arrives; the work loads by a computed operand
+      behindBeyondNoise returned ["changelog/1.0.1.md"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); keeping the catch-up
+scene 19  release artifact arrives; the work has only a static import (control)
+      behindBeyondNoise returned []
+scene 20  release artifact arrives; a computed load sits where the work never reaches (control)
+      behindBeyondNoise returned []
+scene 21  a chain of 3,002 modules (past the cap of 3,000); an unrelated file moves
+      staleAgainstBase returned ["src/unrelated.ts"]
+      log: import closure incomplete (more than 3000 modules); every base change counts as inside it
+scene 22  a chain of 3,002 modules; release artifact arrives
+      behindBeyondNoise returned ["changelog/1.0.1.md"]
+      log: import closure incomplete (more than 3000 modules); keeping the catch-up
+scene 23  five imported modules each hold a computed load; an unrelated file moves
+      staleAgainstBase returned ["src/unrelated.ts"]
+      log: import closure incomplete (a computed import() or require() in src/holders/e.ts, src/holders/d.ts, src/holders/c.ts, and 2 more); every base change counts as inside it
+scene 24  import /* locale */ ('./locales/' + name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 25  require /* locale */ (name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 26  import(// locale (fr) <newline> './locales/' + name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 27  import // chosen at run time <newline> (name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 28  import(/* locale (fr) */ /* ) */ './locales/' + name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 29  import('./locales/' /* ) */ + name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 30  import('./locales/fr' as string); an unrelated file moves
+      staleAgainstBase returned []
+scene 31  import('./locales/fr' as string); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+scene 32  import(('./locales/fr')); an unrelated file moves
+      staleAgainstBase returned []
+scene 33  import(('./locales/fr')); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+scene 34  require(('./locales/fr') as unknown as Locales.Name); an unrelated file moves
+      staleAgainstBase returned []
+scene 35  import /* chunk */ ('./locales/fr' satisfies string); an unrelated file moves
+      staleAgainstBase returned []
+scene 36  import('./locales/' as string + name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 37  import(('./locales/') + name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 38  import(('./shared', name)); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 39  import('./locales/fr' as Loadable<string>); an unrelated file moves (the cost)
+      staleAgainstBase returned ["src/unrelated.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 40  release artifact arrives; the work loads by import /* notes */ ('../changelog/' + name)
+      behindBeyondNoise returned ["changelog/1.0.1.md"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); keeping the catch-up
+scene 41  release artifact arrives; the work loads by import('./locales/fr' as string) (control)
+      behindBeyondNoise returned []
+scene 42  import('./locales\')/' + name); its target src/locales')/fr.ts moves
+      staleAgainstBase returned ["src/locales')/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 43  require("./locales\",/" + name); its target src/locales",/fr.ts moves
+      staleAgainstBase returned ["src/locales\",/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 44  import(`./locales\`)/${name}`); its target src/locales`)/fr.ts moves
+      staleAgainstBase returned ["src/locales`)/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 45  require<Locale>(name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 46  require!(name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 47  require?.(name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 48  require!<Locale>(name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 49  require /* a */ ?. /* b */ (name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 50  import(// locale <CR> './locales/' + name <LF>); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 51  require // locale <U+2028> (name); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 52  import('.\u002flocales/fr'); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 53  import('.\u002flocales/fr'); an unrelated file moves (the cost)
+      staleAgainstBase returned ["src/unrelated.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 54  require<Locale>('./locales/fr'); an unrelated file moves (the cost)
+      staleAgainstBase returned ["src/unrelated.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 55  require!('./locales/fr'); an unrelated file moves
+      staleAgainstBase returned []
+scene 56  require!('./locales/fr'); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+scene 57  require?.('./locales/fr' as string); an unrelated file moves
+      staleAgainstBase returned []
+scene 58  ({ ...import('./locales/' + name) }); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 59  ({ ...require('./locales/' + name) }); its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+      log: import closure incomplete (a computed import() or require() in src/feature.ts); every base change counts as inside it
+scene 60  (require)(name); its target moves
+      staleAgainstBase returned []
+scene 61  require.call(null, name); its target moves
+      staleAgainstBase returned []
+61 scenes
+# exit: 0

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "backend"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/staleness.test.ts"
+  ],
+  "capture_commit": "1052cc17c6b8948c2d3e66d460b17df85c1dfc50",
+  "capture_method": "bun test skills/fix-github-issue/lib/staleness.test.ts; staleness.ts of 109267bccd794d77e67b002a2baa39040089af3d, staleness.test.ts of 1052cc17c6b8948c2d3e66d460b17df85c1dfc50",
+  "content_hash": "sha256:f5b72a45790809f2b97d79d157685d660b88f8f5e50e5f10334dee49025c4bc9"
+}

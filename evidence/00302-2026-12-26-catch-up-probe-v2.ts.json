@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "backend",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "1052cc17c6b8948c2d3e66d460b17df85c1dfc50",
+  "capture_method": "the 10 scenes of 00302-2026-12-25-catch-up-probe.ts with 7 appended; bun <file> from the root of a checkout",
+  "content_hash": "sha256:53cb9d3b915d80014b3d17eecda3bb31a7cc1e57533595a90b77d012d32b6a79"
+}

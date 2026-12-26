@@ -1,0 +1,49 @@
+# commit:   1052cc17c6b8948c2d3e66d460b17df85c1dfc50
+# command:  bun 00302-2026-12-26-scan-growth-spread.ts   (from the root of a checkout of the commit)
+# captured: 2026-12-26T06:15Z; bun 1.4.4, git version 2.53.0
+# paths:    the checkout's absolute path is printed as <checkout>
+#
+n dots and nothing else
+      n=100000  100000 characters  0 ms
+      n=400000  400000 characters  0 ms
+      n=800000  800000 characters  1 ms
+n dots, then "import(name)"
+      n=100000  100012 characters  0 ms
+      n=400000  400012 characters  1 ms
+      n=800000  800012 characters  1 ms
+n times "...import" with no parenthesis
+      n=11112  100008 characters  2 ms
+      n=44445  400005 characters  5 ms
+      n=88889  800001 characters  9 ms
+n times ".import" with no parenthesis (a property)
+      n=14286  100002 characters  1 ms
+      n=57143  400001 characters  1 ms
+      n=114286  800002 characters  2 ms
+valid text: n lines of "const m = { ...import(name) };"
+      n= 1000   31000 characters  1 ms
+      n=10000  310000 characters  2 ms
+      n=40000  1240000 characters  7 ms
+valid text: n lines of "const m = [...import(/* chunk (a) */ name)];"
+      n= 1000   45000 characters  1 ms
+      n=10000  450000 characters  3 ms
+      n=40000  1800000 characters  7 ms
+valid text: n lines of "const m = store.import(name);" (a property)
+      n= 1000   30000 characters  0 ms
+      n=10000  300000 characters  1 ms
+      n=40000  1200000 characters  2 ms
+n times "...import(/*" with no closing "*/" anywhere
+      n= 1000   12000 characters  4 ms
+      n= 8334  100008 characters  163 ms
+      n=16667  200004 characters  620 ms
+      n=33334  400008 characters  2382 ms
+n times "import(/*" with no closing "*/" anywhere (the shape of the earlier script, beside it)
+      n= 1000    9000 characters  3 ms
+      n=11112  100008 characters  208 ms
+      n=22223  200007 characters  887 ms
+      n=44445  400005 characters  3222 ms
+n times ".import(/*" with no closing "*/" anywhere (a property)
+      n= 1000   10000 characters  0 ms
+      n=10000  100000 characters  1 ms
+      n=20000  200000 characters  1 ms
+      n=40000  400000 characters  1 ms
+# exit: 0

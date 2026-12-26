@@ -1,0 +1,209 @@
+# commit:   1052cc17c6b8948c2d3e66d460b17df85c1dfc50
+# command:  bun 00302-2026-12-26-spread-load.ts   (from the root of a checkout of the commit)
+# captured: 2026-12-26T06:12Z; bun 1.4.4, git version 2.53.0
+# paths:    the checkout's absolute path is printed as <checkout>
+#
+row 01  spread   ({ ...import('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 02  spread   ({...import('./locales/' + name)})
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 03  spread   ({ first: 1, ...import('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 04  spread   [...import('./locales/' + name)]
+        run with name = 'fr': the locale module ran (then the locale module ran)
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 05  spread   [0, ...import('./locales/' + name)]
+        run with name = 'fr': the locale module ran (then the locale module ran)
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 06  spread   Math.max(...import('./locales/' + name))
+        run with name = 'fr': the locale module ran (then the locale module ran)
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 07  spread   Math.max(0, ...import('./locales/' + name))
+        run with name = 'fr': the locale module ran (then the locale module ran)
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 08  spread   new Array(...import('./locales/' + name))
+        run with name = 'fr': the locale module ran (then the locale module ran)
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 09  spread   ({ ...{ ...import('./locales/' + name) } })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 10  spread   ({ ...import(`./locales/${name}.ts`) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 11  spread   [const path = './locales/fr.ts'; ...] ({ ...import(path) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 12  spread   [...import('./locales/' + name) as never]
+        run with name = 'fr': the locale module ran (then the locale module ran)
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 13  spread   ({ ...import('./locales/' + name).then((module) => module) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 14  gap      ({ ...import /* locale */ ('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 15  gap      ({ ...import<LF>  ('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 16  gap      ({ ...import(// locale<LF>  './locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 17  gap      ({ ...import(/* locale */ './locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 18  gap      ({ ... import('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 19  gap      ({ ...<LF>  import('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 20  gap      ({ .../* locale */import('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 21  gap      ({ ...(import('./locales/' + name)) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 22  gap      (async () => ({ ...await import('./locales/' + name) }))()
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 23  literal  ({ ...import('./locales/fr.ts') })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = yes  => a real load, followed
+row 24  literal  [...import('./locales/fr.ts')]
+        run with name = 'fr': the locale module ran (then the locale module ran)
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = yes  => a real load, followed
+row 25  literal  Math.max(...import('./locales/fr.ts'))
+        run with name = 'fr': the locale module ran (then the locale module ran)
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = yes  => a real load, followed
+row 26  literal  ({ ...import(('./locales/fr.ts' as string)) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = yes  => a real load, followed
+row 27  literal  ({ ...import(`./locales/fr.ts`) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = yes  => a real load, followed
+row 28  literal  ({ ...import('./locales/fr.ts' /* the French one */) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = yes  => a real load, followed
+row 29  crossed  ({ ...import('./locales\')/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales')/fr.ts = no  => a real load, reported
+row 30  crossed  ({ ...import(// locale<CR>'./locales/' + name<LF>) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 31  crossed  ({ ...import('.\u002flocales/fr.ts') })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 32  crossed  ({ ...import(('./nowhere.ts', './locales/' + name)) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 33  crossed  ({ ...import('./locales/'.concat(name)) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 34  crossed  ({ ...require('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 35  crossed  ({ ...require!('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 36  crossed  ({ ...require?.('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 37  crossed  ({ ...require<any>('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 38  crossed  [...module.require('./locales/' + name)]
+        run with name = 'fr': the locale module did not run (threw ReferenceError)
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 39  crossed  ({ ...import.meta.require('./locales/' + name) })
+        run with name = 'fr': the locale module ran
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => a real load, reported
+row 40  property [const store = { import: (name: string) => name }; ...] store.import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 41  property [const store = { import: (name: string) => name }; ...] store?.import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 42  property [const store = { import: (name: string) => name }; ...] stores[0].import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 43  property [const store = { import: (name: string) => name }; ...] ({ ...store.import(name) })
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 44  property [const store = { import: (name: string) => name }; ...] [...store.import(name)]
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 45  property [const store = { import: (name: string) => name }; ...] ({ ...store }).import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 46  property [const store = { import: (name: string) => name }; ...] [...stores].pop()?.import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 47  property [const store = { import: (name: string) => name }; ...] ({ ...importRows(name) })
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 48  property [const store = { import: (name: string) => name }; ...] ({ ...reimport(name) })
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 49  property [const store = { import: (name: string) => name }; ...] store<LF>  .import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 50  property [const store = { import: (name: string) => name }; ...] store. import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 51  property [const store = { import: (name: string) => name }; ...] store.<LF>  import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 52  property [const store = { import: (name: string) => name }; ...] store./* rows */import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 53  property (1..import as unknown as (name: string) => string)?.(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 54  property [class Store { ...] new Store().load(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 55  text     name /* rows...import(name) */
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 56  text     name // rows...import(name)
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 57  text     'loading...import(' + name + ')'
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 58  text     `loading...import(${name})`
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 59  text     name /* wait... import (name) */
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 60  text     name /* rows.import(name) */
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = no; reaches src/locales/fr.ts = no  => no load; not reported
+row 61  text     name /* import(name) */
+        run with name = 'fr': the locale module did not run
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 62  invalid  ({ ....import('./locales/' + name) })
+        run with name = 'fr': did not start (exit 1: error: Unexpected .)
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 63  invalid  1...import('./locales/' + name)
+        run with name = 'fr': did not start (exit 1: error: Expected identifier but found ".")
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+row 64  invalid  [const store = { import: (name: string) => name }; ...] store...import(name)
+        run with name = 'fr': did not start (exit 1: error: Expected ";" but found "...")
+        walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no  => no load; reported anyway
+64 rows
+  10  crossed: a real load, reported
+   1  crossed: no load; reported anyway
+   9  gap: a real load, reported
+   3  invalid: no load; reported anyway
+   6  literal: a real load, followed
+  11  property: no load; not reported
+   4  property: no load; reported anyway
+  13  spread: a real load, reported
+   2  text: no load; not reported
+   5  text: no load; reported anyway
+# exit: 0

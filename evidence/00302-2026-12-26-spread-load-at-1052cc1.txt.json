@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "backend"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "1052cc17c6b8948c2d3e66d460b17df85c1dfc50",
+  "capture_method": "bun 00302-2026-12-26-spread-load.ts   (from the root of a checkout of the commit)",
+  "content_hash": "sha256:60d78cd1d4860ed92c9d4e4d6cf0f7212c2d0008450a6c4212f880da6c09d0ae"
+}

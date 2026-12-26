@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "backend",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "1052cc17c6b8948c2d3e66d460b17df85c1dfc50",
+  "capture_method": "written for this proof; bun <file> from the root of a checkout that has walkImports",
+  "content_hash": "sha256:6d317ca6cd70f8cf5be7b19b6fea622dfd031a542afc64b1fabbea47c488f32e"
+}

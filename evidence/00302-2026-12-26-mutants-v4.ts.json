@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "backend",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "1052cc17c6b8948c2d3e66d460b17df85c1dfc50",
+  "capture_method": "the 58 edits of 00302-2026-12-25-mutants-v3.ts, six rewritten for the loader pattern of 1052cc1, with 9 appended; bun <file> [scenes script] from the root of a scratch checkout",
+  "content_hash": "sha256:bb854c80071243f6654f55482c443df81f5484c767bcb9014cd38b4a0b0d8248"
+}

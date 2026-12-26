@@ -1,0 +1,22 @@
+# commit:   1052cc17c6b8948c2d3e66d460b17df85c1dfc50
+# command:  bun 00302-2026-12-25-escaped-quote-load.ts   (from the root of a checkout of the commit)
+# captured: 2026-12-26T06:08Z; bun 1.4.4, git version 2.53.0
+# paths:    the checkout's absolute path is printed as <checkout>
+#
+row 1  import('./locales/' + name)
+       run with name = 'fr': prints bonjour (the export of src/locales/fr.ts)
+       walkImports: reported as a computed load = yes; reaches src/locales/fr.ts = no
+row 2  import('./locales\')/' + name)
+       run with name = 'fr': prints bonjour (the export of src/locales')/fr.ts)
+       walkImports: reported as a computed load = yes; reaches src/locales')/fr.ts = no
+row 3  require("./locales\",/" + name)
+       run with name = 'fr': prints bonjour (the export of src/locales",/fr.ts)
+       walkImports: reported as a computed load = yes; reaches src/locales",/fr.ts = no
+row 4  import(`./locales\`)/${name}`)
+       run with name = 'fr': prints bonjour (the export of src/locales`)/fr.ts)
+       walkImports: reported as a computed load = yes; reaches src/locales`)/fr.ts = no
+row 5  require('./it\'s/' + name)
+       run with name = 'fr': prints bonjour (the export of src/it's/fr.ts)
+       walkImports: reported as a computed load = yes; reaches src/it's/fr.ts = no
+5 rows, 0 real loads the walk neither reports nor follows
+# exit: 0
