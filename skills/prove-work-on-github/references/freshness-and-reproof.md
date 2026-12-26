@@ -73,15 +73,46 @@ in its whole-change form (see the honest limits below for what "whole-change" co
    the proof is stale, full stop.
 3. **Closure**: from the change's own files, follow `import`/`from`/`require` (including dynamic
    imports with literal specifiers) transitively, resolving the project's path aliases, until the
-   graph is exhausted or a size cap is hit. At the cap, stop computing and call the proof stale;
+   graph is exhausted or outgrows a size cap. Past the cap, stop computing and call the proof stale;
    the conservative answer is the cheap one. Where a bundler resolves one specifier to a different
    file on each platform (`uri.web.ts` beside `uri.ts`), follow every variant: the proof exercised
    whichever one its platform resolved.
 4. **Intersect** incoming against the closure. A non-empty intersection means reacquire; an empty
    one means the movement did not reach what this proof covers.
+5. **Reverse consumers**: the closure runs outward from the change, so it never holds a file that
+   imports the change. From each incoming source file, follow imports the same way; one that
+   reaches a file the change touched is stale, since the base's consumer and the change's module
+   have never been checked together. The base's movement has two ends, and each is walked as a
+   tree of its own: the incoming files as they stood before the movement, then as they stand after
+   it, with every import resolved against the files that end holds (a file the base added is
+   there only after, one it deleted only before). A file that reaches the change in either tree
+   is stale, so an import the base removed counts as much as one it added; the two trees are
+   never joined, since an import one file lost and an import another gained make a path neither
+   tree held. Count a module the change deleted or moved as touched, but only where the import
+   would have reached it: a missing file the resolver tries before the one the import finds, not
+   one it tries after (`./widget` finds `widget.ts` whether or not `widget/index.ts` is still
+   there). Git stores a symbolic link as the destination it names, a text with no import in it,
+   so follow a link to that destination within the same tree, whether it stands for a file or
+   for a directory on the way to one; a link that ends at no file is no file. Read the
+   destination one name at a time, as a file system does: a `..` climbs out of wherever the names
+   before it led, so `bridge/../x` leaves the directory `bridge` is a link to, not the one
+   `bridge` sits in. The file a link leads to is source where its own name has a source ending
+   or the name the import used has one (`alias.ts`, a link to `template`). What a link led to
+   still counts where it is the change's: an import through a link to a module the change deleted
+   reaches the change, and so does an import of a path beneath one the change touched, such as a
+   directory link it deleted or pointed elsewhere. Each walk has the
+   same size cap: a walk that fills the cap exactly still answers, and one that outgrows it,
+   meets a read that fails, meets a link that leaves the repository, or meets a link whose
+   destination asks for a directory (a `..`, a `.`, a closing slash) where the tree's tracked
+   files show none calls the proof stale.
+   Release artifacts are not asked this question: the change does not read a file that reads it.
 
-Honest limits: a static walk does not see reverse consumers, string-built import paths, CSS and
-asset coupling outside explicit imports, or coupling through a database. The global-invalidator
+Honest limits: a static walk does not see string-built import paths, CSS and
+asset coupling outside explicit imports, or coupling through a database. The reverse walk starts
+only from incoming files whose names carry a source ending, so a link with no such ending that the
+base points somewhere new (`current` to `releases/v2`) is not asked, and a file the base did not
+change that imports through it is not named; nor is a file with no source ending that the base
+edits, though a link with one names it. The global-invalidator
 list is the blunt instrument covering what the walk cannot; a repository with heavy non-import
 coupling should widen that list rather than trust the closure. And the intersection gates
 freshness only; it never substitutes for CI on the merged result.

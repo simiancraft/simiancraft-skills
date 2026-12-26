@@ -434,9 +434,9 @@ whichever gate produced it.
 Extracting the pull master into its own process, with enough durable state on the pull request to
 land without the lane's memory, is the standing design gap.
 
-The import-closure walk follows outgoing imports from the diff's files only: it does not see
-reverse consumers of a changed module, dynamic imports, CSS or asset dependencies, or coupling
-through the database. The `alwaysInvalidates` list is the blunt instrument covering what the walk
+The import-closure walk follows outgoing imports only, from the diff's files and from each source
+file the base changed (which finds the reverse consumers of a changed module): it does not see
+dynamic imports, CSS or asset dependencies, or coupling through the database. The `alwaysInvalidates` list is the blunt instrument covering what the walk
 cannot see; a repository with heavy non-import coupling should widen that list rather than trust
 the closure. The closure is a much better approximation than filename equality, and it is not a
 substitute for CI on the merged result.
