@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "db0c69b3dd733831b05f47ee6db4d135da82faba",
+  "capture_method": "gh run view 51903156627 (json and log) and gh api repos/simiancraft/simiancraft-skills/commits/3ff8761, read after the run finished",
+  "content_hash": "sha256:0746d5830e8fe586a7df1e7e23ee780c64c88a4e4c5fee1825783c51f79e83ac"
+}

@@ -1,0 +1,36 @@
+# CI run 51903156627 (workflow CI, event pull_request), started when pull request 280 was marked ready.
+# https://github.com/simiancraft/simiancraft-skills/actions/runs/51903156627
+# Read with: gh run view 51903156627 -R simiancraft/simiancraft-skills --json status,conclusion,headSha,event,jobs
+#            gh run view 51903156627 -R simiancraft/simiancraft-skills --log
+#            gh api repos/simiancraft/simiancraft-skills/commits/3ff8761
+
+## The run
+status completed, conclusion success, event pull_request, head db0c69b3dd733831b05f47ee6db4d135da82faba, created 2026-12-26T05:29:47Z
+job Lint, Typecheck, Test: success
+  step Set up job: success
+  step Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+  step Setup Bun: success
+  step Install dependencies: success
+  step Configure git: success
+  step Gate (Biome, tsc, bun test): success
+  step Post Setup Bun: success
+  step Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+  step Complete job: success
+
+## The commit it checked out
+merge commit 3ff876103f2b853763b33e3e6e6c60e173d03b31
+tree ab22bbef98d321a09e8abcfe77b9035ba4c2fd9a
+parent 247cbfeb85ce82591aa8fe7acbe04a24c13a8aff
+parent db0c69b3dd733831b05f47ee6db4d135da82faba
+tree of db0c69b3dd733831b05f47ee6db4d135da82faba: ab22bbef98d321a09e8abcfe77b9035ba4c2fd9a
+
+## Lines of its log (job, step, time, text)
+128:Lint, Typecheck, Test	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-26T05:30:01.7357746Z HEAD is now at 3ff8761 Merge db0c69b3dd733831b05f47ee6db4d135da82faba into 247cbfeb85ce82591aa8fe7acbe04a24c13a8aff
+175:Lint, Typecheck, Test	Install dependencies	2026-12-26T05:30:04.7048404Z ##[group]Run bun install --frozen-lockfile
+191:Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T05:30:05.2260057Z ##[group]Run bun run gate
+195:Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T05:30:05.2338681Z $ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+196:Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T05:30:06.8025055Z Checked 397 files in 324ms. No fixes applied.
+2067:Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T05:31:48.8279506Z  1577 pass
+2068:Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T05:31:48.8280024Z  0 fail
+2069:Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T05:31:48.8280269Z  51568 expect() calls
+2070:Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-26T05:31:48.8280524Z Ran 1577 tests across 71 files. [101.57s]
