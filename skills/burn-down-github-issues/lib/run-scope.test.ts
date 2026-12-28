@@ -113,7 +113,13 @@ describe('restricted descendant scope', () => {
   it('uses the shared effective set in the real carving sweep', async () => {
     const io = tree();
     const scope = new RunScope([10, 21]);
-    const ctx = { botLogin: 'bot', runId: 'scope-test', io, dryRun: true } as unknown as Context;
+    const ctx = {
+      botLogin: 'bot',
+      runId: 'scope-test',
+      io,
+      dryRunLog: [],
+      dryRun: true,
+    } as unknown as Context;
     const driver = new Carving({
       ctx,
       only: scope.effective,
@@ -140,6 +146,13 @@ describe('restricted descendant scope', () => {
     });
     try {
       scope.refresh(facts(io));
+      await driver.onClosed({
+        issue: 21,
+        kind: 'merged',
+        by: 'reconcile',
+        reason: 'merged',
+        closedAt: new Date().toISOString(),
+      });
       await driver.sweep(facts(io));
       expect(visits.sort((a, b) => a - b)).toEqual([10, 11]);
       expect(io.writes).toEqual([]);

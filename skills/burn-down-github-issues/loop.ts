@@ -868,7 +868,7 @@ const CARVING = new Carving({
 function allIssues(): Issue[] {
   const all = allOpenIssues(ctx);
   SCOPE.refresh(all);
-  return all;
+  return ONLY ? all.filter((issue) => ONLY.has(issue.number)) : all;
 }
 
 /** Labels under which an issue is a trunk, a claimed issue, or a paused leaf: never a worker's. */
@@ -1144,6 +1144,7 @@ async function placeBacklog(all: Issue[]): Promise<Placement> {
     );
   }
   for (const [number, card] of cards) {
+    if (ONLY && !ONLY.has(number)) continue;
     if (open.has(number) || card.state !== 'CLOSED' || card.lane?.phase === 'terminal') continue;
     const placed = placeByFacts({
       state: 'CLOSED',
@@ -1680,7 +1681,10 @@ async function main(): Promise<void> {
 
   ensureLabels(ctx);
   if (!DRY_RUN) {
-    reconcile(ctx, new Set(openPullRequestIssueRefs()));
+    // Discover descendants before inspecting abandoned lanes. Read again after cleanup,
+    // which can change labels on issues with unfinished work.
+    if (ONLY) allIssues();
+    reconcile(ctx, new Set(openPullRequestIssueRefs()), ONLY);
 
     // Half-written label transitions are repaired before anything reads them, so a crash mid-DLQ
     // or mid-count-swap costs one repair pass rather than a permanently wedged issue.

@@ -155,7 +155,7 @@ export class Carving {
     const io = trackerIo(ctx);
     const closed = io.view(event.issue);
     const parent = closed?.parent?.number ?? null;
-    if (parent === null) return;
+    if (parent === null || (this.deps.only && !this.deps.only.has(parent))) return;
     const trunk = io.view(parent);
     if (trunk?.state !== 'OPEN') {
       log(`#${event.issue} closed under #${parent}, which is not open; nothing to roll up`);
@@ -652,9 +652,11 @@ export class Carving {
           const parent = issue.parent?.number ?? null;
           const parentNode = parent === null ? null : io.view(parent);
           if (parent !== null && parentNode && parentNode.state === 'OPEN') {
-            await this.guard(parent, () =>
-              this.revisit(parent, `#${issue.number} has an invalid blocker #${invalid.number}`),
-            );
+            if (!only || only.has(parent)) {
+              await this.guard(parent, () =>
+                this.revisit(parent, `#${issue.number} has an invalid blocker #${invalid.number}`),
+              );
+            }
           } else if (!issue.labels.some((l) => l.name === 'needs-human')) {
             if (ctx.dryRun)
               log(
