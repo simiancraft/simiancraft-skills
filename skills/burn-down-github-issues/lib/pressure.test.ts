@@ -1,4 +1,5 @@
 import { lineFixture } from './line.fixture.ts';
+import { RunScope } from './run-scope.ts';
 import '../../../test/no-real-gh.preload.ts';
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -468,6 +469,55 @@ function loadFunctions(
   );
 }
 describe('private failure routing, loaded in memory', () => {
+  for (const restricted of [true, false]) {
+    it(`reconciles merged issues and closed cards ${restricted ? 'within --only' : 'across the backlog'}`, async () => {
+      const scope = new RunScope(restricted ? [10] : null);
+      const closed: number[] = [];
+      const moved: number[] = [];
+      const api = loadFunctions(
+        '../loop.ts',
+        ['allIssues', 'reconcileMergedPullRequests', 'placeBacklog'],
+        {
+          SCOPE: scope,
+          ONLY: scope.effective,
+          allOpenIssues: () =>
+            [11, 21].map((number) => ({
+              number,
+              parent: { number: number - 1 },
+              labels: [{ name: 'size: 2' }],
+            })),
+          mergedPullRequests: () => [{ number: 30, mergedAt: '2026-12-23' }],
+          issueRefs: () => [11, 21],
+          CONFIG: { ageDays: 100, skipLabels: [] },
+          HOLD_LABELS: [],
+          MAX_POINTS: 5,
+          ctx: {},
+          log: noop,
+          DRY_RUN: false,
+          sh: () => '[]',
+          isHeldBy: () => false,
+          notALeafLabel: noop,
+          looksLikeTrunk: () => false,
+          pointsFromLabels: () => 2,
+          threadOf: () => ({}),
+          refusal: noop,
+          closeIssue: (_ctx: Context, n: number) => closed.push(n),
+          place: noop,
+          BOARD: {
+            snapshot: () => new Map([10, 22].map((n) => [n, { state: 'CLOSED', labels: [] }])),
+            onLane: ({ issue }: { issue: number }) => moved.push(issue),
+            settled: noop,
+          },
+          placeByFacts: () => ({ lane: 'T2', why: 'closed' }),
+        },
+      );
+      await api.reconcileMergedPullRequests(api.allIssues());
+      await api.placeBacklog([]);
+      expect(closed).toEqual(restricted ? [11] : [11, 21]);
+      expect(moved).toEqual(restricted ? [10] : [10, 22]);
+    });
+  }
+
   it('backlog placement waits for every board write before returning', async () => {
     let release!: () => void;
     let waiting = false;

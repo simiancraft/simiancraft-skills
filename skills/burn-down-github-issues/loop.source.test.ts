@@ -11,7 +11,7 @@ describe('--only bounds every pass that can land work', () => {
   it('refreshes descendant membership before every backlog consumer reads the shared set', () => {
     expect(tokens).toContain(flat('const ONLY = SCOPE.effective;'));
     expect(tokens).toMatch(
-      /function allIssues\(\): Issue\[\] \{\s*const all = allOpenIssues\(ctx\);\s*SCOPE.refresh\(all\);\s*return all;/,
+      /function allIssues\(\): Issue\[\] \{\s*const all = allOpenIssues\(ctx\);\s*SCOPE.refresh\(all\);\s*return ONLY \? all\.filter/,
     );
     expect(tokens.match(/allOpenIssues\(ctx\)/g)).toHaveLength(1);
     expect(tokens).toContain(flat('only: ONLY,'));

@@ -282,10 +282,13 @@ describe('reconcile at a loop start', () => {
     }
   });
 
-  it('retires a clean lane nobody claims', () => {
+  it('retires a clean unclaimed lane only within the run scope', () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(82)]);
     const dir = lane(82, false);
-    reconcile(ctxWith(io, `${hostname()}-${process.pid}-3`), new Set());
+    const ctx = ctxWith(io, `${hostname()}-${process.pid}-3`);
+    reconcile(ctx, new Set(), new Set([81]));
+    expect(existsSync(dir)).toBe(true);
+    reconcile(ctx, new Set());
     expect(existsSync(dir)).toBe(false);
   });
 

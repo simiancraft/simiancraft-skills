@@ -50,7 +50,11 @@ export type Stranded = { issue: Issue; cwd: string; result: WorkerResult };
  * Both are safe to reason about because no process holds them any more: this runs before any lane
  * starts, under the instance lock.
  */
-export function reconcile(ctx: Context, claimed: Set<number>): void {
+export function reconcile(
+  ctx: Context,
+  claimed: Set<number>,
+  only: ReadonlySet<number> | null = null,
+): void {
   const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
   const holders = new Map<number, string | null>();
   let repaired = 0;
@@ -72,6 +76,7 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     const parts = /^issue-(\d+)(-[^/]+)?$/.exec(dir.slice(managed.length + 1));
     const issue = parts?.[1];
     if (!issue || String(Number(issue)) !== issue) continue;
+    if (only && !only.has(Number(issue))) continue;
 
     // The issue's own state first, which reads nothing in the lane: a lane another run is working in
     // may lose a scratch directory while it is being inspected.
